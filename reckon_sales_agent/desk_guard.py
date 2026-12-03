@@ -39,6 +39,14 @@ def get_scope(user: str | None = None) -> set[str] | None:
     if len(companies) != 1:
         return None
     modules = get_company_module_keys(companies[0])
+    try:
+        # Only the modules this person was given: a company holding every module (the vendor's own) must not
+        # make everyone in it a Sales Agent user.
+        from reckon_saas_platform.user_modules import modules_given, narrow
+
+        modules = narrow(modules, modules_given(user, companies[0]))
+    except ImportError:  # platform without per-person modules
+        pass
     if MODULE_KEY not in modules:
         return None
     pages, doctypes = set(ALLOWED_PAGES), set(ALLOWED_DOCTYPES) - LOOKUP_ONLY_DOCTYPES
