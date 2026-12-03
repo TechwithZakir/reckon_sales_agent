@@ -202,7 +202,9 @@ def has_permission(
     company = get_tenant_company(user)
     if not company:
         return False
-    if doc.is_new():
+    # Frappe also hands this hook a plain dict probe (a Comment checked while a form loads), which has no is_new().
+    is_new = getattr(doc, "is_new", None)
+    if (is_new() if callable(is_new) else not doc.get("name")):
         return doc.get(COMPANY_FIELD) in (None, "", company)
     permission_type = ptype or permission_type
     stored = frappe.db.get_value(doc.doctype, doc.name, COMPANY_FIELD)
