@@ -55,12 +55,21 @@ def sync_user(user: str | None) -> None:
     user_doc = frappe.get_doc("User", user)
     # CRM roles may come from another module too; only remove our own when others are present.
     removable = MANAGED_ROLES if len(ours) == len(assignments) else set(SAAS_ROLES)
-    stale = (current & removable) - wanted
+    stale = (current & removable) - wanted - _roles_platform_grants(user)
     if stale:
         user_doc.remove_roles(*sorted(stale))
     missing = wanted - current
     if missing:
         user_doc.add_roles(*sorted(missing))
+
+
+def _roles_platform_grants(user: str) -> set[str]:
+    """Roles the platform grants from this person's assignments (e.g. CRM's shared Sales User): never strip them."""
+    try:
+        from reckon_saas_platform.team import desired_roles
+    except ImportError:  # an older platform
+        return set()
+    return desired_roles(user)
 
 
 def backfill_users() -> None:
