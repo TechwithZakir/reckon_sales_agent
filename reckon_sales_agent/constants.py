@@ -43,6 +43,10 @@ APPROVER_ROLES = frozenset({ADMIN_ROLE, MANAGER_ROLE, *VENDOR_ROLES})
 
 # Company-owned Sales Agent DocTypes (all have a ``company`` field).
 COMPANY_DOCTYPES = (
+    "Agent Execution",
+    "Media Storage Connection",
+    "Media Drive Folder",
+    "Media Processing Job",
     "Sales Agent Settings",
     "Sales CRM Action",
     "Sales Source Connector",

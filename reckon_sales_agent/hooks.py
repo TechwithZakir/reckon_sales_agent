@@ -160,14 +160,17 @@ scheduler_events = {
         "reckon_sales_agent.agents.orchestrator.run_all",
         "reckon_sales_agent.agents.meetings.send_reminders",
         "reckon_sales_agent.leads_bridge.sync_linkedin_leads",  # LinkedIn Lead Gen form responses
+        "reckon_sales_agent.storage.cleanup.run_cleanup",  # temporary media files and orphans
     ],
     "daily": [
         "reckon_sales_agent.jobs.purge_expired_source_data",
         "reckon_sales_agent.campaigns.verify_service.daily",  # address checks for new and old addresses
         "reckon_sales_agent.agents.social_connect.refresh_accounts",  # LinkedIn tokens, account health
+        "reckon_sales_agent.runtime.ports.purge_old_checkpoints",  # finished agent runs' checkpoints
     ],
     "cron": {
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long
+        "2-59/5 * * * *": ["reckon_sales_agent.runtime.execution.sweep"],  # agent runs whose worker died (offset by two minutes)
         "1-59/5 * * * *": ["reckon_sales_agent.automation.engine.run_due"],  # automation runs whose wait is over (offset by a minute)
         "*/10 * * * *": ["reckon_sales_agent.campaigns.engine.run_paced_send"],  # approved messages, one at a time
         "0 8 * * *": ["reckon_sales_agent.agents.digest.send_all"],  # the morning digest (server time)

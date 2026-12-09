@@ -56,3 +56,29 @@ Adopt LangGraph as the engine that runs agent workflows, by wrapping, not replac
   resume. The model keeps its "no tools" property: nodes call structured providers, the model does not choose
   arbitrary tools.
 - Migration: no data migration; new DocType for executions; feature flag per Company during rollout.
+
+## Implementation note (Phase 1, runtime package)
+
+Checkpointer choice: **a dedicated MariaDB table `__sales_agent_checkpoint`, written through a Company-scoped
+`ThreadStore` behind a `PersistentSaver`** (`runtime/checkpointer.py`, Frappe store in `runtime/ports.py`).
+
+- Why not Redis: Frappe's Redis instances are cache/queue stores without a durability or backup promise; a restart or
+  eviction would lose a paused approval, which can wait for days. MariaDB is already backed up and survives a worker
+  restart.
+- Why not a DocType: the table uses Frappe's internal `__` prefix (like `__Auth`), so checkpoints never appear in Desk
+  lists, reports, permission queries or tenant list filters, and are not business records (ADR-001). A DocType would
+  also have meant lead-owned shared JSON and permission rules for data nobody should browse.
+- Why not `langgraph-checkpoint-postgres/sqlite`: another database or file, a new dependency and licence review, and a
+  second backup story. `PersistentSaver` subclasses LangGraph's `InMemorySaver` and writes one JSON snapshot per
+  thread (no pickle) after each `put` / `put_writes`; a restarted worker builds a new saver and loads the snapshot on
+  first use. This relies on three `InMemorySaver` attributes (`storage`, `writes`, `blobs`); a test fails on a
+  LangGraph upgrade that changes them, and the review date above is the place to swap in an official saver.
+- Isolation: thread id = Agent Execution name; each row stores its Company; load, save and delete refuse another
+  Company's thread (`CheckpointAccessDenied`). State holds ids and short summaries only and is validated against
+  credentials, signed URLs and bytes (`runtime/state.py`).
+- Transactions: checkpoint writes join the worker's transaction; the execution service commits after each graph step
+  (nodes never commit), so a rolled-back step also rolls back its checkpoint and resumes from the one before it.
+- Lifecycle: finished runs delete their thread; `purge_old_checkpoints` drops threads untouched for 30 days.
+  `ensure_checkpoint_table()` creates the table (idempotent; call from `after_migrate`).
+- Approval pause uses LangGraph `interrupt`; the resume value carries the approval fingerprint and the gate compares
+  it with the fingerprint stored when the step paused, so a stale or forged decision rejects the run.

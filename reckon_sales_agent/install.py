@@ -58,6 +58,9 @@ def after_migrate() -> None:
     from reckon_sales_agent.access import backfill_users
 
     backfill_users()
+    from reckon_sales_agent.runtime.ports import ensure_checkpoint_table
+
+    ensure_checkpoint_table()
 
 
 def setup_roles() -> None:

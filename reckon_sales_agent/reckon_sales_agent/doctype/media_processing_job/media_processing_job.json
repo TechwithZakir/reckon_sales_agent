@@ -1,0 +1,227 @@
+{
+ "doctype": "DocType",
+ "name": "Media Processing Job",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 09:00:00.000000",
+ "modified": "2026-12-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "source_asset",
+  "operation",
+  "status",
+  "failed_at_state",
+  "col_1",
+  "connection",
+  "workspace_ref",
+  "temp_file",
+  "mime_type",
+  "expected_sha256",
+  "idempotency_key",
+  "drive_section",
+  "output_folder_id",
+  "output_drive_file_id",
+  "drive_verified",
+  "cleanup_status",
+  "result_section",
+  "attempts",
+  "error_code",
+  "error_detail",
+  "trace_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "source_asset",
+   "fieldtype": "Data",
+   "label": "Source asset",
+   "read_only": 1,
+   "description": "Media Asset name (a plain reference; that DocType belongs to Media Studio)."
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Select",
+   "label": "Operation",
+   "options": "Upload\nResize\nAssemble\nSubtitle\nOther",
+   "default": "Upload",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "QUEUED\nGENERATING\nTEMPORARY_OUTPUT\nQUALITY_CHECK\nDRIVE_UPLOAD\nDRIVE_VERIFICATION\nMETADATA_COMMIT\nTEMPORARY_FILE_CLEANUP\nCOMPLETED\nFAILED",
+   "default": "QUEUED",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "failed_at_state",
+   "fieldtype": "Data",
+   "label": "Failed in state",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "connection",
+   "fieldtype": "Link",
+   "label": "Connection",
+   "options": "Media Storage Connection",
+   "read_only": 1
+  },
+  {
+   "fieldname": "workspace_ref",
+   "fieldtype": "Data",
+   "label": "Workspace reference",
+   "read_only": 1,
+   "description": "Opaque job folder name under the scratch root. Holds no path."
+  },
+  {
+   "fieldname": "temp_file",
+   "fieldtype": "Data",
+   "label": "Temporary file name",
+   "read_only": 1,
+   "description": "Name inside the job workspace, never a path."
+  },
+  {
+   "fieldname": "mime_type",
+   "fieldtype": "Data",
+   "label": "MIME type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_sha256",
+   "fieldtype": "Data",
+   "label": "Expected SHA-256",
+   "read_only": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_section",
+   "fieldtype": "Section Break",
+   "label": "Google Drive"
+  },
+  {
+   "fieldname": "output_folder_id",
+   "fieldtype": "Data",
+   "label": "Drive folder ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "output_drive_file_id",
+   "fieldtype": "Data",
+   "label": "Output Drive file ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_verified",
+   "fieldtype": "Check",
+   "label": "Verified in Drive",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cleanup_status",
+   "fieldtype": "Select",
+   "label": "Cleanup",
+   "options": "Pending\nDone\nExpired\nOrphan",
+   "default": "Pending",
+   "read_only": 1
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "error_code",
+   "fieldtype": "Data",
+   "label": "Error code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_detail",
+   "fieldtype": "Small Text",
+   "label": "Error details",
+   "read_only": 1,
+   "description": "Scrubbed: never holds tokens or signed links."
+  },
+  {
+   "fieldname": "trace_id",
+   "fieldtype": "Data",
+   "label": "Trace ID",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

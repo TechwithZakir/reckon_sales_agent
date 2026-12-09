@@ -1,0 +1,269 @@
+{
+ "doctype": "DocType",
+ "name": "Agent Execution",
+ "module": "Reckon Sales Agent",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "objective",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "company",
+  "requested_by",
+  "objective",
+  "status",
+  "trace_id",
+  "thread_ref",
+  "campaign_id",
+  "section_progress",
+  "heartbeat",
+  "started_on",
+  "finished_on",
+  "iteration_count",
+  "run_count",
+  "cancel_requested",
+  "error_summary",
+  "summary",
+  "section_cost",
+  "estimated_cost",
+  "actual_cost",
+  "budget_limit",
+  "section_approval",
+  "approval_action",
+  "approval_fingerprint",
+  "approval_expires",
+  "decided_by",
+  "pending_decision",
+  "section_internal",
+  "plan",
+  "idempotency_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "objective",
+   "fieldtype": "Small Text",
+   "label": "What the agents were asked to do",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Queued\nRunning\nWaiting for approval\nCompleted\nFailed\nCancelled\nTimed out",
+   "default": "Queued",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "trace_id",
+   "fieldtype": "Data",
+   "label": "Trace ID",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "Follows this run through logs, usage and audit rows."
+  },
+  {
+   "fieldname": "thread_ref",
+   "fieldtype": "Data",
+   "label": "Checkpoint thread",
+   "read_only": 1,
+   "description": "Where the run's progress is saved. Same as the run's name."
+  },
+  {
+   "fieldname": "campaign_id",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Sales Campaign",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_progress",
+   "fieldtype": "Section Break",
+   "label": "Progress"
+  },
+  {
+   "fieldname": "heartbeat",
+   "fieldtype": "Datetime",
+   "label": "Last sign of life",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finished_on",
+   "fieldtype": "Datetime",
+   "label": "Finished",
+   "read_only": 1
+  },
+  {
+   "fieldname": "iteration_count",
+   "fieldtype": "Int",
+   "label": "Steps taken",
+   "read_only": 1
+  },
+  {
+   "fieldname": "run_count",
+   "fieldtype": "Int",
+   "label": "Starts and recoveries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancel_requested",
+   "fieldtype": "Check",
+   "label": "Cancel requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_summary",
+   "fieldtype": "Small Text",
+   "label": "Why it stopped",
+   "read_only": 1
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Step results (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost"
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Float",
+   "label": "Estimated cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Float",
+   "label": "Actual cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_limit",
+   "fieldtype": "Float",
+   "label": "Spending limit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_approval",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_action",
+   "fieldtype": "Data",
+   "label": "Waiting for approval of",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_fingerprint",
+   "fieldtype": "Data",
+   "label": "Approval fingerprint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_expires",
+   "fieldtype": "Datetime",
+   "label": "Approval expires",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_by",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pending_decision",
+   "fieldtype": "Small Text",
+   "label": "Decision waiting for the worker",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "section_internal",
+   "fieldtype": "Section Break",
+   "label": "Internal",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Long Text",
+   "label": "Plan (JSON, references only)",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency key",
+   "read_only": 1,
+   "hidden": 1,
+   "search_index": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

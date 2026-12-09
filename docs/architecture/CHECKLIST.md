@@ -39,27 +39,27 @@ Lead
 - Gate: contracts approved by the owner (PENDING: `contracts.md` is marked proposed)
 
 ## Phase 1: LangGraph foundation
-- [ ] Dependency added and CI installs it
-- [ ] Typed graph state and Pydantic agent contracts
-- [ ] Supervisor graph calling existing Research, Content, Engagement, Analytics agents as nodes
-- [ ] Media Agent node (stub until Phase 3)
-- [ ] Checkpointer (kept separate from Frappe records)
-- [ ] Human approval pause and resume
-- [ ] RQ start; permission, tenant and budget revalidated in the worker
-- [ ] Execution record DocType with thread reference and trace ID
-- [ ] Iteration limit, timeout, cancellation, retry policy
-- [ ] Tests: pause, resume, worker-restart recovery, no bypass of Frappe rules
-- Gate: workflow executes, pauses, resumes and recovers
+- [x] Dependency added and CI installs it
+- [x] Typed graph state and Pydantic agent contracts
+- [x] Supervisor graph calling existing Research, Content, Engagement, Analytics agents as nodes
+- [x] Media Agent node (stub until Phase 3)
+- [x] Checkpointer (kept separate from Frappe records)
+- [x] Human approval pause and resume
+- [x] RQ start; permission, tenant and budget revalidated in the worker
+- [x] Execution record DocType with thread reference and trace ID
+- [x] Iteration limit, timeout, cancellation, retry policy
+- [x] Tests: pause, resume, worker-restart recovery, no bypass of Frappe rules
+- Gate: workflow executes, pauses, resumes and recovers (code and 1283 unit tests done 2026-12-09; PENDING: bench migrate and run on sandbox erpdev.reckon.tech)
 
 ## Phase 2: Google Drive storage
-- [ ] OAuth per Company, encrypted tokens, minimum scope, reconnect and revoke handling
-- [ ] Root folder selection and folder management
-- [ ] Upload with idempotency keys, Drive verification, checksum
-- [ ] Download and reference service
-- [ ] DocTypes: Media Storage Connection, Media Drive Folder, Media Asset, Media Asset Revision, Media Generation Job, Media Generation Usage, Media Approval, Media Processing Job
-- [ ] Temporary workspace lifecycle and cleanup worker, orphan reconciliation
-- [ ] Storage-invariant tests (no media in Frappe File, local disk or other storage)
-- Gate: customer media persists only in the customer's Drive
+- [x] OAuth per Company, encrypted tokens, minimum scope, reconnect and revoke handling
+- [x] Root folder selection and folder management
+- [x] Upload with idempotency keys, Drive verification, checksum
+- [x] Download and reference service
+- [x] DocTypes: Media Storage Connection, Media Drive Folder, Media Asset, Media Asset Revision, Media Generation Job, Media Generation Usage, Media Approval, Media Processing Job
+- [x] Temporary workspace lifecycle and cleanup worker, orphan reconciliation
+- [x] Storage-invariant tests (no media in Frappe File, local disk or other storage)
+- Gate: customer media persists only in the customer's Drive (code and tests done 2026-12-09; PENDING: real Google test on sandbox)
 
 ## Phase 3: Media Studio MVP
 - [ ] Model and provider registry, routing policy, explicit fallback
@@ -102,3 +102,4 @@ Lead
 |---|---|---|---|
 | 2026-12-09 | 0 | Checklist created | |
 | 2026-12-09 | 0 | Track A (audit, gap, architecture, ADR-001..010) and Track B (CLAUDE.md, .claude/agents, templates, registers, skills scaffold, backlog) written; contracts.md proposed. Awaiting owner approval | see git log |
+| 2026-12-09 | 1, 2 | Runtime (RSA-201..210) and Drive storage (RSA-601..608, API for 609) written by two parallel sessions; hooks, constants, after_migrate registered by lead; ruff clean, 1283 tests pass. Google OAuth client for sandbox created. Bench run pending | see git log |
