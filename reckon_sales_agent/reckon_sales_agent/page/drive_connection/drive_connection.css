@@ -1,0 +1,11 @@
+/* Google Drive connection. Uses Reckon Aura variables when present, Frappe's otherwise. */
+.rsa-drive { max-width: 680px; margin: 0 auto; padding: 8px 4px 40px;
+	--rd-card: var(--aura-surface, var(--card-bg, #fff)); --rd-line: var(--aura-line, var(--border-color, #e3e5ea)); --rd-muted: var(--aura-muted, var(--text-muted, #6b7280)); }
+.rsa-drive-sec { background: var(--rd-card); border: 1px solid var(--rd-line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.rsa-drive-sec h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.rsa-drive-row { display: flex; align-items: center; gap: 8px; }
+.rsa-drive-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.rsa-drive-dot.ok { background: #1b7f4b; } .rsa-drive-dot.bad { background: #b42318; }
+.rsa-drive-muted { color: var(--rd-muted); font-size: 12px; }
+.rsa-drive-box { border: 1px dashed var(--rd-line); border-radius: 10px; padding: 12px 14px; }
+.rsa-drive-actions { display: flex; gap: 8px; flex-wrap: wrap; }

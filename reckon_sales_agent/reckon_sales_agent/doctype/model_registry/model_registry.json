@@ -1,0 +1,143 @@
+{
+ "doctype": "DocType",
+ "name": "Model Registry",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "provider",
+  "model",
+  "display_name",
+  "tier",
+  "enabled",
+  "availability",
+  "price_per_image",
+  "effective_from",
+  "languages",
+  "supports_reference",
+  "priority",
+  "retention_policy",
+  "region",
+  "tenant_allowlist"
+ ],
+ "fields": [
+  {
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "openai\ngemini\nfake",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "display_name",
+   "fieldtype": "Data",
+   "label": "Display name"
+  },
+  {
+   "fieldname": "tier",
+   "fieldtype": "Select",
+   "label": "Tier",
+   "options": "economy\nstandard\npremium",
+   "default": "standard",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "availability",
+   "fieldtype": "Select",
+   "label": "Availability",
+   "options": "available\nunavailable",
+   "default": "available"
+  },
+  {
+   "fieldname": "price_per_image",
+   "fieldtype": "Currency",
+   "label": "Price per image (USD)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Price effective from"
+  },
+  {
+   "fieldname": "languages",
+   "fieldtype": "Small Text",
+   "label": "Languages",
+   "default": "English\nBangla"
+  },
+  {
+   "fieldname": "supports_reference",
+   "fieldtype": "Check",
+   "label": "Accepts reference images"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Int",
+   "label": "Priority",
+   "default": "100",
+   "description": "Lower is chosen first among equals."
+  },
+  {
+   "fieldname": "retention_policy",
+   "fieldtype": "Data",
+   "label": "Data retention policy",
+   "description": "Fallbacks never cross a different policy unless the company allows it."
+  },
+  {
+   "fieldname": "region",
+   "fieldtype": "Data",
+   "label": "Region"
+  },
+  {
+   "fieldname": "tenant_allowlist",
+   "fieldtype": "Small Text",
+   "label": "Only for these companies",
+   "description": "One company per line. Empty means all."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "provider,model"
+}

@@ -2545,3 +2545,101 @@ What your business sells and to whom. The agents read this before they write any
 Where leads are searched for. Your system provider switches these on.,কোথায় লিড খোঁজা হয়। আপনার সিস্টেম প্রোভাইডার এগুলো চালু করেন।
 Who is inside each campaign and how far they have got.,প্রতিটি ক্যাম্পেইনে কে আছেন এবং কতদূর এগিয়েছেন।
 Your 09-series number from the phone provider,ফোন প্রোভাইডারের কাছ থেকে পাওয়া আপনার ০৯-সিরিজের নম্বর
+Draft,খসড়া
+Waiting for approval,অনুমোদনের অপেক্ষায়
+Not approved,অনুমোদিত নয়
+Waiting to start,শুরুর অপেক্ষায়
+Creating,তৈরি হচ্ছে
+Checking quality,মান যাচাই হচ্ছে
+Ready for your review,আপনার দেখার জন্য প্রস্তুত
+Saving to Google Drive,গুগল ড্রাইভে সংরক্ষণ হচ্ছে
+Done,সম্পন্ন
+Did not work,কাজ হয়নি
+Stopped,থামানো হয়েছে
+Open the full picture,পুরো ছবিটি খুলুন
+Generated picture,তৈরি করা ছবি
+Version {0},সংস্করণ {0}
+Download,ডাউনলোড
+Do not approve,অনুমোদন দেবেন না
+Approve this picture?,এই ছবিটি অনুমোদন করবেন?
+Do not approve this picture?,এই ছবিটি অনুমোদন দেবেন না?
+Comment (optional),মন্তব্য (ঐচ্ছিক)
+Why not? (the next try will use this),কেন নয়? (পরের চেষ্টায় এটি কাজে লাগবে)
+Approved.,অনুমোদিত হয়েছে।
+Saved. This picture will not be used.,সংরক্ষিত। এই ছবিটি ব্যবহার করা হবে না।
+Nothing is waiting for your approval.,আপনার অনুমোদনের জন্য কিছু অপেক্ষায় নেই।
+Media Studio,মিডিয়া স্টুডিও
+Google Drive,গুগল ড্রাইভ
+One picture,একটি ছবি
+A set of slides (carousel),কয়েকটি স্লাইডের সেট (ক্যারোসেল)
+English,ইংরেজি
+Bangla,বাংলা
+Square (feed post),চৌকো (ফিড পোস্ট)
+Tall (feed post),লম্বা (ফিড পোস্ট)
+Story or reel (full screen),স্টোরি বা রিল (পুরো স্ক্রিন)
+"Wide (video cover, website)","চওড়া (ভিডিও কভার, ওয়েবসাইট)"
+Link preview,লিংক প্রিভিউ
+Lowest cost,সবচেয়ে কম খরচ
+Balanced,সুষম
+Best quality,সেরা মান
+Choose where your pictures are saved in Google Drive.,গুগল ড্রাইভে আপনার ছবি কোথায় সংরক্ষণ হবে তা বেছে নিন।
+"Connect Google Drive first. Your pictures are saved there, in your own account.",আগে গুগল ড্রাইভ যুক্ত করুন। আপনার ছবি আপনার নিজের অ্যাকাউন্টে সেখানে সংরক্ষিত হয়।
+Open Google Drive settings,গুগল ড্রাইভ সেটিংস খুলুন
+Make something,কিছু তৈরি করুন
+In progress,চলছে
+Your pictures,আপনার ছবি
+What do you want made?,আপনি কী তৈরি করাতে চান?
+Describe it the way you would to a designer. Nothing is posted anywhere: you approve every picture first.,ডিজাইনারকে যেভাবে বলতেন সেভাবে লিখুন। কোথাও কিছু পোস্ট হয় না: প্রতিটি ছবি আগে আপনি অনুমোদন করেন।
+"For example: a bright offer banner for our new cooking oil, with a family at a table","যেমন: আমাদের নতুন রান্নার তেলের জন্য একটি উজ্জ্বল অফার ব্যানার, টেবিলে একটি পরিবারসহ"
+What kind,কী ধরনের
+Language of the text,লেখার ভাষা
+Shape,আকার
+Quality,মান
+Campaign (optional),ক্যাম্পেইন (ঐচ্ছিক)
+Most you want to spend on this (optional),এর জন্য সর্বোচ্চ কত খরচ করতে চান (ঐচ্ছিক)
+Check the cost,খরচ দেখুন
+Make it,তৈরি করুন
+None,কিছু নয়
+"Use an approved picture as a guide (optional, up to 6)","পথনির্দেশক হিসেবে অনুমোদিত ছবি ব্যবহার করুন (ঐচ্ছিক, সর্বোচ্চ ৬টি)"
+Describe what you want in a few words first.,আগে কয়েকটি শব্দে লিখুন আপনি কী চান।
+Use at most 6 guide pictures.,সর্বোচ্চ ৬টি নির্দেশক ছবি ব্যবহার করুন।
+Working it out…,হিসাব করা হচ্ছে…
+Expected cost,সম্ভাব্য খরচ
+The cost cannot be shown before you start. You can set a spending limit above.,শুরুর আগে খরচ দেখানো যাচ্ছে না। আপনি উপরে খরচের সীমা ঠিক করতে পারেন।
+Started. It will appear under “In progress”.,শুরু হয়েছে। এটি “চলছে” অংশে দেখা যাবে।
+This is expected to cost about {0}. Start?,এতে প্রায় {0} খরচ হবে বলে ধরা হচ্ছে। শুরু করবেন?
+Start making this now?,এখনই এটি তৈরি শুরু করবেন?
+Your request,আপনার অনুরোধ
+Look at it,দেখুন
+Nothing is being made right now. Use “Make something” to start.,এখন কিছু তৈরি হচ্ছে না। শুরু করতে “কিছু তৈরি করুন” ব্যবহার করুন।
+No pictures yet. Describe one under “Make something”.,এখনো কোনো ছবি নেই। “কিছু তৈরি করুন” অংশে একটির বর্ণনা দিন।
+Google Drive is connected.,গুগল ড্রাইভ যুক্ত হয়েছে।
+Google Drive was not connected,গুগল ড্রাইভ যুক্ত হয়নি
+Google account,গুগল অ্যাকাউন্ট
+Saving to the folder,যে ফোল্ডারে সংরক্ষণ হচ্ছে
+Not chosen yet,এখনো বেছে নেওয়া হয়নি
+Choose where your pictures are saved.,আপনার ছবি কোথায় সংরক্ষণ হবে তা বেছে নিন।
+Use a new Reckon Sales Agent folder,নতুন একটি Reckon Sales Agent ফোল্ডার ব্যবহার করুন
+"We can only see folders we create, so this makes a new folder in your Google Drive. Picking one of your existing folders is coming later.","আমরা শুধু নিজেদের তৈরি ফোল্ডার দেখতে পাই, তাই এটি আপনার গুগল ড্রাইভে একটি নতুন ফোল্ডার তৈরি করে। আপনার আগের কোনো ফোল্ডার বেছে নেওয়ার সুবিধা পরে আসছে।"
+Disconnect Google Drive,গুগল ড্রাইভ বিচ্ছিন্ন করুন
+Reconnect Google Drive,গুগল ড্রাইভ আবার যুক্ত করুন
+Connect Google Drive,গুগল ড্রাইভ যুক্ত করুন
+Google Drive is not connected yet.,গুগল ড্রাইভ এখনো যুক্ত হয়নি।
+Your pictures and videos are saved in your own Google Drive. We only reach the files and folders we create.,আপনার ছবি ও ভিডিও আপনার নিজের গুগল ড্রাইভে সংরক্ষিত হয়। আমরা শুধু আমাদের তৈরি ফাইল ও ফোল্ডারে পৌঁছাতে পারি।
+Ask a Sales Agent admin or manager to connect it.,একজন Sales Agent অ্যাডমিন বা ম্যানেজারকে এটি যুক্ত করতে বলুন।
+Where your media is saved,আপনার মিডিয়া যেখানে সংরক্ষিত হয়
+Your folder is ready.,আপনার ফোল্ডার প্রস্তুত।
+"Disconnect Google Drive? Your files stay in Drive, but no new pictures can be saved until you connect again.","গুগল ড্রাইভ বিচ্ছিন্ন করবেন? আপনার ফাইল ড্রাইভেই থাকবে, কিন্তু আবার যুক্ত না করা পর্যন্ত নতুন ছবি সংরক্ষণ হবে না।"
+Choose approve or reject.,অনুমোদন বা বাতিল বেছে নিন।
+"Say briefly why you are rejecting it, so the next try can be better.","কেন বাতিল করছেন তা সংক্ষেপে লিখুন, যাতে পরের চেষ্টা আরও ভালো হয়।"
+You do not have access to Media Studio.,মিডিয়া স্টুডিওতে আপনার প্রবেশাধিকার নেই।
+Describe what you want in a few words (at least 3 characters).,আপনি কী চান কয়েকটি শব্দে লিখুন (অন্তত ৩টি অক্ষর)।
+"Keep the description under 4,000 characters.","বর্ণনা ৪,০০০ অক্ষরের মধ্যে রাখুন।"
+The budget must be a number.,খরচের সীমা একটি সংখ্যা হতে হবে।
+The budget must be zero or more.,খরচের সীমা শূন্য বা তার বেশি হতে হবে।
+Choose a status from the list.,তালিকা থেকে একটি অবস্থা বেছে নিন।
+Choose which version you are deciding on.,কোন সংস্করণের সিদ্ধান্ত নিচ্ছেন তা বেছে নিন।
+Use at most {0} reference pictures.,সর্বোচ্চ {0}টি রেফারেন্স ছবি ব্যবহার করুন।
+Keep the comment under {0} characters.,মন্তব্য {0} অক্ষরের মধ্যে রাখুন।
+Choose {0} from the list.,তালিকা থেকে {0} বেছে নিন।
+Please check {0}.,অনুগ্রহ করে {0} দেখে নিন।

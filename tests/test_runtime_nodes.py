@@ -26,7 +26,7 @@ def go(plan, control):
 class NodeTests(unittest.TestCase):
     def test_each_node_returns_a_valid_agent_result(self):
         for action, data in (("research_company", {"prospect": "P"}), ("generate_draft", {"campaign": "C"}),
-                             ("draft_replies", {}), ("analyze_campaign", {}), ("generate_media", {})):
+                             ("draft_replies", {}), ("analyze_campaign", {}), ("generate_media", {"brief": "A friendly product image"})):
             snap = go(nodes.validate_plan([{"action": action, "input_data": data}]),
                       nodes.Control("Acme", runners={action: lambda i: {"output": {"n": 1}}}))
             result = nodes.AgentExecutionResult(**snap.values["agent_results"][0])

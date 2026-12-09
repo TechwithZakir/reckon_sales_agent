@@ -17,7 +17,7 @@ from werkzeug.wrappers import Response
 from reckon_sales_agent.contracts.errors import SalesAgentError
 from reckon_sales_agent.tenant import current_company
 
-LANDING = "/desk"
+LANDING = "/desk/drive-connection"
 
 
 def _status_text(state: str) -> str:

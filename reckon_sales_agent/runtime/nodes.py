@@ -33,6 +33,7 @@ from reckon_sales_agent.contracts import (
     UsageRecord,
 )
 from reckon_sales_agent.contracts.errors import RETRYABLE, Cancelled
+from reckon_sales_agent.runtime.media_node import MediaInput, run_generate_media
 from reckon_sales_agent.runtime.state import trim
 
 MAX_ATTEMPTS = 3
@@ -81,7 +82,7 @@ ACTIONS: dict[str, ActionSpec] = {
     "draft_campaign": ActionSpec("Content", "generate_draft", NoInput, 0.05, doer="draft_campaign"),
     "draft_replies": ActionSpec("Engagement", "generate_draft", NoInput, 0.03, doer="draft_replies"),
     "analyze_campaign": ActionSpec("Analytics", "analyze_campaign", AnalyticsInput, 0.0),
-    "generate_media": ActionSpec("Media", "generate_draft", NoInput, 0.0),  # stub until Phase 3
+    "generate_media": ActionSpec("Media", "generate_draft", MediaInput, 0.05),
 }
 AGENT_NODES = {"Research": "research", "Content": "content", "Engagement": "engagement", "Analytics": "analytics",
                "Media": "media"}
@@ -263,13 +264,6 @@ def _small(output: Any) -> dict:
             if isinstance(v, (str, int, float, bool, type(None), list, dict))}
 
 
-def media_stub(inp: AgentExecutionInput) -> dict:
-    """Media Agent placeholder until Phase 3: a typed 'not available' result, never an exception."""
-    return {"output": {"available": False, "skipped": True,
-                       "reason": "Image and video creation is not switched on yet."},
-            "warnings": ["Media Studio is not available yet; this step was skipped."]}
-
-
 # --------------------------------------------------------------------------- default runners (lazy Frappe)
 
 
@@ -322,6 +316,6 @@ DEFAULT_RUNNERS: dict[str, Callable[[AgentExecutionInput], dict]] = {
     "research_company": _run_research_company,
     "generate_draft": _run_generate_draft,
     "analyze_campaign": _run_analyze_campaign,
-    "generate_media": media_stub,
+    "generate_media": run_generate_media,
     **{action: _doer_runner(spec.doer) for action, spec in ACTIONS.items() if spec.doer},
 }

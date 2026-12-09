@@ -15,7 +15,7 @@ from reckon_sales_agent.runtime.state import initial_state  # noqa: E402
 CFG = {"configurable": {"thread_id": "E1"}}
 TASKS = [{"action": "research_company", "input_data": {"prospect": "P1"}},
          {"action": "generate_draft", "input_data": {"campaign": "C1"}},
-         {"action": "draft_replies"}, {"action": "analyze_campaign"}, {"action": "generate_media"}]
+         {"action": "draft_replies"}, {"action": "analyze_campaign"}, {"action": "generate_media", "input_data": {"brief": "A friendly product image"}}]
 
 
 def start(tasks=TASKS, tenant="Acme", **kw):
@@ -29,7 +29,8 @@ def runners(log):
             log.append((name, inp.tenant_id, inp.user_id, inp.trace_id))
             return {"output": {"ok": name}}
         return run
-    return {a: make(a) for a in ("research_company", "generate_draft", "draft_replies", "analyze_campaign")}
+    return {a: make(a) for a in ("research_company", "generate_draft", "draft_replies", "analyze_campaign",
+                                 "generate_media")}
 
 
 def run(state, control):
@@ -48,12 +49,34 @@ class GraphTests(unittest.TestCase):
         self.assertEqual({(t, u, tr) for _, t, u, tr in log}, {("Acme", "u", "t")})
         self.assertEqual(len(values["agent_results"]), 5)
 
-    def test_media_stub_returns_a_typed_not_available_result(self):
-        values, _ = run(start([{"action": "generate_media"}]), Control("Acme"))
+    def test_media_step_ends_needs_review_through_a_fake_service_and_never_publishes(self):
+        from types import SimpleNamespace
+
+        from reckon_sales_agent.runtime.media_node import run_generate_media
+
+        class FakeMedia:
+            def __init__(self):
+                self.calls, self.publish_calls = [], []
+
+            def create_generation(self, tenant_id, user_id, request):
+                self.calls.append((tenant_id, user_id, request))
+                return SimpleNamespace(job_id="J1", status="Queued", estimated_cost=0.04)
+
+            def publish(self, *args, **kwargs):  # must never be reached
+                self.publish_calls.append(args)
+        service = FakeMedia()
+        control = Control("Acme", runners={"generate_media": lambda inp: run_generate_media(inp, lambda: service)})
+        values, _ = run(start([{"action": "generate_media", "input_data": {"brief": "A friendly product image"}}]),
+                        control)
         result = values["agent_results"][0]
         self.assertEqual(values["execution_status"], "completed")
-        self.assertIs(result["output"]["available"], False)
+        self.assertEqual(result["output"]["review_status"], "needs_review")
+        self.assertIs(result["output"]["approval_required"], True)
+        self.assertEqual(result["output"]["job_id"], "J1")
         self.assertTrue(result["warnings"])
+        self.assertEqual((len(service.calls), service.publish_calls), (1, []))
+        self.assertEqual(service.calls[0][:2], ("Acme", "u"))
+        self.assertEqual(service.calls[0][2].idempotency_key, "agent:E1:0")
 
     def test_iteration_limit_stops_the_run(self):
         values, nodes = run(start(max_iterations=2), Control("Acme", runners=runners([])))

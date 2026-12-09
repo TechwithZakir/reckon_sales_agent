@@ -1,0 +1,146 @@
+{
+ "doctype": "DocType",
+ "name": "Brand Profile",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "field:company",
+ "states": [],
+ "field_order": [
+  "company",
+  "brand_name",
+  "colours",
+  "tone",
+  "do_rules",
+  "dont_rules",
+  "banned_claims",
+  "logo_required",
+  "logo_drive_file_id",
+  "limits_section",
+  "monthly_media_budget",
+  "allowed_providers",
+  "allow_cross_retention"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Brand name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "colours",
+   "fieldtype": "Small Text",
+   "label": "Brand colours",
+   "description": "Hex colours, one per line, like #1A2B3C."
+  },
+  {
+   "fieldname": "tone",
+   "fieldtype": "Small Text",
+   "label": "Tone of voice"
+  },
+  {
+   "fieldname": "do_rules",
+   "fieldtype": "Small Text",
+   "label": "Always do"
+  },
+  {
+   "fieldname": "dont_rules",
+   "fieldtype": "Small Text",
+   "label": "Never do"
+  },
+  {
+   "fieldname": "banned_claims",
+   "fieldtype": "Small Text",
+   "label": "Claims we never make",
+   "description": "One per line."
+  },
+  {
+   "fieldname": "logo_required",
+   "fieldtype": "Check",
+   "label": "Logo must appear"
+  },
+  {
+   "fieldname": "logo_drive_file_id",
+   "fieldtype": "Data",
+   "label": "Logo (Drive file ID)",
+   "description": "A file in your Google Drive. Nothing is uploaded here."
+  },
+  {
+   "fieldname": "limits_section",
+   "fieldtype": "Section Break",
+   "label": "Spending and services"
+  },
+  {
+   "fieldname": "monthly_media_budget",
+   "fieldtype": "Currency",
+   "label": "Monthly picture budget (USD)",
+   "description": "Leave empty to use the platform default."
+  },
+  {
+   "fieldname": "allowed_providers",
+   "fieldtype": "Small Text",
+   "label": "Allowed image services",
+   "description": "One per line. Leave empty to allow all."
+  },
+  {
+   "fieldname": "allow_cross_retention",
+   "fieldtype": "Check",
+   "label": "Allow a backup service with different data rules"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

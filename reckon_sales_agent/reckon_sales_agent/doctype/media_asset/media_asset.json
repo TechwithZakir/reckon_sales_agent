@@ -1,0 +1,160 @@
+{
+ "doctype": "DocType",
+ "name": "Media Asset",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "asset_type",
+  "campaign",
+  "filename",
+  "mime_type",
+  "drive_file_id",
+  "checksum_sha256",
+  "current_revision",
+  "approval_status",
+  "created_by_user",
+  "group_job",
+  "slide_no"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "asset_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "read_only": 1,
+   "options": "image\ncarousel",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Data",
+   "label": "Campaign",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "filename",
+   "fieldtype": "Data",
+   "label": "File name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mime_type",
+   "fieldtype": "Data",
+   "label": "File type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_file_id",
+   "fieldtype": "Data",
+   "label": "Drive file ID",
+   "read_only": 1,
+   "description": "Reference only. The picture itself lives in the company's Google Drive."
+  },
+  {
+   "fieldname": "checksum_sha256",
+   "fieldtype": "Data",
+   "label": "Checksum",
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_revision",
+   "fieldtype": "Int",
+   "label": "Current version",
+   "read_only": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "approval_status",
+   "fieldtype": "Select",
+   "label": "Approval",
+   "read_only": 1,
+   "options": "draft\npending_approval\napproved\nrejected",
+   "default": "draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "created_by_user",
+   "fieldtype": "Link",
+   "label": "Created by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "group_job",
+   "fieldtype": "Data",
+   "label": "Carousel group",
+   "read_only": 1,
+   "description": "Parent generation job of a carousel."
+  },
+  {
+   "fieldname": "slide_no",
+   "fieldtype": "Int",
+   "label": "Slide",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "filename,campaign",
+ "title_field": "filename"
+}

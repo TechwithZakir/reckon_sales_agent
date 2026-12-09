@@ -214,6 +214,28 @@
    "show_arrow": 0
   },
   {
+   "type": "Link",
+   "label": "Media Studio",
+   "link_to": "media-studio",
+   "link_type": "Page",
+   "icon": "image",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Google Drive",
+   "link_to": "drive-connection",
+   "link_type": "Page",
+   "icon": "cloud",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
    "type": "Section Break",
    "label": "Advanced",
    "icon": "tool",

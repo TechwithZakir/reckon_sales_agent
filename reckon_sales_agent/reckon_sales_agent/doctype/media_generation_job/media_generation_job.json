@@ -1,0 +1,327 @@
+{
+ "doctype": "DocType",
+ "name": "Media Generation Job",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "status",
+  "asset_type",
+  "campaign",
+  "requested_by",
+  "parent_job",
+  "slide_no",
+  "source_asset",
+  "col_1",
+  "language",
+  "aspect_ratio",
+  "provider_tier",
+  "budget_limit",
+  "estimated_cost",
+  "actual_cost",
+  "brief_section",
+  "brief",
+  "reference_assets",
+  "plan",
+  "run_section",
+  "provider",
+  "model",
+  "fallback_log",
+  "skill_pins",
+  "usage",
+  "processing_job",
+  "asset",
+  "revision",
+  "quality_status",
+  "quality_notes",
+  "error_code",
+  "error_message",
+  "cancel_requested",
+  "idempotency_key",
+  "trace_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "queued\ngenerating\nquality_check\nneeds_review\nuploading\ncompleted\nfailed\ncancelled",
+   "default": "queued",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "asset_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "read_only": 1,
+   "options": "image\ncarousel",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Data",
+   "label": "Campaign",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "parent_job",
+   "fieldtype": "Link",
+   "label": "Carousel job",
+   "read_only": 1,
+   "options": "Media Generation Job",
+   "search_index": 1
+  },
+  {
+   "fieldname": "slide_no",
+   "fieldtype": "Int",
+   "label": "Slide",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_asset",
+   "fieldtype": "Link",
+   "label": "Variation of",
+   "read_only": 1,
+   "options": "Media Asset"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": "Col 1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "read_only": 1,
+   "options": "English\nBangla"
+  },
+  {
+   "fieldname": "aspect_ratio",
+   "fieldtype": "Data",
+   "label": "Shape",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_tier",
+   "fieldtype": "Select",
+   "label": "Quality level",
+   "read_only": 1,
+   "options": "economy\nstandard\npremium"
+  },
+  {
+   "fieldname": "budget_limit",
+   "fieldtype": "Currency",
+   "label": "Spending limit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Currency",
+   "label": "Estimated cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Actual cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brief_section",
+   "fieldtype": "Section Break",
+   "label": "Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brief",
+   "fieldtype": "Small Text",
+   "label": "Brief",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_assets",
+   "fieldtype": "Small Text",
+   "label": "Reference assets",
+   "read_only": 1,
+   "description": "Media Asset names, one per line."
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Small Text",
+   "label": "Carousel plan",
+   "read_only": 1,
+   "description": "Slide list, JSON."
+  },
+  {
+   "fieldname": "run_section",
+   "fieldtype": "Section Break",
+   "label": "Run",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Data",
+   "label": "Service",
+   "read_only": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fallback_log",
+   "fieldtype": "Small Text",
+   "label": "Fallbacks",
+   "read_only": 1
+  },
+  {
+   "fieldname": "skill_pins",
+   "fieldtype": "Small Text",
+   "label": "Skills used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "usage",
+   "fieldtype": "Link",
+   "label": "Usage record",
+   "read_only": 1,
+   "options": "Media Generation Usage"
+  },
+  {
+   "fieldname": "processing_job",
+   "fieldtype": "Link",
+   "label": "Storage job",
+   "read_only": 1,
+   "options": "Media Processing Job"
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset",
+   "read_only": 1,
+   "options": "Media Asset"
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quality_status",
+   "fieldtype": "Select",
+   "label": "Automatic checks",
+   "read_only": 1,
+   "options": "not_run\npassed\nneeds_attention\nfailed",
+   "default": "not_run"
+  },
+  {
+   "fieldname": "quality_notes",
+   "fieldtype": "Small Text",
+   "label": "Check notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_code",
+   "fieldtype": "Data",
+   "label": "Error code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "What went wrong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancel_requested",
+   "fieldtype": "Check",
+   "label": "Cancel requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Request key",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trace_id",
+   "fieldtype": "Data",
+   "label": "Trace ID",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

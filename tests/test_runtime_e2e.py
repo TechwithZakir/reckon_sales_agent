@@ -23,10 +23,11 @@ class EndToEndTests(unittest.TestCase):
                 raise WorkerKilled()
             return {"output": {}}
         h = Harness(runners={"research_company": lambda i: log.append("research") or {"output": {}},
-                             "generate_draft": draft, "analyze_campaign": analyze})
+                             "generate_draft": draft, "analyze_campaign": analyze,
+                             "generate_media": lambda i: log.append("media") or {"output": {}}})
         out = h.create([{"action": "research_company", "input_data": {"prospect": "P1"}},
                         {"action": "generate_draft", "input_data": {"campaign": "C1"}, "requires_review": True},
-                        {"action": "analyze_campaign"}, {"action": "generate_media"}])
+                        {"action": "analyze_campaign"}, {"action": "generate_media", "input_data": {"brief": "A friendly product image"}}])
         eid = out["execution_id"]
         self.assertTrue(out["approval_required"])
 
@@ -45,7 +46,7 @@ class EndToEndTests(unittest.TestCase):
         h.service = h.new_service()
         self.assertEqual(h.service.recovery_sweep()["resumed"], 1)  # 5. the sweep re-queues it
         self.assertEqual(h.service.execute(eid), "completed")  # 6. it continues from the checkpoint
-        self.assertEqual(log, ["research", "draft", "analyze", "analyze"])  # approved draft was not repeated
+        self.assertEqual(log, ["research", "draft", "analyze", "analyze", "media"])  # approved draft was not repeated
         rec = h.repo.get(eid)
         self.assertEqual(rec["status"], "completed")
         self.assertEqual(rec["iteration_count"], 5)  # the approved step is dispatched twice: pause, then run

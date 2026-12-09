@@ -26,7 +26,7 @@ def ok(log, name):
 def harness(**kw):
     log = []
     h = Harness(runners={"analyze_campaign": ok(log, "analyze"), "generate_draft": ok(log, "draft"),
-                         "research_company": ok(log, "research")}, **kw)
+                         "research_company": ok(log, "research"), "generate_media": ok(log, "media")}, **kw)
     h.log = log
     return h
 
@@ -259,7 +259,7 @@ class ThreadSafetyTests(unittest.TestCase):
         h = harness()
         eid = h.create([{"action": "analyze_campaign"},
                         {"action": "generate_draft", "input_data": {"campaign": "C"}, "requires_review": True},
-                        {"action": "generate_media"}])["execution_id"]
+                        {"action": "generate_media", "input_data": {"brief": "A friendly product image"}}])["execution_id"]
         self.assertEqual(h.service.execute(eid), "waiting_approval")
         fp = h.repo.get(eid)["approval_fingerprint"]
         h.service.resume("Acme", "boss@acme.test", eid, approve=True, fingerprint=fp)

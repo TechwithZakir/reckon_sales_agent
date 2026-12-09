@@ -47,6 +47,12 @@ COMPANY_DOCTYPES = (
     "Media Storage Connection",
     "Media Drive Folder",
     "Media Processing Job",
+    "Media Asset",
+    "Media Asset Revision",
+    "Media Generation Job",
+    "Media Generation Usage",
+    "Media Approval",
+    "Brand Profile",
     "Sales Agent Settings",
     "Sales CRM Action",
     "Sales Source Connector",
@@ -88,7 +94,7 @@ CHILD_DOCTYPES = ("Sales Planned Query", "Sales Research Fact", "Sales Campaign 
                   "Sales Market Segment", "Sales Provider Budget", "Sales Social Post Target",
                   "Sales Audience Member")
 # Vendor-only records (no company): provider request counts for budgets.
-VENDOR_DOCTYPES = ("Sales Provider Usage",)
+VENDOR_DOCTYPES = ("Sales Provider Usage", "Model Registry")
 CHANNELS = ("Email", "SMS", "WhatsApp", "Messenger", "Instagram", "Web Chat", "Call Task", "LinkedIn Task")
 CHAT_CHANNELS = frozenset({"Messenger", "Instagram", "Web Chat"})
 TASK_CHANNELS = frozenset({"Call Task", "LinkedIn Task"})
@@ -122,7 +128,7 @@ LOOKUP_ONLY_DOCTYPES = frozenset(
 )
 ALLOWED_PAGES = frozenset({HOME_PAGE, REVIEW_PAGE, ANALYTICS_PAGE, STUDIO_PAGE, SETUP_PAGE, INBOX_PAGE, MEETINGS_PAGE,
                            TEMPLATES_PAGE, CHANNELS_PAGE, CAMPAIGN_STUDIO_PAGE, CAPTURE_STUDIO_PAGE,
-                           AUTOMATION_STUDIO_PAGE, "print", "user-profile", "home"})
+                           AUTOMATION_STUDIO_PAGE, "media-studio", "drive-connection", "print", "user-profile", "home"})
 
 LEAD_SOURCE = "Sales Agent"
 
