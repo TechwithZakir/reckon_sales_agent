@@ -149,3 +149,14 @@ on `event_id`, verify signature and timestamp, and reject replays.
 
 Unit tests for pure logic; a negative cross-tenant test per new API and DocType; an idempotency test per retried
 operation; the Drive invariant test; `ruff check .` and the unit suite green; bench job green after push.
+
+## 12. Media Studio service (Phase 3, frozen)
+
+Typed in `reckon_sales_agent/contracts/media.py`: `MediaGenerationRequest`, `MediaJobRef`, `MediaAssetView`, and the
+`MediaService` Protocol. Lane A implements it in `reckon_sales_agent/media/service.py` (`build_media_service()`),
+together with the model registry, provider adapters (`providers/media/`), skills loader, Media DocTypes and the
+generation pipeline (which uses `storage.pipeline.run_drive_stages` with a `commit_metadata` callback that writes the
+Media Asset). Lane B builds `api_v1_media.py`, the Media Studio, approval inbox and Drive connection pages, and the
+runtime Media Agent node, all against the Protocol (tests use a fake service). Neither lane edits the other's files.
+Rules: media is never stored outside Drive; the UI only ever receives `MediaAssetView`; `company` comes from the server
+session; spend flow is estimate, reserve, reconcile (section 5); approval is per asset revision.

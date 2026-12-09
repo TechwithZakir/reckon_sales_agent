@@ -18,6 +18,12 @@ from reckon_sales_agent.contracts.errors import (
     Timeout,
     ValidationFailed,
 )
+from reckon_sales_agent.contracts.media import (
+    MediaAssetView,
+    MediaGenerationRequest,
+    MediaJobRef,
+    MediaService,
+)
 from reckon_sales_agent.contracts.providers import (
     CostEstimate,
     ModelSpec,
@@ -30,5 +36,6 @@ __all__ = [
     "AgentExecutionInput", "AgentExecutionResult", "EvidenceItem",
     "SalesAgentError", "PermissionDenied", "BudgetExceeded", "ApprovalRequired", "ProviderUnavailable",
     "ProviderRejected", "StorageNotConnected", "StorageUploadFailed", "ValidationFailed", "Cancelled", "Timeout",
+    "MediaAssetView", "MediaGenerationRequest", "MediaJobRef", "MediaService",
     "ModelSpec", "PriceTier", "ProviderCapability", "UsageRecord", "CostEstimate",
 ]
