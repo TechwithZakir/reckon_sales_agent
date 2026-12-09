@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install tooling and Frappe's HTTP/HTML dependencies
-        run: python -m pip install ruff beautifulsoup4 requests urllib3 certifi cryptography "anthropic>=1.0"
+        run: python -m pip install ruff beautifulsoup4 requests urllib3 certifi cryptography "anthropic>=1.0" "pydantic>=2.5" "langgraph>=0.2" google-api-python-client google-auth-oauthlib
       - name: Lint
         run: ruff check .
       - name: Validate JSON
