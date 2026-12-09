@@ -49,7 +49,7 @@ Lead
 - [x] Execution record DocType with thread reference and trace ID
 - [x] Iteration limit, timeout, cancellation, retry policy
 - [x] Tests: pause, resume, worker-restart recovery, no bypass of Frappe rules
-- Gate: workflow executes, pauses, resumes and recovers (code and 1283 unit tests done 2026-12-09; PENDING: bench migrate and run on sandbox erpdev.reckon.tech)
+- Gate: workflow executes, pauses, resumes and recovers. VERIFIED on sandbox erpdev.reckon.tech 2026-12-09 (8be0165): run completes, cancel works, a run stuck by the earlier thread bug was resumed by the recovery sweep and completed. NOT yet verified on a bench: pause and approval resume (no customer-facing action is wired to the API yet; covered by unit tests only)
 
 ## Phase 2: Google Drive storage
 - [x] OAuth per Company, encrypted tokens, minimum scope, reconnect and revoke handling
@@ -59,7 +59,7 @@ Lead
 - [x] DocTypes: Media Storage Connection, Media Drive Folder, Media Asset, Media Asset Revision, Media Generation Job, Media Generation Usage, Media Approval, Media Processing Job
 - [x] Temporary workspace lifecycle and cleanup worker, orphan reconciliation
 - [x] Storage-invariant tests (no media in Frappe File, local disk or other storage)
-- Gate: customer media persists only in the customer's Drive (code and tests done 2026-12-09; PENDING: real Google test on sandbox)
+- Gate: customer media persists only in the customer's Drive. VERIFIED on sandbox 2026-12-09 (66a3b33): real Google consent as zakir@reckon.tech, folder created, upload verified (sha256), retry returned the same file, download identical. Google app still in Testing mode (publish before real tenants)
 
 ## Phase 3: Media Studio MVP
 - [ ] Model and provider registry, routing policy, explicit fallback
@@ -103,3 +103,4 @@ Lead
 | 2026-12-09 | 0 | Checklist created | |
 | 2026-12-09 | 0 | Track A (audit, gap, architecture, ADR-001..010) and Track B (CLAUDE.md, .claude/agents, templates, registers, skills scaffold, backlog) written; contracts.md proposed. Awaiting owner approval | see git log |
 | 2026-12-09 | 1, 2 | Runtime (RSA-201..210) and Drive storage (RSA-601..608, API for 609) written by two parallel sessions; hooks, constants, after_migrate registered by lead; ruff clean, 1283 tests pass. Google OAuth client for sandbox created. Bench run pending | see git log |
+| 2026-12-09 | 1, 2 | Sandbox bench run found two bugs the mocked tests missed: Drive scope read from an empty field (66a3b33) and checkpoint writes from LangGraph threads on Frappe's single DB connection (8be0165). Both fixed and re-verified on the sandbox | 66a3b33, 8be0165 |
