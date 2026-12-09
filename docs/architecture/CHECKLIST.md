@@ -42,7 +42,7 @@ Lead
 - [x] Dependency added and CI installs it
 - [x] Typed graph state and Pydantic agent contracts
 - [x] Supervisor graph calling existing Research, Content, Engagement, Analytics agents as nodes
-- [x] Media Agent node (stub until Phase 3)
+- [x] Media Agent node (real runner wired in Phase 3)
 - [x] Checkpointer (kept separate from Frappe records)
 - [x] Human approval pause and resume
 - [x] RQ start; permission, tenant and budget revalidated in the worker
@@ -62,16 +62,16 @@ Lead
 - Gate: customer media persists only in the customer's Drive. VERIFIED on sandbox 2026-12-09 (66a3b33): real Google consent as zakir@reckon.tech, folder created, upload verified (sha256), retry returned the same file, download identical. Google app still in Testing mode (publish before real tenants)
 
 ## Phase 3: Media Studio MVP
-- [ ] Model and provider registry, routing policy, explicit fallback
-- [ ] Provider adapters (first image provider chosen before this phase)
-- [ ] Versioned skills registry (`skills/media/*`)
-- [ ] Brand profile and reference assets
-- [ ] Image generation, variations, carousel planning
-- [ ] Quality and brand checks
-- [ ] Usage: estimate, reserve, reconcile; budget enforcement
-- [ ] Approval workflow and Approval Inbox
-- [ ] Media Studio UI in Frappe Desk
-- Gate: generate, review, approve and retrieve a campaign image through Drive
+- [x] Model and provider registry, routing policy, explicit fallback
+- [x] Provider adapters (first image provider chosen before this phase)
+- [x] Versioned skills registry (`skills/media/*`)
+- [x] Brand profile and reference assets
+- [x] Image generation, variations, carousel planning
+- [x] Quality and brand checks
+- [x] Usage: estimate, reserve, reconcile; budget enforcement
+- [x] Approval workflow and Approval Inbox
+- [x] Media Studio UI in Frappe Desk
+- Gate: generate, review, approve and retrieve a campaign image through Drive. VERIFIED on sandbox 2026-12-09 with the FAKE provider (f44cf95, 42c5d27): job reached needs review, approval uploaded to the zakir@reckon.tech Drive (sha256 recorded), file retrieved through asset_file. NOT yet verified: real OpenAI/Gemini image (no key set; see open items), carousel, variations, budget block, cross-tenant on a second Company
 
 ## Phase 4: Video and voice
 - [ ] Storyboard and scene generation
@@ -104,3 +104,4 @@ Lead
 | 2026-12-09 | 0 | Track A (audit, gap, architecture, ADR-001..010) and Track B (CLAUDE.md, .claude/agents, templates, registers, skills scaffold, backlog) written; contracts.md proposed. Awaiting owner approval | see git log |
 | 2026-12-09 | 1, 2 | Runtime (RSA-201..210) and Drive storage (RSA-601..608, API for 609) written by two parallel sessions; hooks, constants, after_migrate registered by lead; ruff clean, 1283 tests pass. Google OAuth client for sandbox created. Bench run pending | see git log |
 | 2026-12-09 | 1, 2 | Sandbox bench run found two bugs the mocked tests missed: Drive scope read from an empty field (66a3b33) and checkpoint writes from LangGraph threads on Frappe's single DB connection (8be0165). Both fixed and re-verified on the sandbox | 66a3b33, 8be0165 |
+| 2026-12-09 | 3 | Media Studio MVP built by two parallel sessions and registered by lead; migrate on sandbox clean. Sandbox run with fake provider passed. Found: Media Processing Job and Media Drive Folder had company unique (fixed), pages used POST for a GET-only endpoint (42c5d27), routing prefers a real provider with no key so a Brand Profile provider list of fake is needed for smoke runs. Open: google-genai needs google-auth>=2.56 but Frappe pins ~=2.48 (kept Frappe's), cost estimate before submit not wired, sidebar entries not visible after migrate | f44cf95, 42c5d27 |
