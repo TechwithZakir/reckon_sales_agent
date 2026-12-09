@@ -64,7 +64,7 @@
 		}
 
 		checkDrive() {
-			return frappe.xcall("reckon_sales_agent.api_v1_drive.connection_status").then((s) => {
+			return frappe.call({ method: "reckon_sales_agent.api_v1_drive.connection_status", type: "GET" }).then((r) => r.message).then((s) => {
 				this.drive = s;
 				this.$root.find(".rsa-media-drive").html(this.driveNotice());
 			});

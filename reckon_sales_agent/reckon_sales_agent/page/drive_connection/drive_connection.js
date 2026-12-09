@@ -36,7 +36,7 @@
 
 		load() {
 			this.handleReturn();
-			return frappe.xcall(API + "connection_status").then((s) => {
+			return frappe.call({ method: API + "connection_status", type: "GET" }).then((r) => r.message).then((s) => {
 				this.s = s;
 				this.render();
 			});
