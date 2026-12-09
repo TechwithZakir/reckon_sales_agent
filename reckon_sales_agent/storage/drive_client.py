@@ -143,8 +143,13 @@ def exchange_code(client_id: str, client_secret: str, redirect_uri: str, code: s
     flow.fetch_token(code=code)
     creds = flow.credentials
     expiry = creds.expiry.replace(tzinfo=__import__("datetime").timezone.utc).timestamp() if creds.expiry else 0.0
+    # Google names the scopes it granted in the token response ("scope"). Credentials.scopes is empty when the flow was
+    # built without scopes, so read the response itself; only one scope is ever requested (drive.file).
+    granted = (flow.oauth2session.token or {}).get("scope") or creds.scopes or ()
+    if isinstance(granted, str):
+        granted = granted.split()
     return TokenSet(access_token=creds.token, refresh_token=creds.refresh_token or "", expires_at=expiry,
-                    scopes=tuple(creds.scopes or ()))
+                    scopes=tuple(granted))
 
 
 def refresh(tokens: TokenSet, client_id: str, client_secret: str) -> TokenSet:
