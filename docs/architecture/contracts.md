@@ -160,3 +160,14 @@ Media Asset). Lane B builds `api_v1_media.py`, the Media Studio, approval inbox 
 runtime Media Agent node, all against the Protocol (tests use a fake service). Neither lane edits the other's files.
 Rules: media is never stored outside Drive; the UI only ever receives `MediaAssetView`; `company` comes from the server
 session; spend flow is estimate, reserve, reconcile (section 5); approval is per asset revision.
+
+## 13. Video and voice (Phase 4, frozen)
+
+Typed in `reckon_sales_agent/contracts/video.py`: `Scene`, `Storyboard` (at most 12 scenes, 10 s each, 60 s total),
+`VideoRequest`, `VideoJobRef`, and the Protocols `VideoProvider`, `TTSProvider`, `STTProvider`, `VideoService`.
+Flow: brief -> storyboard (cheap, text only) -> **person approves the storyboard, which releases scene spend** ->
+scenes (retryable one at a time) -> voice -> subtitles -> FFmpeg assembly (isolated subprocess, fixed argument lists,
+timeouts, size limits) -> quality checks -> needs_review -> approval -> Drive upload. Lane A owns
+`media/video/*`, `providers/video_*`, `providers/tts_*`, `providers/stt_*`, DocTypes and skills; Lane B owns
+`api_v1_video.py`, the Video Studio page, and the agent node `generate_video`. Reserved budget is settled or released
+for every outcome. Nothing is stored outside Drive; FFmpeg never receives user text on a shell command line.

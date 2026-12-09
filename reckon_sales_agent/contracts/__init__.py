@@ -31,11 +31,23 @@ from reckon_sales_agent.contracts.providers import (
     ProviderCapability,
     UsageRecord,
 )
+from reckon_sales_agent.contracts.video import (
+    Scene,
+    Storyboard,
+    STTProvider,
+    TTSProvider,
+    VideoJobRef,
+    VideoProvider,
+    VideoRequest,
+    VideoService,
+)
 
 __all__ = [
     "AgentExecutionInput", "AgentExecutionResult", "EvidenceItem",
     "SalesAgentError", "PermissionDenied", "BudgetExceeded", "ApprovalRequired", "ProviderUnavailable",
     "ProviderRejected", "StorageNotConnected", "StorageUploadFailed", "ValidationFailed", "Cancelled", "Timeout",
     "MediaAssetView", "MediaGenerationRequest", "MediaJobRef", "MediaService",
+    "STTProvider", "Scene", "Storyboard", "TTSProvider", "VideoJobRef", "VideoProvider", "VideoRequest",
+    "VideoService",
     "ModelSpec", "PriceTier", "ProviderCapability", "UsageRecord", "CostEstimate",
 ]
