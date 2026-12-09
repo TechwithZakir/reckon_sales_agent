@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import threading
 from collections.abc import Iterator
 from typing import Any, Protocol
 
@@ -86,7 +87,13 @@ def _dec(value: Any) -> Any:
 
 
 class PersistentSaver(InMemorySaver):
-    """Checkpointer for one Company. ``thread_id`` is the Agent Execution name."""
+    """Checkpointer for one Company. ``thread_id`` is the Agent Execution name.
+
+    LangGraph may call ``put`` / ``put_writes`` from background threads, but Frappe's ``frappe.db`` is one connection
+    and is not thread-safe. So the saver never touches the store from those threads: it updates memory under a lock and
+    marks the thread dirty; the thread that built the saver (the one that owns ``frappe.db``) calls ``flush()``.
+    Reading from the store likewise happens only on the owning thread (``hydrate`` before the graph starts).
+    """
 
     def __init__(self, tenant_id: str, store: ThreadStore, **kwargs: Any) -> None:
         if not tenant_id:
@@ -95,11 +102,20 @@ class PersistentSaver(InMemorySaver):
         self.tenant_id = tenant_id
         self.store = store
         self._loaded: set[str] = set()
+        self._dirty: set[str] = set()
+        self._lock = threading.RLock()
+        self._owner = threading.get_ident()
 
     # -- persistence
+    def hydrate(self, thread_id: str) -> None:
+        """Load a thread's snapshot. Call on the owning thread before running the graph."""
+        self._hydrate(thread_id)
+
     def _hydrate(self, thread_id: str) -> None:
         if thread_id in self._loaded:
             return
+        if threading.get_ident() != self._owner:
+            raise RuntimeError("Checkpoints must be loaded on the thread that owns the database connection.")
         payload = self.store.load(self.tenant_id, thread_id)  # raises for another Company's thread
         self._loaded.add(thread_id)
         if not payload:
@@ -116,6 +132,21 @@ class PersistentSaver(InMemorySaver):
             self.blobs[tuple(key)] = value
 
     def _flush(self, thread_id: str) -> None:
+        """Mark dirty; write now only when already on the owning thread."""
+        self._dirty.add(thread_id)
+        if threading.get_ident() == self._owner:
+            self.flush()
+
+    def flush(self) -> None:
+        """Write every changed thread to the store. Owning thread only."""
+        if threading.get_ident() != self._owner:
+            raise RuntimeError("Checkpoints must be saved on the thread that owns the database connection.")
+        with self._lock:
+            dirty, self._dirty = self._dirty, set()
+            for thread_id in dirty:
+                self._write(thread_id)
+
+    def _write(self, thread_id: str) -> None:
         data = {
             "v": SNAPSHOT_VERSION,
             "storage": _enc({ns: dict(cps) for ns, cps in self.storage.get(thread_id, {}).items()}),
@@ -130,8 +161,9 @@ class PersistentSaver(InMemorySaver):
 
     # -- saver API (sync)
     def get_tuple(self, config):
-        self._hydrate(self._thread(config))
-        return super().get_tuple(config)
+        with self._lock:
+            self._hydrate(self._thread(config))
+            return super().get_tuple(config)
 
     def list(self, config, *, filter=None, before=None, limit=None) -> Iterator:
         if config is not None:
@@ -140,21 +172,29 @@ class PersistentSaver(InMemorySaver):
 
     def put(self, config, checkpoint, metadata, new_versions):
         thread_id = self._thread(config)
-        self._hydrate(thread_id)
-        result = super().put(config, checkpoint, metadata, new_versions)
+        with self._lock:
+            self._hydrate(thread_id)
+            result = super().put(config, checkpoint, metadata, new_versions)
+            self._dirty.add(thread_id)
         self._flush(thread_id)
         return result
 
     def put_writes(self, config, writes, task_id, task_path: str = "") -> None:
         thread_id = self._thread(config)
-        self._hydrate(thread_id)
-        super().put_writes(config, writes, task_id, task_path)
+        with self._lock:
+            self._hydrate(thread_id)
+            super().put_writes(config, writes, task_id, task_path)
+            self._dirty.add(thread_id)
         self._flush(thread_id)
 
     def delete_thread(self, thread_id: str) -> None:
+        if threading.get_ident() != self._owner:
+            raise RuntimeError("Checkpoints must be deleted on the thread that owns the database connection.")
         self.store.delete(self.tenant_id, thread_id)  # raises for another Company's thread
-        super().delete_thread(thread_id)
-        self._loaded.discard(thread_id)
+        with self._lock:
+            super().delete_thread(thread_id)
+            self._loaded.discard(thread_id)
+            self._dirty.discard(thread_id)
 
     def has_checkpoint(self, thread_id: str) -> bool:
         return self.get_tuple({"configurable": {"thread_id": thread_id}}) is not None

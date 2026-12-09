@@ -42,9 +42,11 @@ class CheckpointTests(unittest.TestCase):
 
         control = Control("Acme", runners={"analyze_campaign": first, "generate_draft": second})
         plan = validate_plan([{"action": "analyze_campaign"}, {"action": "generate_draft", "input_data": {"campaign": "C"}}])
-        graph = build_graph(control, PersistentSaver("Acme", store))
+        saver = PersistentSaver("Acme", store)
+        graph = build_graph(control, saver)
         with self.assertRaises(Killed):
             list(graph.stream(state(plan), CFG, stream_mode="updates"))
+        saver.flush()  # the execution service flushes on the owning thread (LangGraph writes from worker threads)
         self.assertIn("E1", store.rows)  # progress was written before the "crash"
         fail["on"] = False
         restarted = build_graph(control, PersistentSaver("Acme", store))  # new process: nothing in memory
@@ -55,8 +57,10 @@ class CheckpointTests(unittest.TestCase):
     def test_checkpoints_hold_references_only(self):
         store = MemoryThreadStore()
         control = Control("Acme", runners={"analyze_campaign": lambda i: {"output": {"n": 1}}})
-        graph = build_graph(control, PersistentSaver("Acme", store))
+        saver = PersistentSaver("Acme", store)
+        graph = build_graph(control, saver)
         list(graph.stream(state(validate_plan([{"action": "analyze_campaign"}])), CFG, stream_mode="updates"))
+        saver.flush()
         payload = store.rows["E1"][1].lower()
         for word in ("password", "api_key", "access_token", "x-goog-signature"):
             self.assertNotIn(word, payload)
@@ -81,6 +85,7 @@ class CheckpointTests(unittest.TestCase):
         saver = PersistentSaver("Acme", store)
         graph = build_graph(Control("Acme", runners={"analyze_campaign": lambda i: {"output": {}}}), saver)
         list(graph.stream(state(validate_plan([{"action": "analyze_campaign"}])), CFG, stream_mode="updates"))
+        saver.flush()
         self.assertTrue(saver.has_checkpoint("E1"))
         saver.delete_thread("E1")
         self.assertNotIn("E1", store.rows)

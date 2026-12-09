@@ -150,6 +150,14 @@ class FrappeRepo:
     def rollback(self) -> None:
         frappe.db.rollback()
 
+    def reconnect(self) -> None:
+        """A broken connection cannot even roll back: drop it and open a new one (Frappe's own recovery pattern)."""
+        try:
+            frappe.db.close()
+        except Exception:
+            pass
+        frappe.db.connect()
+
     def log_error(self, title: str, execution_id: str) -> None:
         frappe.log_error(title=title, reference_doctype=DOCTYPE, reference_name=execution_id)
 

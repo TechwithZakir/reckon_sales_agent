@@ -53,6 +53,7 @@ class ExecutionRepo(Protocol):
     def list_waiting_expired(self, now: float) -> list[dict]: ...
     def commit(self) -> None: ...
     def rollback(self) -> None: ...
+    def reconnect(self) -> None: ...
     def log_error(self, title: str, execution_id: str) -> None: ...
 
 
@@ -210,12 +211,30 @@ class ExecutionService:
         try:
             return self._drive(rec, decision)
         except Exception:
-            self.repo.rollback()
-            self.repo.log_error("Sales Agent execution failed", execution_id)
-            self._finish(self.repo.get(execution_id) or rec, st.FAILED, "The run stopped because of an unexpected problem.")
+            self._fail_safely(rec, execution_id)
             return "failed"
 
-    def _control(self, rec: dict) -> Control:
+    def _fail_safely(self, rec: dict, execution_id: str) -> None:
+        """Mark the run failed even when the database connection is already broken (for example after MySQL error
+        2014 or 2013): reconnect first, so the row never stays "Running" because the rollback itself failed."""
+        for attempt in (1, 2):
+            try:
+                try:
+                    self.repo.rollback()
+                except Exception:
+                    self.repo.reconnect()
+                if attempt == 1:
+                    self.repo.log_error("Sales Agent execution failed", execution_id)
+                current = self.repo.get(execution_id) or rec
+                self._finish(current, st.FAILED, "The run stopped because of an unexpected problem.")
+                return
+            except Exception:
+                try:
+                    self.repo.reconnect()
+                except Exception:
+                    pass
+
+    def _control(self, rec: dict, saver: PersistentSaver | None = None) -> Control:
         company, user, name = rec["company"], rec["user"], rec["name"]
         started = rec.get("started_epoch") or self.now()
 
@@ -224,6 +243,8 @@ class ExecutionService:
                        spent=state.get("actual_cost", 0), limit=state.get("budget_limit"))
 
         def heartbeat() -> None:
+            if saver is not None:
+                saver.flush()  # progress so far is durable before the next step starts
             self.repo.update(name, heartbeat=self.now())
             self.repo.commit()
 
@@ -235,12 +256,13 @@ class ExecutionService:
     def _drive(self, rec: dict, decision: dict | None) -> str:
         name = rec["name"]
         saver = PersistentSaver(rec["company"], self.store)
-        graph = build_graph(self._control(rec), saver)
+        graph = build_graph(self._control(rec, saver), saver)
         config = {"configurable": {"thread_id": rec["thread_ref"]}, "recursion_limit": 100}
         if rec["status"] != st.RUNNING:
             self._move(rec, st.RUNNING)
         self.repo.update(name, heartbeat=self.now(), started_epoch=rec.get("started_epoch") or self.now())
         self.repo.commit()
+        saver.hydrate(rec["thread_ref"])  # all store reads happen here, on the thread that owns the DB connection
         snapshot = graph.get_state(config) if saver.has_checkpoint(rec["thread_ref"]) else None
         if snapshot is None:
             payload: Any = st.initial_state(
@@ -251,9 +273,17 @@ class ExecutionService:
         else:
             st.assert_same_tenant(snapshot.values, rec["company"])
             payload = Command(resume=decision) if (decision and snapshot.next) else None
-        for _ in graph.stream(payload, config, stream_mode="updates"):  # one update per node: heartbeat + commit
-            self.repo.update(name, heartbeat=self.now())
-            self.repo.commit()
+        try:
+            for _ in graph.stream(payload, config, stream_mode="updates"):  # one update per node: heartbeat + commit
+                saver.flush()
+                self.repo.update(name, heartbeat=self.now())
+                self.repo.commit()
+        finally:
+            try:
+                saver.flush()  # background checkpoint writes are done once the stream ends or fails
+            except Exception:
+                pass  # the connection may be dead; the failure handler reconnects
+        self.repo.commit()
         final = graph.get_state(config)
         values = final.values
         st.validate_state(values)
@@ -314,11 +344,12 @@ class ExecutionService:
             self._move(rec, status)
         self.repo.update(rec["name"], error_summary=(error or "")[:500] if status != st.COMPLETED else "",
                          finished_epoch=self.now())
+        self.repo.commit()  # the final status is durable before any cleanup can fail
         try:  # checkpoints are only needed while a run can still continue
             PersistentSaver(rec["company"], self.store).delete_thread(rec["thread_ref"])
-        except PermissionError:
+            self.repo.commit()
+        except Exception:  # cleanup only: the retention purge removes leftovers
             pass
-        self.repo.commit()
 
 
 # --------------------------------------------------------------------------- Frappe job entry points (enqueued)

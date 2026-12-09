@@ -252,6 +252,97 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(h.service.recovery_sweep()["resumed"], 0)  # now queued, not running
 
 
+class ThreadSafetyTests(unittest.TestCase):
+    """Frappe's frappe.db is one connection: LangGraph's background threads must never touch it."""
+
+    def test_a_whole_run_pause_resume_and_recovery_uses_the_database_only_on_the_owning_thread(self):
+        h = harness()
+        eid = h.create([{"action": "analyze_campaign"},
+                        {"action": "generate_draft", "input_data": {"campaign": "C"}, "requires_review": True},
+                        {"action": "generate_media"}])["execution_id"]
+        self.assertEqual(h.service.execute(eid), "waiting_approval")
+        fp = h.repo.get(eid)["approval_fingerprint"]
+        h.service.resume("Acme", "boss@acme.test", eid, approve=True, fingerprint=fp)
+        self.assertEqual(h.service.execute(eid), "completed")
+        self.assertEqual((h.repo.violations, h.store.violations), ([], []))
+        self.assertTrue(h.repo.commits)
+
+    def test_the_saver_never_touches_the_store_from_another_thread(self):
+        import threading
+
+        from reckon_sales_agent.runtime.checkpointer import PersistentSaver
+        h = harness()
+        saver = PersistentSaver("Acme", h.store)
+        saver.hydrate("T1")
+        errors = []
+        config = {"configurable": {"thread_id": "T1", "checkpoint_ns": ""}}
+        checkpoint = {"v": 4, "id": "1", "ts": "t", "channel_values": {}, "channel_versions": {}, "versions_seen": {},
+                      "updated_channels": None}
+
+        def background():
+            try:
+                saver.put(config, checkpoint, {"source": "loop", "step": 0}, {})
+                saver.put_writes({"configurable": {**config["configurable"], "checkpoint_id": "1"}}, [("c", 1)], "task")
+                saver._loaded.discard("T2")
+                saver.get_tuple({"configurable": {"thread_id": "T2"}})
+            except RuntimeError as exc:
+                errors.append(str(exc))
+        thread = threading.Thread(target=background)
+        thread.start()
+        thread.join()
+        self.assertEqual(h.store.violations, [])  # nothing reached the store from the background thread
+        self.assertEqual(len(errors), 1)  # reading an unloaded thread off-thread is refused, not attempted
+        self.assertNotIn("T1", h.store.rows)  # held in memory until the owning thread flushes
+        saver.flush()
+        self.assertIn("T1", h.store.rows)
+        self.assertEqual(h.store.violations, [])
+        flush_errors = []
+
+        def flush_elsewhere():
+            try:
+                saver.flush()
+            except RuntimeError as exc:
+                flush_errors.append(exc)
+        thread = threading.Thread(target=flush_elsewhere)
+        thread.start()
+        thread.join()
+        self.assertEqual(len(flush_errors), 1)  # flushing off-thread is refused as well
+
+
+class BrokenConnectionTests(unittest.TestCase):
+    def test_a_dead_connection_is_replaced_and_the_run_is_marked_failed_not_left_running(self):
+        h = harness()
+        eid = h.create(TASKS)["execution_id"]
+
+        def break_connection(inp):
+            h.repo.broken = True  # MySQL "commands out of sync" / "lost connection": every call fails until reconnect
+            return {"output": {}}
+        h.runners["analyze_campaign"] = break_connection
+        self.assertEqual(h.service.execute(eid), "failed")
+        rec = h.repo.get(eid)
+        self.assertEqual(rec["status"], "failed")
+        self.assertTrue(rec["error_summary"])
+        self.assertGreaterEqual(h.repo.reconnects, 1)
+        self.assertFalse(h.repo.broken)
+        self.assertEqual(h.repo.errors[0][1], eid)
+
+    def test_a_connection_that_breaks_again_during_the_failure_handling_is_retried(self):
+        h = harness()
+        eid = h.create(TASKS)["execution_id"]
+        original = h.repo.reconnect
+        state = {"n": 0}
+
+        def flaky_reconnect():
+            state["n"] += 1
+            original()
+            if state["n"] == 1:
+                h.repo.broken = True  # the fresh connection dies once more
+        h.repo.reconnect = flaky_reconnect
+        h.runners["analyze_campaign"] = lambda inp: setattr(h.repo, "broken", True) or {"output": {}}
+        self.assertEqual(h.service.execute(eid), "failed")
+        self.assertEqual(h.repo.get(eid)["status"], "failed")
+
+
 class CrossTenantTests(unittest.TestCase):
     def test_other_companies_get_the_same_answer_for_missing_and_foreign_runs(self):
         h = harness()
