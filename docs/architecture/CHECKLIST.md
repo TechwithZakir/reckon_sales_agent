@@ -1,0 +1,104 @@
+# Extended Sales Agent: implementation checklist
+
+Source: `docs/Extended_SalesAgent.docx` (blueprint v1.0, December 2026).
+This file is the single progress record. **Update it whenever a task or a phase is completed**
+(tick the box, add the date and commit SHA). Only the lead session edits it.
+
+Standing decisions
+- Tenant = Frappe `Company`, scoped by the existing `crm_tenancy` / `tenant.py` / platform tenant hooks. No new tenant model.
+- Frappe is the system of record. LangGraph runs agents; it holds no business records.
+- Google Drive is the only persistent store for customer media.
+- Work is pushed to `main` (no PR flow). Two developer sessions work in parallel on disjoint files.
+
+Status legend: [ ] open, [x] done (date, commit)
+
+## Phase 0: Repository audit and architecture baseline
+Track A (audit and decisions)
+- [x] `docs/architecture/audit.md`: DocTypes, agents, providers, jobs, permissions, tenancy, tech debt
+- [x] `docs/architecture/gap-analysis.md`: blueprint vs repo
+- [x] `docs/architecture/architecture.md`: target architecture and diagram
+- [x] ADR-001 Frappe is the system of record
+- [x] ADR-002 LangGraph is the orchestration engine (wraps existing agents)
+- [x] ADR-003 Frappe RQ is the job entry point
+- [x] ADR-004 Google Drive is the only persistent media store
+- [x] ADR-005 Provider adapter and model registry
+- [x] ADR-006 Tenant isolation (documents the existing Company model)
+- [x] ADR-007 Human approval and execution policy (builds on `agents/policy.py`)
+- [x] ADR-008 Canva integration strategy
+- [x] ADR-009 Temporary media processing
+- [x] ADR-010 Development governance and release controls
+Track B (governance and scaffolding)
+- [x] `CLAUDE.md`
+- [x] `.claude/agents/*.md` (roles from blueprint 11.5)
+- [x] `.github/pull_request_template.md` and `CODEOWNERS`
+- [x] `THIRD_PARTY_SOURCE_REGISTER.md`, `THIRD_PARTY_NOTICES.md`, `skills/` scaffold with README
+- [x] Backlog: epics RSA-EPIC-01..12 with issues (`docs/architecture/backlog.md`)
+Lead
+- [x] Contracts frozen: `docs/architecture/contracts.md` (agent I/O, graph state, provider interface, Drive storage contract, DocType ownership, errors)
+- [ ] Owner approves contracts (gate), then Phase 0 closed
+- Gate: contracts approved by the owner (PENDING: `contracts.md` is marked proposed)
+
+## Phase 1: LangGraph foundation
+- [ ] Dependency added and CI installs it
+- [ ] Typed graph state and Pydantic agent contracts
+- [ ] Supervisor graph calling existing Research, Content, Engagement, Analytics agents as nodes
+- [ ] Media Agent node (stub until Phase 3)
+- [ ] Checkpointer (kept separate from Frappe records)
+- [ ] Human approval pause and resume
+- [ ] RQ start; permission, tenant and budget revalidated in the worker
+- [ ] Execution record DocType with thread reference and trace ID
+- [ ] Iteration limit, timeout, cancellation, retry policy
+- [ ] Tests: pause, resume, worker-restart recovery, no bypass of Frappe rules
+- Gate: workflow executes, pauses, resumes and recovers
+
+## Phase 2: Google Drive storage
+- [ ] OAuth per Company, encrypted tokens, minimum scope, reconnect and revoke handling
+- [ ] Root folder selection and folder management
+- [ ] Upload with idempotency keys, Drive verification, checksum
+- [ ] Download and reference service
+- [ ] DocTypes: Media Storage Connection, Media Drive Folder, Media Asset, Media Asset Revision, Media Generation Job, Media Generation Usage, Media Approval, Media Processing Job
+- [ ] Temporary workspace lifecycle and cleanup worker, orphan reconciliation
+- [ ] Storage-invariant tests (no media in Frappe File, local disk or other storage)
+- Gate: customer media persists only in the customer's Drive
+
+## Phase 3: Media Studio MVP
+- [ ] Model and provider registry, routing policy, explicit fallback
+- [ ] Provider adapters (first image provider chosen before this phase)
+- [ ] Versioned skills registry (`skills/media/*`)
+- [ ] Brand profile and reference assets
+- [ ] Image generation, variations, carousel planning
+- [ ] Quality and brand checks
+- [ ] Usage: estimate, reserve, reconcile; budget enforcement
+- [ ] Approval workflow and Approval Inbox
+- [ ] Media Studio UI in Frappe Desk
+- Gate: generate, review, approve and retrieve a campaign image through Drive
+
+## Phase 4: Video and voice
+- [ ] Storyboard and scene generation
+- [ ] Video provider adapters
+- [ ] FFmpeg pipeline in an isolated process
+- [ ] TTS, STT and subtitles
+- [ ] Video quality checks, Drive upload, cost reconciliation
+- Gate: approved 10-30 second video asset
+
+## Phase 5: Canva and publishing
+- [ ] Canva Connect eligibility, scopes, export and rate-limit verification
+- [ ] OAuth, create design, store design reference
+- [ ] Explicit export creating a new Drive revision
+- [ ] Publishing integrations through the existing approval flow
+- Gate: exports and publishing follow approval and storage rules
+
+## Phase 6: QA, security and release
+- [ ] Tenant isolation, permission, SSRF, prompt injection, malicious upload tests
+- [ ] Failure injection (provider, Drive, worker crash, duplicate webhook)
+- [ ] Load, migration, backup and restore tests
+- [ ] CI hardening (secret, dependency and licence scans)
+- [ ] Sandbox acceptance run (blueprint 17.5)
+- [ ] Production release approval
+- Gate: all release gates pass
+
+## Log
+| Date | Phase | Note | Commit |
+|---|---|---|---|
+| 2026-12-09 | 0 | Checklist created | |
+| 2026-12-09 | 0 | Track A (audit, gap, architecture, ADR-001..010) and Track B (CLAUDE.md, .claude/agents, templates, registers, skills scaffold, backlog) written; contracts.md proposed. Awaiting owner approval | see git log |

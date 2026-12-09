@@ -1,0 +1,24 @@
+# Optional while work is pushed straight to main; enforced only if branch protection requires code-owner review.
+# Replace the owner with a team handle when one exists. Last matching pattern wins.
+
+# Lead-owned, conflict-prone files
+/reckon_sales_agent/hooks.py                 @TechwithZakir
+/reckon_sales_agent/patches.txt              @TechwithZakir
+/reckon_sales_agent/patches/                 @TechwithZakir
+/pyproject.toml                              @TechwithZakir
+
+# Tenancy, usage and install paths (high risk)
+/reckon_sales_agent/tenant.py                @TechwithZakir
+/reckon_sales_agent/crm_tenancy.py           @TechwithZakir
+/reckon_sales_agent/usage.py                 @TechwithZakir
+/reckon_sales_agent/limits_math.py           @TechwithZakir
+/reckon_sales_agent/install.py               @TechwithZakir
+/reckon_sales_agent/saas_module.py           @TechwithZakir
+
+# Workflows, CI and governance
+/.github/                                    @TechwithZakir
+/CLAUDE.md                                   @TechwithZakir
+/.claude/                                    @TechwithZakir
+/docs/architecture/                          @TechwithZakir
+/THIRD_PARTY_SOURCE_REGISTER.md              @TechwithZakir
+/THIRD_PARTY_NOTICES.md                      @TechwithZakir
