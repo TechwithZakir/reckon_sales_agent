@@ -12,12 +12,26 @@ import struct
 from reckon_sales_agent.contracts.errors import ValidationFailed
 
 SAMPLE_RATE = 8000
+REAL_RATE = 16000
 CHARS_PER_SECOND = 15.0
 MAX_CHARS = 4000
 
 
 def duration_for(text: str) -> float:
     return max(0.5, round(len(text) / CHARS_PER_SECOND, 3))
+
+
+def make_real_wav(seconds: float, text: str = "") -> bytes:
+    """A genuine 16-bit, 16 kHz mono WAV (built with ``struct``) with a clear sine tone; the narration text rides in a
+    trailing private chunk that players ignore."""
+    pcm = b"".join(struct.pack("<h", int(3000 * math.sin(2 * math.pi * 220 * n / REAL_RATE)))
+                   for n in range(int(REAL_RATE * seconds)))
+    fmt = struct.pack("<HHIIHH", 1, 1, REAL_RATE, REAL_RATE * 2, 2, 16)
+    body = b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+    data = text.encode("utf-8")
+    extra = b"rsat" + struct.pack("<I", len(data)) + data + (b"\x00" if len(data) % 2 else b"")
+    body += extra
+    return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
 def make_wav(seconds: float, text: str = "") -> bytes:
@@ -41,7 +55,7 @@ def parse_wav(data: bytes) -> tuple[float, str] | None:
         tag, length = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
         body = data[pos + 8:pos + 8 + length]
         if tag == b"fmt " and len(body) >= 16:
-            rate = struct.unpack("<I", body[4:8])[0] or SAMPLE_RATE
+            rate = struct.unpack("<I", body[8:12])[0] or SAMPLE_RATE      # bytes per second (any sample width)
         elif tag == b"data":
             size = length
         elif tag == b"rsat":
@@ -54,8 +68,9 @@ class FakeTTSProvider:
     provider = "fake"
 
     def __init__(self, model: str = "fake-tts-1", price_per_char: float = 0.0, languages=("English", "Bangla"),
-                 fail_with: list[Exception] | None = None):
+                 fail_with: list[Exception] | None = None, real_media: bool = False):
         self.model, self.price, self.languages = model, price_per_char, tuple(languages)
+        self.real_media = real_media
         self.fail_with = list(fail_with or [])
         self.calls: list[dict] = []
 
@@ -74,5 +89,6 @@ class FakeTTSProvider:
         if self.fail_with:
             raise self.fail_with.pop(0)
         seconds = duration_for(text)
-        return make_wav(seconds, text), {"seconds": seconds, "characters": len(text), "format": "wav",
+        body = make_real_wav(seconds, text) if self.real_media else make_wav(seconds, text)
+        return body, {"seconds": seconds, "characters": len(text), "format": "wav",
                                          "provider": self.provider, "model": self.model}

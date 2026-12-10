@@ -45,6 +45,9 @@ SUBTITLE_STYLE = "FontSize=18,Outline=1,Alignment=2,MarginV=60"
 BASE = ("-hide_banner", "-loglevel", "error", "-nostdin", "-y")
 
 
+_FILTER_CACHE: dict[str, bool] = {}          # ffmpeg path -> has the subtitles filter
+
+
 class RenderBusy(SalesAgentError):
     code = "render_busy"
 
@@ -91,6 +94,18 @@ def _num(value, low: float, high: float, what: str) -> str:
     return f"{float(value):.3f}"
 
 
+def scrub_detail(text: str, *, workdir: str | os.PathLike = "", binaries: tuple[str, ...] = (), limit: int = 1500) -> str:
+    """The last ``limit`` characters of FFmpeg's error output for a technical log field: scratch and binary paths are
+    replaced, control characters dropped. It is never shown in the API or the UI."""
+    out = (text or "")[-limit * 2:]
+    for needle, label in [(str(workdir), "<scratch>"), *((b, "<tool>") for b in binaries)]:
+        if needle and needle not in (".", "/"):
+            out = out.replace(needle, label).replace(needle.replace("\\", "/"), label)
+    out = re.sub(r"(?:/[\w.\-]+){3,}|[A-Za-z]:\\[^\s:'\"]+", "<path>", out)     # any other absolute path
+    out = "".join(ch if ch in "\n\t" or ch >= " " else " " for ch in out)
+    return out.strip()[-limit:]
+
+
 def _int(value, low: int, high: int, what: str) -> str:
     if isinstance(value, bool) or not isinstance(value, int) or value < low or value > high:
         raise ValidationFailed("A video setting is out of range.", f"{what}={value!r}")
@@ -104,7 +119,8 @@ def _head(cfg: FFmpegConfig) -> list[str]:
 
 
 def _tail(cfg: FFmpegConfig, dst: str) -> list[str]:
-    return ["-fs", _int(cfg.max_output_bytes, 1024, 2 ** 31 - 1, "max_output_bytes"), safe_name(dst, {".mp4"})]
+    return ["-threads", _int(cfg.threads, 1, 4, "threads"),
+            "-fs", _int(cfg.max_output_bytes, 1024, 2 ** 31 - 1, "max_output_bytes"), safe_name(dst, {".mp4"})]
 
 
 def build_normalize_args(cfg: FFmpegConfig, src: str, dst: str, width: int, height: int, seconds: float) -> list[str]:
@@ -127,11 +143,26 @@ def build_concat_args(cfg: FFmpegConfig, list_name: str, dst: str) -> list[str]:
             safe_name(list_name, {".txt"}), "-c", "copy", "-movflags", "+faststart", *_tail(cfg, dst)]
 
 
-def build_audio_mix_args(cfg: FFmpegConfig, video: str, audio: str, dst: str) -> list[str]:
-    """Put the voice track under the picture. The voice is padded with silence, so the picture decides the length."""
+def build_audio_mix_args(cfg: FFmpegConfig, video: str, audio: str, dst: str, seconds: float | None = None) -> list[str]:
+    """Put the voice track under the picture. The voice is padded with silence (``apad`` is endless), so the picture
+    decides the length: ``-shortest`` ends at the picture and ``-t`` is a hard bound in case the picture is unknown."""
+    bound = ["-t", _num(seconds, 0.1, 600, "seconds")] if seconds is not None else []
     return [*_head(cfg), "-i", safe_name(video, {".mp4"}), "-i", safe_name(audio, {".wav", ".mp3"}),
             "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", "apad", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
-            "-ac", "2", "-shortest", "-movflags", "+faststart", *_tail(cfg, dst)]
+            "-ac", "2", "-shortest", *bound, "-movflags", "+faststart", *_tail(cfg, dst)]
+
+
+def build_test_clip_args(cfg: FFmpegConfig, dst: str, width: int, height: int, seconds: float) -> list[str]:
+    """A tiny genuine MP4 (test pattern, silent AAC track) for the fake video provider's real-media mode."""
+    w, h, secs = _int(width, 64, 2160, "width"), _int(height, 64, 3840, "height"), _num(seconds, 0.1, 60, "seconds")
+    return [*_head(cfg), "-f", "lavfi", "-i", f"testsrc=size={w}x{h}:rate=15:duration={secs}",
+            "-f", "lavfi", "-i", f"anullsrc=r=44100:cl=stereo:d={secs}", "-t", secs, "-c:v", "libx264",
+            "-preset", "ultrafast", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "32k", "-shortest",
+            "-movflags", "+faststart", *_tail(cfg, dst)]
+
+
+def build_filters_args(cfg: FFmpegConfig) -> list[str]:
+    return [cfg.ffmpeg, "-hide_banner", "-nostdin", "-filters"]
 
 
 def build_burn_subtitles_args(cfg: FFmpegConfig, video: str, srt: str, dst: str) -> list[str]:
@@ -328,6 +359,27 @@ class FrappeCacheRenderLock:
             conn.delete(self.KEY)
 
 
+def make_test_clip(cfg: FFmpegConfig, runner: Runner, workspaces, width: int, height: int, seconds: float) -> bytes:
+    """Real-media mode of the fake video provider: a tiny genuine MP4, made by the configured FFmpeg through the same
+    isolated runner, inside its own short-lived scratch folder (always removed)."""
+    job = f"fakeclip-{os.urandom(6).hex()}"
+    folder = workspaces.allocate(job)
+    try:
+        result = runner.run(build_test_clip_args(cfg, "clip.mp4", width, height, seconds), str(folder),
+                            cfg.timeout_seconds)
+        path = workspaces.file_path(job, "clip.mp4")
+        if result.timed_out or result.returncode != 0 or not path.is_file() or path.stat().st_size <= 0:
+            exc = ProviderUnavailable("The sample scene could not be made.", "test clip render failed",
+                                      code="render_failed")
+            exc.technical_detail = "step test clip: " + scrub_detail(result.stderr, workdir=folder,
+                                                                     binaries=(cfg.ffmpeg, cfg.ffprobe))
+            raise exc
+        with open(path, "rb") as handle:
+            return handle.read(cfg.max_output_bytes)
+    finally:
+        workspaces.release(job)
+
+
 # --------------------------------------------------------------------------- the assembler
 
 @dataclass
@@ -347,27 +399,49 @@ class Assembler:
         self.cfg, self.runner, self.lock, self.workdir = cfg, runner, lock, Path(workdir)
 
     # -- one step ------------------------------------------------------------------------------------------
-    def _step(self, args: list[str], output: str | None, timeout: float | None = None) -> RunResult:
+    def _fail(self, exc: SalesAgentError, step: str, text: str) -> SalesAgentError:
+        """Attach the failing step and a scrubbed stderr tail for the job's technical field (never user-facing)."""
+        tail = scrub_detail(text, workdir=self.workdir, binaries=(self.cfg.ffmpeg, self.cfg.ffprobe))
+        exc.technical_detail = f"step {step}: {tail}" if tail else f"step {step}"
+        return exc
+
+    def _step(self, args: list[str], output: str | None, timeout: float | None = None,
+              label: str | None = None) -> RunResult:
+        step = label or output or "probe"
         result = self.runner.run(args, str(self.workdir), timeout or self.cfg.timeout_seconds)
         if result.timed_out:
             self._drop(output)
-            raise Timeout("Putting the video together took too long and was stopped. Please try again.",
-                          "ffmpeg timeout", code="render_timeout")
+            raise self._fail(Timeout("Putting the video together took too long and was stopped. Please try again.",
+                                     "ffmpeg timeout", code="render_timeout"), step, "timed out")
         if result.returncode != 0:
             self._drop(output)
-            raise ProviderUnavailable("The video could not be put together. Please try again.",
-                                      f"ffmpeg exit {result.returncode}: {(result.stderr or '')[-300:]}",
-                                      code="render_failed")
+            raise self._fail(ProviderUnavailable("The video could not be put together. Please try again.",
+                                                 f"ffmpeg exit {result.returncode}", code="render_failed"),
+                             step, f"exit {result.returncode}: {result.stderr or ''}")
         if output:
             path = self.workdir / output
             size = path.stat().st_size if path.is_file() else 0
             if size <= 0:
-                raise ProviderUnavailable("The video could not be put together. Please try again.",
-                                          "ffmpeg produced no output", code="render_failed")
+                raise self._fail(ProviderUnavailable("The video could not be put together. Please try again.",
+                                                     "ffmpeg produced no output", code="render_failed"),
+                                 step, "no output file")
             if size >= self.cfg.max_output_bytes:
                 self._drop(output)
-                raise ValidationFailed("The finished video is too large.", "output size cap", code="render_too_large")
+                raise self._fail(ValidationFailed("The finished video is too large.", "output size cap",
+                                                  code="render_too_large"), step, f"output {size} bytes")
         return result
+
+    def can_burn_subtitles(self) -> bool:
+        """True when this FFmpeg build has the ``subtitles`` filter (libass). Probed once per binary."""
+        key = self.cfg.ffmpeg
+        if key not in _FILTER_CACHE:
+            try:
+                result = self.runner.run(build_filters_args(self.cfg), str(self.workdir), self.cfg.probe_timeout_seconds)
+                found = result.returncode == 0 and re.search(r"^\s*\S+\s+subtitles\s", result.stdout or "", re.M)
+                _FILTER_CACHE[key] = bool(found)
+            except (OSError, ValidationFailed):
+                _FILTER_CACHE[key] = False
+        return _FILTER_CACHE[key]
 
     def _drop(self, name: str | None) -> None:
         if name:
@@ -375,11 +449,12 @@ class Assembler:
 
     # -- probing -------------------------------------------------------------------------------------------
     def probe(self, name: str) -> ProbeInfo:
-        result = self._step(build_probe_args(self.cfg, name), None, self.cfg.probe_timeout_seconds)
+        result = self._step(build_probe_args(self.cfg, name), None, self.cfg.probe_timeout_seconds, label="probe")
         return parse_probe(result.stdout)
 
     def loudness(self, name: str) -> tuple[float, float] | None:
-        result = self._step(build_volumedetect_args(self.cfg, name), None, self.cfg.probe_timeout_seconds)
+        result = self._step(build_volumedetect_args(self.cfg, name), None, self.cfg.probe_timeout_seconds,
+                            label="loudness")
         return parse_volumedetect(result.stderr)
 
     # -- the render ----------------------------------------------------------------------------------------
@@ -400,16 +475,19 @@ class Assembler:
             normalized = []
             for index, (clip, seconds) in enumerate(plan.clips, 1):
                 name = f"norm-{index:02d}.mp4"
-                self._step(build_normalize_args(self.cfg, clip, name, plan.width, plan.height, seconds), name)
+                self._step(build_normalize_args(self.cfg, clip, name, plan.width, plan.height, seconds), name,
+                           label=f"normalize scene {index}")
                 made.append(name)
                 normalized.append(name)
             (self.workdir / "concat.txt").write_text(build_concat_list(normalized), encoding="ascii")
             made.append("concat.txt")
             current = "joined.mp4"
-            self._step(build_concat_args(self.cfg, "concat.txt", current), current)
+            self._step(build_concat_args(self.cfg, "concat.txt", current), current, label="join scenes")
             made.append(current)
             if plan.audio:
-                self._step(build_audio_mix_args(self.cfg, current, plan.audio, "mixed.mp4"), "mixed.mp4")
+                total = sum(seconds for _, seconds in plan.clips)
+                self._step(build_audio_mix_args(self.cfg, current, plan.audio, "mixed.mp4", total), "mixed.mp4",
+                           label="add voiceover")
                 made.append("mixed.mp4")
                 current = "mixed.mp4"
             if plan.subtitles:
@@ -424,13 +502,15 @@ class Assembler:
                 self._drop(name)
 
     def _subtitle_step(self, current: str, srt: str, made: list[str]) -> str:
-        if self.cfg.burn_subtitles:
+        if self.cfg.burn_subtitles and self.can_burn_subtitles():
             try:
-                self._step(build_burn_subtitles_args(self.cfg, current, srt, "subbed.mp4"), "subbed.mp4")
+                self._step(build_burn_subtitles_args(self.cfg, current, srt, "subbed.mp4"), "subbed.mp4",
+                           label="burn subtitles")
                 made.append("subbed.mp4")
                 return "subbed.mp4"
             except ProviderUnavailable:          # no subtitle renderer in this FFmpeg build: use a selectable track
                 pass
-        self._step(build_soft_subtitles_args(self.cfg, current, srt, "subbed.mp4"), "subbed.mp4")
+        self._step(build_soft_subtitles_args(self.cfg, current, srt, "subbed.mp4"), "subbed.mp4",
+                   label="add subtitle track")
         made.append("subbed.mp4")
         return "subbed.mp4"

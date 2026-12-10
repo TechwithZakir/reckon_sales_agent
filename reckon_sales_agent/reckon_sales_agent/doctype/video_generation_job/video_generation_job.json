@@ -53,6 +53,7 @@
   "message",
   "error_code",
   "error_message",
+  "technical_detail",
   "resume_count",
   "cancel_requested",
   "idempotency_key",
@@ -304,6 +305,14 @@
    "read_only": 1
   },
   {
+   "fieldname": "technical_detail",
+   "fieldtype": "Small Text",
+   "label": "Technical detail (support only)",
+   "read_only": 1,
+   "permlevel": 1,
+   "description": "Failing step and a cleaned FFmpeg error tail. For support; never shown to business users."
+  },
+  {
    "fieldname": "resume_count",
    "fieldtype": "Int",
    "label": "Restarts",
@@ -362,6 +371,16 @@
    "role": "Reckon Sales Agent User",
    "read": 1,
    "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "permlevel": 1,
+   "read": 1
   }
  ]
 }

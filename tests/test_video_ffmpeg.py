@@ -165,6 +165,9 @@ def make_dir_with_clips(seconds=(3, 4), audio=None):
 
 
 class AssemblerTests(unittest.TestCase):
+    def setUp(self):
+        ff._FILTER_CACHE.clear()
+
     def assembler(self, root, runner=None, cfg=CFG, lock=None):
         return ff.Assembler(cfg, runner or FakeRunner(), lock or ff.MemoryRenderLock(), root)
 
@@ -187,7 +190,7 @@ class AssemblerTests(unittest.TestCase):
         left = sorted(p.name for p in root.iterdir())
         self.assertEqual(left, ["scene-01.mp4", "scene-02.mp4", "subs.srt", "video-final.mp4", "voice.wav"])
         steps = [c[-1] for c in runner.calls[:-1]]
-        self.assertEqual(steps, ["norm-01.mp4", "norm-02.mp4", "joined.mp4", "mixed.mp4", "subbed.mp4"])
+        self.assertEqual(steps, ["norm-01.mp4", "norm-02.mp4", "joined.mp4", "mixed.mp4", "-filters", "subbed.mp4"])
         for call in runner.calls:                                       # fixed lists of bare names only
             self.assertTrue(all("/" not in a for a in call[1:] if a.endswith((".mp4", ".wav", ".srt", ".txt"))))
 

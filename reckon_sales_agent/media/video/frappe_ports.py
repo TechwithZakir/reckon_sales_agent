@@ -24,6 +24,7 @@ from reckon_sales_agent.media.video.ffmpeg import (
     FFmpegConfig,
     FrappeCacheRenderLock,
     SubprocessRunner,
+    make_test_clip,
     resolve_binary,
 )
 from reckon_sales_agent.media.video.service import VideoSettings, VideoStudioService
@@ -113,7 +114,8 @@ def build() -> VideoStudioService:
     conf = frappe.conf
     settings = VideoSettings(default_monthly_budget=float(conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET),
                              allow_fake=bool(conf.get("rsa_media_allow_fake")))
-    use_fake_runner = settings.allow_fake and bool(conf.get("rsa_video_fake_ffmpeg"))
+    real_media = settings.allow_fake and bool(conf.get("rsa_video_fake_real_media"))    # sandbox only
+    use_fake_runner = settings.allow_fake and bool(conf.get("rsa_video_fake_ffmpeg")) and not real_media
     lock = FrappeCacheRenderLock()
 
     def assembler(workdir):
@@ -129,7 +131,15 @@ def build() -> VideoStudioService:
         if not use_fake_runner:
             _ffmpeg_config()                    # raises a plain error before any money is reserved or spent
 
+    workspaces = workspace_manager()
+    clip_maker = None
+    if real_media:
+        def clip_maker(seconds, width, height):
+            cfg = _ffmpeg_config()
+            return make_test_clip(cfg, SubprocessRunner(cfg.nice), workspaces, width, height, seconds)
+
     return VideoStudioService(
         FrappeVideoRepo(), FrappeMediaRepo(), FrappeMediaChecks(), FrappeVideoBudgetStore(), LazyStorage(),
-        workspace_manager(), lambda entry: build_video_provider(entry, lambda key: str(frappe.conf.get(key) or "")),
+        workspaces, lambda entry: build_video_provider(
+            entry, lambda key: str(frappe.conf.get(key) or ""), clip_maker=clip_maker, real_media=real_media),
         SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error)

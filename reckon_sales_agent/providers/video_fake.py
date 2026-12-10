@@ -1,6 +1,6 @@
 """Deterministic video provider for tests and sandbox smoke runs. No network, no SDK, no key.
 
-The clip is NOT a playable MP4: it is a documented placeholder byte format that ``media/video/fake_runner.py`` (the fake
+By default the clip is NOT a playable MP4 (real-media mode, given a ``clip_maker``, returns a genuine one): it is a documented placeholder byte format that ``media/video/fake_runner.py`` (the fake
 FFmpeg runner) understands. A real FFmpeg rejects it, so a bench with real FFmpeg needs a real video provider.
 
 Placeholder format: ``b"RSAFAKEVIDEO1\\n"`` + one JSON line ``{"seconds", "width", "height", "audio", "subtitles",
@@ -38,8 +38,9 @@ class FakeVideoProvider:
     provider = "fake"
 
     def __init__(self, model: str = "fake-video-1", price_per_second: float = 0.0,
-                 fail_with: list[Exception] | None = None):
-        self.model, self.price = model, price_per_second
+                 fail_with: list[Exception] | None = None, clip_maker=None):
+        """``clip_maker(seconds, width, height) -> bytes`` switches on real-media mode: genuine tiny MP4s."""
+        self.model, self.price, self.clip_maker = model, price_per_second, clip_maker
         self.fail_with = list(fail_with or [])
         self.calls: list[dict] = []
 
@@ -56,5 +57,7 @@ class FakeVideoProvider:
             raise self.fail_with.pop(0)
         width, height = FAKE_SIZES[aspect_ratio]
         seed = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:12]
-        return make_fake_clip(seconds, width, height, seed), {"seconds": seconds, "provider": self.provider,
+        body = (self.clip_maker(seconds, width, height) if self.clip_maker
+                else make_fake_clip(seconds, width, height, seed))
+        return body, {"seconds": seconds, "provider": self.provider,
                                                               "model": self.model}

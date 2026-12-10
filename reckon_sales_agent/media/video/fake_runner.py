@@ -16,11 +16,13 @@ from reckon_sales_agent.storage.workspace import WorkspaceManager
 
 class FakeRunner:
     def __init__(self, mean_db: float = -22.0, max_db: float = -4.0, fail_on: set[str] | None = None,
-                 hang_on: set[str] | None = None, output_override: dict[str, bytes] | None = None):
+                 hang_on: set[str] | None = None, output_override: dict[str, bytes] | None = None,
+                 filters_text: str = " ... subtitles        V->V       Render text subtitles onto input video.\n"):
         self.calls: list[list[str]] = []
         self.mean_db, self.max_db = mean_db, max_db
         self.fail_on, self.hang_on = set(fail_on or ()), set(hang_on or ())      # matched against the output name
         self.output_override = dict(output_override or {})
+        self.filters_text = filters_text
 
     # -- helpers ----------------------------------------------------------------------------------------------
     @staticmethod
@@ -48,13 +50,19 @@ class FakeRunner:
                 return RunResult(0, "", f"[Parsed_volumedetect_0] mean_volume: {self.mean_db} dB\n"
                                         f"[Parsed_volumedetect_0] max_volume: {self.max_db} dB\n")
             return RunResult(0, "", "")
+        if "-filters" in args:
+            return RunResult(0, self.filters_text)
         output = args[-1]
         if output in self.hang_on:
             return RunResult(-1, timed_out=True)
         if output in self.fail_on:
             return RunResult(1, "", "fake failure")
         inputs = self._inputs(args)
-        if "-f" in args and args[args.index("-f") + 1] == "concat":
+        if any(i.startswith("testsrc=") for i in inputs):                         # real-media test clip
+            size = inputs[0].split("size=")[1].split(":")[0].split("x")
+            merged = {"seconds": float(args[args.index("-t") + 1]), "width": int(size[0]), "height": int(size[1]),
+                      "audio": True, "subtitles": False}
+        elif "-f" in args and args[args.index("-f") + 1] == "concat":
             names = [line.split("'")[1] for line in (Path(cwd) / inputs[0]).read_text().splitlines() if line]
             infos = [self._clip(cwd, n) for n in names]
             merged = {"seconds": sum(i["seconds"] for i in infos), "width": infos[0]["width"],

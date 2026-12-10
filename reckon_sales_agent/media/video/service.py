@@ -329,7 +329,7 @@ class VideoStudioService:
         self.media.commit()
         return self._ref(self._job(company, job_id))
 
-    def _finish(self, job: dict, status: str, message: str, code: str, *, discard: bool) -> None:
+    def _finish(self, job: dict, status: str, message: str, code: str, *, discard: bool, detail: str = "") -> None:
         """End a job: free every unsettled reservation; cancelled ones also drop the draft and the workspace."""
         period = job.get("budget_period") or self._period()
         vcost.release_unbilled(self.budget_store, job["company"], job["name"], period)
@@ -343,7 +343,7 @@ class VideoStudioService:
             if proc:
                 self.workspaces.release(proc)
         self.repo.update_job(job["name"], status=status, error_code=code, error_message=message[:500],
-                             message=message[:300])
+                             message=message[:300], technical_detail=detail[:2000])
 
     def _discard_final(self, job: dict) -> None:
         if job.get("asset") and job.get("revision"):
@@ -420,7 +420,7 @@ class VideoStudioService:
             self.repo.update_scene(scene["name"], status="pending", error_code="", error_message="",
                                    usage=keys[f"scene-{scene['scene_no']}"])
         self.repo.update_job(job_id, status="queued", usage_keys=json.dumps(keys), error_code="", error_message="",
-                             message="Trying again.", cancel_requested=0)
+                             technical_detail="", message="Trying again.", cancel_requested=0)
         self.media.commit()
         self._enqueue(job_id, "run")
         return self._ref(self._job(company, job_id))
@@ -459,7 +459,9 @@ class VideoStudioService:
             return "cancelled" if cancelled else "failed"
         except Exception as exc:  # noqa: BLE001
             self._log_error(f"Video job {job_id} failed", exc)
-            self._stop(job, SalesAgentError(GENERIC_ERROR, type(exc).__name__, code="error"))
+            unexpected = SalesAgentError(GENERIC_ERROR, type(exc).__name__, code="error")
+            unexpected.technical_detail = f"unexpected {type(exc).__name__}"       # class only: no message text
+            self._stop(job, unexpected)
             return "failed"
         return "needs_review"
 
@@ -477,7 +479,8 @@ class VideoStudioService:
         retry unless the job was cancelled (the hourly cleanup removes it after the retention time)."""
         fresh = self.repo.get_job(job["name"]) or job
         if fresh["status"] not in ("completed", "cancelled"):
-            self._finish(fresh, status, exc.message_for_user, exc.code, discard=discard)
+            self._finish(fresh, status, exc.message_for_user, exc.code, discard=discard,
+                         detail=getattr(exc, "technical_detail", "") or "")
         self.media.commit()
 
     def _cancel_check(self, job_id: str) -> None:

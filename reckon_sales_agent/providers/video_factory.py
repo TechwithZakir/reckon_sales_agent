@@ -15,13 +15,15 @@ from reckon_sales_agent.providers.video_unconfigured import UnconfiguredVideoPro
 OPENAI_KEY = "rsa_openai_api_key"
 
 
-def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str]):
+def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str], clip_maker=None,
+                         real_media: bool = False):
+    """``clip_maker`` and ``real_media`` (sandbox only, set by the caller) make the fakes produce genuine media."""
     cap, provider, price = entry.capability, entry.spec.provider, entry.unit_price()
     if provider == "fake":
         if cap == ProviderCapability.VIDEO:
-            return FakeVideoProvider(entry.spec.model, price)
+            return FakeVideoProvider(entry.spec.model, price, clip_maker=clip_maker)
         if cap == ProviderCapability.TTS:
-            return FakeTTSProvider(entry.spec.model, price, entry.languages)
+            return FakeTTSProvider(entry.spec.model, price, entry.languages, real_media=real_media)
         return FakeSTTProvider(entry.spec.model, price, entry.languages)
     if provider == "openai" and cap == ProviderCapability.TTS:
         from reckon_sales_agent.providers.tts_openai import OpenAITTSProvider
