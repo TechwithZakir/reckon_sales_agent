@@ -5,6 +5,14 @@ from reckon_sales_agent.contracts.agents import (
     AgentExecutionResult,
     EvidenceItem,
 )
+from reckon_sales_agent.contracts.canva import (
+    CANVA_SCOPES,
+    CanvaClient,
+    CanvaConnectionView,
+    CanvaDesignView,
+    CanvaService,
+    CanvaSettings,
+)
 from reckon_sales_agent.contracts.errors import (
     ApprovalRequired,
     BudgetExceeded,
@@ -46,6 +54,7 @@ __all__ = [
     "AgentExecutionInput", "AgentExecutionResult", "EvidenceItem",
     "SalesAgentError", "PermissionDenied", "BudgetExceeded", "ApprovalRequired", "ProviderUnavailable",
     "ProviderRejected", "StorageNotConnected", "StorageUploadFailed", "ValidationFailed", "Cancelled", "Timeout",
+    "CANVA_SCOPES", "CanvaClient", "CanvaConnectionView", "CanvaDesignView", "CanvaService", "CanvaSettings",
     "MediaAssetView", "MediaGenerationRequest", "MediaJobRef", "MediaService",
     "STTProvider", "Scene", "Storyboard", "TTSProvider", "VideoJobRef", "VideoProvider", "VideoRequest",
     "VideoService",

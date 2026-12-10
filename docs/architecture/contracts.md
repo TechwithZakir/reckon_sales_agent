@@ -171,3 +171,15 @@ timeouts, size limits) -> quality checks -> needs_review -> approval -> Drive up
 `media/video/*`, `providers/video_*`, `providers/tts_*`, `providers/stt_*`, DocTypes and skills; Lane B owns
 `api_v1_video.py`, the Video Studio page, and the agent node `generate_video`. Reserved budget is settled or released
 for every outcome. Nothing is stored outside Drive; FFmpeg never receives user text on a shell command line.
+
+## 14. Canva (Phase 5, frozen; conditional go, fake client first)
+
+Typed in `reckon_sales_agent/contracts/canva.py`: `CanvaClient` (adapter Protocol), `CanvaService`, `CanvaConnectionView`,
+`CanvaDesignView`, `CANVA_SCOPES`. Rules from `canva-gate.md`: explicit only (no sync); "Edit in Canva" uploads the
+approved revision from Drive to Canva and stores only the design id (the edit link expires after 30 days, so it is
+re-fetched by id and never stored as truth); "Bring back" is an explicit export, downloaded size-capped into the temporary
+workspace, verified and uploaded to Drive as a NEW Media Asset Revision (original untouched), then quality checks and
+approval. Tokens per Company, encrypted, PKCE plus signed state with one-time nonce, same rules as Drive. Lane A owns
+`providers/canva.py`, `providers/canva_fake.py`, `media/canva/*`, the Canva Connection and Canva Design DocTypes;
+Lane B owns `api_v1_canva.py`, the Canva buttons and Canva connection card in the Media Studio and Drive connection pages
+(new files or minimal marked edits), and tests with a fake service.
