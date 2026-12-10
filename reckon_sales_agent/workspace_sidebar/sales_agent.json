@@ -226,6 +226,17 @@
   },
   {
    "type": "Link",
+   "label": "Video Studio",
+   "link_to": "video-studio",
+   "link_type": "Page",
+   "icon": "video",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
    "label": "Google Drive",
    "link_to": "drive-connection",
    "link_type": "Page",

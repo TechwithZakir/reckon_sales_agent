@@ -1,0 +1,135 @@
+"""Frappe wiring of the video service (imports Frappe: not loaded by the pure unit tests).
+
+All database access happens on the calling thread (the request or the RQ worker that owns the connection). Every read
+filters by Company. Nothing here carries media bytes: rows hold metadata and workspace file names only.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import frappe
+
+from reckon_sales_agent.media import budget as bud
+from reckon_sales_agent.media.frappe_ports import (
+    FrappeBudgetStore,
+    FrappeMediaChecks,
+    FrappeMediaRepo,
+    LazyStorage,
+    _save,
+)
+from reckon_sales_agent.media.skills import SkillRegistry
+from reckon_sales_agent.media.video.ffmpeg import (
+    Assembler,
+    FFmpegConfig,
+    FrappeCacheRenderLock,
+    SubprocessRunner,
+    resolve_binary,
+)
+from reckon_sales_agent.media.video.service import VideoSettings, VideoStudioService
+from reckon_sales_agent.storage.frappe_adapters import workspace_manager
+
+JOB, SCENE = "Video Generation Job", "Video Scene"
+CATEGORY_BY_UNIT = {"second": "video_sec", "character": "tts_char", "minute": "stt_sec"}
+
+
+class FrappeVideoRepo:
+    def create_job(self, fields):
+        doc = frappe.get_doc({"doctype": JOB, **fields})
+        doc.insert(ignore_permissions=True)
+        return doc.name
+
+    def get_job(self, name):
+        return frappe.db.get_value(JOB, name, "*", as_dict=True) if frappe.db.exists(JOB, name) else None
+
+    def update_job(self, name, **fields):
+        doc = frappe.get_doc(JOB, name)
+        doc.update(fields)
+        _save(doc)
+
+    def find_job_by_key(self, company, key):
+        return frappe.db.get_value(JOB, {"company": company, "idempotency_key": key}, "name")
+
+    def stale_jobs(self, statuses, older_than_epoch):
+        cutoff = datetime.fromtimestamp(older_than_epoch)
+        return [dict(r) for r in frappe.get_all(
+            JOB, filters={"status": ["in", list(statuses)], "modified": ["<", cutoff]}, fields=["*"],
+            limit_page_length=100)]
+
+    def create_scene(self, fields):
+        doc = frappe.get_doc({"doctype": SCENE, **fields})
+        doc.insert(ignore_permissions=True)
+        return doc.name
+
+    def scenes(self, job):
+        return [dict(r) for r in frappe.get_all(SCENE, filters={"video_job": job}, fields=["*"],
+                                                 order_by="scene_no asc")]
+
+    def update_scene(self, name, **fields):
+        doc = frappe.get_doc(SCENE, name)
+        doc.update(fields)
+        _save(doc)
+
+
+class FrappeVideoBudgetStore(FrappeBudgetStore):
+    """The Phase 3 ledger, with the usage category taken from the unit (second, character, minute)."""
+
+    def add(self, row):
+        name = super().add(row)
+        frappe.db.set_value("Media Generation Usage", name, "category", CATEGORY_BY_UNIT.get(row.unit, "video_sec"))
+        return name
+
+    def update(self, name, **fields):
+        if fields.get("unit") in CATEGORY_BY_UNIT:
+            fields = {**fields}
+            frappe.db.set_value("Media Generation Usage", name, "category", CATEGORY_BY_UNIT[fields["unit"]])
+        super().update(name, **fields)
+
+
+def enqueue(video_job: str, kind: str) -> None:
+    frappe.enqueue("reckon_sales_agent.media.video.service.run_video_job", queue="long", timeout=1800,
+                   enqueue_after_commit=True, job_id=f"rsa-video-{video_job}-{kind}", deduplicate=True,
+                   video_job=video_job, kind=kind)
+
+
+def _log_error(title: str, exc: Exception) -> None:
+    frappe.log_error(title=title, message=type(exc).__name__)       # class name only: never an SDK message
+
+
+def _ffmpeg_config() -> FFmpegConfig:
+    conf = frappe.conf
+    return FFmpegConfig(
+        ffmpeg=resolve_binary(conf.get("rsa_ffmpeg_path"), "ffmpeg"),
+        ffprobe=resolve_binary(conf.get("rsa_ffprobe_path"), "ffprobe"),
+        timeout_seconds=float(conf.get("rsa_video_step_timeout_seconds") or 300),
+        max_output_bytes=int(conf.get("rsa_video_max_output_bytes") or 150 * 1024 * 1024),
+        threads=int(conf.get("rsa_video_ffmpeg_threads") or 1), nice=int(conf.get("rsa_video_nice") or 10),
+        burn_subtitles=conf.get("rsa_video_burn_subtitles") not in (0, "0", False))
+
+
+def build() -> VideoStudioService:
+    from reckon_sales_agent.providers.video_factory import build_video_provider
+
+    conf = frappe.conf
+    settings = VideoSettings(default_monthly_budget=float(conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET),
+                             allow_fake=bool(conf.get("rsa_media_allow_fake")))
+    use_fake_runner = settings.allow_fake and bool(conf.get("rsa_video_fake_ffmpeg"))
+    lock = FrappeCacheRenderLock()
+
+    def assembler(workdir):
+        if use_fake_runner:
+            from reckon_sales_agent.media.video.fake_runner import FakeRunner
+
+            cfg = FFmpegConfig(ffmpeg="/fake/ffmpeg", ffprobe="/fake/ffprobe")
+            return Assembler(cfg, FakeRunner(), lock, workdir)
+        cfg = _ffmpeg_config()
+        return Assembler(cfg, SubprocessRunner(cfg.nice), lock, workdir)
+
+    def preflight():
+        if not use_fake_runner:
+            _ffmpeg_config()                    # raises a plain error before any money is reserved or spent
+
+    return VideoStudioService(
+        FrappeVideoRepo(), FrappeMediaRepo(), FrappeMediaChecks(), FrappeVideoBudgetStore(), LazyStorage(),
+        workspace_manager(), lambda entry: build_video_provider(entry, lambda key: str(frappe.conf.get(key) or "")),
+        SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error)

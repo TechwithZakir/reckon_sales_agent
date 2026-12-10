@@ -1,0 +1,367 @@
+{
+ "doctype": "DocType",
+ "name": "Video Generation Job",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-09 14:00:00.000000",
+ "modified": "2026-12-09 14:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "status",
+  "requested_by",
+  "campaign",
+  "col_1",
+  "language",
+  "aspect_ratio",
+  "provider_tier",
+  "target_seconds",
+  "with_voiceover",
+  "with_subtitles",
+  "budget_limit",
+  "estimated_cost",
+  "actual_cost",
+  "brief_section",
+  "brief",
+  "reference_assets",
+  "storyboard",
+  "run_section",
+  "budget_period",
+  "usage_keys",
+  "video_model",
+  "voice_model",
+  "stt_model",
+  "skill_pins",
+  "processing_job",
+  "media_job",
+  "asset",
+  "revision",
+  "voice_file",
+  "subtitle_file",
+  "subtitle_lines",
+  "quality_status",
+  "quality_notes",
+  "message",
+  "error_code",
+  "error_message",
+  "resume_count",
+  "cancel_requested",
+  "idempotency_key",
+  "trace_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "read_only": 1,
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "queued\nstoryboard_review\ngenerating_scenes\nvoice\nassembling\nquality_check\nneeds_review\nuploading\ncompleted\nfailed\ncancelled",
+   "default": "storyboard_review",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Data",
+   "label": "Campaign",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": "Col 1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "read_only": 1,
+   "options": "English\nBangla"
+  },
+  {
+   "fieldname": "aspect_ratio",
+   "fieldtype": "Data",
+   "label": "Shape",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_tier",
+   "fieldtype": "Select",
+   "label": "Quality level",
+   "read_only": 1,
+   "options": "economy\nstandard\npremium"
+  },
+  {
+   "fieldname": "target_seconds",
+   "fieldtype": "Float",
+   "label": "Planned length (seconds)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "with_voiceover",
+   "fieldtype": "Check",
+   "label": "Voiceover",
+   "read_only": 1
+  },
+  {
+   "fieldname": "with_subtitles",
+   "fieldtype": "Check",
+   "label": "Subtitles",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_limit",
+   "fieldtype": "Currency",
+   "label": "Spending limit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Currency",
+   "label": "Estimated cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Actual cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brief_section",
+   "fieldtype": "Section Break",
+   "label": "Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brief",
+   "fieldtype": "Small Text",
+   "label": "Brief",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_assets",
+   "fieldtype": "Small Text",
+   "label": "Reference assets",
+   "read_only": 1,
+   "description": "Media Asset names, one per line."
+  },
+  {
+   "fieldname": "storyboard",
+   "fieldtype": "Long Text",
+   "label": "Storyboard",
+   "read_only": 1,
+   "description": "Storyboard JSON. Text only; no media."
+  },
+  {
+   "fieldname": "run_section",
+   "fieldtype": "Section Break",
+   "label": "Run",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_period",
+   "fieldtype": "Data",
+   "label": "Budget month",
+   "read_only": 1
+  },
+  {
+   "fieldname": "usage_keys",
+   "fieldtype": "Small Text",
+   "label": "Cost lines",
+   "read_only": 1,
+   "description": "Line key to usage record, JSON."
+  },
+  {
+   "fieldname": "video_model",
+   "fieldtype": "Data",
+   "label": "Video model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "voice_model",
+   "fieldtype": "Data",
+   "label": "Voice model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stt_model",
+   "fieldtype": "Data",
+   "label": "Transcription model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "skill_pins",
+   "fieldtype": "Small Text",
+   "label": "Skills used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "processing_job",
+   "fieldtype": "Link",
+   "label": "Storage job",
+   "read_only": 1,
+   "options": "Media Processing Job"
+  },
+  {
+   "fieldname": "media_job",
+   "fieldtype": "Link",
+   "label": "Review job",
+   "read_only": 1,
+   "options": "Media Generation Job",
+   "description": "Final video review and Drive upload."
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset",
+   "read_only": 1,
+   "options": "Media Asset"
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "voice_file",
+   "fieldtype": "Data",
+   "label": "Voice file",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subtitle_file",
+   "fieldtype": "Data",
+   "label": "Subtitle file",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subtitle_lines",
+   "fieldtype": "Int",
+   "label": "Subtitle lines",
+   "read_only": 1,
+   "description": "A count only; subtitle text is never stored here."
+  },
+  {
+   "fieldname": "quality_status",
+   "fieldtype": "Select",
+   "label": "Automatic checks",
+   "read_only": 1,
+   "options": "not_run\npassed\nneeds_attention\nfailed",
+   "default": "not_run"
+  },
+  {
+   "fieldname": "quality_notes",
+   "fieldtype": "Small Text",
+   "label": "Check notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Progress message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_code",
+   "fieldtype": "Data",
+   "label": "Error code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "What went wrong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resume_count",
+   "fieldtype": "Int",
+   "label": "Restarts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancel_requested",
+   "fieldtype": "Check",
+   "label": "Cancel requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Request key",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trace_id",
+   "fieldtype": "Data",
+   "label": "Trace ID",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

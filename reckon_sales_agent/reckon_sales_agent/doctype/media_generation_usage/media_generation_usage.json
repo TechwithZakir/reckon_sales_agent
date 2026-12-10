@@ -43,10 +43,10 @@
   },
   {
    "fieldname": "job",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "label": "Generation job",
    "read_only": 1,
-   "options": "Media Generation Job",
+   "description": "A Media Generation Job name, or a Video Generation Job name plus # and the cost line.",
    "reqd": 1,
    "in_list_view": 1,
    "search_index": 1

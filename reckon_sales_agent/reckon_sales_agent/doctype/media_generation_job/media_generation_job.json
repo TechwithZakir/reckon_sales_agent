@@ -78,7 +78,7 @@
    "fieldtype": "Select",
    "label": "Type",
    "read_only": 1,
-   "options": "image\ncarousel",
+   "options": "image\ncarousel\nvideo",
    "in_list_view": 1
   },
   {

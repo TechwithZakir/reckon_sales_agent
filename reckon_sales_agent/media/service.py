@@ -49,7 +49,12 @@ from reckon_sales_agent.storage.pipeline import (
     fail,
     run_drive_stages,
 )
-from reckon_sales_agent.storage.schema import PURPOSE_CAROUSELS, PURPOSE_IMAGES, JobSnapshot
+from reckon_sales_agent.storage.schema import (
+    PURPOSE_CAROUSELS,
+    PURPOSE_IMAGES,
+    PURPOSE_VIDEOS,
+    JobSnapshot,
+)
 
 DEFAULT_CAMPAIGN = "General"
 GENERIC_ERROR = "Something went wrong while creating the picture. Please try again."
@@ -643,7 +648,7 @@ class MediaStudioService:
             raise ValidationFailed("This draft is no longer available. Please create it again.", "no temp file")
         if not self.workspaces.file_path(snap.name, snap.temp_file).is_file():
             raise ValidationFailed("This draft expired. Please create it again.", "temp file gone")
-        purpose = PURPOSE_CAROUSELS if job["asset_type"] == "carousel" else PURPOSE_IMAGES
+        purpose = {"carousel": PURPOSE_CAROUSELS, "video": PURPOSE_VIDEOS}.get(job["asset_type"], PURPOSE_IMAGES)
         folder = self.storage.ensure_folder(company, purpose, self._campaign(job.get("campaign")))
         self.repo.set_processing_fields(proc, output_folder_id=folder.folder_id)
 

@@ -1,0 +1,34 @@
+"""Build the adapter for a video-registry entry. Keys come from site config through ``conf_get`` (never logged)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from reckon_sales_agent.contracts.errors import ValidationFailed
+from reckon_sales_agent.contracts.providers import ProviderCapability
+from reckon_sales_agent.providers.stt_fake import FakeSTTProvider
+from reckon_sales_agent.providers.tts_fake import FakeTTSProvider
+from reckon_sales_agent.providers.video_fake import FakeVideoProvider
+from reckon_sales_agent.providers.video_registry import VideoModelEntry
+from reckon_sales_agent.providers.video_unconfigured import UnconfiguredVideoProvider
+
+OPENAI_KEY = "rsa_openai_api_key"
+
+
+def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str]):
+    cap, provider, price = entry.capability, entry.spec.provider, entry.unit_price()
+    if provider == "fake":
+        if cap == ProviderCapability.VIDEO:
+            return FakeVideoProvider(entry.spec.model, price)
+        if cap == ProviderCapability.TTS:
+            return FakeTTSProvider(entry.spec.model, price, entry.languages)
+        return FakeSTTProvider(entry.spec.model, price, entry.languages)
+    if provider == "openai" and cap == ProviderCapability.TTS:
+        from reckon_sales_agent.providers.tts_openai import OpenAITTSProvider
+        return OpenAITTSProvider(conf_get(OPENAI_KEY), entry.spec.model, price, tuple(entry.languages))
+    if provider == "openai" and cap == ProviderCapability.STT:
+        from reckon_sales_agent.providers.stt_openai import OpenAISTTProvider
+        return OpenAISTTProvider(conf_get(OPENAI_KEY), entry.spec.model, price, tuple(entry.languages))
+    if cap == ProviderCapability.VIDEO:
+        return UnconfiguredVideoProvider()          # a vendor was named in the registry but no adapter exists yet
+    raise ValidationFailed("That service is not supported.", f"provider {provider!r} {cap.value}")

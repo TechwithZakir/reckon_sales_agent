@@ -6,7 +6,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
-AssetType = Literal["image", "carousel"]
+AssetType = Literal["image", "carousel", "video"]
 ApprovalStatus = Literal["draft", "pending_approval", "approved", "rejected"]
 JobStatus = Literal["queued", "generating", "quality_check", "needs_review", "uploading", "completed", "failed",
                     "cancelled"]

@@ -11,7 +11,8 @@ class MediaGenerationUsage(Document):
         resolve_company(self)
 
     def validate(self):
-        same_company(self, "Media Generation Job", self.job, _("The job"))
+        job, hashed, _line = (self.job or "").partition("#")      # video cost lines are "<video job>#<line>"
+        same_company(self, "Video Generation Job" if hashed else "Media Generation Job", job, _("The job"))
         if (self.estimated_cost or 0) < 0 or (self.actual_cost or 0) < 0:
             frappe.throw(_("A cost cannot be negative."))
         if not self.is_new():

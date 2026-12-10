@@ -35,6 +35,7 @@ from reckon_sales_agent.contracts import (
 from reckon_sales_agent.contracts.errors import RETRYABLE, Cancelled
 from reckon_sales_agent.runtime.media_node import MediaInput, run_generate_media
 from reckon_sales_agent.runtime.state import trim
+from reckon_sales_agent.runtime.video_node import VideoInput, run_generate_video
 
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = 0.5
@@ -83,6 +84,7 @@ ACTIONS: dict[str, ActionSpec] = {
     "draft_replies": ActionSpec("Engagement", "generate_draft", NoInput, 0.03, doer="draft_replies"),
     "analyze_campaign": ActionSpec("Analytics", "analyze_campaign", AnalyticsInput, 0.0),
     "generate_media": ActionSpec("Media", "generate_draft", MediaInput, 0.05),
+    "generate_video": ActionSpec("Media", "generate_draft", VideoInput, 0.5),
 }
 AGENT_NODES = {"Research": "research", "Content": "content", "Engagement": "engagement", "Analytics": "analytics",
                "Media": "media"}
@@ -317,5 +319,6 @@ DEFAULT_RUNNERS: dict[str, Callable[[AgentExecutionInput], dict]] = {
     "generate_draft": _run_generate_draft,
     "analyze_campaign": _run_analyze_campaign,
     "generate_media": run_generate_media,
+    "generate_video": run_generate_video,
     **{action: _doer_runner(spec.doer) for action, spec in ACTIONS.items() if spec.doer},
 }
