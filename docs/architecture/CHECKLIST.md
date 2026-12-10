@@ -82,7 +82,7 @@ Lead
 - Gate: approved 10-30 second video asset. VERIFIED on sandbox 2026-12-10 (ba8d23d) with FAKE providers and REAL FFmpeg 6.1.1: storyboard, approval, 2 scenes, voice, assembly, needs review, approval, Drive upload, 264 KB video/mp4 retrieved. NOT verified: a real video vendor (none chosen), real OpenAI TTS/STT (no key), Bangla voice (OpenAI TTS English only), subtitles burn-in or soft fallback on real media, render lock under concurrent jobs, load on the shared server
 
 ## Phase 5: Canva and publishing
-- [ ] Canva Connect eligibility, scopes, export and rate-limit verification
+- [x] Canva Connect eligibility, scopes, export and rate-limit verification (documentation only, conditional go; see canva-gate.md; owner must answer item 6.1)
 - [ ] OAuth, create design, store design reference
 - [ ] Explicit export creating a new Drive revision
 - [ ] Publishing integrations through the existing approval flow
@@ -106,3 +106,4 @@ Lead
 | 2026-12-09 | 1, 2 | Sandbox bench run found two bugs the mocked tests missed: Drive scope read from an empty field (66a3b33) and checkpoint writes from LangGraph threads on Frappe's single DB connection (8be0165). Both fixed and re-verified on the sandbox | 66a3b33, 8be0165 |
 | 2026-12-09 | 3 | Media Studio MVP built by two parallel sessions and registered by lead; migrate on sandbox clean. Sandbox run with fake provider passed. Found: Media Processing Job and Media Drive Folder had company unique (fixed), pages used POST for a GET-only endpoint (42c5d27), routing prefers a real provider with no key so a Brand Profile provider list of fake is needed for smoke runs. Open: google-genai needs google-auth>=2.56 but Frappe pins ~=2.48 (kept Frappe's), cost estimate before submit not wired, sidebar entries not visible after migrate | f44cf95, 42c5d27 |
 | 2026-12-10 | 4 | Video and voice built by two parallel sessions, registered by lead. FFmpeg 6.1.1 installed on the shared bench server (owner approved). First real run failed because fakes were placeholder bytes; fixed with a real-media mode and a sanitised technical_detail on failures (ba8d23d). Open: video vendor choice, OpenAI key, Bangla TTS provider, scene clips not stored in Drive | 907a67f, ba8d23d |
+| 2026-12-10 | 5 | Canva gate written from official docs: conditional go, build against a fake client; real use depends on whether outside-company Connect integrations are allowed without Canva Enterprise (open item 6.1) | see git log |

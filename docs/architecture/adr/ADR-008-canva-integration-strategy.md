@@ -1,6 +1,6 @@
 # ADR-008: Canva integration strategy
 
-- Status: Proposed (Phase 0, awaiting owner approval; implementation gated on eligibility checks)
+- Status: Conditional go (gate findings in docs/architecture/canva-gate.md, 2026-12-10; real use depends on Canva's rules for outside-company Connect integrations, gate item 6.1)
 - Date: 2026-12-09
 - Review date: 2027-03-09 (before Phase 5 starts)
 
