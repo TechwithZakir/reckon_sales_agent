@@ -4,7 +4,11 @@
 	frappe.pages["drive-connection"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Google Drive"), single_column: true });
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
-		wrapper.drive = new DriveConnection(page);
+		// RSA-805 (Canva): load the Canva helper and its styles before the first draw, so the Canva card can be mounted.
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_canva.js", "/assets/reckon_sales_agent/css/rsa_canva.css"], () => {
+			wrapper.drive = new DriveConnection(page);
+			wrapper.drive.load();
+		});
 	};
 	frappe.pages["drive-connection"].on_page_show = (wrapper) => wrapper.drive && wrapper.drive.load();
 
@@ -72,6 +76,7 @@
 						: `<p class="rsa-drive-muted">${e(__("Ask a Sales Agent admin or manager to connect it."))}</p>`}`;
 			}
 			this.$root.html(`<div class="rsa-drive-sec"><h3>${e(__("Where your media is saved"))}</h3>${body}</div>`);
+			if (window.rsa_canva) window.rsa_canva.mountCard($('<div class="rsa-canva-host"></div>').appendTo(this.$root)); // RSA-805: Canva card
 		}
 
 		connect() {

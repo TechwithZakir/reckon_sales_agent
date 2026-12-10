@@ -1,0 +1,26 @@
+/* Canva buttons, designs list and connection card. Reckon Aura variables when present, Frappe's otherwise. */
+.rsa-canva-sec, .rsa-canva-designs {
+	--rc-card: var(--aura-surface, var(--card-bg, #fff));
+	--rc-line: var(--aura-line, var(--border-color, #e3e5ea));
+	--rc-muted: var(--aura-muted, var(--text-muted, #6b7280));
+}
+.rsa-canva-designs { margin-top: 14px; }
+.rsa-canva-sec { background: var(--rc-card); border: 1px solid var(--rc-line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.rsa-canva-sec h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.rsa-canva-muted { color: var(--rc-muted); font-size: 12px; }
+.rsa-canva-row { display: flex; align-items: center; gap: 8px; }
+.rsa-canva-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.rsa-canva-dot.ok { background: #1b7f4b; }
+.rsa-canva-dot.bad { background: #b42318; }
+.rsa-canva-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rsa-canva-points { margin: 0; padding-left: 18px; color: var(--rc-muted); font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.rsa-canva-design { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--rc-line); }
+.rsa-canva-design:first-of-type { border-top: 0; }
+.rsa-canva-design .grow { flex: 1 1 160px; min-width: 0; word-break: break-word; }
+.rsa-canva-preview { max-width: 100%; max-height: 240px; border-radius: 8px; display: block; margin: 0 auto; }
+.rsa-canva-help { font-size: 12px; color: var(--rc-muted); }
+.rsa-canva-btn:focus-visible, .rsa-canva-sec .btn:focus-visible, .rsa-canva-help summary:focus-visible { outline: 2px solid var(--aura-accent, var(--primary, #2a78d6)); outline-offset: 2px; }
+@media (max-width: 600px) {
+	.rsa-canva-sec .btn, .rsa-canva-btn { min-height: 36px; }
+	.rsa-canva-design .btn { flex: 1 1 100%; }
+}

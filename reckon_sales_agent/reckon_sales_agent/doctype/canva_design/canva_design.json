@@ -1,0 +1,169 @@
+{
+ "doctype": "DocType",
+ "name": "Canva Design",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "source_asset",
+  "source_revision",
+  "canva_design_id",
+  "status",
+  "created_by",
+  "export_section",
+  "last_export_job",
+  "export_format",
+  "export_requested_by",
+  "export_started_at",
+  "exported_revision",
+  "last_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "read_only": 1,
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "source_asset",
+   "fieldtype": "Link",
+   "label": "Picture",
+   "read_only": 1,
+   "options": "Media Asset",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "source_revision",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "canva_design_id",
+   "fieldtype": "Data",
+   "label": "Canva design ID",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1,
+   "description": "The id only. The edit link expires, so it is fetched again when needed."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "open\nexporting\nexported\nfailed\nexpired",
+   "default": "open",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "label": "Created by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "export_section",
+   "fieldtype": "Section Break",
+   "label": "Last export",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_export_job",
+   "fieldtype": "Data",
+   "label": "Canva export job",
+   "read_only": 1
+  },
+  {
+   "fieldname": "export_format",
+   "fieldtype": "Select",
+   "label": "Export format",
+   "read_only": 1,
+   "options": "\npng\njpg\nmp4"
+  },
+  {
+   "fieldname": "export_requested_by",
+   "fieldtype": "Link",
+   "label": "Export requested by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "export_started_at",
+   "fieldtype": "Float",
+   "label": "Export started (epoch seconds)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exported_revision",
+   "fieldtype": "Int",
+   "label": "Exported as version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last error",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

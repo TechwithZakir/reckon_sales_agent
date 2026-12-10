@@ -4,7 +4,9 @@
 	frappe.pages["media-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Media Studio"), single_column: true });
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
-		frappe.require("/assets/reckon_sales_agent/js/rsa_media.js", () => {
+		// RSA-805 (Canva): also load the Canva helper and its styles.
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js", "/assets/reckon_sales_agent/js/rsa_canva.js", "/assets/reckon_sales_agent/css/rsa_canva.css"], () => {
+			if (window.rsa_canva) window.rsa_canva.handleReturn(); // RSA-805: ?canva=connected / ?canva_error=...
 			wrapper.studio = new MediaStudio(page);
 			wrapper.studio.load();
 		});
@@ -252,6 +254,7 @@
 				this.$body.html(rows.length
 					? `<div class="rsa-media-grid">${rows.map((a) => M().card(a, { decide: true })).join("")}</div>`
 					: `<div class="rsa-media-empty">${e(__("No pictures yet. Describe one under “Make something”."))}</div>`);
+				if (window.rsa_canva) window.rsa_canva.mountPictures(this.$body, rows, () => this.loadPictures()); // RSA-805: Edit in Canva buttons and designs
 				this.$body.off("click.dec").on("click.dec", "[data-decide]", (ev) => {
 					const $c = $(ev.currentTarget).closest(".rsa-media-card");
 					M().decide($c.data("asset"), Number($c.data("revision")) || 1, ev.currentTarget.dataset.decide, () => this.loadPictures());

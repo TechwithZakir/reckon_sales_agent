@@ -29,6 +29,7 @@
   "quality_status",
   "quality_notes",
   "generation_job",
+  "canva_design",
   "provider",
   "model",
   "skill_pins",
@@ -132,6 +133,13 @@
    "label": "Generation job",
    "read_only": 1,
    "options": "Media Generation Job"
+  },
+  {
+   "fieldname": "canva_design",
+   "fieldtype": "Link",
+   "label": "Canva design",
+   "read_only": 1,
+   "options": "Canva Design"
   },
   {
    "fieldname": "provider",

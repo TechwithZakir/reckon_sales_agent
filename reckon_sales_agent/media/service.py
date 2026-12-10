@@ -621,6 +621,8 @@ class MediaStudioService:
         if row is None or row["company"] != company:
             raise PermissionDenied("That picture cannot be found.", "revision missing")
         check_can_decide(row, decision)
+        if not row.get("generation_job") and row.get("drive_file_id"):
+            return self._decide_stored(company, user, asset, row, decision, comment)   # Canva version: already in Drive
         job = self._job(company, row["generation_job"])
         if decision == "approve":
             self._prepare_upload(company, job)             # Drive connected, draft still there: before any record
@@ -636,6 +638,22 @@ class MediaStudioService:
             self.repo.update_job(job["name"], status="uploading")
             self.repo.commit()
             self._upload(job)
+        return self._view(self._asset(company, asset))
+
+    def _decide_stored(self, company: str, user: str, asset: str, row: dict, decision: str, comment: str) -> MediaAssetView:
+        """Approve or reject a version that is already saved in Drive (a Canva export): record it, nothing to upload."""
+        revision, now = int(row["revision"]), _iso(self.now())
+        self.storage.get_reference(company, row["drive_file_id"])           # tenant check on the Drive file
+        self.repo.add_approval({"company": company, "asset": asset, "revision": revision, "decision": decision,
+                                "decided_by": user, "decided_on": now, "comment": clean(comment, 500),
+                                "generation_job": ""})
+        if decision == "approve":
+            self.repo.update_revision(asset, revision, approval_status="approved", approved_by=user, approved_on=now)
+            self.repo.update_asset(asset, drive_file_id=row["drive_file_id"], checksum_sha256=row["checksum_sha256"],
+                                   mime_type=row["mime_type"], approval_status="approved", current_revision=revision)
+        else:
+            self.repo.update_revision(asset, revision, approval_status="rejected")
+        self.repo.commit()
         return self._view(self._asset(company, asset))
 
     def _prepare_upload(self, company: str, job: dict) -> None:

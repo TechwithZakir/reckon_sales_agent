@@ -172,6 +172,7 @@ scheduler_events = {
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long
         "2-59/5 * * * *": ["reckon_sales_agent.runtime.execution.sweep"],  # agent runs whose worker died (offset by two minutes)
         "4-59/10 * * * *": ["reckon_sales_agent.media.service.sweep"],  # media jobs whose worker died
+        "8-59/10 * * * *": ["reckon_sales_agent.media.canva.service.sweep"],  # Canva exports that stalled
         "6-59/5 * * * *": ["reckon_sales_agent.media.video.service.sweep"],  # video jobs waiting for the render slot or whose worker died
         "1-59/5 * * * *": ["reckon_sales_agent.automation.engine.run_due"],  # automation runs whose wait is over (offset by a minute)
         "*/10 * * * *": ["reckon_sales_agent.campaigns.engine.run_paced_send"],  # approved messages, one at a time

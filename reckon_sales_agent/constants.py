@@ -55,6 +55,8 @@ COMPANY_DOCTYPES = (
     "Brand Profile",
     "Video Generation Job",
     "Video Scene",
+    "Canva Connection",
+    "Canva Design",
     "Sales Agent Settings",
     "Sales CRM Action",
     "Sales Source Connector",
