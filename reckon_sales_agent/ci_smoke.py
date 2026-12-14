@@ -25,6 +25,7 @@ def _company() -> str:
     if not frappe.db.exists("Company", COMPANY):
         frappe.get_doc({"doctype": "Company", "company_name": COMPANY, "abbr": "CIS", "default_currency": "BDT",
                         "country": "Bangladesh"}).insert(ignore_permissions=True)
+        frappe.db.commit()  # a failing check rolls back; it must never take the test Company with it
     return COMPANY
 
 
@@ -33,6 +34,9 @@ def _leadcapture_check(company: str) -> None:
     from reckon_sales_agent.leadcapture import service, store
     from reckon_sales_agent.leadcapture.errors import CaptureError
 
+    # The CI Company has no subscription: list it as the vendor's own company (rolled back with the other checks).
+    frappe.db.set_single_value("Sales Agent Platform Settings", "internal_companies", company)
+    frappe.clear_document_cache("Sales Agent Platform Settings", "Sales Agent Platform Settings")
     frappe.db.set_value("Sales Agent Settings", company, "leadcapture_enabled", 1)
     issued = store.issue(company, "Administrator", "CI laptop", frappe.utils.now_datetime())
     header = f"Bearer {issued['token']}"
