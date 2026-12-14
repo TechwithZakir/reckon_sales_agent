@@ -18,7 +18,13 @@ LIST_FIELDS = ["name", "token_id", "label", "user", "status", "scopes", "expires
 
 
 def pepper() -> bytes:
-    return tokens.pepper_from_conf(frappe.conf)
+    """Site-config pepper, else one derived from the site's encryption key (Frappe creates that key on first use)."""
+    conf = dict(frappe.conf or {})
+    if not conf.get("leadcapture_token_pepper") and not conf.get("encryption_key"):
+        from frappe.utils.password import get_encryption_key
+
+        conf["encryption_key"] = get_encryption_key()
+    return tokens.pepper_from_conf(conf)
 
 
 # --------------------------------------------------------------------------- tokens
