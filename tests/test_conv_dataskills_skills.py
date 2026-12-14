@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-from reckon_sales_agent.conversations.assistant import data_guard, data_registry
+from reckon_sales_agent.conversations.assistant import data_guard
 from reckon_sales_agent.media.skills import (
     SKILLS_ROOT,
     SkillRegistry,
