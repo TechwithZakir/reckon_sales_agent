@@ -3977,3 +3977,24 @@ Open the link in Chrome and choose “Add to Chrome”. The installation steps a
 "Open the extension, paste both, and press Connect.",এক্সটেনশন খুলে দুটোই পেস্ট করুন এবং Connect চাপুন।
 "On a business page, press Save. The business appears in your review list, waiting for a person to approve it.",কোনো ব্যবসার পাতায় Save চাপুন। ব্যবসাটি আপনার পর্যালোচনা তালিকায় আসে এবং একজন মানুষের অনুমোদনের অপেক্ষায় থাকে।
 "The extension only reads the address and title of the tab you press Save on, and what you type. Read the privacy statement at /lead-capture-privacy.",এক্সটেনশন শুধু যে ট্যাবে Save চাপেন তার ঠিকানা ও শিরোনাম এবং আপনার টাইপ করা লেখা পড়ে। গোপনীয়তা বিবৃতি পড়ুন: /lead-capture-privacy।
+"Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm.","প্রতি পোস্টের প্রতি দিনের জন্য একটি সারি আছে এমন একটি সিএসভি ফাইল বেছে নিন। প্রথম সারিতে কলামের নাম থাকবে: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views। একই ফাইল দুইবার যোগ করলে কোনো ক্ষতি হয় না।"
+Save this caption to your library,এই ক্যাপশন লাইব্রেরিতে রাখুন
+Save these hashtags to your library,এই হ্যাশট্যাগ লাইব্রেরিতে রাখুন
+Save this caption,এই ক্যাপশন সংরক্ষণ করুন
+Save these hashtags,এই হ্যাশট্যাগ সংরক্ষণ করুন
+Give it a name,একটি নাম দিন
+Saved to your library.,লাইব্রেরিতে রাখা হয়েছে।
+Delete “{0}” from your library? This cannot be undone.,লাইব্রেরি থেকে “{0}” মুছবেন? এটি ফেরানো যাবে না।
+Deleted.,মুছে ফেলা হয়েছে।
+Add my own idea,আমার নিজের আইডিয়া যোগ করুন
+Add your own idea,আপনার নিজের আইডিয়া যোগ করুন
+The idea in a few words,আইডিয়াটি কয়েক কথায়
+More detail (optional),আরও বিস্তারিত (ঐচ্ছিক)
+Save idea,আইডিয়া সংরক্ষণ করুন
+Idea saved. You will find it under Saved.,আইডিয়া সংরক্ষণ করা হয়েছে। এটি সংরক্ষিত ট্যাবে পাবেন।
+"Likes, comments and shares","লাইক, মন্তব্য ও শেয়ার"
+Video views,ভিডিও দেখা
+"{0} times seen, {1} likes, comments and shares","{0} বার দেখা হয়েছে, {1} লাইক, মন্তব্য ও শেয়ার"
+{0} new rows and {1} updated rows saved.,{0}টি নতুন সারি ও {1}টি হালনাগাদ সারি সংরক্ষণ করা হয়েছে।
+Nothing was added,কিছুই যোগ হয়নি
+Nothing was added. Fix these problems and try again.,কিছুই যোগ হয়নি। এই সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।
