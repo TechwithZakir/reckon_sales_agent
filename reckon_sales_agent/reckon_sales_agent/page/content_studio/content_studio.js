@@ -364,14 +364,16 @@
 		}
 
 		approve() {
+			const needsRead = !!(this.item && this.item.ai_generated && !this.item.human_reviewed);
 			const d = new frappe.ui.Dialog({
 				title: __("Approve this version?"),
 				fields: [{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("You are approving these exact words, pictures, link and channels. If anyone changes them later, the approval is cleared."))}</p>` },
-					{ fieldtype: "Small Text", fieldname: "comment", label: __("Comment (optional)") }],
+					{ fieldtype: "Small Text", fieldname: "comment", label: __("Comment (optional)") }]
+					.concat(needsRead ? [{ fieldtype: "Check", fieldname: "reviewed", label: __("I have read it and checked it"), reqd: 1 }] : []),
 				primary_action_label: __("Approve"),
 				primary_action: (v) => {
 					d.disable_primary_action();
-					C().api("approve_item", { item: this.name, comment: v.comment || "" }).then((it) => { d.hide(); C().toast(__("Approved.")); this.apply(it); this.render(); }).catch(() => d.enable_primary_action());
+					C().api("approve_item", { item: this.name, revision: Number((this.item && this.item.revision) || 1), comment: v.comment || "", reviewed: v.reviewed ? 1 : 0 }).then((it) => { d.hide(); C().toast(__("Approved.")); this.apply(it); this.render(); }).catch(() => d.enable_primary_action());
 				},
 			});
 			d.show();
@@ -408,7 +410,7 @@
 			if (kind === "repurpose") return this.repurpose();
 			this.busy = true;
 			const run = kind === "tags"
-				? () => C().api("suggest_hashtags", { item: this.name, channel: this.active, caption: this.input(this.active).caption, language: this.language }).then((r) => {
+				? () => C().api("suggest_hashtags", { channel: this.active, topic: [this.title, this.input(this.active).caption].filter(Boolean).join(". ").slice(0, 1000), language: this.language }).then((r) => {
 					const tags = R().tagList((r && (r.hashtags || r.tags)) || []);
 					if (tags.length) { const d = this.drafts[this.active]; d.hashtags = R().tagList(d.hashtags.split(/[\s,]+/).concat(tags)).join(" "); this.touch(false); this.paintEditor(); }
 					else C().toast(__("No hashtags to suggest yet."), "orange");
@@ -436,7 +438,7 @@
 				primary_action: (v) => {
 					if (!v.url && !v.text) { frappe.msgprint(__("Add a web address or some text.")); return; }
 					d.disable_primary_action();
-					const send = () => C().api("repurpose", { source_url: v.url || "", source_text: v.text || "", channels: this.channels, item: this.name });
+					const send = () => C().api("repurpose", { url: v.url || "", source_text: v.text || "", channels: this.channels, language: this.language });
 					this.saved(send).then((r) => { d.hide(); this.takeVariants(r); }).catch((err) => { d.hide(); this.aiError(err); });
 				},
 			});
