@@ -29,7 +29,7 @@ def media_blocks(css: str, needle: str) -> str:
 
 class TestBreakpoints(unittest.TestCase):
     def test_conv_has_phone_tablet_and_desktop_breakpoints(self):
-        for needle in ("max-width: 767px", "max-width: 1099px", "min-width: 768px", "max-width: 400px"):
+        for needle in ("max-width: 767px", "max-width: 1279px", "min-width: 768px", "max-width: 400px"):
             self.assertTrue(media_blocks(CONV, needle), needle)
 
     def test_phone_is_one_pane_with_bottom_bar_and_safe_areas(self):

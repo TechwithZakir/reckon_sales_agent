@@ -39,7 +39,7 @@ Each loader holds one `V = "?v=YYYYMMDDx"`; bump it, `rc.V` in `conv_i18n.js` an
 - Close menus with a capture-phase document click, or the click that opens one also closes it.
 
 ## Layout and responsive rules (CA2 follow-up)
-- Desktop >= 1100px: rail | list | thread | details. Tablet 768-1099px: a 56px icon rail (text hidden by CSS), list, thread;
+- Desktop >= 1280px: rail | list | thread | details. Tablet 768-1279px (the Desk sidebar takes ~220px, so 1100 on screen is only ~880 for the page): a 56px icon rail (text hidden by CSS), list, thread;
   the details panel slides over. Phone <= 767px: one pane at a time (`data-pane` = rail | list | thread | details), a bottom
   bar (`.cv-bottombar`: menu, conversations, customer details) except while a thread is open, Back buttons in each pane.
 - Phone details: 44px touch targets (48px bottom bar), 16px input text (no zoom jump), `env(safe-area-inset-*)`,

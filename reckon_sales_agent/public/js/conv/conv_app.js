@@ -313,7 +313,7 @@
 				case "show-rail": return this.setPane("rail");
 				case "collapse-list": this.ui.listHidden = true; this.savePrefs(); return this.applyLayout();
 				case "show-list": this.ui.listHidden = false; this.savePrefs(); return this.applyLayout();
-				case "toggle-details": if (window.matchMedia && matchMedia("(max-width: 1099px)").matches) return this.setPane(this.pane === "details" ? "thread" : "details"); this.ui.detailsHidden = !this.ui.detailsHidden; this.savePrefs(); return this.applyLayout();
+				case "toggle-details": if (window.matchMedia && matchMedia("(max-width: 1279px)").matches) return this.setPane(this.pane === "details" ? "thread" : "details"); this.ui.detailsHidden = !this.ui.detailsHidden; this.savePrefs(); return this.applyLayout();
 				case "back": case "back-list": return this.setPane("list");
 				case "show-details": return this.setPane("details");
 				case "back-thread": return this.setPane("thread");

@@ -70,6 +70,9 @@
 		}
 
 		poll(first) {
+			// An expired session answers every call with 403, and Desk shows its own "Not permitted" box for each one:
+			// stop asking once we know we are signed out.
+			if (window.frappe && frappe.session && frappe.session.user === "Guest") { this.ok = false; this.report(); return Promise.resolve(); }
 			return rc.api.call("listChanges", { since: this.cursor }).then((d) => {
 				this.ok = true;
 				const events = rc.arr(d, "events", "changes");
