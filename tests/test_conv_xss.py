@@ -25,7 +25,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from conv_world import known_finding  # noqa: E402
 
 APP = Path(__file__).parents[1] / "reckon_sales_agent"
 NODE = shutil.which("node")
@@ -361,7 +360,6 @@ class StoredText(unittest.TestCase):
         self.assertEqual(config.clean_widget_values({"consent_link": "https://ok.example/privacy"})["consent_link"],
                          "https://ok.example/privacy")
 
-    @known_finding("F-CA5-04", "The consent link accepts plain http:// although the message and the design say https")
     def test_a_consent_link_over_plain_http_is_refused(self):
         """widget/config.py ``_link`` allows ("http", "https") but raises "must start with https://". Fix: allow only
         ``https`` there (the frame is served over https, so an http link is mixed content and can be rewritten in transit)."""

@@ -198,7 +198,13 @@ def _mail(to, subject, body):
 
 def frappe_services() -> Services:
     return Services(store=FrappeStore(), receive=_receive, upload=_upload, publish=_publish, submit_csat=_csat,
-                    send_mail=_mail, now=_utcnow)
+                    send_mail=_mail, now=_utcnow, on_rate_limited=_count_limited)
+
+
+def _count_limited(kind: str, inbox: str) -> None:
+    from reckon_sales_agent.observability import conversations as observability
+
+    observability.record_rate_limited(kind, inbox)
 
 
 def _utcnow() -> datetime:

@@ -217,7 +217,7 @@ def send_message(svc: Services, token: str, text: str, client_id: str, ip_hash: 
         raise WidgetError(400, "Write a message.")
     if len(clean) > MAX_TEXT:
         raise WidgetError(400, f"Please keep your message under {MAX_TEXT} characters.")
-    if not web.CLIENT_ID.match(client_id or ""):
+    if not web.CLIENT_ID.fullmatch(client_id or ""):
         raise WidgetError(400, "The message could not be read.")
     details, error = web.visitor_details(prechat)
     if error:
@@ -388,7 +388,7 @@ def request_transcript(svc: Services, token: str, email: str, ip_hash: str) -> d
     """Email the visitor their own chat. Only their session's messages, to one address, a fixed plain template, two a day."""
     row, cfg, inbox, _claims = _authenticate(svc, token, ip_hash, "transcript")
     address = web.clean_text(email).lower()
-    if not web.EMAIL.match(address):
+    if not web.EMAIL.fullmatch(address):
         raise WidgetError(400, "That email address does not look right.")
     messages = svc.store.list_messages(row["company"], row["session_id"], None, 200)
     if not messages:

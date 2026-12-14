@@ -56,7 +56,7 @@ def _link(value: str) -> str:
     if not text:
         return ""
     parts = urlsplit(text)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
+    if parts.scheme != "https" or not parts.hostname:
         raise ChannelError("The privacy link must start with https://")
     return text
 

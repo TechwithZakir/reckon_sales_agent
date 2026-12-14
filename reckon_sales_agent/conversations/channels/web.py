@@ -29,8 +29,8 @@ from reckon_sales_agent.conversations.types import (
 from reckon_sales_agent.conversations.widget import session as _session
 
 MAX_TEXT = 2000
-CLIENT_ID = re.compile(r"^[A-Za-z0-9_\-]{8,64}$")
-EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
+CLIENT_ID = re.compile(r"[A-Za-z0-9_\-]{8,64}")
+EMAIL = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[^@\s<>,;\"']{1,190}\.[^@\s<>,;\"']{2,24}")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f‪-‮⁦-⁩]")  # includes bidi override characters
 
 
@@ -59,7 +59,7 @@ def visitor_details(prechat: dict | None) -> tuple[dict, str | None]:
     name = " ".join(clean_text(data.get("name")).split())[:80]
     email = clean_text(data.get("email")).lower()[:254]
     phone = re.sub(r"[^\d+]", "", clean_text(data.get("phone")))[:20]
-    if email and not EMAIL.match(email):
+    if email and not EMAIL.fullmatch(email):
         return {}, "That email address does not look right."
     return {"name": name or None, "email": email or None, "phone": phone or None,
             "consent": bool(data.get("consent"))}, None
@@ -69,7 +69,7 @@ def build_inbound(inbox: str, session_id: str, client_id: str, text: str, at: da
                   page_url: str | None = None, locale: str | None = None, attachments: tuple[AttachmentRef, ...] = (),
                   consent_version: str | None = None) -> InboundMessage:
     """The typed form of one visitor message. ``external_id`` is unique per message (session plus the browser's id)."""
-    if not CLIENT_ID.match(client_id or ""):
+    if not CLIENT_ID.fullmatch(client_id or ""):
         raise ChannelError("The message could not be read.")
     details = details or {}
     meta: dict = {}

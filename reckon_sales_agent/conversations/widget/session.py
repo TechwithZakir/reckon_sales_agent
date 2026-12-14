@@ -58,6 +58,8 @@ def _b64(data: bytes) -> str:
 
 
 def _unb64(text: str) -> bytes:
+    if not isinstance(text, str) or not re.fullmatch(r"[A-Za-z0-9_-]*", text):
+        raise ValueError("not canonical base64url")
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 

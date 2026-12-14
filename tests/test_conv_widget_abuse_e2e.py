@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import conv_widget_fakes as WF  # noqa: E402
-from conv_world import GuestHttp, known_finding  # noqa: E402
+from conv_world import GuestHttp  # noqa: E402
 
 from reckon_sales_agent.conversations.widget import abuse, service, uploads  # noqa: E402
 from reckon_sales_agent.conversations.widget import session as sessions  # noqa: E402
@@ -66,7 +66,6 @@ class Tokens(Base):
         self.assertEqual(answers, {(401, UNIFORM_401)}, answers)
         self.assertEqual(self.received(), [])
 
-    @known_finding("F-CA5-02", "A token with junk characters appended still verifies (base64 decoding is not strict)")
     def test_a_token_with_junk_appended_is_refused(self):
         """session._unb64 uses ``base64.urlsafe_b64decode`` without validation, which silently drops characters outside the
         alphabet, so ``<token>\\n`` and ``<token>!!`` verify like the original. Harmless for secrecy (the token is a bearer
@@ -124,7 +123,6 @@ class Tokens(Base):
         self.assertTrue(again[1]["data"]["duplicate"])
         self.assertEqual(len(self.received()), 1)
 
-    @known_finding("F-CA5-01", "A trailing newline in client_id makes a replayed message look new (idempotency bypass)")
     def test_a_replayed_message_with_a_trailing_newline_is_the_same_message(self):
         """A visitor's retry must never open a second copy, whatever bytes the retry's id carries. web.CLIENT_ID ends
         with ``$``, which also matches before a final newline, so ``c0000007\\n`` passes and builds another external id.
@@ -352,7 +350,6 @@ class HeaderInjection(Base):
         self.assertEqual(to, "bob@x.example")
         self.assertNotIn("\n", subject)
 
-    @known_finding("F-CA5-03", "The transcript address check accepts angle brackets, commas, semicolons and quotes")
     def test_the_transcript_address_check_is_strict(self):
         """channels/web.py EMAIL is ``^[^@\\s]{1,64}@[^@\\s]{1,190}\\.[^@\\s]{2,24}$``: anything but "@" and white space is
         allowed, so ``<a@x.example>``, ``a,b@x.example`` and ``"a";b@x.example`` pass and reach the mail sender. Fix: allow

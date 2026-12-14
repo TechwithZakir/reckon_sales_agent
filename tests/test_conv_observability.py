@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import conv_world as W  # noqa: E402
-from conv_world import known_finding  # noqa: E402
 
 from reckon_sales_agent.observability import alerts as platform_alerts  # noqa: E402
 from reckon_sales_agent.observability import conversations as obs  # noqa: E402
@@ -247,7 +246,6 @@ class Delivery(unittest.TestCase):
         for needle in ("@", "token", "Bearer", "http"):
             self.assertNotIn(needle, message)
 
-    @known_finding("F-CA5-11", "Widget requests refused by a rate limit are never counted (nothing sets Services.on_rate_limited)")
     def test_refused_widget_requests_are_counted_for_the_dashboard(self):
         """``widget.service.Services.on_rate_limited`` exists "for the metrics page" but ``widget/store.frappe_services`` never
         sets it, so the ``conv_widget_flood`` alert can never fire on a real site. Fix: in ``frappe_services()`` pass
