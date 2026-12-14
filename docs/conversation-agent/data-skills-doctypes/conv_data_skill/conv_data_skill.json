@@ -1,0 +1,126 @@
+{
+ "doctype": "DocType",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "issingle": 0,
+ "track_changes": 1,
+ "name": "Conv Data Skill",
+ "istable": 0,
+ "editable_grid": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "skill",
+  "enabled",
+  "max_rows",
+  "daily_cap",
+  "fields_section",
+  "allowed_fields"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "skill",
+   "fieldtype": "Select",
+   "options": "my_meetings\nmy_conversations\nmy_lead_status\nmy_orders\nmy_invoices",
+   "label": "Lookup",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "What the assistant may look up about the customer they are talking to. Read only; never another customer's records."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Allow the assistant to use this lookup",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Off until you switch it on. Changes are recorded."
+  },
+  {
+   "fieldname": "max_rows",
+   "fieldtype": "Int",
+   "label": "Most records to show",
+   "default": "0",
+   "description": "0 uses the built-in limit; this can only lower it."
+  },
+  {
+   "fieldname": "daily_cap",
+   "fieldtype": "Int",
+   "label": "Lookups allowed per day",
+   "default": "200"
+  },
+  {
+   "fieldname": "fields_section",
+   "fieldtype": "Section Break",
+   "label": "Details the customer may be shown"
+  },
+  {
+   "fieldname": "allowed_fields",
+   "fieldtype": "Table",
+   "options": "Conv Data Skill Field",
+   "label": "Allowed details",
+   "description": "Leave empty to allow every detail the lookup offers. Add rows to allow only some."
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "skill",
+ "show_title_field_in_link": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1
+  }
+ ]
+}

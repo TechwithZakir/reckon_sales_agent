@@ -1,0 +1,60 @@
+# Data skills for the Support assistant
+
+Read-only, allowlisted lookups of **the current contact's own records** (meetings, earlier requests, enquiry status, orders,
+invoices and payment status). Code: `conversations/assistant/data_registry.py` (what exists), `data_guard.py` (pure checks),
+`data_skills.py` (pipeline and Frappe backend), graph step `data_step` in `graph.py`, policy in `policy.py`.
+
+## Flow
+`guard` → **`data_step`** → `retrieve` → `generate` → `verify` → `decide` → `record`.
+
+1. Rule check (`wants_own_records`): only a message with a possessive ("my", আমার) and a record word ("order", "invoice",
+   "appointment"…) can start a lookup. General questions never touch identity checks or cost a model call.
+2. Identity (`Identity`, resolved on the server from the conversation): the Sales Prospect of this conversation, verified by
+   the channel (WhatsApp, Messenger, Instagram, Telegram, Email, SMS) or by a confirmed prospect (`confirmed_at`). An
+   anonymous website visitor is **not** verified. Unverified or no contact → plain hand-over `data_unverified`, **before any
+   model call**; never another person's data. (A "please verify" prompt is a follow-up; it needs outbound text and the
+   Company's approved wording.)
+3. The model (`support-data-pick`) sees only the catalogue of the Company's enabled skills and returns a skill name plus
+   arguments. Arguments are validated by a pydantic model with `extra="forbid"`: a Company, user, table, filter or contact in
+   the arguments is refused (`data_bad_args`), not ignored. Values are closed enums or a short reference pattern.
+4. `build_query`: the first two filters are always the Company and the contact's key; registry-forced filters (docstatus,
+   not deleted) follow; arguments only **narrow**. Fields are the registry allowlist, narrowed (never widened) by the
+   Company's `Conv Data Skill Field` rows. Row cap (≤ 5), per-value and total size caps, `frappe.get_all` only, no SQL strings.
+5. Caps: 3 lookups per conversation per day, `daily_cap` per skill per Company (default 200, counted from audit rows). The
+   model call goes through the support meter (`reserve`), so the monthly AI limit also applies. Kill switch: the graph
+   `guard` blocks before this step.
+6. Result → one `Passage` ("From your records: …", `ref_doctype` "Data Skill"), first in the list, quoted as a DATA block by
+   the `support-data-answer` skill. `verify` requires the answer to **cite it**, rejects invented figures/links, then the
+   deterministic note "(From your records.)" / "(আপনার রেকর্ড থেকে।)" is appended.
+7. Empty, failed, denied or over-cap lookups hand over: `data_empty`, `data_failed`, `data_unverified`, `data_rate_limited`
+   (plain team-facing texts in `policy.REASONS`).
+8. Money skills (`my_orders`, `my_invoices`) are `sensitive`: an Auto reply inbox still produces a **draft for approval**
+   (`decide` marks the facts sensitive; `apply_data_policy` is a second guard that can only make a decision stricter).
+
+## Audit
+Every attempt (not "none") writes one `Conv Audit Event` named `data_skill:<skill>`: outcome, reason code, row count and
+argument **names** only. No values, no message text. Changes to the switch write `data_skill_config` / `data_skill_removed`.
+The Conv AI Answer row gets `data:<skill>:<status>` in `decision_reason`.
+
+## Per-Company switch (default OFF)
+`Conv Data Skill` (Company, skill, enabled, max_rows, daily_cap, child table `Conv Data Skill Field`). No row = off. Rows are
+created by a Company admin. The DocType files wait in `docs/conversation-agent/data-skills-doctypes/` until the lead
+registers them (see below); until then `FrappeDataBackend.configs()` returns nothing and every lookup stays off.
+
+## Registrations needed from the lead
+- `constants.COMPANY_DOCTYPES`: add `"Conv Data Skill"`; `CONV_CHILD_DOCTYPES`: add `"Conv Data Skill Field"`.
+- Move `docs/conversation-agent/data-skills-doctypes/conv_data_skill/` and `conv_data_skill_field/` to
+  `reckon_sales_agent/reckon_sales_agent/doctype/` and add an empty `__init__.py` in each; no `hooks.py` change is needed
+  (permissions and tenancy follow the other Conv DocTypes; the controller uses `service.ensure_unique` and `service.audit`).
+- A Desk page/section to switch skills on (plain language; not built here).
+- Contract note: `Passage.ref_doctype == "Data Skill"` can appear in `AssistantAnswer.citations`; the widget must not link it.
+
+## Adding a skill
+Add a `DataSkill` to `SKILLS` (fields allowlist, owner key, Company field, forced filters, closed args), add its name to the
+`Conv Data Skill.skill` options, add tests. `registry_problems()` rejects secret/note/cost/margin-like fields.
+
+## Not verified without a bench or a real model
+`frappe.get_all` filter operators (`is not set`, `in`, `not in`) and the `Customer.email_id` match for `erp_customer`
+(ERPNext is optional; without it the money skills stay unavailable); real model picks; the DocTypes migrate; the CRM Lead
+`rsa_company` filter. Verification of identity for website visitors depends on `Sales Prospect.confirmed_at` being set by
+the (future) verify flow.

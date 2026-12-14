@@ -167,6 +167,12 @@ class FrappePorts:
     def record(self, **fields) -> str:
         return record_answer(self.company, conversation=self.conversation, message=self._message, **fields)
 
+    def data(self):
+        """The read-only data skill backend for this conversation (Company and contact are forced inside it)."""
+        from reckon_sales_agent.conversations.assistant.data_skills import FrappeDataBackend
+
+        return FrappeDataBackend(self.company, self.conversation)
+
 
 
 class DriveDocumentStore:

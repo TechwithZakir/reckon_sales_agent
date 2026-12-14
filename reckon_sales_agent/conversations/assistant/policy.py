@@ -35,7 +35,17 @@ REASONS = {
     "model_failed": "The AI service could not be used just now.",
     "needs_human": "The assistant decided a person should answer.",
     "repeated": "The customer has written several times without getting an answer.",
+    "data_unverified": "The customer asked about their own records, but who they are has not been verified.",
+    "data_empty": "The customer asked about their own records, and none were found.",
+    "data_failed": "Looking up the customer's own records did not work just now.",
+    "data_rate_limited": "The limit for looking up customer records is used up for now.",
+    "data_sensitive": "The answer contains the customer's own money or personal details, so a person approves it first.",
 }
+
+# data skill denial codes (data_guard) -> hand-over reason
+_DATA_REASONS = {"data_unverified": "data_unverified", "data_no_contact": "data_unverified",
+                 "data_cap_conversation": "data_rate_limited", "data_cap_daily": "data_rate_limited",
+                 "quota_exhausted": "quota_exhausted"}
 
 # phrase lists: English and Bangla. A phrase is matched as a run of words; a Bangla word also matches when the message word
 # continues it (দাম matches দামের).
@@ -120,6 +130,25 @@ def handoff_intent(intents: set[str]) -> str | None:
 
 def reason_text(code: str | None) -> str:
     return REASONS.get(code or "", "A person should look at this.")
+
+
+def data_handoff_reason(status: str, code: str) -> str | None:
+    """The hand-over reason for a data lookup that did not give records (None when it did, or none was needed)."""
+    if status == "denied":
+        return _DATA_REASONS.get(code, "data_failed")
+    if status == "failed":
+        return _DATA_REASONS.get(code, "data_failed")
+    if status == "empty":
+        return "data_empty"
+    return None
+
+
+def apply_data_policy(decision: SendDecision, sensitive: bool) -> SendDecision:
+    """An answer built on money or personal data is never sent unseen: auto becomes a draft for approval. It can only
+    make a decision stricter."""
+    if sensitive and decision.outcome == "auto":
+        return SendDecision("draft", ("data_sensitive",))
+    return decision
 
 
 def decide_send(facts: SendFacts) -> SendDecision:

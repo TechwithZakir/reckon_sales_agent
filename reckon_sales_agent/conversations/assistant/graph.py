@@ -14,6 +14,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from reckon_sales_agent.conversations.assistant import data_skills
 from reckon_sales_agent.conversations.assistant.answer import (
     AnswerOut,
     citation_refs,
@@ -26,7 +27,9 @@ from reckon_sales_agent.conversations.assistant.language import (
     reply_language,
 )
 from reckon_sales_agent.conversations.assistant.policy import (
+    apply_data_policy,
     classify_intents,
+    data_handoff_reason,
     decide_send,
     handoff_intent,
     reason_text,
@@ -80,6 +83,8 @@ class Ports(Protocol):
 
     def record(self, **fields) -> str: ...
 
+    # Optional: a port that offers ``data()`` (a ``data_skills.DataBackend``) enables the data skills; one without it does not.
+
 
 @dataclass
 class State:
@@ -100,6 +105,8 @@ class State:
     decision: SendDecision | None = None
     handoff_reason: str | None = None
     skill_pin: str = ""
+    data: data_skills.DataOutcome | None = None
+    data_passages: list[Passage] = field(default_factory=list)
     calls: int = 0
     chars_in: int = 0
     chars_out: int = 0
@@ -135,6 +142,10 @@ def search_query(question: str, history: list[tuple[str, str]]) -> str:
         return question
     previous = next((t for who, t in reversed(history) if who == "Customer" and t.strip() != question.strip()), "")
     return f"{previous} {question}".strip()
+
+
+def data_sensitive(state: State) -> bool:
+    return bool(state.data and state.data.passage is not None and state.data.sensitive)
 
 
 def has_price(passages: list[Passage]) -> bool:
@@ -183,12 +194,39 @@ def guard(state: State) -> State:
     return state
 
 
+def data_step(state: State, ports: Ports) -> State:
+    """Look up the contact's own records when the message asks for them (data skills; read-only, verified contact only).
+    A denied, failed or empty lookup hands over in plain words; a good one becomes the first passage, cited as data."""
+    factory = getattr(ports, "data", None)
+    backend = factory() if callable(factory) else None
+    if backend is None:
+        return state
+    c = state.ctx
+    out = data_skills.lookup(backend, ports.runner(), c.question, c.history, state.reply_language, c.kill_switch)
+    state.data = out
+    state.calls += out.calls
+    state.chars_in += out.chars_in
+    state.chars_out += out.chars_out
+    reason = data_handoff_reason(out.status, out.reason)
+    if reason:
+        return end(state, "handoff", reason)
+    if out.passage is not None:
+        state.data_passages = [out.passage]
+    return state
+
+
 def retrieve(state: State, ports: Ports) -> State:
     c, s = state.ctx, state.ctx.settings
     wanted = state.reply_language
     state.passages = ports.search(search_query(c.question, c.history), wanted, MAX_PASSAGES)
     state.retrieval_score = state.passages[0].score if state.passages else 0.0
     floor = float(s.get("retrieval_floor") or DEFAULT_FLOOR)
+    if state.data_passages:       # the customer's own records come first; help passages are kept only when they match well
+        state.passages = state.data_passages + [p for p in state.passages if p.score >= floor][:MAX_PASSAGES - 1]
+        state.retrieval_score = 1.0
+        if "pricing" in state.intents and not has_price(state.passages):
+            return end(state, "handoff", "pricing_not_in_articles")
+        return state
     if not state.passages:
         return end(state, "handoff", "no_knowledge")
     if state.retrieval_score < floor:
@@ -205,14 +243,14 @@ def generate(state: State, ports: Ports) -> State:
     values = {"assistant_name": s.get("name_shown") or "Assistant", "tone": s.get("tone") or "friendly and professional",
               "language_name": LANGUAGE_NAME[state.reply_language], "company_notes": s.get("guidelines") or "(none)",
               "passages": block, "conversation": history_block(c.history), "question": c.question}
-    run = runner.run("support-answer", values, frozenset({"company_notes", "passages", "conversation", "question"}),
+    run = runner.run(data_skills.ANSWER_SKILL if state.data_passages else "support-answer", values, frozenset({"company_notes", "passages", "conversation", "question"}),
                      AnswerOut, LANGUAGE_NAME[state.reply_language], 700)
-    state.skill_pin, state.calls = run.skill_pin, run.calls
-    state.chars_in = sum(len(v) for v in values.values()) * max(run.calls, 1)
+    state.skill_pin, state.calls = run.skill_pin, state.calls + run.calls
+    state.chars_in += sum(len(v) for v in values.values()) * max(run.calls, 1)
     if run.data is None:
         return end(state, "handoff", "quota_exhausted" if run.note == QUOTA_NOTE else "model_failed")
     out: AnswerOut = run.data
-    state.chars_out = len(out.answer)
+    state.chars_out += len(out.answer)
     state.draft, state.self_check = out.answer, out.self_check
     state.citations = tuple(citation_refs(out.used_passage_ids, labelled))
     if out.needs_human:
@@ -229,8 +267,12 @@ def verify(state: State) -> State:
     state.issues = verify_answer(state.draft, list(state.citations), state.passages, {
         "min_citations": s.get("auto_reply_min_citations") or 1, "language": state.reply_language,
         "blocked_topics": s.get("blocked_topics"), "question": c.question, "allowed_hosts": set(c.allowed_hosts)})
+    if state.data_passages and state.data_passages[0].chunk not in {x.chunk for x in state.citations}:
+        state.issues.append("data_not_cited")      # an answer built on the customer's records must cite them
     if state.issues:
         return end(state, "handoff", "verification")
+    if state.data_passages:
+        state.draft = f"{state.draft.rstrip()}\n\n{data_skills.SOURCE_NOTE.get(state.reply_language, data_skills.SOURCE_NOTE['en'])}"
     return state
 
 
@@ -241,10 +283,10 @@ def decide(state: State) -> State:
         auto_reply_enabled=bool(s.get("auto_reply_enabled")), inside_business_hours=c.inside_business_hours,
         require_business_hours=c.require_business_hours, kill_switch=c.kill_switch, contact_blocked=c.contact_blocked,
         suppressed=c.suppressed, consent_withdrawn=c.consent_withdrawn, channel_allows_auto=c.channel_allows_auto,
-        topic_blocked="blocked_topic" in state.intents, sensitive=bool(state.intents & {"pricing"}), verified=not state.issues,
+        topic_blocked="blocked_topic" in state.intents, sensitive=bool(state.intents & {"pricing"}) or data_sensitive(state), verified=not state.issues,
         citations=len(state.citations), min_citations=int(s.get("auto_reply_min_citations") or 1),
         ai_turns_used=c.ai_turns_used, ai_turns_max=int(s.get("max_ai_turns_per_conversation") or 8), quota_ok=True)
-    decision = decide_send(facts)
+    decision = apply_data_policy(decide_send(facts), data_sensitive(state))
     if decision.outcome == "auto" and state.self_check != "Supported":
         decision = SendDecision("draft", ("model_partly_sure",))      # the model's doubt can only make this stricter
     state.decision = decision
@@ -262,7 +304,8 @@ def record(state: State, ports: Ports) -> str:
         citations_json=json.dumps([{"chunk": c.chunk, "ref_doctype": c.ref_doctype, "ref_name": c.ref_name,
                                     "score": c.score} for c in state.citations]),
         retrieval_score=state.retrieval_score, model_self_check=state.self_check or None, decision=shown,
-        decision_reason=(", ".join(d.reasons) + ("; " + ",".join(state.issues) if state.issues else ""))[:140],
+        decision_reason=(", ".join(d.reasons) + ("; " + ",".join(state.issues) if state.issues else "")
+                         + (f"; data:{state.data.skill}:{state.data.status}" if state.data and state.data.skill else ""))[:140],
         tokens_in=state.chars_in // 4, tokens_out=state.chars_out // 4, trace_id=state.trace_id,
         language=state.reply_language, handoff_reason=state.handoff_reason, skill_pin=state.skill_pin,
         verification_issues=",".join(state.issues)[:500])
@@ -272,7 +315,7 @@ def run_answer(company: str, conversation: str, message: str, trace_id: str, por
     """Run every node in order for one customer message. Never sends. Returns the answer with its decision."""
     state = State(company, conversation, message, trace_id)
     load_context(state, ports)
-    for step in (guard, lambda s: retrieve(s, ports), lambda s: generate(s, ports), verify):
+    for step in (guard, lambda s: data_step(s, ports), lambda s: retrieve(s, ports), lambda s: generate(s, ports), verify):
         if state.done:
             break
         step(state)
