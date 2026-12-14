@@ -121,6 +121,8 @@ COMPANY_DOCTYPES = (
     "Sales Automation",
     "Sales Automation Run",
     "Sales Webhook Subscription",
+    "Sales Extension Token",
+    "Sales Capture Receipt",
 ) + CONV_DOCTYPES
 CHILD_DOCTYPES = ("Sales Planned Query", "Sales Research Fact", "Sales Campaign Step", "Sales Target Location",
                   "Sales Market Segment", "Sales Provider Budget", "Sales Social Post Target",

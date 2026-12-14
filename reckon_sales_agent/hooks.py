@@ -187,6 +187,7 @@ scheduler_events = {
         "reckon_sales_agent.runtime.ports.purge_old_checkpoints",  # finished agent runs' checkpoints
         "reckon_sales_agent.conversations.retention.purge_expired_conversations",  # Conversations (stub until CA1)
         "reckon_sales_agent.conversations.widget.abuse.purge_old_sessions",  # Conversations (stub until CA3)
+        "reckon_sales_agent.leadcapture.service.purge",  # Save to Reckon: old receipts, expired tokens
     ],
     "cron": {
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long

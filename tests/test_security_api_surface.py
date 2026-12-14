@@ -34,7 +34,10 @@ SERVICE_GUARDED = {
 # on the server) and is checked in test_conv_widget_api / test_conv_help_api. Verified below.
 CONV_PUBLIC_MODULES = {"api_v1_conversations_public.py", "api_help_public.py"}
 # Reviewed entry points that must be reachable without a session (webhooks, tracking pixels, public forms).
-GUEST_ALLOWED_FILES = {WEBHOOK_MODULE, "api_help_public.py", "api_v1_conversations_public.py", "api_public.py", "api_track.py", "api_twilio.py", "api_brevo.py", "api_telephony.py",
+# Save to Reckon (LC1): bearer-token guest functions that ignore cookies, plus Desk functions. Reviewed and tested in
+# test_leadcapture_api.py and test_leadcapture_doctypes.py (ApiSourceGuards), which check what this file checks for the others.
+LEADCAPTURE_MODULE = "api_v1_leadcapture.py"
+GUEST_ALLOWED_FILES = {LEADCAPTURE_MODULE, WEBHOOK_MODULE, "api_help_public.py", "api_v1_conversations_public.py", "api_public.py", "api_track.py", "api_twilio.py", "api_brevo.py", "api_telephony.py",
                        "api_capture.py", "api_verify.py", "api_mcp.py", "api_channels.py", "api.py"}
 
 
@@ -42,7 +45,8 @@ GUEST_ALLOWED_FILES = {WEBHOOK_MODULE, "api_help_public.py", "api_v1_conversatio
 
 def v1():
     for path, node, deco in whitelisted_functions():
-        if path.name.startswith("api_v1_") and path.name not in (WEBHOOK_MODULE, "api_v1_conversations_public.py"):
+        if path.name.startswith("api_v1_") and path.name not in (WEBHOOK_MODULE, "api_v1_conversations_public.py",
+                                                                 LEADCAPTURE_MODULE):
             yield path, node, deco
 
 

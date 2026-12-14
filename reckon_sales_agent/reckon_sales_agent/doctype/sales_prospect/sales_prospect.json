@@ -42,6 +42,9 @@
   "source_type",
   "external_id",
   "source_url",
+  "capture_method",
+  "captured_by",
+  "captured_at",
   "source_col",
   "first_seen",
   "last_seen",
@@ -272,6 +275,27 @@
    "label": "Source Url",
    "read_only": 1,
    "length": 1000
+  },
+  {
+   "fieldname": "capture_method",
+   "fieldtype": "Select",
+   "label": "How it was saved",
+   "options": "\nreference\nmanual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "captured_by",
+   "fieldtype": "Link",
+   "label": "Saved by",
+   "options": "User",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "captured_at",
+   "fieldtype": "Datetime",
+   "label": "Saved on",
+   "read_only": 1
   },
   {
    "fieldname": "source_col",

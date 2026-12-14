@@ -40,6 +40,9 @@
   "webchat_title",
   "webchat_welcome",
   "webchat_allowed_origins",
+  "leadcapture_section",
+  "leadcapture_enabled",
+  "leadcapture_places_key",
   "fast_answers_section",
   "chat_auto_answer",
   "conversations_autopilot",
@@ -311,6 +314,25 @@
    "fieldtype": "Small Text",
    "label": "Websites allowed to show the chat",
    "description": "One per line, e.g. https://www.example.com. Empty: any website."
+  },
+  {
+   "fieldname": "leadcapture_section",
+   "fieldtype": "Section Break",
+   "label": "Save to Reckon (browser extension)"
+  },
+  {
+   "fieldname": "leadcapture_enabled",
+   "fieldtype": "Check",
+   "label": "Let my team save businesses with the Save to Reckon browser extension",
+   "default": "0",
+   "description": "Off until you turn it on. Every business saved this way counts as one Discovery Result in your plan."
+  },
+  {
+   "fieldname": "leadcapture_places_key",
+   "fieldtype": "Password",
+   "label": "Your own Google Places API key",
+   "depends_on": "leadcapture_enabled",
+   "description": "Used to find the business behind the page your team is looking at. Billed to your own Google account."
   },
   {
    "fieldname": "fast_answers_section",

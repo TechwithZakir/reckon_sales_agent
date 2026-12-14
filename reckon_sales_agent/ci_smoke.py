@@ -28,6 +28,36 @@ def _company() -> str:
     return COMPANY
 
 
+def _leadcapture_check(company: str) -> None:
+    """Save to Reckon on the real database: token issue and sign-in, a capture, its replay, a duplicate, revoke."""
+    from reckon_sales_agent.leadcapture import service, store
+    from reckon_sales_agent.leadcapture.errors import CaptureError
+
+    frappe.db.set_value("Sales Agent Settings", company, "leadcapture_enabled", 1)
+    issued = store.issue(company, "Administrator", "CI laptop", frappe.utils.now_datetime())
+    header = f"Bearer {issued['token']}"
+    caller = service.authenticate(header, "127.0.0.1")
+    assert caller.company == company, caller
+    key = "ci-" + frappe.generate_hash(length=10)
+    name = "CI Capture " + frappe.generate_hash(length=6)
+    with service.acting_as("Administrator"):
+        first = service.capture(caller, key, {"business_name": name, "city": "Dhaka", "website": "https://ci-capture.example.com"})
+        assert first["result"] == "created" and first["review_status"] == "Pending", first
+        again = service.capture(caller, key, {"business_name": name, "city": "Dhaka", "website": "https://ci-capture.example.com"})
+        assert again["replayed"] and again["prospect"] == first["prospect"], again
+        dup = service.capture(caller, key + "b", {"business_name": name + " Ltd", "website": "https://www.ci-capture.example.com/x"})
+        assert dup["result"] == "duplicate", dup
+        assert service.lookup(caller, {"domain": "ci-capture.example.com"})["already_saved"]
+    row = frappe.db.get_value("Sales Prospect", first["prospect"], ["company", "source_type", "capture_method", "captured_by"], as_dict=True)
+    assert (row.company, row.source_type, row.capture_method, row.captured_by) == (company, "extension", "manual", "Administrator"), row
+    assert store.revoke(issued["token_id"], "Administrator", "ci", frappe.utils.now_datetime())
+    try:
+        service.authenticate(header, "127.0.0.1")
+        raise AssertionError("a revoked token still signed in")
+    except CaptureError as exc:
+        assert exc.code == "invalid_token"
+
+
 def run() -> None:
     from reckon_sales_agent import api, api_agent_studio, api_channels, api_conversations, api_setup
     from reckon_sales_agent.agents.chat import receive_chat
@@ -58,6 +88,7 @@ def run() -> None:
     check("Channels overview", api_channels.overview)
     check("Limits panel", lambda: __import__("reckon_sales_agent.api_limits", fromlist=["overview"]).overview())
     check("Conversations list", api_conversations.threads)
+    check("Save to Reckon capture", lambda: _leadcapture_check(company))
     check("Integration panel save", lambda: api_channels.save_settings(
         {"calling_hours": "09:00-20:00", "sms_provider": "BulkSMSBD", "sms_api_key": ""}))
 
