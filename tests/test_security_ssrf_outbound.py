@@ -23,7 +23,7 @@ HTTP_CALLS = {"requests.get", "requests.post", "requests.put", "requests.delete"
 FIXED_HOST = {
     "providers/tts_google.py", "providers/social/http.py",   # fixed vendor hosts only (social channel adapters)
     "agents/chat.py", "agents/deliverability.py", "agents/social.py", "agents/social_connect.py",
-    "connectors/apify_maps.py", "connectors/google_places.py", "connectors/scrapingbee_maps.py",
+    "connectors/apify_maps.py", "connectors/google_places.py", "connectors/places_lookup.py", "connectors/scrapingbee_maps.py",
     "connectors/scrapingdog_maps.py", "connectors/search_api.py", "connectors/serpapi_maps.py",
     "leads_bridge.py", "providers/brevo.py", "providers/llm.py", "providers/sms.py", "providers/twilio.py",
     "providers/whatchimp.py", "research/website_finder.py", "telephony.py", "storage/drive_client.py",
