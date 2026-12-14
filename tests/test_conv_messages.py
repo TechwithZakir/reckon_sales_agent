@@ -196,6 +196,7 @@ class Delivery(Base):
     def test_a_row_found_sending_is_never_sent_again(self):
         name = self.queued()
         self.w.frappe.db.set_value("Sales Chat Message", name, "delivery_status", "Sending")
+        self.msg(name)["modified"] = self.service.to_site(self.service.utcnow() - timedelta(minutes=1))  # fresh, whatever today is
         self.assertFalse(self.messages.deliver(CO, name).ok)  # fresh: another worker has it
         self.assertEqual(self.msg(name)["delivery_status"], "Sending")
         self.msg(name)["modified"] = self.service.to_site(self.service.utcnow() - timedelta(minutes=6))

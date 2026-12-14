@@ -62,10 +62,10 @@ CONV_DOCTYPES = (
     "Conv CSAT", "Conv Attribute Definition", "Conv Saved View", "Conv Read State", "Conv Notification Pref",
     "Conv Audit Event", "Conv Visitor Session", "Conv Widget Config", "Help Portal", "Help Category", "Help Article",
     "Help Article Feedback", "Conv Knowledge Source", "Conv Knowledge Chunk", "Conv Assistant Settings",
-    "Conv AI Answer",
+    "Conv AI Answer", "Conv Data Skill",
 )
 CONV_CHILD_DOCTYPES = ("Conv Inbox Member", "Conv Team Member", "Conv Action", "Conv Condition", "Conv Hours Day",
-                       "Help Portal Locale")
+                       "Help Portal Locale", "Conv Data Skill Field")
 
 # Company-owned Sales Agent DocTypes (all have a ``company`` field).
 COMPANY_DOCTYPES = (
