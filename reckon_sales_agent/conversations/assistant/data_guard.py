@@ -47,9 +47,20 @@ class Identity:
     crm_lead: str | None = None
     erp_customer: str | None = None
     verified: bool = False
+    phone: str | None = None            # the contact's phone as stored; only used through ``phone_key``
 
     def key_for(self, owner: str) -> str | None:
+        if owner == "company":
+            return self.company
+        if owner == "prospect_phone":
+            return phone_key(self.phone)
         return {"prospect": self.prospect, "crm_lead": self.crm_lead, "erp_customer": self.erp_customer}.get(owner)
+
+
+def phone_key(phone: str | None) -> str | None:
+    """The last 10 digits of a phone number, or None when there are fewer than 7 digits (too short to identify anyone)."""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return digits[-10:] if len(digits) >= 7 else None
 
 
 @dataclass(frozen=True)
@@ -90,7 +101,7 @@ def registry_problems() -> list[str]:
         for f in s.fields:
             if forbidden_field(f.name):
                 out.append(f"{s.name}.{f.name}")
-        if not s.company_field or not s.owner_field or not 1 <= s.max_rows <= 20:
+        if not s.company_field or not (s.owner_field or s.owner == "company") or not 1 <= s.max_rows <= 20:
             out.append(f"{s.name}: caps")
     return out
 
@@ -116,18 +127,24 @@ def parse_args(spec: DataSkill, raw: object) -> BaseModel:
 
 
 def build_query(spec: DataSkill, config: SkillConfig, identity: Identity, args: BaseModel, now_iso: str) -> Query:
-    """The one query a skill may run. The Company and the contact's key are always the first two filters."""
-    if not identity.company or not identity.prospect:
+    """The one query a skill may run. The Company and the contact's key are always the first two filters (the Company alone
+    for a ``company`` owner)."""
+    if not identity.company:
         raise Denied(NO_CONTACT)
-    if not identity.verified:
-        raise Denied(UNVERIFIED)
-    key = identity.key_for(spec.owner)
-    if not key:
-        raise Denied(NO_CONTACT)
+    if spec.owner != "company":
+        if not identity.prospect:
+            raise Denied(NO_CONTACT)
+        if not identity.verified:
+            raise Denied(UNVERIFIED)
+        key = identity.key_for(spec.owner)
+        if not key:
+            raise Denied(NO_CONTACT)
     fields = effective_fields(spec, config)
     if not fields:
         raise Denied(NOT_ENABLED)
-    filters: list[tuple[str, str, object]] = [(spec.company_field, "=", identity.company), (spec.owner_field, "=", key)]
+    filters: list[tuple[str, str, object]] = [(spec.company_field, "=", identity.company)]
+    if spec.owner != "company":         # a catalogue skill has no contact key: the Company filter is the only scope
+        filters.append((spec.owner_field, "=", key))
     filters.extend(spec.forced)
     values = args.model_dump()
     for arg, fieldname in spec.arg_filters:

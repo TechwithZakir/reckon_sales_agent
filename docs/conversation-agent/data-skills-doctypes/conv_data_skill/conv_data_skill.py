@@ -9,7 +9,7 @@ class ConvDataSkill(Document):
     """Conv Data Skill: a Company's switch (default off) for one assistant lookup. Rules: docs/conversation-agent/data-skills.md."""
 
     def validate(self):
-        spec = data_registry.get(self.skill)
+        spec = data_registry.get(self.skill)   # the built-in skills plus those other apps register (hook sales_agent_data_skills)
         if spec is None:
             raise ValidationFailed("Choose one of the lookups in the list.")
         service.ensure_unique(self, ("skill",), "That lookup is already set up for this company.")

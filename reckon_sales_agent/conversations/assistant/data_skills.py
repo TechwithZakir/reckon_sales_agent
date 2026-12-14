@@ -203,9 +203,10 @@ class FrappeDataBackend:
         verified = guard.is_verified(channel, bool(row.get("confirmed_at")), bool(conv.get("visitor_session")) and
                                      (channel or "Website") == "Website") and not row.get("do_not_contact")
         customer = None
+        phone = frappe.db.get_value("Sales Prospect", prospect, "phone") if verified else None
         if verified and row.get("email") and frappe.db.exists("DocType", "Customer"):
             customer = frappe.db.get_value("Customer", {"email_id": row["email"]}, "name")
-        self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), customer, bool(verified))
+        self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), customer, bool(verified), phone)
         return self._identity
 
     def fetch(self, query: Query) -> list[dict]:

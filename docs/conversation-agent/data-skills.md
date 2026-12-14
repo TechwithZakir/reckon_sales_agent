@@ -50,8 +50,27 @@ registers them (see below); until then `FrappeDataBackend.configs()` returns not
 - Contract note: `Passage.ref_doctype == "Data Skill"` can appear in `AssistantAnswer.citations`; the widget must not link it.
 
 ## Adding a skill
-Add a `DataSkill` to `SKILLS` (fields allowlist, owner key, Company field, forced filters, closed args), add its name to the
-`Conv Data Skill.skill` options, add tests. `registry_problems()` rejects secret/note/cost/margin-like fields.
+Built in: add a `DataSkill` to `BUILTIN_SKILLS` (fields allowlist, owner key, Company field, forced filters, closed args)
+and add tests. `registry_problems()` rejects secret/note/cost/margin-like fields. `Conv Data Skill.skill` is a Data field
+checked on save against the merged registry (built-in plus extension skills), so there is no option list to edit.
+
+From another app (for example `rai_commerce_agent`): list a function in `hooks.py`
+
+    sales_agent_data_skills = ["my_app.data_skills.skills"]
+
+The function takes no arguments and returns `list[DataSkill]` (`reckon_sales_agent.conversations.assistant.data_registry`).
+The registry reads the hook lazily on first use and caches it per process. A path that does not import, a function that
+raises, an entry that is not a `DataSkill`, or a name already taken (built-in names always win) is logged and skipped.
+Owner kinds (`DataSkill.owner`):
+
+| owner | key | filters (in this order) |
+|---|---|---|
+| `prospect` / `crm_lead` / `erp_customer` | the id resolved on the server | Company, `owner_field = key`, forced, args |
+| `prospect_phone` | the verified contact's phone, last 10 digits (fewer than 7 digits: denied) | Company, `owner_field = last10`, forced, args |
+| `company` | none (catalogue facts) | Company only, forced, args |
+
+For `prospect_phone`, `owner_field` must be a column the extension keeps normalised to the last 10 digits. Every
+non-`company` owner still needs a verified contact; a `company` skill has no contact key.
 
 ## Not verified without a bench or a real model
 `frappe.get_all` filter operators (`is not set`, `in`, `not in`) and the `Customer.email_id` match for `erp_customer`

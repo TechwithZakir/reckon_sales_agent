@@ -9,13 +9,21 @@ forbids anything else). The model supplies a skill name and those arguments and 
 
 from __future__ import annotations
 
+import importlib
+import logging
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 Kind = Literal["text", "date", "datetime", "status", "money", "number"]
-Owner = Literal["prospect", "crm_lead", "erp_customer"]
+# How the contact's key is resolved on the server. ``prospect_phone``: the contact's verified phone, matched on its last 10
+# digits against ``owner_field`` (a normalised column the extension keeps). ``company``: no contact key, the Company filter
+# only (catalogue facts the whole business may share).
+Owner = Literal["prospect", "crm_lead", "erp_customer", "prospect_phone", "company"]
+HOOK = "sales_agent_data_skills"
+log = logging.getLogger(__name__)
 REFERENCE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9\-_/.]{0,39}$"
 
 
@@ -77,7 +85,7 @@ class InvoiceArgs(_Args):
     reference: str | None = Field(default=None, pattern=REFERENCE_PATTERN)
 
 
-SKILLS: dict[str, DataSkill] = {s.name: s for s in (
+BUILTIN_SKILLS: dict[str, DataSkill] = {s.name: s for s in (
     DataSkill(
         name="my_meetings", title="Meetings and appointments",
         description="The contact's own meetings or appointments with this business: when, how and where.",
@@ -130,8 +138,73 @@ SKILLS: dict[str, DataSkill] = {s.name: s for s in (
 )}
 
 
+_extension_cache: dict[str, DataSkill] | None = None
+
+
+def _hook_paths() -> list[str]:
+    try:
+        import frappe
+
+        return list(frappe.get_hooks(HOOK) or [])
+    except Exception:  # noqa: BLE001 - no Frappe (unit tests) or no site: no extensions
+        return []
+
+
+def extension_skills() -> dict[str, DataSkill]:
+    """Skills registered by other apps through the ``sales_agent_data_skills`` hook. Loaded once per process; a path that
+    cannot be imported, a function that raises or an entry that is not a ``DataSkill`` is logged and skipped. A name that is
+    already built in (or already taken by an earlier extension) is refused: an extension cannot replace a shipped skill."""
+    global _extension_cache
+    if _extension_cache is not None:
+        return _extension_cache
+    found: dict[str, DataSkill] = {}
+    for path in _hook_paths():
+        try:
+            module, _, attr = str(path).rpartition(".")
+            skills = getattr(importlib.import_module(module), attr)()
+            for spec in skills or ():
+                if not isinstance(spec, DataSkill):
+                    log.warning("data skill hook %s returned a non-DataSkill entry; skipped", path)
+                elif spec.name in BUILTIN_SKILLS or spec.name in found:
+                    log.warning("data skill %s from %s clashes with an existing skill; skipped", spec.name, path)
+                else:
+                    found[spec.name] = spec
+        except Exception:  # noqa: BLE001 - a broken extension never breaks the assistant
+            log.warning("data skill hook %s failed; skipped", path, exc_info=True)
+    _extension_cache = found
+    return found
+
+
+def reset_extension_cache() -> None:
+    global _extension_cache
+    _extension_cache = None
+
+
+class _Registry(Mapping):
+    """Built-in skills plus the extension skills, merged lazily (the hook is read on first use, not at import)."""
+
+    def _all(self) -> dict[str, DataSkill]:
+        return {**BUILTIN_SKILLS, **extension_skills()}
+
+    def __getitem__(self, name: str) -> DataSkill:
+        return self._all()[name]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._all())
+
+    def __len__(self) -> int:
+        return len(self._all())
+
+
+SKILLS = _Registry()
+
+
 def get(name: str) -> DataSkill | None:
     return SKILLS.get(str(name or "").strip())
+
+
+def skill_names() -> list[str]:
+    return list(SKILLS)
 
 
 def catalog_text(skills: list[DataSkill]) -> str:

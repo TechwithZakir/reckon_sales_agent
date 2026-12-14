@@ -37,8 +37,7 @@
   },
   {
    "fieldname": "skill",
-   "fieldtype": "Select",
-   "options": "my_meetings\nmy_conversations\nmy_lead_status\nmy_orders\nmy_invoices",
+   "fieldtype": "Data",
    "label": "Lookup",
    "reqd": 1,
    "in_list_view": 1,

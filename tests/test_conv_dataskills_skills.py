@@ -48,8 +48,9 @@ class DocTypes(unittest.TestCase):
         self.assertEqual(child["istable"], 1)
         enabled = next(f for f in parent["fields"] if f["fieldname"] == "enabled")
         self.assertEqual(str(enabled["default"]), "0")                    # off until the Company switches it on
-        offered = next(f for f in parent["fields"] if f["fieldname"] == "skill")["options"].split("\n")
-        self.assertEqual(offered, list(data_registry.SKILLS))
+        skill = next(f for f in parent["fields"] if f["fieldname"] == "skill")
+        self.assertEqual(skill["fieldtype"], "Data")                      # validated against the merged registry, not a fixed list
+        self.assertNotIn("options", skill)
         self.assertEqual(data_guard.registry_problems(), [])
 
 

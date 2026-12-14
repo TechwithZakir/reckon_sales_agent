@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import importlib
 import json
+import logging
 from pathlib import Path
 
 import frappe
@@ -79,13 +81,60 @@ def ensure_shared_lead_source() -> None:
             ignore_permissions=True)
 
 
+SIDEBAR_HOOK = "sales_agent_sidebar_sections"
+SIDEBAR_ANCHOR_BEFORE = "Find customers"     # extension sections go after "Conversations", i.e. before this one
+_log = logging.getLogger(__name__)
+
+
+def _keep_installed(items: list[dict]) -> list[dict]:
+    return [i for i in items if i.get("type") != "Link" or frappe.db.exists(i["link_type"], i["link_to"])]
+
+
+def _extension_sections() -> list[dict]:
+    """Sections other apps add through the ``sales_agent_sidebar_sections`` hook, as ``{"label": str, "items": [item]}``.
+    A function that cannot be imported, raises or returns the wrong shape is logged and skipped; migrate never fails."""
+    sections: list[dict] = []
+    try:
+        paths = list(frappe.get_hooks(SIDEBAR_HOOK) or [])
+    except Exception:  # noqa: BLE001
+        _log.warning("could not read the %s hook", SIDEBAR_HOOK, exc_info=True)
+        return sections
+    for path in paths:
+        try:
+            module, _, attr = str(path).rpartition(".")
+            section = getattr(importlib.import_module(module), attr)()
+            label, items = str(section["label"]).strip(), list(section["items"])
+            if not label or not all(isinstance(i, dict) and i.get("label") for i in items):
+                raise ValueError("a section needs a label and items with labels")
+            sections.append({"label": label, "items": items})
+        except Exception:  # noqa: BLE001 - a broken extension never breaks migrate
+            _log.warning("sidebar hook %s failed; skipped", path, exc_info=True)
+    return sections
+
+
+def merge_sidebar_sections(items: list[dict], sections: list[dict]) -> list[dict]:
+    """Insert each extension section (a Section Break plus indented links) after "Conversations", before "Find customers".
+    Links to things that are not installed are dropped; a section left with no links is not shown. Pure."""
+    block: list[dict] = []
+    for section in sections:
+        links = _keep_installed([{"type": "Link", "icon": "", "child": 1, "indent": 0, "collapsible": 1,
+                                  "show_arrow": 0, **i} for i in section["items"]])
+        if not links:
+            continue
+        block.append({"type": "Section Break", "label": section["label"], "icon": section.get("icon", ""), "child": 0,
+                      "indent": 0, "collapsible": 1, "keep_closed": 0, "show_arrow": 0})
+        block.extend(links)
+    if not block:
+        return items
+    at = next((n for n, i in enumerate(items) if i.get("type") == "Section Break"
+               and i.get("label") == SIDEBAR_ANCHOR_BEFORE), len(items))
+    return items[:at] + block + items[at:]
+
+
 def _sidebar_definition() -> dict:
-    """The shipped sidebar, without links to things that are not installed on this site."""
+    """The shipped sidebar plus the sections of extension apps, without links to things that are not installed."""
     definition = json.loads(SIDEBAR_FILE.read_text(encoding="utf-8"))
-    definition["items"] = [
-        item for item in definition["items"]
-        if item["type"] != "Link" or frappe.db.exists(item["link_type"], item["link_to"])
-    ]
+    definition["items"] = merge_sidebar_sections(_keep_installed(definition["items"]), _extension_sections())
     return definition
 
 
