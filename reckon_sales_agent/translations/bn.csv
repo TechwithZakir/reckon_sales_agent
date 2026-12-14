@@ -3920,3 +3920,60 @@ I have read it and checked it,আমি এটি পড়েছি এবং �
 "Year-month-day hour:minute, for example 2026-12-20 09:00","বছর-মাস-দিন ঘণ্টা:মিনিট, যেমন 2026-12-20 09:00"
 Sales Extension Token,সেলস এক্সটেনশন টোকেন
 Sales Capture Receipt,সেলস ক্যাপচার রসিদ
+Save to Reckon (Chrome extension),Save to Reckon (ক্রোম এক্সটেনশন)
+Chrome extension,ক্রোম এক্সটেনশন
+Review prospects,প্রসপেক্ট পর্যালোচনা করুন
+Save businesses,ব্যবসা সংরক্ষণ করা
+Look up businesses,ব্যবসা খুঁজে দেখা
+Never,কখনও না
+This page could not be loaded. Ask a Sales Agent admin to check your access and your plan.,এই পাতা খোলা যায়নি। আপনার অ্যাক্সেস ও প্ল্যান যাচাই করতে সেলস এজেন্ট অ্যাডমিনকে বলুন।
+Allow the Chrome extension for this company,এই কোম্পানির জন্য ক্রোম এক্সটেনশন অনুমোদন করুন
+"When this is on, people in your team can save a business they are looking at in Chrome straight into your review list. A person on your team still approves every business before anything is sent to it. Every business saved this way counts as one result in your plan’s monthly discovery allowance.",এটি চালু থাকলে আপনার দলের লোকেরা ক্রোমে দেখা কোনো ব্যবসা সরাসরি আপনার পর্যালোচনা তালিকায় সংরক্ষণ করতে পারবেন। কোনো ব্যবসাকে কিছু পাঠানোর আগে আপনার দলের একজন তা অনুমোদন করবেন। এভাবে সংরক্ষিত প্রতিটি ব্যবসা আপনার প্ল্যানের মাসিক অনুসন্ধান সীমার একটি ফলাফল হিসেবে গণ্য হয়।
+Only a Sales Agent admin or manager can change this.,শুধু সেলস এজেন্ট অ্যাডমিন বা ম্যানেজার এটি বদলাতে পারেন।
+"It is off now, so nobody can create a connection and the extension does nothing.","এটি এখন বন্ধ, তাই কেউ সংযোগ তৈরি করতে পারবে না এবং এক্সটেনশন কিছুই করবে না।"
+"Not final yet: our lawyers have not finished checking Google’s terms of use for this feature, and a few other legal questions are still open. Until they have, use it only for businesses your team would look up by hand anyway, and do not use it for bulk copying.","এখনও চূড়ান্ত নয়: এই সুবিধার জন্য গুগলের ব্যবহারের শর্ত আমাদের আইনজীবীরা এখনও যাচাই শেষ করেননি, আরও কয়েকটি আইনি প্রশ্নও খোলা আছে। ততদিন এটি শুধু সেই ব্যবসার জন্য ব্যবহার করুন যা আপনার দল এমনিতেও হাতে খুঁজে দেখত, এবং বড় আকারে কপি করার জন্য ব্যবহার করবেন না।"
+The extension is now allowed.,এক্সটেনশন এখন অনুমোদিত।
+The extension is now switched off.,এক্সটেনশন এখন বন্ধ।
+Connect the extension,এক্সটেনশন সংযুক্ত করুন
+Ask a Sales Agent admin or manager to allow the extension first (the switch above).,আগে সেলস এজেন্ট অ্যাডমিন বা ম্যানেজারকে এক্সটেনশন অনুমোদন করতে বলুন (উপরের সুইচ)।
+"A name for this computer, for example: Rahim’s laptop","এই কম্পিউটারের একটি নাম, যেমন: রহিমের ল্যাপটপ"
+Create connection,সংযোগ তৈরি করুন
+"Create one connection for each computer. It lets the extension save businesses to your company as you, and it stops working after {0} days or when you switch it off below.","প্রতিটি কম্পিউটারের জন্য একটি করে সংযোগ তৈরি করুন। এটি এক্সটেনশনকে আপনার হয়ে আপনার কোম্পানিতে ব্যবসা সংরক্ষণ করতে দেয়, এবং {0} দিন পরে বা নিচে বন্ধ করলে এটি কাজ করা বন্ধ করে।"
+Your secret code,আপনার গোপন কোড
+Your site address,আপনার সাইটের ঠিকানা
+Copy this secret code now. It is shown only once and cannot be shown again.,"এখনই এই গোপন কোডটি কপি করুন। এটি শুধু একবারই দেখানো হয়, আর দেখানো যাবে না।"
+Copy the code,কোডটি কপি করুন
+"Paste it into the extension, together with your site address:",আপনার সাইটের ঠিকানাসহ এক্সটেনশনে এটি পেস্ট করুন:
+Copy the address,ঠিকানাটি কপি করুন
+"I have copied it, hide it","আমি কপি করেছি, লুকিয়ে দিন"
+Give this connection a name first.,আগে এই সংযোগের একটি নাম দিন।
+Everyone’s connections,সবার সংযোগ
+Your connections,আপনার সংযোগ
+Show everyone’s in this company,এই কোম্পানির সবার সংযোগ দেখান
+No connections yet.,এখনও কোনো সংযোগ নেই।
+Created,তৈরির সময়
+Last used,সর্বশেষ ব্যবহার
+What it can do,যা করতে পারে
+Active,সক্রিয়
+Switched off,বন্ধ করা হয়েছে
+Ended,মেয়াদ শেষ
+Switch off,বন্ধ করুন
+Switch off everyone’s connections,সবার সংযোগ বন্ধ করুন
+Switch off all my connections,আমার সব সংযোগ বন্ধ করুন
+Switch off “{0}”? The extension on that computer stops working until you connect it again.,“{0}” বন্ধ করবেন? আবার সংযুক্ত না করা পর্যন্ত ওই কম্পিউটারের এক্সটেনশন কাজ করবে না।
+Switch off {0} connection(s)? Every extension using them stops working until it is connected again.,{0}টি সংযোগ বন্ধ করবেন? এগুলো ব্যবহারকারী প্রতিটি এক্সটেনশন আবার সংযুক্ত না করা পর্যন্ত কাজ করবে না।
+Businesses saved,সংরক্ষিত ব্যবসা
+Place look-ups,স্থান খোঁজা
+All extension calls,এক্সটেনশনের সব অনুরোধ
+"Use today, against the limits","আজকের ব্যবহার, সীমার বিপরীতে"
+Limits protect your company from mistakes and misuse. Counts restart every hour and every day (UTC).,সীমা আপনার কোম্পানিকে ভুল ও অপব্যবহার থেকে রক্ষা করে। গণনা প্রতি ঘণ্টায় ও প্রতিদিন (UTC) নতুন করে শুরু হয়।
+this hour,এই ঘণ্টা
+today,আজ
+Monthly discovery allowance used by your plan,আপনার প্ল্যানের মাসিক অনুসন্ধান সীমার ব্যবহার
+How to install and connect,কীভাবে ইনস্টল ও সংযুক্ত করবেন
+Ask your system provider for the “Save to Reckon” extension link. It is shared privately and is not in public search.,"আপনার সিস্টেম সরবরাহকারীর কাছ থেকে “Save to Reckon” এক্সটেনশনের লিংক চেয়ে নিন। এটি গোপনে শেয়ার করা হয়, প্রকাশ্য সার্চে নেই।"
+Open the link in Chrome and choose “Add to Chrome”. The installation steps are in extension/README.md.,লিংকটি ক্রোমে খুলে “Add to Chrome” বেছে নিন। ইনস্টলের ধাপগুলো extension/README.md-তে আছে।
+"Come back here, create a connection, and copy the secret code and the site address.",এখানে ফিরে এসে সংযোগ তৈরি করুন এবং গোপন কোড ও সাইটের ঠিকানা কপি করুন।
+"Open the extension, paste both, and press Connect.",এক্সটেনশন খুলে দুটোই পেস্ট করুন এবং Connect চাপুন।
+"On a business page, press Save. The business appears in your review list, waiting for a person to approve it.",কোনো ব্যবসার পাতায় Save চাপুন। ব্যবসাটি আপনার পর্যালোচনা তালিকায় আসে এবং একজন মানুষের অনুমোদনের অপেক্ষায় থাকে।
+"The extension only reads the address and title of the tab you press Save on, and what you type. Read the privacy statement at /lead-capture-privacy.",এক্সটেনশন শুধু যে ট্যাবে Save চাপেন তার ঠিকানা ও শিরোনাম এবং আপনার টাইপ করা লেখা পড়ে। গোপনীয়তা বিবৃতি পড়ুন: /lead-capture-privacy।

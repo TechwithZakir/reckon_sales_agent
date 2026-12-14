@@ -389,6 +389,17 @@
   },
   {
    "type": "Link",
+   "label": "Chrome extension",
+   "link_to": "lead-capture-tokens",
+   "link_type": "Page",
+   "icon": "link",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
    "label": "Settings",
    "link_to": "Sales Agent Settings",
    "link_type": "DocType",

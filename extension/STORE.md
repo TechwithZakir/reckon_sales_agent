@@ -68,7 +68,7 @@ Put this in the privacy policy page and in the listing:
 
 ## Privacy policy
 
-* **URL (placeholder):** `https://<site>/lead-capture-privacy` (the page is built by sprint LC4; replace `<site>` with the
+* **URL:** `https://<site>/lead-capture-privacy` (built in sprint LC4, still a draft pending counsel review; replace `<site>` with the
   production Reckon site and paste the final URL into the dashboard before submitting).
 * It must say: who the controller is (the user's company) and the processor (Reckon Technologies Ltd.); what is sent (page
   address and title, form fields, token); where it goes (the user's own Reckon site only); retention (the user's CRM rules;
