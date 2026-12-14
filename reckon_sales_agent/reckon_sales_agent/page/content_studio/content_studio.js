@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214h";
+	const V = "?v=20261214i";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -40,6 +40,21 @@
 			this.bind();
 		}
 
+		// The connected accounts (Integrations page) for each channel; one account is picked for you.
+		loadAccounts() {
+			if (this.accts) return;
+			this.accts = {};
+			C().api("hub_summary").then((h) => {
+				((h && h.channels) || []).forEach((c) => { this.accts[c.channel] = c.accounts || []; });
+				if (this.active) this.paintEditor();
+			}).catch(() => {});
+		}
+
+		accountFor(ch, d) {
+			const list = (this.accts && this.accts[ch]) || [];
+			return (d && d.account && list.some((x) => x.account === d.account)) ? d.account : (list.length === 1 ? list[0].account : (d && d.account) || "");
+		}
+
 		reset() {
 			this.name = ""; this.item = null; this.title = ""; this.notes = ""; this.language = "English";
 			this.planned = ""; this.idea = ""; this.channels = []; this.drafts = {}; this.active = "";
@@ -48,6 +63,7 @@
 
 		// ---------------------------------------------------------------- loading
 		load() {
+			this.loadAccounts();
 			const route = frappe.get_route();
 			const wanted = route[1] ? decodeURIComponent(route[1]) : "";
 			const opts = frappe.route_options || {};
@@ -192,6 +208,8 @@
 				<label class="control-label">${e(__("Hashtags"))} ${r.hashtag_max === 0 ? `<span class="rsa-ct-muted">${e(__("(not used here)"))}</span>` : ""}</label>
 				<div class="rsa-ct-bar"><input class="form-control grow" data-f="hashtags" value="${e(d.hashtags)}" placeholder="#eid #offer">
 					${this.aiOff ? "" : `<button class="btn btn-xs btn-default" data-ai="tags">${e(__("Suggest hashtags"))}</button>`}</div>
+				${(() => { const list = (this.accts && this.accts[ch]) || []; if (r.by_hand || !list.length) return ""; const cur = this.accountFor(ch, d);
+					return `<label class="control-label">${e(__("Post from"))}</label><select class="form-control" data-f="account">${list.map((x) => `<option value="${e(x.account)}" ${x.account === cur ? "selected" : ""}>${e(x.label)}</option>`).join("")}</select>`; })()}
 				<label class="control-label">${e(__("Link (optional)"))}</label>
 				<input class="form-control" data-f="link" value="${e(d.link)}" placeholder="https://">
 				<label class="control-label">${e(__("Pictures and videos"))}</label>
@@ -325,7 +343,7 @@
 				title: this.title, notes: this.notes, language: this.language, planned_at: this.planned || "",
 				variants: this.channels.map((c) => {
 					const d = this.input(c);
-					return { channel: c, caption: d.caption, hashtags: R().tagList(d.hashtags), link: d.link, media: d.media || [], account: d.account };
+					return { channel: c, caption: d.caption, hashtags: R().tagList(d.hashtags), link: d.link, media: d.media || [], account: this.accountFor(c, d) };
 				}),
 			};
 		}
