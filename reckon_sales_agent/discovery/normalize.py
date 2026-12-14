@@ -53,20 +53,106 @@ def normalize_domain(url_or_domain: str | None) -> str:
     return host
 
 
+# Calling codes by country name or ISO code (lower case). Bangladesh first; add markets as campaigns need them.
+COUNTRY_CALLING_CODES = {
+    "bangladesh": "880", "bd": "880", "india": "91", "in": "91", "pakistan": "92", "pk": "92",
+    "sri lanka": "94", "lk": "94", "nepal": "977", "np": "977", "united states": "1", "usa": "1", "us": "1",
+    "canada": "1", "ca": "1", "united kingdom": "44", "uk": "44", "gb": "44", "uae": "971", "ae": "971",
+    "united arab emirates": "971", "saudi arabia": "966", "sa": "966", "singapore": "65", "sg": "65",
+    "malaysia": "60", "my": "60", "australia": "61", "au": "61", "germany": "49", "de": "49",
+    "france": "33", "fr": "33", "qatar": "974", "qa": "974", "kuwait": "965", "kw": "965",
+}
+# National number length (digits after the country code) accepted for a plausible number, per code.
+NATIONAL_LENGTHS = {"880": (8, 10), "91": (10, 10), "92": (10, 10), "94": (9, 9), "977": (8, 10),
+                    "1": (10, 10), "44": (9, 10), "971": (8, 9), "966": (8, 9), "65": (8, 8), "60": (7, 10),
+                    "61": (9, 9), "49": (7, 12), "33": (9, 9), "974": (8, 8), "965": (8, 8)}
+
+
+def calling_code(country: str | None, fallback: str = "880") -> str:
+    """Calling code (digits) for a country name, ISO code or code like '+880'; ``fallback`` when unknown."""
+    text = normalize_space(country).lower().lstrip("+")
+    if text.isdigit() and text in set(COUNTRY_CALLING_CODES.values()):
+        return text
+    return COUNTRY_CALLING_CODES.get(text, fallback)
+
+
 def normalize_phone(phone: str | None, default_country: str = "880") -> str:
-    """E.164-style digits for Bangladesh-first numbers: '01711-123456' -> '+8801711123456'."""
-    digits = re.sub(r"\D", "", str(phone or ""))
+    """E.164-style digits: '01711-123456' -> '+8801711123456'.
+
+    ``default_country`` is the country of the campaign market, as a calling code ('880') or a name/ISO code
+    ('Bangladesh', 'IN'); it tells us how to read a number written without a country code. A number with
+    '+' or '00' in front is already international and is never reinterpreted.
+    """
+    raw = str(phone or "").strip()
+    digits = re.sub(r"\D", "", raw)
     if not digits:
         return ""
-    if digits.startswith("00"):
+    code = calling_code(default_country, "880")
+    if raw.startswith("+"):
+        pass
+    elif digits.startswith("00"):
         digits = digits[2:]
-    elif digits.startswith("0") and default_country == "880":
-        digits = "880" + digits[1:]
-    elif len(digits) == 10 and default_country == "880" and digits.startswith("1"):
-        digits = "880" + digits
+    elif digits.startswith("0") and code != "1":
+        digits = code + digits[1:]  # national trunk prefix
+    elif code == "880":
+        if len(digits) == 10 and digits.startswith("1"):
+            digits = "880" + digits
+    elif not digits.startswith(code):
+        low, high = NATIONAL_LENGTHS.get(code, (7, 11))
+        if low <= len(digits) <= high:
+            digits = code + digits
     if len(digits) < 8 or len(digits) > 15:
         return ""
     return "+" + digits
+
+
+def phone_status(phone: str | None, default_country: str = "880") -> str:
+    """Plain-language check of one number, for the review queue.
+
+    'Mobile', 'Landline', 'Valid' (plausible, type unknown), 'Check number' or '' when there is no number.
+    """
+    if not normalize_space(phone):
+        return ""
+    number = normalize_phone(phone, default_country)
+    if not number:
+        return "Check number"
+    digits = number[1:]
+    if digits.startswith("880"):
+        national = digits[3:]
+        if re.fullmatch(r"1[3-9]\d{8}", national):
+            return "Mobile"
+        if re.fullmatch(r"[2-9]\d{7,9}", national):
+            return "Landline"
+        return "Check number"
+    for code in sorted(set(NATIONAL_LENGTHS), key=len, reverse=True):
+        if digits.startswith(code):
+            low, high = NATIONAL_LENGTHS[code]
+            return "Valid" if low <= len(digits) - len(code) <= high else "Check number"
+    return "Valid"
+
+
+ROLE_LOCALS = {"info", "contact", "hello", "sales", "support", "office", "admin", "enquiry", "inquiry", "mail",
+               "help", "service", "marketing", "business", "hr", "accounts", "billing"}
+FREE_MAIL = {"gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "aol.com",
+             "proton.me", "protonmail.com", "ymail.com"}
+
+
+def email_status(email: str | None, website: str | None = None) -> str:
+    """'Company address', 'Role address', 'Free mailbox', 'Invalid' or '' when there is none."""
+    value = normalize_space(email)
+    if not value:
+        return ""
+    clean = normalize_email(value)
+    if not clean:
+        return "Invalid"
+    local, _, domain = clean.partition("@")
+    if domain in FREE_MAIL:
+        return "Free mailbox"
+    site = normalize_domain(website)
+    on_site = bool(site) and (domain == site or domain.endswith("." + site) or site.endswith("." + domain))
+    if local in ROLE_LOCALS:
+        return "Role address" + (" (company)" if on_site else "")
+    return "Company address" if on_site else "Other domain"
 
 
 def normalize_email(email: str | None) -> str:

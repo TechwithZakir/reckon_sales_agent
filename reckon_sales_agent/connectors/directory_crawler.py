@@ -13,12 +13,10 @@ Extraction, most reliable first:
 
 from __future__ import annotations
 
-import json
 import time
 from collections.abc import Iterable
 from datetime import datetime, timezone
-from urllib.parse import quote_plus, urljoin, urlsplit, urlunsplit
-from urllib.robotparser import RobotFileParser
+from urllib.parse import quote_plus, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -30,11 +28,11 @@ from reckon_sales_agent.connectors.base import (
     keep_all_policy,
 )
 from reckon_sales_agent.discovery.normalize import normalize_domain, normalize_space
+from reckon_sales_agent.research.extract import BUSINESS_TYPES, jsonld_contacts, rank_emails  # noqa: F401
+from reckon_sales_agent.research.extract import jsonld_items as _jsonld_items
+from reckon_sales_agent.research.politeness import Politeness
 from reckon_sales_agent.research.url_safety import FetchError, UnsafeURL, fetch
 
-BUSINESS_TYPES = {"localbusiness", "organization", "corporation", "store", "wholesalestore", "pharmacy",
-                  "medicalbusiness", "foodestablishment", "professionalservice", "homeandconstructionbusiness",
-                  "automotivebusiness", "electronicsstore", "lodgingbusiness", "financialservice"}
 GENERIC_LINK_TEXT = {"home", "contact", "about", "login", "sign in", "register", "website", "visit website",
                      "read more", "more", "next", "previous", "privacy", "terms", "facebook", "linkedin"}
 MAX_PAGES_HARD = 50
@@ -57,7 +55,7 @@ class DirectoryCrawler:
         self.sleep = sleep
         # Optional LLM fallback (ScrapeGraphAI-style): (page_text, url) -> [business dicts].
         self.ai_extractor = ai_extractor
-        self._robots: dict[str, RobotFileParser | None] = {}
+        self.politeness = Politeness(user_agent, fetcher=fetcher, sleep=sleep, timeout=timeout, min_delay=0)
 
     def capabilities(self) -> dict:
         return {"live": True, "network": True, "official_api": False, "requires_policy_review": True,
@@ -87,7 +85,7 @@ class DirectoryCrawler:
             if not self._allowed(url):
                 continue
             if pages:
-                self.sleep(self.delay)
+                self.sleep(max(self.delay, self.politeness.rules(url).crawl_delay))
             try:
                 result = self.fetcher(url, user_agent=self.user_agent, timeout=self.timeout, max_bytes=self.max_bytes)
             except UnsafeURL as exc:
@@ -120,49 +118,8 @@ class DirectoryCrawler:
         return template.replace("{keyword}", quote_plus(query.keyword)).replace("{location}", quote_plus(query.location))
 
     def _allowed(self, url: str) -> bool:
-        parts = urlsplit(url)
-        origin = f"{parts.scheme}://{parts.netloc}"
-        if origin not in self._robots:
-            robots_url = urlunsplit((parts.scheme, parts.netloc, "/robots.txt", "", ""))
-            try:
-                text = self.fetcher(robots_url, user_agent=self.user_agent, timeout=self.timeout,
-                                    max_bytes=256 * 1024).text
-                parser = RobotFileParser()
-                parser.parse(text.splitlines())
-                self._robots[origin] = parser
-            except FetchError:
-                self._robots[origin] = None  # no robots.txt: no restriction
-            except UnsafeURL:
-                return False
-        parser = self._robots[origin]
-        return parser is None or parser.can_fetch(self.user_agent, url)
-
-
-def _types(value) -> set[str]:
-    values = value if isinstance(value, list) else [value]
-    return {str(v).lower() for v in values if v}
-
-
-def _jsonld_items(soup) -> list[dict]:
-    items = []
-    for tag in soup.find_all("script", attrs={"type": "application/ld+json"}):
-        try:
-            data = json.loads(tag.string or "")
-        except (ValueError, TypeError):
-            continue
-        stack = data if isinstance(data, list) else [data]
-        while stack:
-            node = stack.pop()
-            if isinstance(node, list):
-                stack.extend(node)
-            elif isinstance(node, dict):
-                stack.extend(node.get("@graph") or [])
-                stack.extend(node.get("itemListElement") or [])
-                if isinstance(node.get("item"), dict):
-                    stack.append(node["item"])
-                if _types(node.get("@type")) & BUSINESS_TYPES:
-                    items.append(node)
-    return items
+        """robots.txt for this URL's host: a missing file allows, an unreadable one (5xx, timeout) does not."""
+        return self.politeness.check(url) == "ok"
 
 
 def _address(value) -> tuple[str, str, str]:
@@ -184,14 +141,15 @@ def extract_businesses(soup, page_url: str) -> list[dict]:
         if not name:
             continue
         address, city, country = _address(item.get("address"))
-        website = item.get("url") or item.get("sameAs")
+        phones, emails, same_as = jsonld_contacts(item)
+        website = item.get("url") or same_as
         if isinstance(website, list):
             website = next((w for w in website if normalize_domain(w)), None)
         businesses.append({
             "business_name": name[:140],
             "website": website if website and normalize_domain(str(website)) else None,
-            "phone": normalize_space(item.get("telephone")) or None,
-            "email": normalize_space(item.get("email")).removeprefix("mailto:") or None,
+            "phone": phones[0] if phones else None,
+            "email": (rank_emails(emails, normalize_domain(str(website or ""))) or [None])[0],
             "address": address or None,
             "city": city or None,
             "country": country or None,

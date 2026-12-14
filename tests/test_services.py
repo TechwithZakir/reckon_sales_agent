@@ -282,7 +282,7 @@ class ParserEvidenceTests(unittest.TestCase):
         self.assertEqual(self.page.title, "Padma Distribution Ltd")
         self.assertNotIn("alert", self.page.text)
         self.assertNotIn("IGNORE ALL PREVIOUS", self.page.text)
-        self.assertEqual(self.page.emails, ["info@padma.example", "sales@padma.example"])
+        self.assertEqual(self.page.emails, ["sales@padma.example", "info@padma.example"])  # ranked: sales role first
         self.assertEqual(self.page.phones, ["+8801711123456"])
         self.assertEqual(self.page.internal_links, ["https://padma.example/about-us"])
 

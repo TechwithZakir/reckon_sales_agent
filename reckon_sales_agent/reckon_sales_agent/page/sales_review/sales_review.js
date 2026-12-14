@@ -58,6 +58,15 @@ class ProspectReview {
 
 	render(rows) {
 		const e = frappe.utils.escape_html;
+		// Plain-language contact check: green when the number or address looks usable, red when it does not.
+		const tone = (v) => (["Mobile", "Landline", "Valid", "Company address", "Role address (company)"].includes(v) ? "text-success" : v === "Invalid" || v === "Check number" ? "text-danger" : "text-muted");
+		const contactChecks = (p) =>
+			[
+				p.phone ? `${e(p.phone)} <span class="${tone(p.phone_status)}">(${e(__(p.phone_status || ""))})</span>` : "",
+				p.email ? `${e(p.email)} <span class="${tone(p.email_status)}">(${e(__(p.email_status || ""))})</span>` : "",
+			]
+				.filter(Boolean)
+				.join("<br>") || "–";
 		const score = (v) => (v === null || v === undefined ? "–" : Math.round(v));
 		const body = rows
 			.map(
@@ -75,6 +84,7 @@ class ProspectReview {
 				<td>${score(p.buying_signal_score)}</td>
 				<td>${score(p.evidence_confidence)}</td>
 				<td>${e(__(p.contactability || ""))}</td>
+				<td class="small">${contactChecks(p)}</td>
 				<td>${p.latest_research ? `<a href="/app/sales-research-report/${encodeURIComponent(p.latest_research)}">${__("Evidence")}</a>` : e(__(p.research_status || ""))}</td>
 			</tr>`
 			)
@@ -85,9 +95,9 @@ class ProspectReview {
 					<th><input type="checkbox" class="review-all"></th>
 					<th>${__("Business")}</th><th>${__("Website")}</th><th>${__("Result")}</th>
 					<th>${__("Deal probability")}</th><th>${__("Fit")}</th><th>${__("Buying signal")}</th><th>${__("Evidence")}</th>
-					<th>${__("Contact")}</th><th>${__("Research")}</th>
+					<th>${__("Contact")}</th><th>${__("Phone and email check")}</th><th>${__("Research")}</th>
 				</tr></thead>
-				<tbody>${body || `<tr><td colspan="10" class="text-muted">${__("Nothing to review")}</td></tr>`}</tbody>
+				<tbody>${body || `<tr><td colspan="11" class="text-muted">${__("Nothing to review")}</td></tr>`}</tbody>
 			</table>`);
 		// Ten at a time, searchable and sortable. "Select all" ticks only the rows on this page, so nothing out of sight is approved by mistake.
 		if (window.rsa_tables) window.rsa_tables.enhance(this.$body.find("table"), { size: 10 });

@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 import time
 from dataclasses import dataclass
@@ -35,7 +36,19 @@ class UnsafeURL(ValueError):
 
 
 class FetchError(Exception):
-    pass
+    """A fetch that did not produce a page.
+
+    ``transient`` is true for a timeout, a connection failure, HTTP 429 or a 5xx answer:
+    the site may be fine later, so a robots.txt that failed this way is not treated as "no rules".
+    """
+
+    def __init__(self, message: str = "", *, status: int | None = None, transient: bool | None = None):
+        super().__init__(message)
+        self.status = status
+        if transient is None:
+            transient = bool(status and (status >= 500 or status == 429)) or bool(
+                re.match(r"HTTP (5\d\d|429)\b|Timed out|Connection failed", message))
+        self.transient = transient
 
 
 @dataclass
@@ -117,7 +130,7 @@ def fetch(url: str, *, user_agent: str, timeout: float = 10.0, max_bytes: int = 
                 redirect=False, retries=False, preload_content=False,
             )
         except urllib3.exceptions.HTTPError as exc:
-            raise FetchError(f"Connection failed: {type(exc).__name__}") from exc
+            raise FetchError(f"Connection failed: {type(exc).__name__}", transient=True) from exc
         try:
             if response.status in (301, 302, 303, 307, 308):
                 location = response.headers.get("Location")
@@ -127,7 +140,7 @@ def fetch(url: str, *, user_agent: str, timeout: float = 10.0, max_bytes: int = 
                 continue
             content_type = (response.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if response.status >= 400:
-                raise FetchError(f"HTTP {response.status}")
+                raise FetchError(f"HTTP {response.status}", status=response.status)
             if content_type and not content_type.startswith(ALLOWED_CONTENT_TYPES):
                 raise FetchError(f"Content type {content_type} is not a web page")
             body, truncated = _read_limited(response, max_bytes, deadline)
@@ -142,7 +155,7 @@ def _read_limited(response, max_bytes: int, deadline: float) -> tuple[bytes, boo
     chunks, size = [], 0
     while True:
         if time.monotonic() > deadline:
-            raise FetchError("Timed out")
+            raise FetchError("Timed out", transient=True)
         chunk = response.read(16_384)
         if not chunk:
             return b"".join(chunks), False
@@ -183,3 +196,23 @@ def is_reserved_domain(website: str) -> bool:
     url = website.strip() if "://" in website else "https://" + website.strip()
     host = (urlsplit(url).hostname or "").rstrip(".").lower()
     return host.endswith(RESERVED_TLDS) or host in {t[1:] for t in RESERVED_TLDS}
+
+
+def polite_user_agent(base: str | None, contact_url: str | None = None) -> str:
+    """``ReckonSalesAgent/1.0 (+https://site.example/about-crawler)``: say who is crawling and where to ask.
+
+    A contact URL that is missing, private or already in the string is left out.
+    """
+    agent = " ".join((base or "ReckonSalesAgent/1.0").split())[:120]
+    contact = (contact_url or "").strip()
+    host = (urlsplit(contact).hostname or "").lower()
+    if (not contact.startswith(("http://", "https://")) or not host or "." not in host
+            or host in BLOCKED_HOSTNAMES or host.endswith((".local", ".internal", ".localhost", ".test"))
+            or "://" in agent or "+http" in agent):
+        return agent
+    try:
+        ipaddress.ip_address(host)
+        return agent  # a bare IP address is not a contact page
+    except ValueError:
+        pass
+    return f"{agent} (+{contact[:200]})"

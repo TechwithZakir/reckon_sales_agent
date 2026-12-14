@@ -4,24 +4,25 @@ from __future__ import annotations
 
 import json
 from urllib.parse import urlsplit, urlunsplit
-from urllib.robotparser import RobotFileParser
 
 import frappe
 from frappe.utils import add_days, now_datetime, nowdate
 
 from reckon_sales_agent.constants import USAGE_AI, USAGE_RESEARCH
-from reckon_sales_agent.discovery.normalize import normalize_name, normalize_phone
+from reckon_sales_agent.discovery.normalize import calling_code, normalize_name, normalize_phone
 from reckon_sales_agent.providers.factory import get_llm
 from reckon_sales_agent.providers.llm import UNTRUSTED_RULES, LLMError, untrusted
+from reckon_sales_agent.research.crawl import crawl_site
 from reckon_sales_agent.research.evidence import (
     AI_SCHEMA,
     PROMPT_VERSION,
     rule_facts,
     verified_ai_facts,
 )
+from reckon_sales_agent.research.extract import rank_emails
 from reckon_sales_agent.research.identity import name_on_site
-from reckon_sales_agent.research.parser import parse_html
-from reckon_sales_agent.research.url_safety import FetchError, UnsafeURL, fetch, is_reserved_domain
+from reckon_sales_agent.research.politeness import Politeness, ResponseCache
+from reckon_sales_agent.research.url_safety import fetch, is_reserved_domain, polite_user_agent
 from reckon_sales_agent.usage import (
     get_settings,
     log_activity,
@@ -31,6 +32,17 @@ from reckon_sales_agent.usage import (
 )
 
 REPORT_VALID_DAYS = 180
+PAGE_CACHE_SECONDS = 3600  # "Research again" within the hour reuses the pages just read
+
+
+class _FrappeCache:
+    """The small get/set interface ResponseCache needs, on the site's Redis cache."""
+
+    def get(self, key):
+        return frappe.cache().get_value(key)
+
+    def set(self, key, value, ttl):
+        frappe.cache().set_value(key, value, expires_in_sec=ttl)
 
 
 def research_prospect(prospect_name: str) -> str | None:
@@ -52,39 +64,31 @@ def research_prospect(prospect_name: str) -> str | None:
         _qualify(prospect.name)
         return name
 
-    user_agent = platform.user_agent or "ReckonSalesAgent/1.0"
+    user_agent = polite_user_agent(platform.user_agent, platform.get("crawler_contact_url") or _contact_url())
     limits = dict(user_agent=user_agent, timeout=platform.fetch_timeout or 10,
                   max_bytes=(platform.max_page_kb or 1024) * 1024)
     home = _normalise_url(prospect.website)
-    pages, errors = [], []
     frappe.db.commit()  # no transaction across network calls
+
+    def may_fetch():
+        return None if remaining(company, USAGE_RESEARCH) > 0 else "Monthly research limit reached."
+
+    def on_fetched():
+        reserve(company, USAGE_RESEARCH, 1, prospect)
+
     try:
-        if not _robots_allow(home, user_agent, limits):
-            name = _save_report(prospect, "Blocked", pages, [], {}, "The website's robots.txt disallows our crawler.")
-            update_identity(prospect.name)
-            _qualify(prospect.name)  # still score from the listing data
-            return name
-        queue, seen = [home], set()
-        while queue and len(pages) < (platform.max_pages_per_site or 4):
-            url = queue.pop(0)
-            if url in seen:
-                continue
-            seen.add(url)
-            if remaining(company, USAGE_RESEARCH) <= 0:
-                errors.append("Monthly research limit reached.")
-                break
-            try:
-                result = fetch(url, **limits)
-            except (UnsafeURL, FetchError) as exc:
-                errors.append(f"{url}: {exc}")
-                continue
-            reserve(company, USAGE_RESEARCH, 1, prospect)
-            page = parse_html(result.text, result.url)
-            pages.append(page)
-            if len(pages) == 1:
-                queue.extend(link for link in page.internal_links if link not in seen)
+        crawl = crawl_site(home, politeness=Politeness(user_agent, fetcher=fetch, timeout=limits["timeout"]),
+                           max_pages=platform.max_pages_per_site or 4, cache=ResponseCache(_FrappeCache(), PAGE_CACHE_SECONDS),
+                           default_country=_default_country(prospect), may_fetch=may_fetch, on_fetched=on_fetched,
+                           **limits)
     finally:
         frappe.db.commit()
+    pages, errors = crawl.pages, crawl.errors
+    if crawl.home_state == "disallowed":
+        name = _save_report(prospect, "Blocked", [], [], {}, "The website's robots.txt disallows our crawler.")
+        update_identity(prospect.name)
+        _qualify(prospect.name)  # still score from the listing data
+        return name
 
     if not pages:
         name = _save_report(prospect, "Failed", [], [], {}, "; ".join(errors)[:500] or "No page could be fetched.")
@@ -165,9 +169,10 @@ def update_identity(prospect_name: str) -> None:
     if prospect.latest_research:
         report = frappe.get_doc("Sales Research Report", prospect.latest_research)
         website_confirmed = report.status in ("Done", "Partial")
-        phone = normalize_phone(prospect.phone)
+        country = _default_country(prospect)
+        phone = normalize_phone(prospect.phone, country)
         phone_confirmed = bool(phone) and any(
-            row.statement.startswith("Public phone:") and normalize_phone(row.statement.split(":", 1)[1]) == phone
+            row.statement.startswith("Public phone:") and normalize_phone(row.statement.split(":", 1)[1], country) == phone
             for row in report.facts)
     sources = (prospect.get("sources_seen") or prospect.source_type or "").splitlines()
     confidence, reasons = identity_confidence(sources, website_confirmed=website_confirmed,
@@ -210,18 +215,25 @@ def _normalise_url(website: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", "", ""))
 
 
-def _robots_allow(home: str, user_agent: str, limits: dict) -> bool:
-    parts = urlsplit(home)
-    robots_url = urlunsplit((parts.scheme, parts.netloc, "/robots.txt", "", ""))
+def _contact_url() -> str:
+    """A public page a site owner can open to learn who crawls them (the platform's own site address)."""
     try:
-        result = fetch(robots_url, **{**limits, "max_bytes": 256 * 1024})
-    except FetchError:
-        return True  # no robots.txt (404 or similar) means no restriction
-    except UnsafeURL:
-        return False
-    parser = RobotFileParser()
-    parser.parse(result.text.splitlines())
-    return parser.can_fetch(user_agent, home)
+        return frappe.utils.get_url()
+    except Exception:
+        return ""
+
+
+def _default_country(prospect) -> str:
+    """Calling code for numbers written without a country code: the prospect's country, else the campaign market."""
+    country = prospect.get("country")
+    if not country and prospect.get("discovery_campaign"):
+        from reckon_sales_agent.discovery.targeting import market_country
+
+        targeting = frappe.db.get_value("Sales Discovery Campaign", prospect.discovery_campaign, "targeting_profile")
+        if targeting:
+            profile = frappe.get_doc("Sales Targeting Profile", targeting).as_dict()
+            country = market_country(profile)
+    return calling_code(country)
 
 
 def _profile_for(prospect) -> dict | None:
@@ -303,8 +315,9 @@ def _reestablish_from_website(prospect, pages) -> None:
             "attribution": None}
     social = sorted({link for page in pages for link in getattr(page, "social_profiles", [])})
     updates_social = "\n".join(social[:10]) or None
-    emails = sorted({e for page in pages for e in page.emails})
-    phones = sorted({p for page in pages for p in page.phones})
+    emails = rank_emails([e for page in pages for e in page.emails], prospect.website or "")
+    phones = list(dict.fromkeys(p for page in pages for p in page.phones))
+    country = _default_country(prospect)
     updates = {}
     if not prospect.email and emails:
         updates["email"] = emails[0]
@@ -312,7 +325,7 @@ def _reestablish_from_website(prospect, pages) -> None:
     if not prospect.phone and phones:
         updates["phone"] = phones[0]
         provenance["phone"] = site
-    elif prospect.phone and normalize_phone(prospect.phone) in {normalize_phone(p) for p in phones}:
+    elif prospect.phone and normalize_phone(prospect.phone, country) in {normalize_phone(p, country) for p in phones}:
         provenance["phone"] = site  # the listing's number is printed on the business's own site
     provenance["website"] = site
     text = " ".join(f"{p.title} {p.text}" for p in pages).lower()

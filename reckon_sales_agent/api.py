@@ -166,18 +166,24 @@ def review_queue(status: str = "Pending", qualification: str | None = None, star
     filters = {"review_status": status}
     if qualification:
         filters["qualification_status"] = qualification
-    return frappe.get_list(
+    rows = frappe.get_list(
         "Sales Prospect",
         filters=filters,
         fields=["name", "business_name", "industry", "city", "website", "email", "phone", "fit_score",
                 "ai_fit_score", "deal_probability",
                 "buying_signal_score", "evidence_confidence", "qualification_status", "research_status",
                 "possible_duplicate_of", "contactability", "latest_research", "source_type",
-                "identity_confidence", "identity_notes", "sources_seen"],
+                "identity_confidence", "identity_notes", "sources_seen", "country"],
         order_by="deal_probability desc, fit_score desc, creation desc",
         start=int(start or 0),
         page_length=50,
     )
+    from reckon_sales_agent.discovery.normalize import calling_code, email_status, phone_status
+
+    for row in rows:
+        row["email_status"] = email_status(row.get("email"), row.get("website"))
+        row["phone_status"] = phone_status(row.get("phone"), calling_code(row.get("country")))
+    return rows
 
 
 # Campaigns -----------------------------------------------------------------
