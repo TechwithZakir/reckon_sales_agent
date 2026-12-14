@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 
 APP = Path(__file__).parents[1] / "reckon_sales_agent"
 DOCK = (APP / "public" / "js" / "sales_dock.js").read_text(encoding="utf-8")
-INBOX = (APP / "reckon_sales_agent" / "page" / "sales_inbox" / "sales_inbox.js").read_text(encoding="utf-8")
+INBOX = (APP / "reckon_sales_agent" / "page" / "sales_inbox" / "sales_inbox_classic.js").read_text(encoding="utf-8")
 
 
 class BellTests(unittest.TestCase):

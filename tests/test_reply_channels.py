@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 APP = Path(__file__).parents[1] / "reckon_sales_agent"
-INBOX = APP / "reckon_sales_agent" / "page" / "sales_inbox" / "sales_inbox.js"
+INBOX = APP / "reckon_sales_agent" / "page" / "sales_inbox" / "sales_inbox_classic.js"
 
 
 class ReplyChannelTests(unittest.TestCase):

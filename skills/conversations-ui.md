@@ -1,0 +1,39 @@
+# Conversations UI (inbox, settings, reports)
+
+How the support desk screens are built, so the next change keeps the same shape. Sprint CA2.
+
+## Pages
+| Page | Route | Loader |
+|---|---|---|
+| Inbox | `/desk/sales-agent/sales-inbox[/<conversation>]` | `page/sales_inbox/sales_inbox.js` |
+| Settings | `/desk/conversation-settings[/<section>]` | `page/conversation_settings/conversation_settings.js` |
+| Reports | `/desk/conversation-reports` | `page/conversation_reports/conversation_reports.js` |
+
+Each loader holds one `V = "?v=YYYYMMDDx"`; bump it, `rc.V` in `conv_i18n.js` and the page JSON `modified` together (Desk caches page JS).
+
+## Files (`public/js/conv/`, one IIFE each, attached to `window.rsa_conv`)
+- `conv_i18n.js` words and pure helpers (escape, `formatText`, times, SLA chip, composer helpers, `rc.permissions()`).
+- `conv_api.js` the only place that knows server function names. Reads are `GET`, writes `POST`; replies are `{ok, data|error}`.
+  `soon` rows are not on the server yet and show a plain "not ready" message.
+- `conv_live.js` realtime hint (`rsa_conv`) plus a 30 s poll when the socket is down.
+- `conv_list.js`, `conv_thread.js`, `conv_contact.js` HTML builders (pure, testable under Node).
+- `conv_composer.js` reply/note, `/` quick replies, `@` mentions, macros, AI menu.
+- `conv_app.js` the three-pane page controller. `conv_settings.js`, `conv_reports.js` the other two pages.
+- `conv_routes.js` sends Desk list/form routes of the Conversation DocTypes to these pages (business roles only).
+
+## Rules that must hold
+1. Never put a server string into HTML without `rc.e()` or `rc.formatText()` (escape first, then safe marks).
+2. Never send a Company; the server works it out.
+3. Attachments show a name and size only. No drive id, no link, no signed URL reaches the page.
+4. Colours come from `--aura-*` tokens; the dark look is token overrides only (`[data-theme="dark"]`).
+5. Every label is `__("...")` in plain language, with a Bangla row in `translations/bn.csv` or `conv_ca2_bn.csv`.
+6. AI help is optional: `conv:copilot:suggest` in, `conv:copilot:use` out; a failure never blocks writing.
+
+## Tests
+`tests/test_ui_conv_static.py` (syntax, function table vs the server's whitelist and methods, labels, loaders) and
+`tests/test_ui_conv_node.py` + `tests/conv_ui_harness.js` (XSS corpus, helpers, GET/POST, live fallback with a fake server).
+
+## Lessons
+- A state-change guard that compares the new state with itself never fires: keep "what was shown" separate from "what is true"
+  (found in `conv_live.js`: offline was never reported).
+- Close menus with a capture-phase document click, or the click that opens one also closes it.
