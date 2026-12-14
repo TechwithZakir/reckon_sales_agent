@@ -31,7 +31,13 @@
   "auto_resolve_after_hours",
   "copilot_enabled",
   "languages",
-  "kill_switch_respects_company"
+  "kill_switch_respects_company",
+  "banglish_reply",
+  "retrieval_floor",
+  "synonyms",
+  "allowed_link_domains",
+  "web_allowed_domains",
+  "daily_ai_cap"
  ],
  "fields": [
   {
@@ -128,6 +134,38 @@
    "label": "Kill switch respects company",
    "default": "1",
    "read_only": 1
+  },
+  {
+   "fieldname": "banglish_reply",
+   "fieldtype": "Select",
+   "label": "Reply to Banglish in",
+   "options": "Bangla\nEnglish",
+   "default": "Bangla"
+  },
+  {
+   "fieldname": "retrieval_floor",
+   "fieldtype": "Float",
+   "label": "Match floor"
+  },
+  {
+   "fieldname": "synonyms",
+   "fieldtype": "Long Text",
+   "label": "Synonyms"
+  },
+  {
+   "fieldname": "allowed_link_domains",
+   "fieldtype": "Small Text",
+   "label": "Allowed link domains"
+  },
+  {
+   "fieldname": "web_allowed_domains",
+   "fieldtype": "Small Text",
+   "label": "Allowed web domains"
+  },
+  {
+   "fieldname": "daily_ai_cap",
+   "fieldtype": "Int",
+   "label": "Daily AI call cap"
   }
  ],
  "permissions": [

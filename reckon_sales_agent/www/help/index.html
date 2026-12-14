@@ -1,1 +1,91 @@
-<!-- Placeholder from Step 0. The page controller answers "not found" until its sprint fills this in. -->
+<!doctype html>
+<html lang="{{ locale | e }}" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title | e }}</title>
+<meta name="description" content="{{ meta.description | e }}">
+<meta name="robots" content="{{ meta.robots | e }}">
+<link rel="canonical" href="{{ meta.canonical | e }}">
+{% for alt in meta.alternates %}<link rel="alternate" hreflang="{{ alt.hreflang | e }}" href="{{ alt.href | e }}">
+{% endfor %}{% for key, value in meta.og.items() %}<meta property="{{ key | e }}" content="{{ value | e }}">
+{% endfor %}{% for block in meta.json_ld %}<script type="application/ld+json">{{ block | safe }}</script>
+{% endfor %}<link rel="stylesheet" href="/assets/reckon_sales_agent/css/help.css">
+</head>
+<body class="hc" style="--accent: {{ accent | e }}">
+<a class="hc-skip" href="#hc-main">{{ t.skip | e }}</a>
+<header class="hc-top">
+  <div class="hc-wrap hc-top-row">
+    <a class="hc-brand" href="{{ home_path | e }}">{{ h.title | e }}</a>
+    <nav class="hc-top-links" aria-label="{{ t.language | e }}">
+      {% for lang in languages %}{% if lang.current %}<span class="hc-lang is-current">{{ lang.name | e }}</span>{% else %}<a class="hc-lang" href="{{ lang.href | e }}" hreflang="{{ lang.code | e }}">{{ lang.name | e }}</a>{% endif %}{% endfor %}
+      {% if contact_url %}<a class="hc-contact" href="{{ contact_url | e }}" rel="noopener">{{ t.contact | e }}</a>{% endif %}
+    </nav>
+  </div>
+</header>
+
+{% if h.kind == "home" or h.kind == "search" %}
+<section class="hc-hero">
+  <div class="hc-wrap">
+    {% if h.kind == "home" %}<h1>{{ h.title | e }}</h1>{% if h.tagline %}<p class="hc-tagline">{{ h.tagline | e }}</p>{% endif %}{% endif %}
+    <form class="hc-search" role="search" action="{{ search_path | e }}" method="get" data-api="{{ api | e }}help_search" data-portal="{{ portal_slug | e }}" data-locale="{{ locale | e }}" data-link="{{ home_path | e }}/a/">
+      <label class="hc-sr" for="hc-q">{{ t.search_label | e }}</label>
+      <input id="hc-q" name="q" type="search" autocomplete="off" maxlength="200" value="{{ h.query | e }}" placeholder="{{ t.search_placeholder | e }}">
+      <button type="submit">{{ t.search_button | e }}</button>
+      <ul class="hc-suggest" id="hc-suggest" hidden></ul>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<main id="hc-main" class="hc-wrap hc-main">
+{% if h.kind == "home" %}
+  {% if h.categories %}
+  <h2>{{ t.browse | e }}</h2>
+  <ul class="hc-cards">
+    {% for c in h.categories %}<li><a href="{{ link('category', c.slug) | e }}"><strong>{{ c.title | e }}</strong>{% if c.description %}<span>{{ c.description | e }}</span>{% endif %}<em>{{ c.count }} {{ (t.articles if c.count != 1 else t.article) | e }}</em></a></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if h.articles %}
+  <h2>{{ t.popular | e }}</h2>
+  <ul class="hc-list">{% for a in h.articles %}<li><a href="{{ link('article', a.slug) | e }}">{{ a.title | e }}</a>{% if a.summary %}<p>{{ a.summary | e }}</p>{% endif %}</li>{% endfor %}</ul>
+  {% elif not h.categories %}<p class="hc-empty">{{ t.empty | e }}</p>{% endif %}
+
+{% elif h.kind == "category" %}
+  <p class="hc-crumb"><a href="{{ home_path | e }}">{{ t.back | e }}</a></p>
+  <h1>{{ h.category.title | e }}</h1>
+  {% if h.category.description %}<p class="hc-tagline">{{ h.category.description | e }}</p>{% endif %}
+  {% if h.categories %}<ul class="hc-cards">{% for c in h.categories %}<li><a href="{{ link('category', c.slug) | e }}"><strong>{{ c.title | e }}</strong><em>{{ c.count }} {{ (t.articles if c.count != 1 else t.article) | e }}</em></a></li>{% endfor %}</ul>{% endif %}
+  {% if h.articles %}<ul class="hc-list">{% for a in h.articles %}<li><a href="{{ link('article', a.slug) | e }}">{{ a.title | e }}</a>{% if a.summary %}<p>{{ a.summary | e }}</p>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="hc-empty">{{ t.empty | e }}</p>{% endif %}
+
+{% elif h.kind == "search" %}
+  {% if h.query %}<h1>{{ t.results_for | e }} “{{ h.query | e }}”</h1>
+    {% if h.hits %}<ul class="hc-list">{% for hit in h.hits %}<li><a href="{{ link('article', hit.slug) | e }}">{{ hit.title | e }}</a><p>{{ hit.snippet | safe }}</p></li>{% endfor %}</ul>
+    {% else %}<p class="hc-empty">{{ t.no_results | e }}</p>{% if contact_url %}<p><a class="hc-button" href="{{ contact_url | e }}" rel="noopener">{{ t.contact | e }}</a></p>{% endif %}{% endif %}
+  {% endif %}
+
+{% else %}
+  <p class="hc-crumb"><a href="{{ home_path | e }}">{{ t.back | e }}</a></p>
+  <article class="hc-article" data-portal="{{ portal_slug | e }}" data-article="{{ h.article.id | e }}">
+    <h1>{{ h.article.title | e }}</h1>
+    {% if h.article.updated %}<p class="hc-meta">{{ t.updated | e }}: {{ h.article.updated | e }}</p>{% endif %}
+    <div class="hc-body">{{ h.article.body_html | safe }}</div>
+  </article>
+  <section class="hc-feedback" id="hc-feedback" data-api="{{ api | e }}help_feedback" data-portal="{{ portal_slug | e }}" data-article="{{ h.article.id | e }}"
+           data-thanks="{{ t.thanks | e }}" data-already="{{ t.already | e }}" data-error="{{ t.error | e }}">
+    <p id="hc-feedback-q">{{ t.helpful_q | e }}</p>
+    <div class="hc-fb-buttons"><button type="button" data-helpful="1">{{ t.yes | e }}</button><button type="button" data-helpful="0">{{ t.no | e }}</button></div>
+    <div class="hc-fb-more" id="hc-fb-more" hidden>
+      <label class="hc-sr" for="hc-fb-comment">{{ t.comment_placeholder | e }}</label>
+      <textarea id="hc-fb-comment" maxlength="500" rows="3" placeholder="{{ t.comment_placeholder | e }}"></textarea>
+      <button type="button" id="hc-fb-send">{{ t.send | e }}</button>
+    </div>
+    <p id="hc-fb-status" role="status" aria-live="polite"></p>
+  </section>
+  {% if h.related %}<section class="hc-related"><h2>{{ t.related | e }}</h2><ul class="hc-list">{% for a in h.related %}<li><a href="{{ link('article', a.slug) | e }}">{{ a.title | e }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endif %}
+</main>
+<script src="/assets/reckon_sales_agent/js/help.js" defer></script>
+</body>
+</html>

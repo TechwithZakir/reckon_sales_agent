@@ -33,7 +33,11 @@
   "usage_ledger",
   "trace_id",
   "agent_review",
-  "review_note"
+  "review_note",
+  "language",
+  "handoff_reason",
+  "skill_pin",
+  "verification_issues"
  ],
  "fields": [
   {
@@ -144,6 +148,28 @@
    "fieldname": "review_note",
    "fieldtype": "Small Text",
    "label": "Review note"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "label": "Language"
+  },
+  {
+   "fieldname": "handoff_reason",
+   "fieldtype": "Data",
+   "label": "Hand-over reason"
+  },
+  {
+   "fieldname": "skill_pin",
+   "fieldtype": "Data",
+   "label": "Skill version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "verification_issues",
+   "fieldtype": "Small Text",
+   "label": "Check issues",
+   "read_only": 1
   }
  ],
  "permissions": [

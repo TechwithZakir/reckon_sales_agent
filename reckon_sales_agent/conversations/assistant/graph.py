@@ -1,3 +1,288 @@
-"""Graph-shaped nodes for the single-turn support answer (runtime/support_node.py wires it). Owner: CA4 (stub from Step 0: bodies raise NotImplementedError until the sprint fills them)."""
+"""Graph-shaped nodes for the single-turn support answer (decision D9: a light job, the same contract). Owner: CA4.
+
+    load_context -> guard -> retrieve -> generate -> verify -> decide -> act (record)
+
+Each node is a small function over one state object, so every step is tested without a database or a model. Any node can
+end the run with a hand-over (``handoff``); nothing here sends a message. The ports (Company data, search, the AI call,
+the audit row) are passed in: real ones in ``frappe_ports.py``, fakes in the tests. The model is reached only through the
+skill runner, behind the usage meter, and only ever sees quoted data.
+"""
 
 from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from reckon_sales_agent.conversations.assistant.answer import (
+    AnswerOut,
+    citation_refs,
+    filter_links,
+    verify_answer,
+)
+from reckon_sales_agent.conversations.assistant.language import (
+    detect_language,
+    parse_languages,
+    reply_language,
+)
+from reckon_sales_agent.conversations.assistant.policy import (
+    classify_intents,
+    decide_send,
+    handoff_intent,
+    reason_text,
+)
+from reckon_sales_agent.conversations.assistant.retrieve import DEFAULT_FLOOR
+from reckon_sales_agent.conversations.assistant.skill_runner import (
+    QUOTA_NOTE,
+    SupportSkillRunner,
+    neutralise,
+)
+from reckon_sales_agent.conversations.helpcenter.search import query_terms
+from reckon_sales_agent.conversations.types import AssistantAnswer, Passage, SendDecision, SendFacts
+
+MAX_PASSAGES = 5
+PASSAGE_CHARS = 700
+PASSAGES_TOTAL_CHARS = 3600
+HISTORY_TURNS = 6
+HISTORY_CHARS = 300
+LANGUAGE_NAME = {"en": "English", "bn": "Bangla"}
+PROMISE_AND_FIGURE_NOTE = "The answer was checked against the cited text."
+
+
+@dataclass
+class Context:
+    """Facts about one conversation, read on the server. Never contains tokens or other Companies' data."""
+    settings: dict
+    inbox_mode: str = "Draft for approval"
+    conversation_ai_mode: str = "Company default"
+    channel: str = "Website"
+    channel_allows_auto: bool = True
+    inside_business_hours: bool = True
+    require_business_hours: bool = True
+    kill_switch: bool = False
+    contact_blocked: bool = False
+    suppressed: bool = False
+    consent_withdrawn: bool = False
+    question: str = ""
+    history: list[tuple[str, str]] = field(default_factory=list)      # ("Customer" | "Agent" | "Assistant", text)
+    ai_turns_used: int = 0
+    unanswered: int = 0
+    allowed_hosts: frozenset[str] = frozenset()
+    base_url: str = ""
+
+
+class Ports(Protocol):
+    def load(self, message: str) -> Context: ...
+
+    def search(self, query: str, language: str, k: int) -> list[Passage]: ...
+
+    def runner(self) -> SupportSkillRunner: ...
+
+    def record(self, **fields) -> str: ...
+
+
+@dataclass
+class State:
+    company: str
+    conversation: str
+    message: str
+    trace_id: str
+    ctx: Context | None = None
+    language: str = "en"                  # the customer's language: en, bn or banglish
+    reply_language: str = "en"
+    intents: set[str] = field(default_factory=set)
+    passages: list[Passage] = field(default_factory=list)
+    retrieval_score: float = 0.0
+    draft: str = ""
+    self_check: str = ""
+    citations: tuple = ()
+    issues: list[str] = field(default_factory=list)
+    decision: SendDecision | None = None
+    handoff_reason: str | None = None
+    skill_pin: str = ""
+    calls: int = 0
+    chars_in: int = 0
+    chars_out: int = 0
+    done: bool = False
+
+
+# --------------------------------------------------------------------------- helpers (pure)
+
+def passage_block(passages: list[Passage]) -> tuple[str, dict[str, Passage]]:
+    """The numbered passages the model sees and the label-to-passage map used to read its answer back."""
+    lines, labelled, total = [], {}, 0
+    for passage in passages[:MAX_PASSAGES]:
+        label = f"P{len(labelled) + 1}"
+        title = passage.title + (f" › {passage.heading}" if passage.heading else "")
+        text = " ".join(passage.text.split())[:PASSAGE_CHARS]
+        line = f"[{label}] {neutralise(title, 120)} — {neutralise(text, PASSAGE_CHARS)}"
+        if total + len(line) > PASSAGES_TOTAL_CHARS and labelled:
+            break
+        total += len(line)
+        labelled[label] = passage
+        lines.append(line)
+    return "\n".join(lines), labelled
+
+
+def history_block(history: list[tuple[str, str]]) -> str:
+    rows = [f"{who}: {' '.join(text.split())[:HISTORY_CHARS]}" for who, text in history[-HISTORY_TURNS:]]
+    return "\n".join(rows) or "(no earlier messages)"
+
+
+def search_query(question: str, history: list[tuple[str, str]]) -> str:
+    """The words to search: the question; a very short one borrows the customer's previous message."""
+    if len(query_terms(question)) >= 2:
+        return question
+    previous = next((t for who, t in reversed(history) if who == "Customer" and t.strip() != question.strip()), "")
+    return f"{previous} {question}".strip()
+
+
+def has_price(passages: list[Passage]) -> bool:
+    return any(any(ch.isdigit() for ch in p.text) for p in passages)
+
+
+# --------------------------------------------------------------------------- nodes
+
+def end(state: State, outcome: str, reason: str | None) -> State:
+    state.decision = SendDecision(outcome, (reason,) if reason else ())  # type: ignore[arg-type]
+    state.handoff_reason = reason if outcome == "handoff" else None
+    state.done = True
+    return state
+
+
+def load_context(state: State, ports: Ports) -> State:
+    state.ctx = ports.load(state.message)
+    state.language = detect_language(state.ctx.question)
+    s = state.ctx.settings
+    state.reply_language = reply_language(state.language, parse_languages(s.get("languages")),
+                                          s.get("banglish_reply") or "Bangla")
+    return state
+
+
+def guard(state: State) -> State:
+    """Stop before any search or model call: silent modes, the kill switch, sensitive topics, caps."""
+    c, s = state.ctx, state.ctx.settings
+    if c.kill_switch:
+        return end(state, "block", "kill_switch")
+    if not s.get("enabled"):
+        return end(state, "block", "assistant_off")
+    if c.inbox_mode in ("Off", "Copilot only"):
+        return end(state, "block", "assistant_off" if c.inbox_mode == "Off" else "copilot_only")
+    if c.conversation_ai_mode == "Human only":
+        return end(state, "block", "human_only")
+    if c.contact_blocked or c.suppressed or c.consent_withdrawn:
+        return end(state, "block", "contact_blocked" if c.contact_blocked else "suppressed_or_no_consent")
+    state.intents = classify_intents(c.question, s.get("blocked_topics"))
+    reason = handoff_intent(state.intents)
+    if reason:
+        return end(state, "handoff", reason)
+    if c.ai_turns_used >= int(s.get("max_ai_turns_per_conversation") or 8):
+        return end(state, "handoff", "turn_cap")
+    if c.unanswered >= 3:
+        return end(state, "handoff", "repeated")
+    return state
+
+
+def retrieve(state: State, ports: Ports) -> State:
+    c, s = state.ctx, state.ctx.settings
+    wanted = state.reply_language
+    state.passages = ports.search(search_query(c.question, c.history), wanted, MAX_PASSAGES)
+    state.retrieval_score = state.passages[0].score if state.passages else 0.0
+    floor = float(s.get("retrieval_floor") or DEFAULT_FLOOR)
+    if not state.passages:
+        return end(state, "handoff", "no_knowledge")
+    if state.retrieval_score < floor:
+        return end(state, "handoff", "low_score")
+    if "pricing" in state.intents and not has_price(state.passages):
+        return end(state, "handoff", "pricing_not_in_articles")
+    return state
+
+
+def generate(state: State, ports: Ports) -> State:
+    c, s = state.ctx, state.ctx.settings
+    runner = ports.runner()
+    block, labelled = passage_block(state.passages)
+    values = {"assistant_name": s.get("name_shown") or "Assistant", "tone": s.get("tone") or "friendly and professional",
+              "language_name": LANGUAGE_NAME[state.reply_language], "company_notes": s.get("guidelines") or "(none)",
+              "passages": block, "conversation": history_block(c.history), "question": c.question}
+    run = runner.run("support-answer", values, frozenset({"company_notes", "passages", "conversation", "question"}),
+                     AnswerOut, LANGUAGE_NAME[state.reply_language], 700)
+    state.skill_pin, state.calls = run.skill_pin, run.calls
+    state.chars_in = sum(len(v) for v in values.values()) * max(run.calls, 1)
+    if run.data is None:
+        return end(state, "handoff", "quota_exhausted" if run.note == QUOTA_NOTE else "model_failed")
+    out: AnswerOut = run.data
+    state.chars_out = len(out.answer)
+    state.draft, state.self_check = out.answer, out.self_check
+    state.citations = tuple(citation_refs(out.used_passage_ids, labelled))
+    if out.needs_human:
+        return end(state, "handoff", "needs_human")
+    if out.self_check == "Unsupported":
+        return end(state, "handoff", "model_unsure")
+    return state
+
+
+def verify(state: State) -> State:
+    """Links outside the Company are removed, then the answer must pass every check or a person takes over."""
+    c, s = state.ctx, state.ctx.settings
+    state.draft = filter_links(state.draft, set(c.allowed_hosts))
+    state.issues = verify_answer(state.draft, list(state.citations), state.passages, {
+        "min_citations": s.get("auto_reply_min_citations") or 1, "language": state.reply_language,
+        "blocked_topics": s.get("blocked_topics"), "question": c.question, "allowed_hosts": set(c.allowed_hosts)})
+    if state.issues:
+        return end(state, "handoff", "verification")
+    return state
+
+
+def decide(state: State) -> State:
+    c, s = state.ctx, state.ctx.settings
+    facts = SendFacts(
+        company=state.company, inbox_mode=c.inbox_mode, conversation_ai_mode=c.conversation_ai_mode,  # type: ignore[arg-type]
+        auto_reply_enabled=bool(s.get("auto_reply_enabled")), inside_business_hours=c.inside_business_hours,
+        require_business_hours=c.require_business_hours, kill_switch=c.kill_switch, contact_blocked=c.contact_blocked,
+        suppressed=c.suppressed, consent_withdrawn=c.consent_withdrawn, channel_allows_auto=c.channel_allows_auto,
+        topic_blocked="blocked_topic" in state.intents, sensitive=bool(state.intents & {"pricing"}), verified=not state.issues,
+        citations=len(state.citations), min_citations=int(s.get("auto_reply_min_citations") or 1),
+        ai_turns_used=c.ai_turns_used, ai_turns_max=int(s.get("max_ai_turns_per_conversation") or 8), quota_ok=True)
+    decision = decide_send(facts)
+    if decision.outcome == "auto" and state.self_check != "Supported":
+        decision = SendDecision("draft", ("model_partly_sure",))      # the model's doubt can only make this stricter
+    state.decision = decision
+    state.handoff_reason = decision.reasons[0] if decision.outcome == "handoff" else None
+    return state
+
+
+def record(state: State, ports: Ports) -> str:
+    """The audit row: one per assistant output, with the decision and the reasons."""
+    d = state.decision
+    mode = {"auto": "Auto", "draft": "Draft"}.get(d.outcome, "Draft")
+    shown = {"auto": "Sent", "draft": "Drafted", "handoff": "Handed off", "block": "Blocked"}[d.outcome]
+    return ports.record(
+        mode=mode, question_text=state.ctx.question[:2000], answer_text=state.draft if d.outcome in ("auto", "draft") else "",
+        citations_json=json.dumps([{"chunk": c.chunk, "ref_doctype": c.ref_doctype, "ref_name": c.ref_name,
+                                    "score": c.score} for c in state.citations]),
+        retrieval_score=state.retrieval_score, model_self_check=state.self_check or None, decision=shown,
+        decision_reason=(", ".join(d.reasons) + ("; " + ",".join(state.issues) if state.issues else ""))[:140],
+        tokens_in=state.chars_in // 4, tokens_out=state.chars_out // 4, trace_id=state.trace_id,
+        language=state.reply_language, handoff_reason=state.handoff_reason, skill_pin=state.skill_pin,
+        verification_issues=",".join(state.issues)[:500])
+
+
+def run_answer(company: str, conversation: str, message: str, trace_id: str, ports: Ports) -> AssistantAnswer:
+    """Run every node in order for one customer message. Never sends. Returns the answer with its decision."""
+    state = State(company, conversation, message, trace_id)
+    load_context(state, ports)
+    for step in (guard, lambda s: retrieve(s, ports), lambda s: generate(s, ports), verify):
+        if state.done:
+            break
+        step(state)
+    if not state.done:
+        decide(state)
+    silent = state.decision.outcome == "block" and state.decision.reasons[0] in ("assistant_off", "copilot_only", "human_only")
+    answer_id = "" if silent else record(state, ports)
+    body = state.draft if state.decision.outcome in ("auto", "draft") else ""
+    return AssistantAnswer(answer_id=answer_id, text=body, citations=state.citations if body else (), decision=state.decision,
+                           language=state.reply_language, handoff_reason=state.handoff_reason)
+
+
+__all__ = ["Context", "Ports", "State", "reason_text", "run_answer"]

@@ -1,0 +1,204 @@
+"""The real ports of the support graph: Company data from Frappe, search, the AI call, the audit row, the Drive store. Owner: CA4.
+
+Everything here reads with the Company as a filter and treats the customer's text, the history and the knowledge as data.
+The tests use fakes with the same methods (``tests/conv_fakes.py`` ``FakeLLM`` and the in-memory ports in the CA4 tests).
+"""
+
+from __future__ import annotations
+
+import re
+import secrets
+
+from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
+from reckon_sales_agent.conversations.assistant import retrieve
+from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
+from reckon_sales_agent.conversations.assistant.graph import Context
+from reckon_sales_agent.conversations.assistant.skill_runner import SupportSkillRunner
+from reckon_sales_agent.conversations.assistant.usage import SupportMeter, record_answer
+from reckon_sales_agent.media.skills import SkillRegistry
+
+AUTO_CHANNELS = ("Website", "Messenger", "Instagram")        # email and WhatsApp never answer on their own (decision D5)
+HISTORY_ROWS = 8
+_registry: SkillRegistry | None = None
+
+SETTINGS_FIELDS = ["enabled", "name_shown", "tone", "guidelines", "blocked_topics", "handoff_message",
+                   "auto_reply_enabled", "auto_reply_inside_business_hours_only", "auto_reply_min_citations",
+                   "max_ai_turns_per_conversation", "auto_resolve_enabled", "auto_resolve_after_hours", "copilot_enabled",
+                   "languages", "banglish_reply", "retrieval_floor", "synonyms", "allowed_link_domains",
+                   "web_allowed_domains", "daily_ai_cap"]
+DEFAULTS = {"enabled": 0, "name_shown": "Assistant", "tone": "", "guidelines": "", "blocked_topics": "",
+            "handoff_message": "", "auto_reply_enabled": 0, "auto_reply_inside_business_hours_only": 1,
+            "auto_reply_min_citations": 1, "max_ai_turns_per_conversation": 8, "auto_resolve_enabled": 0,
+            "auto_resolve_after_hours": 24, "copilot_enabled": 0, "languages": "en,bn", "banglish_reply": "Bangla",
+            "retrieval_floor": 0, "synonyms": "", "allowed_link_domains": "", "web_allowed_domains": "",
+            "daily_ai_cap": 0}
+
+
+def skills() -> SkillRegistry:
+    global _registry
+    if _registry is None:
+        _registry = SkillRegistry(group="conversations")
+    return _registry
+
+
+def settings_dict(company: str) -> dict:
+    """The Company's assistant settings with defaults for anything unset (assistant off when no record exists)."""
+    import frappe
+
+    row = frappe.db.get_value("Conv Assistant Settings", {"company": company}, SETTINGS_FIELDS, as_dict=True) or {}
+    out = dict(DEFAULTS)
+    out.update({k: v for k, v in row.items() if v not in (None, "")})
+    out["auto_reply_inside_business_hours_only"] = 1      # decision D5: cannot be relaxed
+    return out
+
+
+def get_support_llm(company: str):
+    """The Company's AI provider, or the deterministic fake when the site is set to use it (``rsa_support_fake_llm`` in the
+    site config, for the sandbox without a key). None when neither exists: the assistant hands over."""
+    import frappe
+
+    from reckon_sales_agent.providers.factory import get_llm
+
+    llm = get_llm(company)
+    if llm is None and frappe.conf.get("rsa_support_fake_llm"):
+        return FakeSupportLLM()
+    return llm
+
+
+def allowed_hosts(company: str, settings: dict) -> frozenset[str]:
+    """Hosts a customer-facing answer may link to: this site, the Company's own listed domains and its portals' domains."""
+    import frappe
+    from frappe.utils import get_url
+
+    from reckon_sales_agent.conversations.helpcenter.render import url_host
+
+    hosts = {url_host(get_url())}
+    for line in str(settings.get("allowed_link_domains") or "").replace(",", "\n").splitlines():
+        line = line.strip().lower().removeprefix("https://").split("/")[0]
+        if line:
+            hosts.add(line)
+    for domain in frappe.get_all("Help Portal", filters={"company": company, "published": 1}, pluck="custom_domain",
+                                 limit=50):
+        if domain:
+            hosts.add(str(domain).strip().lower())
+    return frozenset(h for h in hosts if h)
+
+
+class FrappePorts:
+    def __init__(self, company: str, conversation: str):
+        self.company, self.conversation = company, conversation
+        self.ctx: Context | None = None
+        self._message: str | None = None
+        self.last_passages: list = []
+        self.meter = SupportMeter(company, conversation)
+
+    # -- Context
+    def load(self, message: str) -> Context:
+        import frappe
+        from frappe.utils import get_url
+
+        from reckon_sales_agent import usage
+        from reckon_sales_agent.conversations import hours, messages, service
+
+        self._message = message
+        conv = service.own(self.company, "Sales Conversation", self.conversation, ["name", "inbox", "prospect", "ai_mode"])
+        msg = frappe.db.get_value("Sales Chat Message", {"name": message, "company": self.company,
+                                                         "conversation": self.conversation},
+                                  ["body_text", "text", "message_type"], as_dict=True)
+        if not msg:
+            raise PermissionDenied("You do not have access to that message.")
+        inbox = (frappe.db.get_value("Conv Inbox", conv["inbox"], ["assistant_mode", "channel_type", "business_hours"],
+                                     as_dict=True) if conv.get("inbox") else None) or {}
+        settings = settings_dict(self.company)
+        spec = hours.load_spec(self.company, inbox.get("business_hours"))
+        inside = bool(spec) and hours.is_open(spec, service.utcnow())
+        profile = frappe.db.get_value("Conv Contact Profile", {"company": self.company, "prospect": conv["prospect"]},
+                                      ["blocked", "consent_state"], as_dict=True) if conv.get("prospect") else None
+        policy = messages.policy_context(self.company, conv.get("prospect"))
+        do_not_contact = bool(conv.get("prospect") and frappe.db.get_value("Sales Prospect", conv["prospect"],
+                                                                           "do_not_contact"))
+        history = self._history()
+        turns = frappe.db.count("Conv AI Answer", {"company": self.company, "conversation": self.conversation,
+                                                   "mode": ["!=", "Copilot"], "decision": ["in", ["Sent", "Drafted"]]})
+        self.ctx = Context(
+            settings=settings, inbox_mode=inbox.get("assistant_mode") or "Draft for approval",
+            conversation_ai_mode=conv.get("ai_mode") or "Company default", channel=inbox.get("channel_type") or "Website",
+            channel_allows_auto=(inbox.get("channel_type") or "Website") in AUTO_CHANNELS, inside_business_hours=inside,
+            require_business_hours=True, kill_switch=bool(policy.get("kill_switch")),
+            contact_blocked=bool(profile and profile.get("blocked")), suppressed=bool(policy.get("suppressed")) or do_not_contact,
+            consent_withdrawn=bool(profile and profile.get("consent_state") == "Withdrawn"),
+            question=(msg.body_text or msg.text or "")[:2000], history=history, ai_turns_used=turns,
+            unanswered=self._trailing_incoming(history), allowed_hosts=allowed_hosts(self.company, settings),
+            base_url=get_url())
+        usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
+        return self.ctx
+
+    def _history(self) -> list[tuple[str, str]]:
+        import frappe
+
+        rows = frappe.get_all("Sales Chat Message", filters={"company": self.company, "conversation": self.conversation,
+                                                             "private": 0, "message_type": ["in", ["Incoming", "Outgoing"]]},
+                              fields=["message_type", "sender_type", "body_text", "text"], order_by="creation desc",
+                              limit=HISTORY_ROWS)
+        out = []
+        for r in reversed(rows):
+            who = "Customer" if r["message_type"] == "Incoming" else ("Assistant" if r["sender_type"] == "Assistant"
+                                                                      else "Agent")
+            out.append((who, (r["body_text"] or r["text"] or "")[:600]))
+        return out
+
+    @staticmethod
+    def _trailing_incoming(history: list[tuple[str, str]]) -> int:
+        count = 0
+        for who, _text in reversed(history):
+            if who != "Customer":
+                break
+            count += 1
+        return count
+
+    # -- search, model, audit
+    def search(self, query: str, language: str, k: int):
+        self.last_passages = retrieve.search(self.company, query, language, k)
+        return self.last_passages
+
+    def runner(self) -> SupportSkillRunner:
+        return SupportSkillRunner(skills(), get_support_llm(self.company), self.meter)
+
+    def record(self, **fields) -> str:
+        return record_answer(self.company, conversation=self.conversation, message=self._message, **fields)
+
+
+
+class DriveDocumentStore:
+    """Originals of uploaded documents live in the Company's Drive (Reference Media folder), nowhere else. The bytes pass
+    through a job-scoped scratch directory that is deleted as soon as the upload is verified."""
+
+    def put(self, company: str, name: str, mime: str, data: bytes) -> str:
+        from reckon_sales_agent.storage import frappe_adapters as adapters
+        from reckon_sales_agent.storage.schema import PURPOSE_REFERENCE
+        from reckon_sales_agent.storage.service import file_sha256
+
+        service, workspaces = adapters.build_service(), adapters.workspace_manager()
+        if service.connection_status(company) != "connected":
+            raise ValidationFailed("Connect Google Drive first (Integrations). Your documents are stored in your own Drive.")
+        job = "kb-" + secrets.token_hex(8)
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:100].strip("._") or "document"
+        path = workspaces.write(job, safe, [data])
+        try:
+            folder = service.ensure_folder(company, PURPOSE_REFERENCE, None)
+            stored = service.upload(company, str(path), folder, f"kb:{job}", mime, file_sha256(str(path)))
+            return stored.file_id
+        finally:
+            workspaces.release(job)
+
+    def read(self, company: str, drive_file_id: str) -> bytes:
+        from reckon_sales_agent.conversations.assistant.knowledge import MAX_DOCUMENT_BYTES
+        from reckon_sales_agent.storage import frappe_adapters as adapters
+
+        total, chunks = 0, []
+        for chunk in adapters.build_service().open_stream(company, drive_file_id):
+            total += len(chunk)
+            if total > MAX_DOCUMENT_BYTES:
+                raise ValidationFailed("That file is larger than 10 MB.")
+            chunks.append(chunk)
+        return b"".join(chunks)

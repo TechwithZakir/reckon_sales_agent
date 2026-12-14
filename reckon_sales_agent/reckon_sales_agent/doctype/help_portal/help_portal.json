@@ -27,7 +27,9 @@
   "hide_from_search_engines",
   "published",
   "contact_url",
-  "show_chat_widget_inbox"
+  "show_chat_widget_inbox",
+  "image_domains",
+  "search_gaps_json"
  ],
  "fields": [
   {
@@ -105,6 +107,17 @@
    "fieldtype": "Link",
    "label": "Show chat widget inbox",
    "options": "Conv Inbox"
+  },
+  {
+   "fieldname": "image_domains",
+   "fieldtype": "Small Text",
+   "label": "Image domains"
+  },
+  {
+   "fieldname": "search_gaps_json",
+   "fieldtype": "Long Text",
+   "label": "Search gaps",
+   "read_only": 1
   }
  ],
  "permissions": [

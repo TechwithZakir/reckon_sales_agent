@@ -26,7 +26,9 @@
   "language",
   "last_indexed_at",
   "chunk_count",
-  "error"
+  "error",
+  "faq_answer",
+  "file_name"
  ],
  "fields": [
   {
@@ -99,6 +101,16 @@
    "fieldtype": "Small Text",
    "label": "Error",
    "read_only": 1
+  },
+  {
+   "fieldname": "faq_answer",
+   "fieldtype": "Long Text",
+   "label": "FAQ answer"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "File name"
   }
  ],
  "permissions": [

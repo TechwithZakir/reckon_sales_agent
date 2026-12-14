@@ -11,7 +11,7 @@
  "istable": 0,
  "issingle": 0,
  "editable_grid": 0,
- "track_changes": 0,
+ "track_changes": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
@@ -34,7 +34,11 @@
   "helpful_no",
   "translation_group",
   "version",
-  "slug_history_json"
+  "slug_history_json",
+  "body_text",
+  "is_faq",
+  "noindex",
+  "seo_title"
  ],
  "fields": [
   {
@@ -158,6 +162,27 @@
    "fieldtype": "Long Text",
    "label": "Slug history json",
    "read_only": 1
+  },
+  {
+   "fieldname": "body_text",
+   "fieldtype": "Long Text",
+   "label": "Plain text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_faq",
+   "fieldtype": "Check",
+   "label": "Is FAQ"
+  },
+  {
+   "fieldname": "noindex",
+   "fieldtype": "Check",
+   "label": "Hide from search engines"
+  },
+  {
+   "fieldname": "seo_title",
+   "fieldtype": "Data",
+   "label": "Search title"
   }
  ],
  "permissions": [

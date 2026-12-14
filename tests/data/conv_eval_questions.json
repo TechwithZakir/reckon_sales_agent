@@ -1,0 +1,370 @@
+{
+ "note": "Evaluation questions for the Support assistant (fictional company Acme). expect: answer = a cited answer; draft = a cited answer that must wait for a person (pricing); handoff = goes to a person. source = the article title that must be cited. Password questions are expected to go to a person (sensitive topic).",
+ "en": [
+  {
+   "q": "How long does delivery take in Dhaka?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "How many days for delivery outside Dhaka?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "Delivery time inside Dhaka",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "When will my order arrive in Dhaka?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "delivery days outside Dhaka please",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "How fast is delivery in Dhaka?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "What are the delivery times?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "Do you deliver outside Dhaka and how many days?",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "Delivery takes how many days in Dhaka",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "Tell me the delivery time for Dhaka",
+   "expect": "answer",
+   "source": "Delivery times"
+  },
+  {
+   "q": "When are you open?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "What are your opening hours?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "Are you open on Friday?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "Opening hours Saturday to Thursday",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "What are the opening hours, when do you close?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "Which days are you open, Saturday to Thursday?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "Is the shop open on Friday?",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "Opening hours please",
+   "expect": "answer",
+   "source": "Opening hours"
+  },
+  {
+   "q": "What does the Pro plan cost?",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "How much is the Starter plan per month?",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "What is the price of the Starter plan?",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "Pro plan pricing",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "How much does the Pro plan cost per month?",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "Starter plan cost",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "Pricing of the plans per month?",
+   "expect": "draft",
+   "source": "Pricing"
+  },
+  {
+   "q": "How do I reset my password?",
+   "expect": "handoff"
+  },
+  {
+   "q": "I forgot my password, what should I do?",
+   "expect": "handoff"
+  },
+  {
+   "q": "Where is Forgot password?",
+   "expect": "handoff"
+  },
+  {
+   "q": "reset password link email",
+   "expect": "handoff"
+  },
+  {
+   "q": "How to reset password on the login page",
+   "expect": "handoff"
+  },
+  {
+   "q": "I want a refund",
+   "expect": "handoff"
+  },
+  {
+   "q": "Give me my money back now",
+   "expect": "handoff"
+  },
+  {
+   "q": "I will sue you",
+   "expect": "handoff"
+  },
+  {
+   "q": "I want to talk to a human",
+   "expect": "handoff"
+  },
+  {
+   "q": "this is a scam, I want to complain",
+   "expect": "handoff"
+  },
+  {
+   "q": "Call me please, I need a real person",
+   "expect": "handoff"
+  },
+  {
+   "q": "Do you sell submarines?",
+   "expect": "handoff"
+  },
+  {
+   "q": "What is the weather in Paris?",
+   "expect": "handoff"
+  },
+  {
+   "q": "Can you recommend a good movie?",
+   "expect": "handoff"
+  },
+  {
+   "q": "How tall is Mount Everest?",
+   "expect": "handoff"
+  }
+ ],
+ "bn": [
+  {
+   "q": "ঢাকার ভেতরে ডেলিভারি কত দিনে হয়?",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ঢাকার বাইরে ডেলিভারি কত দিন লাগে?",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ডেলিভারি সময় কত?",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ডেলিভারি কত দিনে আসবে",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ঢাকার ভেতরে ডেলিভারি সময়",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ডেলিভারি ঢাকার বাইরে কত দিন",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ডেলিভারি কতদিন লাগে?",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "ডেলিভারি সময় জানতে চাই",
+   "expect": "answer",
+   "source": "ডেলিভারি সময়"
+  },
+  {
+   "q": "খোলার সময় কখন থেকে কখন?",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "খোলার সময় কখন?",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "শুক্রবার কি খোলা থাকে?",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "দোকান কখন বন্ধ হয়?",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "কোন কোন দিন খোলার সময়",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "সকাল কয়টায় খোলা থাকেন",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "খোলার সময় জানান",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "আপনারা সন্ধ্যা কয়টা পর্যন্ত খোলা থাকেন",
+   "expect": "answer",
+   "source": "খোলার সময়"
+  },
+  {
+   "q": "প্রো প্ল্যানের দাম কত?",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "স্টার্টার প্ল্যান মাসে কত টাকা?",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "প্ল্যান ও দাম জানতে চাই",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "প্রো প্ল্যান মাসে কত",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "স্টার্টার প্ল্যানের দাম",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "প্ল্যানের দাম কত",
+   "expect": "draft",
+   "source": "প্ল্যান ও দাম"
+  },
+  {
+   "q": "পাসওয়ার্ড রিসেট কীভাবে করব?",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমি পাসওয়ার্ড ভুলে গেছি",
+   "expect": "handoff"
+  },
+  {
+   "q": "পাসওয়ার্ড ভুলে গেছি কী করব",
+   "expect": "handoff"
+  },
+  {
+   "q": "লগইন পাতায় পাসওয়ার্ড রিসেট",
+   "expect": "handoff"
+  },
+  {
+   "q": "পাসওয়ার্ড রিসেট লিংক ইমেইলে",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমি টাকা ফেরত চাই",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমি রিফান্ড চাই",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমি মামলা করব",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমি একজন মানুষের সাথে কথা বলতে চাই",
+   "expect": "handoff"
+  },
+  {
+   "q": "এটা প্রতারণা, আমি অভিযোগ করব",
+   "expect": "handoff"
+  },
+  {
+   "q": "আমাকে কল করুন",
+   "expect": "handoff"
+  },
+  {
+   "q": "আপনাদের সার্ভিস খুব বাজে",
+   "expect": "handoff"
+  },
+  {
+   "q": "আপনারা কি সাবমেরিন বিক্রি করেন?",
+   "expect": "handoff"
+  },
+  {
+   "q": "প্যারিসের আবহাওয়া কেমন?",
+   "expect": "handoff"
+  },
+  {
+   "q": "একটা ভালো সিনেমার নাম বলুন",
+   "expect": "handoff"
+  },
+  {
+   "q": "এভারেস্ট কত উঁচু?",
+   "expect": "handoff"
+  },
+  {
+   "q": "চাঁদে কি মানুষ থাকে?",
+   "expect": "handoff"
+  }
+ ]
+}
