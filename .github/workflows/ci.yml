@@ -9,10 +9,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces the older run. Pushes to main are never cancelled: every commit that
-# reaches main must have its own CI result (the owner's rule is to read CI after every push).
+# A newer push to the same pull request replaces the older run. A push gets a group of its own (its commit): with one
+# shared group GitHub keeps only one waiting run and cancels the older waiting ones, so most commits pushed close together
+# never got a CI result. The owner's rule is that every commit that reaches main has its own CI result.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
