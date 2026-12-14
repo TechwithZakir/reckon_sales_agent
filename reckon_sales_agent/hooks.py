@@ -196,6 +196,7 @@ scheduler_events = {
             "reckon_sales_agent.conversations.assignment.mark_stale_offline",  # CA1
             "reckon_sales_agent.conversations.assistant.usage.auto_resolve_due",  # CA4
         ],
+        "5-59/5 * * * *": ["reckon_sales_agent.content_studio.items.sync_all"],  # Social Content: mirror publishing results
         "2-59/5 * * * *": ["reckon_sales_agent.runtime.execution.sweep"],  # agent runs whose worker died (offset by two minutes)
         "4-59/10 * * * *": ["reckon_sales_agent.media.service.sweep"],  # media jobs whose worker died
         "8-59/10 * * * *": ["reckon_sales_agent.media.canva.service.sweep"],  # Canva exports that stalled

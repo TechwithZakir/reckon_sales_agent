@@ -1,0 +1,63 @@
+/* Social Content Agent screens. Uses the Aura theme's variables with plain fallbacks. */
+.rsa-ct { max-width: 1100px; margin: 0 auto; padding: 8px 4px 40px; }
+.rsa-ct h3 { margin: 18px 0 8px; font-size: 16px; }
+.rsa-ct-muted { color: var(--text-muted, #6b7280); font-size: 12px; }
+.rsa-ct-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.rsa-ct-bar .grow { flex: 1 1 auto; }
+.rsa-ct-bar select, .rsa-ct-bar input { max-width: 200px; }
+.rsa-ct-card { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--card-bg, #fff); }
+.rsa-ct-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.rsa-ct-tile { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; padding: 12px; background: var(--card-bg, #fff); text-align: left; cursor: pointer; }
+.rsa-ct-tile b { display: block; font-size: 24px; }
+.rsa-ct-tile.hot { border-color: #f59e0b; }
+.rsa-ct-badge { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #e5e7eb; color: #374151; }
+.rsa-ct-badge.ok { background: #dcfce7; color: #166534; } .rsa-ct-badge.warn { background: #fef3c7; color: #92400e; }
+.rsa-ct-badge.bad { background: #fee2e2; color: #991b1b; } .rsa-ct-badge.info { background: #dbeafe; color: #1e40af; }
+.rsa-ct-note { border-radius: 8px; padding: 8px 12px; margin: 8px 0; background: #eff6ff; color: #1e3a8a; font-size: 13px; }
+.rsa-ct-note.warn { background: #fffbeb; color: #92400e; } .rsa-ct-note.bad { background: #fef2f2; color: #991b1b; } .rsa-ct-note.ok { background: #f0fdf4; color: #166534; }
+.rsa-ct-empty { text-align: center; padding: 32px 12px; color: var(--text-muted, #6b7280); }
+.rsa-ct-thumb { width: 100%; height: 100%; object-fit: cover; display: block; background: #f3f4f6; }
+.rsa-ct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.rsa-ct-tilecard { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; overflow: hidden; background: var(--card-bg, #fff); }
+.rsa-ct-tilecard .pic { aspect-ratio: 1 / 1; background: #f3f4f6; }
+.rsa-ct-tilecard .meta { padding: 8px 10px; font-size: 12.5px; }
+.rsa-ct-list { list-style: none; margin: 0; padding: 0; }
+.rsa-ct-list li { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border-color, #eee); }
+/* calendar */
+.rsa-ct-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.rsa-ct-cal .head { font-size: 11px; color: var(--text-muted, #6b7280); text-align: center; padding: 2px; }
+.rsa-ct-day { min-height: 96px; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; padding: 4px; background: var(--card-bg, #fff); }
+.rsa-ct-day.off { opacity: .55; } .rsa-ct-day.today { border-color: #2563eb; } .rsa-ct-day.over { background: #eff6ff; }
+.rsa-ct-day .n { font-size: 11px; color: var(--text-muted, #6b7280); display: flex; justify-content: space-between; }
+.rsa-ct-day .n button { border: 0; background: none; color: #2563eb; padding: 0 2px; font-size: 14px; line-height: 1; }
+.rsa-ct-chip { display: block; width: 100%; text-align: left; margin: 3px 0; padding: 3px 6px; border-radius: 6px; border: 1px solid #c7d2fe; background: #eef2ff; font-size: 11.5px; cursor: grab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsa-ct-chip.legacy { cursor: default; background: #f3f4f6; border-color: #d1d5db; }
+.rsa-ct-chip.Failed { background: #fee2e2; border-color: #fca5a5; } .rsa-ct-chip.Published { background: #dcfce7; border-color: #86efac; }
+.rsa-ct-chip[draggable="true"]:active { cursor: grabbing; }
+/* composer */
+.rsa-ct-compose { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+.rsa-ct-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rsa-ct-tab { border: 1px solid var(--border-color, #d1d5db); background: var(--card-bg, #fff); border-radius: 18px; padding: 4px 12px; font-size: 12.5px; }
+.rsa-ct-tab.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+.rsa-ct-counter { font-size: 12px; color: var(--text-muted, #6b7280); text-align: right; } .rsa-ct-counter.over { color: #b91c1c; font-weight: 600; }
+.rsa-ct-phone { border: 1px solid #d1d5db; border-radius: 16px; padding: 12px; background: #fff; max-width: 380px; }
+.rsa-ct-phone .who { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.rsa-ct-phone .text { white-space: pre-wrap; word-break: break-word; font-size: 13.5px; }
+.rsa-ct-phone .see { color: #6b7280; }
+.rsa-ct-phone .pic { margin: 8px -12px 0; background: #f3f4f6; overflow: hidden; }
+.rsa-ct-phone .pic .rsa-ct-thumb { height: auto; max-height: 360px; }
+.rsa-ct-phone .linkcard { margin-top: 8px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; font-size: 12px; color: #6b7280; word-break: break-all; }
+.rsa-ct-mediarow { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.rsa-ct-mediarow .m { width: 84px; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; overflow: hidden; font-size: 11px; }
+.rsa-ct-mediarow .m .pic { height: 70px; background: #f3f4f6; }
+.rsa-ct-finding { border-left: 3px solid #f59e0b; padding: 4px 10px; margin: 6px 0; font-size: 13px; } .rsa-ct-finding.bad { border-color: #dc2626; }
+.rsa-ct button:focus-visible, .rsa-ct a:focus-visible, .rsa-ct-chip:focus-visible, .rsa-ct-tile:focus-visible, .rsa-ct input:focus-visible, .rsa-ct textarea:focus-visible, .rsa-ct select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+@media (max-width: 800px) { .rsa-ct-compose { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+	.rsa-ct-cal { display: block; } .rsa-ct-cal .head { display: none; }
+	.rsa-ct-day { min-height: 0; margin: 6px 0; } .rsa-ct-day.off { display: none; }
+	.rsa-ct-bar select, .rsa-ct-bar input { max-width: 100%; flex: 1 1 100%; }
+	.rsa-ct-tiles { grid-template-columns: 1fr 1fr; }
+}
+.rsa-ct-barrow { margin: 8px 0; } .rsa-ct-row-top { display: flex; justify-content: space-between; font-size: 13px; }
+.rsa-ct-meter { height: 8px; border-radius: 6px; background: #e5e7eb; overflow: hidden; } .rsa-ct-meter span { display: block; height: 100%; background: #2563eb; }

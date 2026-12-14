@@ -1,0 +1,151 @@
+{
+ "doctype": "DocType",
+ "name": "Content Idea",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 09:00:00.000000",
+ "modified": "2026-12-14 09:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "title_field": "title",
+ "search_fields": "title,status",
+ "field_order": [
+  "company",
+  "title",
+  "status",
+  "source",
+  "angle",
+  "why_now",
+  "theme",
+  "suggested_channels",
+  "suggested_format",
+  "effort",
+  "campaign",
+  "planned_date",
+  "item"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "New\nSaved\nUsed\nDismissed",
+   "default": "New",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "ai\nmanual\nseasonal\nplan",
+   "default": "manual"
+  },
+  {
+   "fieldname": "angle",
+   "fieldtype": "Small Text",
+   "label": "Angle"
+  },
+  {
+   "fieldname": "why_now",
+   "fieldtype": "Small Text",
+   "label": "Why Now"
+  },
+  {
+   "fieldname": "theme",
+   "fieldtype": "Data",
+   "label": "Theme"
+  },
+  {
+   "fieldname": "suggested_channels",
+   "fieldtype": "JSON",
+   "label": "Suggested Channels"
+  },
+  {
+   "fieldname": "suggested_format",
+   "fieldtype": "Data",
+   "label": "Suggested Format"
+  },
+  {
+   "fieldname": "effort",
+   "fieldtype": "Data",
+   "label": "Effort"
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Sales Campaign"
+  },
+  {
+   "fieldname": "planned_date",
+   "fieldtype": "Data",
+   "label": "Planned Date (YYYY-MM-DD)"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Content Item",
+   "options": "Content Item"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

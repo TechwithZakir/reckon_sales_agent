@@ -48,3 +48,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 Chatwoot is a trademark of Chatwoot Inc. No trademark licence is granted or implied; this product is not affiliated with or endorsed by Chatwoot Inc.
+
+## Social Content Agent
+
+The channel adapters in `providers/social/` call the official Facebook, Instagram, LinkedIn, X, TikTok and YouTube APIs over HTTPS and contain no vendor code. No third-party source was copied for the content studio. Each vendor's platform terms apply to the owner's app registration (see `docs/content-agent/channels.md`).

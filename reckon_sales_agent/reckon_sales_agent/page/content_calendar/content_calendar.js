@@ -1,0 +1,165 @@
+// Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
+// The ?v= number changes with every release so a browser never keeps an old copy.
+(() => {
+	const V = "?v=20261214a";
+	const B = "/assets/reckon_sales_agent/";
+	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
+		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
+		frappe.require([B + "js/content/content_rules.js" + V, B + "js/content/content_core.js" + V, B + "js/content/content_cal.js" + V, B + "js/content/content_views.js" + V, B + "css/content.css" + V], () => {
+			window.rsa_content.addNav(page, "content-calendar");
+			wrapper.screen = new Calendar(page);
+			wrapper.screen.load();
+		});
+	};
+	frappe.pages["content-calendar"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+
+	const C = () => window.rsa_content;
+	const K = () => window.rsa_content_cal;
+	const Vw = () => window.rsa_content_views;
+	const R = () => window.rsa_content_rules;
+	const e = (v) => C().e(v);
+	const rows = (r) => (Array.isArray(r) ? r : (r && (r.items || r.rows)) || []);
+	const DAYS = [__("Sun"), __("Mon"), __("Tue"), __("Wed"), __("Thu"), __("Fri"), __("Sat")];
+
+	class Calendar {
+		constructor(page) {
+			this.page = page;
+			this.view = "month";
+			this.anchor = new Date();
+			this.ws = Number(localStorage.getItem("rsa_ct_weekstart") || 1);
+			this.channel = "";
+			this.campaign = "";
+			this.items = [];
+			this.$root = $('<div class="rsa-ct"></div>').appendTo(page.main);
+			this.bind();
+		}
+
+		bind() {
+			const $r = this.$root;
+			$r.on("click", "[data-step]", (ev) => { this.anchor = K().step(this.view, this.anchor, Number(ev.currentTarget.dataset.step)); this.load(); });
+			$r.on("click", "[data-today]", () => { this.anchor = new Date(); this.load(); });
+			$r.on("change", "[data-f]", (ev) => {
+				const f = ev.currentTarget.dataset.f, v = ev.currentTarget.value;
+				if (f === "ws") { this.ws = Number(v); localStorage.setItem("rsa_ct_weekstart", v); } else this[f] = v;
+				this.load();
+			});
+			$r.on("click", "[data-retry]", () => this.load());
+			$r.on("click", "[data-add]", (ev) => C().go("content-studio", { planned_date: ev.currentTarget.dataset.add }));
+			$r.on("click", "[data-chip]", (ev) => this.choices(ev.currentTarget.dataset.chip));
+			$r.on("click", "[data-open]", (ev) => frappe.set_route("content-studio", ev.currentTarget.dataset.open));
+			$r.on("click", "[data-move]", (ev) => this.choices(ev.currentTarget.dataset.move));
+			// Keyboard: Alt + arrows move the focused post one day (left, right) or one week (up, down).
+			$r.on("keydown", "[data-chip]", (ev) => {
+				if (!ev.altKey) return;
+				const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
+				if (!days) return;
+				ev.preventDefault();
+				this.move(ev.currentTarget.dataset.chip, K().nudge(this.find(ev.currentTarget.dataset.chip), days));
+			});
+			// Mouse: drag a post onto a day.
+			$r.on("dragstart", "[data-chip][draggable=true]", (ev) => { ev.originalEvent.dataTransfer.setData("text/plain", ev.currentTarget.dataset.chip); ev.originalEvent.dataTransfer.effectAllowed = "move"; });
+			$r.on("dragover", "[data-day]", (ev) => { ev.preventDefault(); $(ev.currentTarget).addClass("over"); });
+			$r.on("dragleave", "[data-day]", (ev) => $(ev.currentTarget).removeClass("over"));
+			$r.on("drop", "[data-day]", (ev) => {
+				ev.preventDefault();
+				$(ev.currentTarget).removeClass("over");
+				const name = ev.originalEvent.dataTransfer.getData("text/plain");
+				const it = this.find(name);
+				if (it) this.move(name, K().moveTo(it, ev.currentTarget.dataset.day));
+			});
+		}
+
+		find(name) { return this.items.find((x) => x.name === name); }
+
+		load() {
+			const [start, end] = K().range(this.view, this.anchor, this.ws);
+			this.$root.html(this.toolbar() + C().loading());
+			return C().api("calendar", { start, end, channel: this.channel, campaign: this.campaign })
+				.then((r) => { this.items = rows(r); this.draw(); })
+				.catch((err) => this.$root.html(this.toolbar() + C().failure(err)));
+		}
+
+		toolbar() {
+			const opt = (v, l, cur) => `<option value="${e(v)}" ${String(v) === String(cur) ? "selected" : ""}>${e(l)}</option>`;
+			const title = this.view === "week" ? __("Week of {0}", [K().range("week", this.anchor, this.ws)[0]]) : this.anchor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+			return `<div class="rsa-ct-bar" role="toolbar" aria-label="${e(__("Calendar controls"))}">
+				<button class="btn btn-default btn-sm" data-step="-1" aria-label="${e(__("Earlier"))}">‹</button>
+				<button class="btn btn-default btn-sm" data-today="1">${e(__("Today"))}</button>
+				<button class="btn btn-default btn-sm" data-step="1" aria-label="${e(__("Later"))}">›</button>
+				<b class="grow" data-focus tabindex="-1" aria-live="polite">${e(title)}</b>
+				<select class="form-control input-sm" data-f="view" aria-label="${e(__("How to show it"))}">${opt("month", __("Month"), this.view)}${opt("week", __("Week"), this.view)}${opt("list", __("List"), this.view)}</select>
+				<select class="form-control input-sm" data-f="channel" aria-label="${e(__("Channel"))}">${opt("", __("All channels"), this.channel)}${R().channels().map((c) => opt(c, C().channelLabel(c), this.channel)).join("")}</select>
+				<input class="form-control input-sm" data-f="campaign" value="${e(this.campaign)}" placeholder="${e(__("Campaign"))}" aria-label="${e(__("Campaign"))}">
+				<select class="form-control input-sm" data-f="ws" aria-label="${e(__("The week starts on"))}">${[6, 0, 1].map((d) => opt(d, __("Week starts {0}", [DAYS[d]]), this.ws)).join("")}</select>
+			</div>`;
+		}
+
+		draw() {
+			const by = K().byDay(this.items);
+			const today = C().ymd(new Date());
+			const unscheduled = this.items.filter((x) => !(x.scheduled_for || x.planned_at));
+			let body;
+			if (this.view === "list") {
+				const dated = this.items.filter((x) => x.scheduled_for || x.planned_at).sort((a, b) => String(a.scheduled_for || a.planned_at).localeCompare(String(b.scheduled_for || b.planned_at)));
+				body = dated.length ? `<ul class="rsa-ct-list">${dated.map((it) => Vw().itemRow(it).replace("</li>", `<button class="btn btn-xs btn-default" data-move="${e(it.name)}">${e(__("Move"))}</button></li>`)).join("")}</ul>`
+					: C().empty(__("No posts in this time. Pick a day on the calendar to start one."), __("Write a post"), 'data-add=""');
+			} else {
+				const weeks = this.view === "week" ? [K().weekDays(this.anchor, this.ws)] : K().monthGrid(this.anchor.getFullYear(), this.anchor.getMonth(), this.ws);
+				const head = Array.from({ length: 7 }, (_, i) => `<div class="head">${e(DAYS[(this.ws + i) % 7])}</div>`).join("");
+				const cells = weeks.map((w) => w.map((d) => {
+					const list = by[d.date] || [];
+					return `<div class="rsa-ct-day ${d.inMonth ? "" : "off"} ${d.date === today ? "today" : ""}" data-day="${e(d.date)}">
+						<div class="n"><span>${e(d.day)}</span><button type="button" data-add="${e(d.date)}" aria-label="${e(__("Write a post for {0}", [d.date]))}">+</button></div>
+						${list.map((it) => Vw().chip(it, !!K().lockedReason(it))).join("")}</div>`;
+				}).join("")).join("");
+				body = `<div class="rsa-ct-cal" role="grid" aria-label="${e(__("Your posts by day"))}">${head}${cells}</div>
+					<p class="rsa-ct-muted">${e(__("Drag a post to another day to move it. Keyboard: choose a post, then hold Alt and press an arrow key. Or press Enter on a post for choices."))}</p>
+					${this.items.length ? "" : C().empty(__("Nothing is planned in this time yet. Press + on a day to write a post, or ask for a weekly plan on the Content Hub."))}`;
+			}
+			const legacy = this.items.some((x) => x.legacy);
+			this.$root.html(this.toolbar() + body
+				+ (legacy ? `<p class="rsa-ct-muted">${e(__("Grey posts are older posts from the Social posts list. You can look at them here, but not move them."))}</p>` : "")
+				+ (unscheduled.length ? `<h3>${e(__("Not scheduled yet"))}</h3><ul class="rsa-ct-list">${unscheduled.map(Vw().itemRow).join("")}</ul>` : ""));
+			const f = this.$root.find("[data-focus]")[0];
+			if (f && this.focusAfter) { this.focusAfter = false; f.focus({ preventScroll: true }); }
+		}
+
+		// What can be done with one post: look, choose a time, move a day earlier or later.
+		choices(name) {
+			const it = this.find(name);
+			if (!it) return;
+			const locked = K().lockedReason(it);
+			const d = new frappe.ui.Dialog({
+				title: it.title || __("Untitled post"),
+				fields: [
+					{ fieldtype: "HTML", fieldname: "m", options: `<p>${C().badge(it.status)} ${e(Vw().channelNames(Vw().itemChannels(it)))}<br>${e(C().whenText(it.scheduled_for || it.planned_at))}</p>${locked ? `<div class="rsa-ct-note">${e(locked)}</div>` : ""}` },
+					...(locked ? [] : [{ fieldtype: "Datetime", fieldname: "when", label: __("Choose a time"), default: it.scheduled_for || it.planned_at || "" }]),
+				],
+				primary_action_label: locked ? __("Close") : __("Move it"),
+				primary_action: (v) => {
+					if (locked) { d.hide(); return; }
+					const res = K().check(C().parse(v.when));
+					if (!res.ok) { frappe.msgprint(res.message); return; }
+					d.hide();
+					this.move(name, res);
+				},
+				secondary_action_label: it.legacy ? "" : __("Open the post"),
+				secondary_action: () => { d.hide(); frappe.set_route("content-studio", name); },
+			});
+			if (!locked) {
+				d.add_custom_action(__("A day earlier"), () => { d.hide(); this.move(name, K().nudge(it, -1)); });
+				d.add_custom_action(__("A day later"), () => { d.hide(); this.move(name, K().nudge(it, 1)); });
+			}
+			d.show();
+		}
+
+		move(name, res) {
+			if (!res.ok) { frappe.show_alert({ message: res.message, indicator: "orange" }); return Promise.resolve(); }
+			this.focusAfter = true;
+			return C().api("reschedule", { item: name, when: res.when }).then((r) => {
+				C().toast(r && r.approval_cleared ? __("Moved. The approval was cleared, so it needs approving again.") : __("Moved."));
+				return this.load();
+			}).catch(() => this.load()); // the server already explained why (for example a past time); show the true state
+		}
+	}
+})();

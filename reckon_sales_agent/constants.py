@@ -84,6 +84,7 @@ COMPANY_DOCTYPES = (
     "Canva Connection",
     "Canva Design",
     "Media Publication",
+    "Content Idea", "Content Item", "Content Variant", "Content Template", "Content Hashtag Set", "Content Metric",
     "Sales Agent Settings",
     "Sales CRM Action",
     "Sales Source Connector",
@@ -160,6 +161,8 @@ LOOKUP_ONLY_DOCTYPES = frozenset(
 ALLOWED_PAGES = frozenset({HOME_PAGE, REVIEW_PAGE, ANALYTICS_PAGE, STUDIO_PAGE, SETUP_PAGE, INBOX_PAGE, MEETINGS_PAGE,
                            TEMPLATES_PAGE, CHANNELS_PAGE, CAMPAIGN_STUDIO_PAGE, CAPTURE_STUDIO_PAGE,
                            AUTOMATION_STUDIO_PAGE, "media-studio", "video-studio", "drive-connection",
+                           "content-hub", "content-calendar", "content-studio", "content-library", "content-ideas",
+                           "content-performance",
                            "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "print", "user-profile", "home",
                            *CONVERSATION_PAGES})
 

@@ -1,0 +1,211 @@
+{
+ "doctype": "DocType",
+ "name": "Content Metric",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "captured_at",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "variant",
+  "channel",
+  "captured_at",
+  "posted_at",
+  "source",
+  "title",
+  "hashtags",
+  "counts_section",
+  "impressions",
+  "reach",
+  "likes",
+  "comments",
+  "shares",
+  "clicks",
+  "saves",
+  "video_views"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "variant",
+   "fieldtype": "Data",
+   "label": "Post version",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "description": "The Content Variant (one post on one channel) these numbers belong to."
+  },
+  {
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "label": "Channel",
+   "options": "\nfacebook\ninstagram\nlinkedin\nx\nwhatsapp_status\ntiktok\nyoutube_shorts\nemail_newsletter\nblog",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "captured_at",
+   "fieldtype": "Datetime",
+   "label": "Numbers taken at",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "posted_at",
+   "fieldtype": "Datetime",
+   "label": "Posted at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Where the numbers came from",
+   "options": "api\ncsv\nmanual",
+   "default": "api",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Post summary",
+   "read_only": 1,
+   "length": 140
+  },
+  {
+   "fieldname": "hashtags",
+   "fieldtype": "Small Text",
+   "label": "Hashtags (comma separated)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "counts_section",
+   "fieldtype": "Section Break",
+   "label": "Numbers"
+  },
+  {
+   "fieldname": "impressions",
+   "fieldtype": "Int",
+   "label": "Impressions",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "reach",
+   "fieldtype": "Int",
+   "label": "Reach",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "likes",
+   "fieldtype": "Int",
+   "label": "Likes",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Int",
+   "label": "Comments",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "shares",
+   "fieldtype": "Int",
+   "label": "Shares",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "clicks",
+   "fieldtype": "Int",
+   "label": "Clicks",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "saves",
+   "fieldtype": "Int",
+   "label": "Saves",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "video_views",
+   "fieldtype": "Int",
+   "label": "Video views",
+   "default": "0",
+   "read_only": 1,
+   "non_negative": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

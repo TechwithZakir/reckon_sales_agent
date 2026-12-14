@@ -5,6 +5,9 @@
   the person manages with a Page token each (a Page token from a long-lived user token does not expire) and the
   Instagram account linked to each Page. Each Page is subscribed to the app's Messenger webhook so messages reach
   Conversations.
+* X, TikTok and YouTube (Google): their own OAuth, with the app keys the vendor sets in site config (see
+  ``docs/content-agent/channels.md``); X uses PKCE, the verifier is kept in the cache for the length of the sign-in.
+  Tokens are short-lived, so they are refreshed every day and before an insights fetch.
 * LinkedIn organization pages: LinkedIn's 3-legged OAuth with the provider's LinkedIn app; the token lasts
   60 days and is refreshed with the refresh token when LinkedIn issued one, else the Company is asked to
   reconnect a week before it ends.
@@ -33,7 +36,15 @@ LINKEDIN_SCOPES = ("w_organization_social", "r_organization_social", "rw_organiz
 # Lead Gen forms: a separate LinkedIn approval (Lead Sync API), so a separate connection.
 LINKEDIN_LEAD_SCOPES = ("r_marketing_leadgen_automation", "r_organization_admin")
 STATE_TTL = 900  # seconds to finish signing in
-PROVIDERS = ("meta", "linkedin", "linkedin_leads")
+PROVIDERS = ("meta", "linkedin", "linkedin_leads", "x", "tiktok_login", "youtube")
+# Providers that sign in through ``providers.social`` adapters (OAuth app keys from site config).
+ADAPTER_PROVIDERS = {"x": "X", "tiktok_login": "TikTok", "youtube": "YouTube Shorts"}
+REFRESHABLE = {"LinkedIn": "linkedin", "LinkedIn Lead Gen": "linkedin", "X": "x", "TikTok": "tiktok_login",
+               "YouTube Shorts": "youtube"}
+SHORT_LIVED = ("X", "TikTok", "YouTube Shorts")      # access tokens last hours: refreshed on every daily run
+SITE_KEYS = {"x": ("rsa_social_x_client_id", "rsa_social_x_client_secret"),
+             "tiktok_login": ("rsa_social_tiktok_client_key", "rsa_social_tiktok_client_secret"),
+             "youtube": ("rsa_social_google_client_id", "rsa_social_google_client_secret")}
 
 
 def sign_state(data: dict, secret: str, now: float | None = None) -> str:
@@ -58,7 +69,34 @@ def read_state(state: str, secret: str, now: float | None = None) -> dict | None
     return data
 
 
-def authorize_url(provider: str, client_id: str, redirect_uri: str, state: str) -> str:
+def pkce_pair(random_bytes: bytes | None = None) -> tuple[str, str]:
+    """(verifier, S256 challenge) for the providers that require PKCE."""
+    import os
+
+    verifier = base64.urlsafe_b64encode(random_bytes or os.urandom(32)).decode().rstrip("=")
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    return verifier, challenge
+
+
+def authorize_url(provider: str, client_id: str, redirect_uri: str, state: str, challenge: str = "") -> str:
+    if provider == "x":
+        from reckon_sales_agent.providers.social.x import AUTHORIZE_URL, SCOPES
+
+        return AUTHORIZE_URL + "?" + urlencode({
+            "response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri, "state": state,
+            "scope": " ".join(SCOPES), "code_challenge": challenge, "code_challenge_method": "S256"})
+    if provider == "tiktok_login":
+        from reckon_sales_agent.providers.social.tiktok import AUTHORIZE_URL, SCOPES
+
+        return AUTHORIZE_URL + "?" + urlencode({
+            "client_key": client_id, "redirect_uri": redirect_uri, "state": state, "response_type": "code",
+            "scope": ",".join(SCOPES)})
+    if provider == "youtube":
+        from reckon_sales_agent.providers.social.youtube import AUTHORIZE_URL, SCOPES
+
+        return AUTHORIZE_URL + "?" + urlencode({
+            "client_id": client_id, "redirect_uri": redirect_uri, "state": state, "response_type": "code",
+            "scope": " ".join(SCOPES), "access_type": "offline", "prompt": "consent"})
     if provider == "meta":
         return f"https://www.facebook.com/{META_VERSION}/dialog/oauth?" + urlencode({
             "client_id": client_id, "redirect_uri": redirect_uri, "state": state, "response_type": "code",
@@ -120,6 +158,13 @@ def _app(provider: str) -> tuple[str, str]:
 
     from reckon_sales_agent.usage import platform_settings
 
+    if provider in SITE_KEYS:
+        id_key, secret_key = SITE_KEYS[provider]
+        client_id, secret = frappe.conf.get(id_key), frappe.conf.get(secret_key)
+        if not client_id or not secret:
+            frappe.throw(_("The system provider has not set up the {0} app yet.").format(
+                ADAPTER_PROVIDERS[provider]))
+        return client_id, secret
     platform = platform_settings()
     linkedin = ("linkedin_client_id", "linkedin_client_secret")
     fields = {"meta": ("meta_app_id", "meta_app_secret"), "linkedin": linkedin, "linkedin_leads": linkedin}
@@ -135,8 +180,17 @@ def _app(provider: str) -> tuple[str, str]:
 def start(company: str, user: str, provider: str) -> str:
     """The platform's sign-in URL for this Company and user."""
     client_id, _secret_value = _app(provider)
-    state = sign_state({"c": company, "u": user, "p": provider}, _secret())
-    return authorize_url(provider, client_id, redirect_uri(), state)
+    data = {"c": company, "u": user, "p": provider}
+    challenge = ""
+    if provider == "x":
+        import frappe
+
+        verifier, challenge = pkce_pair()
+        nonce = hashlib.sha256(verifier.encode()).hexdigest()[:24]
+        frappe.cache().set_value(f"rsa_pkce:{nonce}", verifier, expires_in_sec=STATE_TTL)
+        data["n"] = nonce
+    state = sign_state(data, _secret())
+    return authorize_url(provider, client_id, redirect_uri(), state, challenge)
 
 
 def finish(state: str, code: str, user: str) -> tuple[str, list[str], list[str]]:
@@ -151,7 +205,12 @@ def finish(state: str, code: str, user: str) -> tuple[str, list[str], list[str]]
         frappe.throw(_("This sign-in link expired or belongs to someone else. Start again from Channels."),
                      frappe.PermissionError)
     company, provider = data["c"], data["p"]
-    accounts = _meta(code) if provider == "meta" else _linkedin(code, lead_gen=provider == "linkedin_leads")
+    if provider == "meta":
+        accounts = _meta(code)
+    elif provider in ADAPTER_PROVIDERS:
+        accounts = _adapter_accounts(provider, code, data.get("n") or "")
+    else:
+        accounts = _linkedin(code, lead_gen=provider == "linkedin_leads")
     saved, skipped = [], []
     for account in accounts:
         try:
@@ -239,8 +298,44 @@ def save_account(company: str, user: str, account: dict) -> str:
     return f"{doc.platform}: {doc.account_name}"
 
 
+def _adapter_accounts(provider: str, code: str, nonce: str) -> list[dict]:
+    """Sign-in for X, TikTok and YouTube through their adapters; a vendor refusal is shown in plain words."""
+    import frappe
+
+    from reckon_sales_agent.providers.social.errors import ChannelError
+    from reckon_sales_agent.providers.social.registry import adapter_for
+
+    platform = ADAPTER_PROVIDERS[provider]
+    client_id, secret = _app(provider)
+    verifier = ""
+    if provider == "x":
+        key = f"rsa_pkce:{nonce}"
+        verifier = frappe.cache().get_value(key) or ""
+        frappe.cache().delete_value(key)
+        if not verifier:
+            frappe.throw("This sign-in link expired. Start again from Channels.")
+    adapter = adapter_for(platform, "", "")
+    try:
+        token = adapter.exchange_code(code, redirect_uri(), client_id, secret, verifier)
+        found = adapter.identify(token.access_token)
+    except ChannelError as exc:
+        frappe.throw(str(exc))
+    return [{"platform": platform, "account_id": a.account_id, "account_name": a.name, "token": token.access_token,
+             "refresh_token": token.refresh_token or None, "expires_on": _expiry(token.expires_in, platform),
+             "linked_page_id": None} for a in found]
+
+
+def _expiry(expires_in: int, platform: str):
+    from frappe.utils import add_to_date, now_datetime
+
+    seconds = int(expires_in or 0)
+    # Hours-long tokens have no day to show: today means "refresh me on the next daily run".
+    return add_to_date(now_datetime(), seconds=0 if platform in SHORT_LIVED else (seconds or 5184000)).date()
+
+
 def refresh_accounts() -> None:
-    """Daily: refresh LinkedIn tokens that end within a week, and check every connected account still works."""
+    """Daily: refresh tokens that end within a week (short-lived ones every day), then check every account still works
+    and record its health."""
     import frappe
     from frappe.utils import add_days, getdate, nowdate
 
@@ -250,9 +345,10 @@ def refresh_accounts() -> None:
                                                                                        "token_expires_on"]):
         account = frappe.get_doc("Sales Social Account", row.name)
         try:
-            if (row.platform in ("LinkedIn", "LinkedIn Lead Gen") and row.token_expires_on
-                    and getdate(row.token_expires_on) <= getdate(add_days(nowdate(), 7))):
-                _refresh_linkedin(account)
+            if row.platform in REFRESHABLE and (
+                    row.platform in SHORT_LIVED or (row.token_expires_on
+                                                    and getdate(row.token_expires_on) <= getdate(add_days(nowdate(), 7)))):
+                refresh_account_token(account)
             check_account(account)
         except Exception as exc:
             frappe.db.rollback()
@@ -260,19 +356,25 @@ def refresh_accounts() -> None:
         frappe.db.commit()
 
 
-def _refresh_linkedin(account) -> None:
+def refresh_account_token(account) -> None:
+    """Exchange the saved refresh token for a new access token; a refused one asks the person to reconnect."""
     import frappe
-    from frappe.utils import add_to_date, now_datetime
 
+    from reckon_sales_agent.providers.social.errors import ChannelError
+    from reckon_sales_agent.providers.social.registry import adapter_for
+
+    provider = REFRESHABLE[account.platform]
     refresh = account.get_password("refresh_token", raise_exception=False) if account.get("refresh_token") else None
     if not refresh:
-        frappe.throw("The LinkedIn connection ends soon: reconnect LinkedIn on the Channels page.")
-    client_id, secret = _app("linkedin")
-    token = _get("https://www.linkedin.com/oauth/v2/accessToken", method="POST", data={
-        "grant_type": "refresh_token", "refresh_token": refresh, "client_id": client_id, "client_secret": secret})
-    account.access_token = token["access_token"]
-    account.token_expires_on = add_to_date(now_datetime(), seconds=int(token.get("expires_in") or 5184000)).date()
-    if token.get("refresh_token"):
-        account.refresh_token = token["refresh_token"]
+        frappe.throw(f"The {account.platform} connection ends soon: reconnect it on the Channels page.")
+    client_id, secret = _app(provider)
+    try:
+        token = adapter_for(account.platform, account.account_id, "").refresh_token(refresh, client_id, secret)
+    except ChannelError as exc:
+        frappe.throw(str(exc))
+    account.access_token = token.access_token
+    account.token_expires_on = _expiry(token.expires_in, account.platform)
+    if token.refresh_token:
+        account.refresh_token = token.refresh_token
     account.flags.ignore_permissions = True
     account.save()

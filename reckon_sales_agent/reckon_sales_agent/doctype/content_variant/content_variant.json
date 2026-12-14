@@ -1,0 +1,213 @@
+{
+ "doctype": "DocType",
+ "name": "Content Variant",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 09:00:00.000000",
+ "modified": "2026-12-14 09:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "title_field": "channel",
+ "search_fields": "item,channel,status",
+ "field_order": [
+  "company",
+  "item",
+  "channel",
+  "status",
+  "account",
+  "scheduled_for",
+  "content_section",
+  "title",
+  "summary",
+  "caption",
+  "hashtags",
+  "link",
+  "alt_text",
+  "media",
+  "result_section",
+  "manual",
+  "publication_doctype",
+  "publication",
+  "external_id",
+  "external_url",
+  "last_error",
+  "checks"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Content Item",
+   "options": "Content Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "label": "Channel",
+   "options": "facebook\ninstagram\nlinkedin\nx\nwhatsapp_status\ntiktok\nyoutube_shorts\nemail_newsletter\nblog",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nScheduled\nPublishing\nPublished\nFailed\nCancelled",
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Sales Social Account"
+  },
+  {
+   "fieldname": "scheduled_for",
+   "fieldtype": "Datetime",
+   "label": "Scheduled For",
+   "description": "Stored in UTC."
+  },
+  {
+   "fieldname": "content_section",
+   "fieldtype": "Section Break",
+   "label": "Content"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Long Text",
+   "label": "Text"
+  },
+  {
+   "fieldname": "hashtags",
+   "fieldtype": "JSON",
+   "label": "Hashtags"
+  },
+  {
+   "fieldname": "link",
+   "fieldtype": "Data",
+   "label": "Link"
+  },
+  {
+   "fieldname": "alt_text",
+   "fieldtype": "Small Text",
+   "label": "Picture Description"
+  },
+  {
+   "fieldname": "media",
+   "fieldtype": "JSON",
+   "label": "Pictures and Videos",
+   "description": "Media Asset names and versions only; the files stay in Google Drive."
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "manual",
+   "fieldtype": "Check",
+   "label": "Posted By Hand"
+  },
+  {
+   "fieldname": "publication_doctype",
+   "fieldtype": "Select",
+   "label": "Publication Type",
+   "options": "\nMedia Publication\nSales Social Post\nToDo"
+  },
+  {
+   "fieldname": "publication",
+   "fieldtype": "Dynamic Link",
+   "label": "Publication",
+   "options": "publication_doctype"
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "Platform Post ID"
+  },
+  {
+   "fieldname": "external_url",
+   "fieldtype": "Data",
+   "label": "Post Link"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Problem"
+  },
+  {
+   "fieldname": "checks",
+   "fieldtype": "JSON",
+   "label": "Checks"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

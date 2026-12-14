@@ -21,19 +21,14 @@ import re
 import requests
 
 from reckon_sales_agent.providers.llm import UNTRUSTED_RULES
+from reckon_sales_agent.providers.social.errors import SocialError  # noqa: F401  (same class; kept importable here)
 
 PLATFORMS = ("Facebook Page", "Instagram", "LinkedIn")
 CAPTION_LIMITS = {"Facebook Page": 63000, "Instagram": 2200, "LinkedIn": 3000}
 MAX_HASHTAGS = {"Facebook Page": 10, "Instagram": 30, "LinkedIn": 10}
+# X, TikTok and YouTube Shorts: the platform has not opened its posting API to the app (review, paid plan).
+STUB_PLATFORMS = ("X", "TikTok", "YouTube Shorts")
 HASHTAG = re.compile(r"#[\wঀ-৿]+")
-
-
-class SocialError(Exception):
-    """A platform refused or could not be reached; ``manual`` means a person must post it instead."""
-
-    def __init__(self, message: str, manual: bool = False):
-        super().__init__(message)
-        self.manual = manual
 
 
 def clean_hashtags(value) -> list[str]:
@@ -245,4 +240,8 @@ def client_for(platform: str, account_id: str, token: str, *, meta_version: str 
         return Instagram(account_id, token, meta_version, session=session)
     if platform in ("LinkedIn", "LinkedIn Lead Gen"):
         return LinkedInOrganization(account_id, token, linkedin_version, session=session)
+    if platform in STUB_PLATFORMS:
+        from reckon_sales_agent.providers.social.registry import adapter_for
+
+        raise SocialError(adapter_for(platform, account_id, token).manual_message(), manual=True)
     raise SocialError(f"{platform} is not supported through an official API here.", manual=True)

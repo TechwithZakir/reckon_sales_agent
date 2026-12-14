@@ -107,6 +107,16 @@ Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint 
 - [ ] CA5: QA, security, operations, sandbox acceptance
 - Gate: `test_conv_*` suites green, tenant matrix and sources guard pass, sandbox acceptance signed off
 
+## Social Content Agent (side-menu group "Social Content Agent")
+Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 by four parallel sessions; nothing run on a bench or in a browser.
+- [x] SC1: workflow, calendar, library back end (`content_studio/`, 5 DocTypes, `api_v1_content.py`), exact-revision approval, bridge to the publishing service
+- [x] SC2: six pages (hub, calendar, composer, library, ideas, performance), Bangla chunk merged into `bn.csv`
+- [x] SC3: AI skills (ideas, per-channel captions, hashtags, repurposer, tone and facts check, weekly plan, replies), Content Metric, best times, `api_v1_content_ai.py`
+- [x] SC4: channel adapters (Facebook, Instagram, LinkedIn, X, TikTok, YouTube Shorts), insights, token refresh, plain failures; stubs where app review is needed
+- [x] Lead registrations: COMPANY_DOCTYPES, ALLOWED_PAGES, sidebar group, scheduler (`content_studio.items.sync_all`), social account platform options
+- [ ] Open: scheduled job that pulls channel insights into Content Metric (CSV import works today), real-channel and browser checks, sandbox acceptance, owner app reviews and keys
+- Gate: sandbox migrate and smoke run on erpdev.reckon.tech after the owner says yes
+
 ## Log
 | Date | Phase | Note | Commit |
 |---|---|---|---|
@@ -118,3 +128,4 @@ Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint 
 | 2026-12-10 | 4 | Video and voice built by two parallel sessions, registered by lead. FFmpeg 6.1.1 installed on the shared bench server (owner approved). First real run failed because fakes were placeholder bytes; fixed with a real-media mode and a sanitised technical_detail on failures (ba8d23d). Open: video vendor choice, OpenAI key, Bangla TTS provider, scene clips not stored in Drive | 907a67f, ba8d23d |
 | 2026-12-10 | 5 | Canva gate written from official docs: conditional go, build against a fake client; real use depends on whether outside-company Connect integrations are allowed without Canva Enterprise (open item 6.1) | see git log |
 | 2026-12-14 | Conversations | Step 0 done by the lead: contracts frozen, stubs, fakes, 34 DocTypes, hooks, sidebar. CA1 to CA4 can start in parallel | see git log |
+| 2026-12-14 | Social Content | Plan written; SC1 to SC4 built in parallel and registered by the lead (DocTypes, pages, sidebar group, scheduler, bn.csv). Content tests green locally; other teams' work in the tree still fails some shared tests | see git log |

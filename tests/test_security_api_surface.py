@@ -62,7 +62,8 @@ class WhitelistedSurfaceTests(unittest.TestCase):
 
     def test_state_changing_functions_are_post_and_reads_are_get(self):
         bad = []
-        reads = ("get_", "list_", "connection_status", "approval_inbox", "inbox", "picker_config", "asset_file", "video_file", "oauth_callback")
+        reads = ("get_", "list_", "connection_status", "approval_inbox", "inbox", "picker_config", "asset_file", "video_file", "oauth_callback",
+             "hub_summary", "channel_rules", "calendar", "library", "performance", "recommendations", "best_times")
         for path, node, deco in v1():
             if "methods" not in deco:
                 continue

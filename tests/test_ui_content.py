@@ -1,0 +1,212 @@
+"""Static checks for the six Social Content Agent pages: every server call matches a whitelisted method and verb, cache busting,
+plain words, Bangla, phone width, keyboard focus, no raw HTML sinks. No bench, no browser."""
+import csv
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1] / "reckon_sales_agent"
+PAGES = APP / "reckon_sales_agent" / "page"
+JSDIR = APP / "public" / "js" / "content"
+FOLDERS = {"content_hub": "content-hub", "content_calendar": "content-calendar", "content_studio": "content-studio",
+           "content_library": "content-library", "content_ideas": "content-ideas", "content_performance": "content-performance"}
+PAGE_JS = {f: PAGES / f / f"{f}.js" for f in FOLDERS}
+SHARED = {n: JSDIR / f"{n}.js" for n in ("content_rules", "content_core", "content_cal", "content_views")}
+ALL_JS = {**PAGE_JS, **SHARED}
+MODULES = {"content": APP / "api_v1_content.py", "ai": APP / "api_v1_content_ai.py"}
+
+
+def text(path):
+    return path.read_text(encoding="utf-8")
+
+
+def whitelist_methods(source):
+    out = {}
+    for m in re.finditer(r"@frappe\.whitelist\(([^)]*)\)\n(?:@[^\n]+\n)*def (\w+)\(", source):
+        found = re.search(r"methods=\[([^\]]*)\]", m.group(1))
+        out[m.group(2)] = {x.strip(" \"'") for x in found.group(1).split(",")} if found else {"GET", "POST", "PUT", "DELETE"}
+    return out
+
+
+def endpoint_table():
+    src = text(SHARED["content_core"])
+    return {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r'(\w+): \["(content|ai)", "(GET|POST)"\]', src)}
+
+
+def calls():
+    """Every name passed to api(...) in the six pages and the shared files."""
+    found = []
+    for key, path in ALL_JS.items():
+        for m in re.finditer(r'(?:C\(\)\.|rsa_content\.|(?<![\w.]))api\(\s*"(\w+)"', text(path)):
+            found.append((key, m.group(1)))
+    return found
+
+
+class CallTests(unittest.TestCase):
+    def test_every_call_is_in_the_table_with_a_verb(self):
+        table = endpoint_table()
+        used = calls()
+        self.assertGreater(len(used), 25)
+        for key, name in used:
+            self.assertIn(name, table, f"{key} calls {name}, which is not in ENDPOINTS")
+
+    def test_no_page_calls_the_server_around_the_table(self):
+        for key, path in ALL_JS.items():
+            if key == "content_core":
+                continue
+            self.assertNotRegex(text(path), r"frappe\.(x?call|ajax)\(|fetch\(|XMLHttpRequest", key)
+
+    def test_every_call_matches_a_whitelisted_method_and_verb_once_the_endpoints_exist(self):
+        table = endpoint_table()
+        for module, path in MODULES.items():
+            if not path.exists():
+                continue  # the back end for this module has not landed yet; the table is checked against it as soon as it does
+            methods = whitelist_methods(text(path))
+            for name, (mod, verb) in table.items():
+                if mod != module:
+                    continue
+                self.assertIn(name, methods, f"{path.name} has no whitelisted {name}")
+                self.assertIn(verb, methods[name], f"{name}: the page uses {verb}, the endpoint allows {sorted(methods[name])}")
+
+    def test_reads_are_get_and_writes_are_post(self):
+        table = endpoint_table()
+        for name in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "performance", "recommendations", "best_times"):
+            self.assertEqual(table[name][1], "GET", name)
+        for name, (_, verb) in table.items():
+            if name not in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "performance", "recommendations", "best_times"):
+                self.assertEqual(verb, "POST", name)
+
+    def test_the_plan_endpoints_are_all_there(self):
+        table = endpoint_table()
+        for name in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "create_item", "update_item", "attach_media",
+                     "request_media", "submit_for_approval", "approve_item", "schedule_item", "publish_now", "cancel_item", "reschedule",
+                     "duplicate_item", "save_template", "generate_ideas", "generate_variants", "suggest_hashtags", "check_tone", "repurpose",
+                     "weekly_plan", "suggest_replies", "performance", "recommendations", "best_times"):
+            self.assertIn(name, table)
+
+
+class FileTests(unittest.TestCase):
+    def test_javascript_parses(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        for key, path in ALL_JS.items():
+            done = subprocess.run([node, "--check", str(path)], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, f"{key}: {done.stderr}")
+
+    def test_every_script_and_style_a_page_loads_is_versioned_and_exists(self):
+        versions = set()
+        for key, path in PAGE_JS.items():
+            src = text(path)
+            requires = re.findall(r"frappe\.require\(\[(.*?)\]", src, re.S)
+            self.assertTrue(requires, key)
+            for block in requires:
+                for item in re.split(r",\s*(?=B)", block.strip()):
+                    self.assertRegex(item, r"\+ V\b", f"{key}: {item}")
+            m = re.search(r'const V = "\?v=(\d{8}[a-z]?)"', src)
+            self.assertTrue(m, key)
+            versions.add(m.group(1))
+            for rel in re.findall(r'B \+ "([^"]+)"', src):
+                self.assertTrue((APP / "public" / rel).exists(), f"{key} loads {rel}, which does not exist")
+        self.assertEqual(len(versions), 1, versions)
+
+    def test_the_page_records_are_complete(self):
+        for folder, route in FOLDERS.items():
+            data = json.loads(text(PAGES / folder / f"{folder}.json"))
+            self.assertEqual(data["page_name"], route)
+            self.assertEqual(data["name"], route)
+            self.assertEqual(data["doctype"], "Page")
+            self.assertTrue((PAGES / folder / "__init__.py").exists())
+            self.assertIn(f'frappe.pages["{route}"]', text(PAGE_JS[folder]))
+            self.assertIn("Reckon Sales Agent User", {r["role"] for r in data["roles"]})
+
+    def test_phone_width_and_keyboard_focus_are_styled(self):
+        css = text(APP / "public" / "css" / "content.css")
+        self.assertIn("focus-visible", css)
+        self.assertIn("@media (max-width: 600px)", css)
+        self.assertIn(".rsa-ct-cal", css)
+
+    def test_pages_are_accessible_by_keyboard_and_screen_reader(self):
+        cal = text(PAGE_JS["content_calendar"])
+        for needle in ("altKey", "aria-live", "aria-label", "A day earlier", "Choose a time"):
+            self.assertIn(needle, cal)
+        studio = text(PAGE_JS["content_studio"])
+        for needle in ('role="tablist"', "aria-selected", 'aria-live="polite"'):
+            self.assertIn(needle, studio + text(SHARED["content_views"]))
+        for key, path in PAGE_JS.items():
+            self.assertIn("data-focus", text(path), key)
+
+
+class SafetyTests(unittest.TestCase):
+    def test_no_raw_html_sinks_and_no_eval(self):
+        for key, path in ALL_JS.items():
+            src = text(path)
+            self.assertNotRegex(src, r"innerHTML|outerHTML|document\.write|insertAdjacentHTML|\beval\(|new Function\(", key)
+
+    def test_no_screen_sends_a_company_or_shows_a_drive_id_a_key_or_a_signed_address(self):
+        for key, path in ALL_JS.items():
+            src = re.sub(r"/\*.*?\*/|//[^\n]*", "", text(path), flags=re.S)
+            self.assertIsNone(re.search(r"company|tenant", src, re.I), key)
+            self.assertNotIn("drive_file_id", src, key)
+            self.assertIsNone(re.search(r"(client_secret|refresh_token|access_token|api_key|AIza[0-9A-Za-z_-]{10,}|sk-[A-Za-z0-9]{10,}|signed_url|X-Goog-Signature)", src), key)
+
+    def test_browser_storage_holds_only_the_week_start(self):
+        for key, path in ALL_JS.items():
+            for m in re.finditer(r"localStorage\.(?:get|set)Item\(\s*\"(\w+)\"", text(path)):
+                self.assertEqual(m.group(1), "rsa_ct_weekstart", key)
+
+    def test_ai_buttons_handle_the_limit_and_nothing_is_posted_by_a_click_alone(self):
+        for key in ("content_hub", "content_ideas", "content_studio"):
+            self.assertIn("isAiLimit", text(PAGE_JS[key]), key)
+        studio = text(PAGE_JS["content_studio"])
+        for needle in ("this.confirm(", "approve_item", "publish_now", "cancel_item"):
+            self.assertIn(needle, studio)
+        self.assertNotRegex(text(PAGE_JS["content_studio"]) + text(PAGE_JS["content_hub"]), r"setInterval|auto_?approve")
+
+    def test_the_preview_says_it_is_close_not_exact(self):
+        self.assertIn("Close, not exact", text(SHARED["content_views"]))
+
+    def test_the_composer_warns_that_editing_after_approval_clears_it(self):
+        self.assertIn("the approval is cleared", text(PAGE_JS["content_studio"]))
+
+    def test_legacy_posts_are_read_only_on_the_calendar(self):
+        self.assertIn("legacy", text(SHARED["content_cal"]))
+        self.assertIn("lockedReason", text(PAGE_JS["content_calendar"]))
+
+
+class WordsTests(unittest.TestCase):
+    BANNED = re.compile(r"\b(job id|trace|payload|endpoint|OAuth|token|API|JSON|idempotenc|tenant|aspect ratio|provider|Frappe|LLM|prompt|storyboard|FFmpeg|codec|TTS|STT|webhook|fingerprint)\b", re.I)
+
+    def strings(self):
+        found = []
+        for path in ALL_JS.values():
+            found += re.findall(r'__\(\s*"((?:[^"\\]|\\.)*)"', text(path))
+        return list(dict.fromkeys(found))
+
+    def test_visible_text_has_no_jargon_or_all_caps(self):
+        strings = self.strings()
+        self.assertGreater(len(strings), 200)
+        for s in strings:
+            self.assertIsNone(self.BANNED.search(s), s)
+            self.assertNotRegex(s, r"\b[A-Z_]{4,}\b", s)
+
+    def test_every_label_has_a_bangla_translation_with_the_same_placeholders(self):
+        with open(APP / "translations" / "content_bn.csv", encoding="utf-8", newline="") as fh:
+            rows = [r for r in csv.reader(fh) if r]
+        have = {}
+        for r in rows:
+            self.assertEqual(len(r), 2, r)
+            self.assertNotIn(r[0], have, f"duplicate: {r[0]}")
+            have[r[0]] = r[1]
+        missing = [s for s in self.strings() if not have.get(s)]
+        self.assertEqual(missing, [])
+        for s in self.strings():
+            self.assertEqual(sorted(re.findall(r"\{\d+\}", s)), sorted(re.findall(r"\{\d+\}", have[s])), s)
+        self.assertEqual([k for k in have if k not in self.strings()], [], "translations for strings no screen uses")
+
+
+if __name__ == "__main__":
+    unittest.main()

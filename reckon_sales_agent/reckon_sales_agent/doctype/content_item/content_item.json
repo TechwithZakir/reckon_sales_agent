@@ -1,0 +1,242 @@
+{
+ "doctype": "DocType",
+ "name": "Content Item",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 09:00:00.000000",
+ "modified": "2026-12-14 09:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "title_field": "title",
+ "search_fields": "title,status",
+ "field_order": [
+  "company",
+  "title",
+  "status",
+  "revision",
+  "head_col",
+  "language",
+  "campaign",
+  "idea",
+  "template",
+  "planned_at",
+  "details_section",
+  "objective",
+  "notes",
+  "ai_generated",
+  "human_reviewed_by",
+  "approval_section",
+  "approved_revision",
+  "approved_by",
+  "approved_at",
+  "approval_comment",
+  "fingerprint",
+  "content_hash",
+  "data_section",
+  "brand_check",
+  "media_requests"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nScheduled\nPublishing\nPublished\nPartly Published\nFailed\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision",
+   "default": "1",
+   "read_only": 1,
+   "description": "Goes up by one each time the approved content changes."
+  },
+  {
+   "fieldname": "head_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "options": "English\nBangla",
+   "default": "English"
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Sales Campaign"
+  },
+  {
+   "fieldname": "idea",
+   "fieldtype": "Link",
+   "label": "Idea",
+   "options": "Content Idea"
+  },
+  {
+   "fieldname": "template",
+   "fieldtype": "Link",
+   "label": "Template",
+   "options": "Content Template"
+  },
+  {
+   "fieldname": "planned_at",
+   "fieldtype": "Datetime",
+   "label": "Planned For",
+   "description": "Stored in UTC."
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "objective",
+   "fieldtype": "Data",
+   "label": "Objective"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "ai_generated",
+   "fieldtype": "Check",
+   "label": "Written by AI"
+  },
+  {
+   "fieldname": "human_reviewed_by",
+   "fieldtype": "Link",
+   "label": "A Person Reviewed It",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approved_revision",
+   "fieldtype": "Int",
+   "label": "Approved Revision",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_at",
+   "fieldtype": "Datetime",
+   "label": "Approved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_comment",
+   "fieldtype": "Small Text",
+   "label": "Approval Comment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Data",
+   "label": "Approval Fingerprint",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "content_hash",
+   "fieldtype": "Data",
+   "label": "Content Hash",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "data_section",
+   "fieldtype": "Section Break",
+   "label": "Checks and Requests",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "brand_check",
+   "fieldtype": "JSON",
+   "label": "Brand Check",
+   "read_only": 1
+  },
+  {
+   "fieldname": "media_requests",
+   "fieldtype": "JSON",
+   "label": "Media Requests",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

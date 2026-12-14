@@ -28,6 +28,13 @@ from reckon_sales_agent.agents.social import (
 from reckon_sales_agent.constants import USAGE_AI
 from reckon_sales_agent.providers.factory import get_llm
 from reckon_sales_agent.providers.llm import LLMError, untrusted
+from reckon_sales_agent.providers.social import health as social_health
+from reckon_sales_agent.providers.social.errors import ChannelError, scrub_message
+from reckon_sales_agent.providers.social.ports_bridge import (
+    CHANNEL_SLUGS,
+    to_comment_rows,
+    to_metric_rows,
+)
 from reckon_sales_agent.usage import log_activity, platform_settings, remaining, reserve
 
 POST = "Sales Social Post"
@@ -187,9 +194,10 @@ def publish(post) -> str:
             target.db_set({"status": "Published", "external_post_id": result["id"][:140], "post_url": result["url"],
                            "published_on": now_datetime(), "error": None})
         except SocialError as exc:
-            target.db_set({"status": "Manual" if exc.manual else "Failed", "error": str(exc)[:500]})
+            reason = scrub_message(str(exc), account.get_password("access_token", raise_exception=False))
+            target.db_set({"status": "Manual" if exc.manual else "Failed", "error": reason[:500]})
             if exc.manual:
-                _manual_task(post, account, text, str(exc))
+                _manual_task(post, account, text, reason)
     states = [t.status for t in frappe.get_doc(POST, post.name).targets]
     status = ("Published" if all(s in ("Published", "Manual") for s in states) and "Published" in states
               else "Partly Published" if "Published" in states else "Failed")
@@ -225,6 +233,20 @@ def publish_due_posts() -> None:
             frappe.db.commit()
 
 
+def _settings_versions() -> dict:
+    settings = platform_settings()
+    return {"meta_version": settings.get("meta_graph_version") or "v23.0",
+            "linkedin_version": settings.get("linkedin_api_version") or "202509"}
+
+
+def channel_adapter(account, transport=None):
+    """The typed adapter for a Sales Social Account (``providers/social``); never touches the database."""
+    from reckon_sales_agent.providers.social.registry import adapter_for
+
+    return adapter_for(account.platform, account.account_id, account.get_password("access_token", raise_exception=False) or "",
+                       transport=transport, **_settings_versions())
+
+
 def check_account(account) -> str:
     settings = platform_settings()
     try:
@@ -233,8 +255,96 @@ def check_account(account) -> str:
                             meta_version=settings.get("meta_graph_version") or "v23.0",
                             linkedin_version=settings.get("linkedin_api_version") or "202509")
         name = client.check()
-        account.db_set({"last_check": f"OK · {name} · {now_datetime():%Y-%m-%d %H:%M}", "last_error": None})
+        _record_health(account, "", f"OK · {name}")
         return name
     except SocialError as exc:
-        account.db_set({"last_check": f"Failed · {now_datetime():%Y-%m-%d %H:%M}", "last_error": str(exc)[:500]})
-        frappe.throw(str(exc))
+        kind = getattr(exc, "kind", "") or ("review" if exc.manual else "rejected")
+        message = scrub_message(str(exc), account.get_password("access_token", raise_exception=False))
+        _record_health(account, kind, f"Failed · {message}", error=message)
+        if kind in ("review", "paid", "permission") and account.platform in ("X", "TikTok", "YouTube Shorts"):
+            return account.account_name or account.account_id       # a stub channel is not broken, it is waiting for approval
+        frappe.throw(message)
+
+
+def account_health(account) -> social_health.Health:
+    from frappe.utils import getdate, nowdate
+
+    meta = getdate(account.token_expires_on) if account.get("token_expires_on") else None
+    from reckon_sales_agent.providers.social.registry import CHANNELS
+
+    capability = getattr(CHANNELS.get(account.platform), "publish_capability", "manual")
+    kind = (account.get("last_error_kind") or "") if account.get("last_error") else ""
+    return social_health.assess(account.platform, meta, getdate(nowdate()), kind, capability)
+
+
+def _record_health(account, kind: str, check_text: str, error: str | None = None) -> None:
+    values = {"last_check": f"{check_text[:100]} · {now_datetime():%Y-%m-%d %H:%M}", "last_error": error}
+    meta = frappe.get_meta(ACCOUNT)
+    if meta.has_field("health_status"):                    # added by the lead when the DocType gains it
+        from frappe.utils import getdate, nowdate
+
+        expires = getdate(account.token_expires_on) if account.get("token_expires_on") else None
+        health = social_health.assess(account.platform, expires, getdate(nowdate()), kind)
+        values["health_status"] = health.status
+        if meta.has_field("health_message"):
+            values["health_message"] = health.message
+    account.db_set(values)
+
+
+# ------------------------------------------------------------------------ insights (the ChannelInsights port)
+
+SLUGS = CHANNEL_SLUGS
+
+
+def fetch_account_insights(account, post_ids, now: str | None = None, transport=None) -> list:
+    """Normalised ``InsightRow`` list for posts of one account. A short-lived token is refreshed first.
+
+    The caller stores the rows (Content Metric); this function only reads from the platform."""
+    from reckon_sales_agent.agents.social_connect import (
+        REFRESHABLE,
+        SHORT_LIVED,
+        refresh_account_token,
+    )
+
+    if account.platform in SHORT_LIVED and account.platform in REFRESHABLE and account.get("refresh_token"):
+        refresh_account_token(account)
+    try:
+        return channel_adapter(account, transport).fetch_insights(list(post_ids), now)
+    except ChannelError as exc:
+        _record_health(account, exc.kind, f"Failed · {exc}", error=str(exc))
+        raise
+
+
+class SocialChannelInsights:
+    """Implements ``content_studio.ports.ChannelInsights`` over the connected Sales Social Accounts.
+
+    ``account`` is the Sales Social Account name; it must belong to ``company`` (checked here, on the server)."""
+
+    def supports(self, channel: str) -> bool:
+        return channel in SLUGS
+
+    def _account(self, company: str, account: str):
+        doc = frappe.get_doc(ACCOUNT, account) if frappe.db.exists(ACCOUNT, account) else None
+        if not doc or doc.company != company or not doc.enabled:
+            frappe.throw(_("That account was not found."), frappe.PermissionError)
+        return doc
+
+    def fetch_metrics(self, company: str, account: str, external_ids) -> list:
+        doc = self._account(company, account)
+        slug = next((k for k, v in SLUGS.items() if v == doc.platform), "")
+        return to_metric_rows(fetch_account_insights(doc, external_ids), slug)
+
+    def fetch_comments(self, company: str, account: str, external_id: str) -> list:
+        doc = self._account(company, account)
+        try:
+            found = channel_adapter(doc).fetch_comments(external_id)
+        except ChannelError as exc:
+            frappe.throw(str(exc))
+        return to_comment_rows(found)     # text is untrusted: callers wrap it with untrusted() before a model sees it
+
+
+def register_ports() -> None:
+    """Make the insights reader available to the content studio (called from the app's startup wiring)."""
+    from reckon_sales_agent.content_studio.ports import register_port
+
+    register_port("channel_insights", SocialChannelInsights())
