@@ -92,7 +92,15 @@ def run() -> None:
     check("Channels overview", api_channels.overview)
     check("Limits panel", lambda: __import__("reckon_sales_agent.api_limits", fromlist=["overview"]).overview())
     check("Conversations list", api_conversations.threads)
-    check("Save to Reckon capture", lambda: _leadcapture_check(company))
+    def leadcapture():
+        try:
+            _leadcapture_check(company)
+        finally:
+            # Signing in a token switches the user, which clears the acting Company the next checks rely on.
+            frappe.set_user("Administrator")
+            frappe.form_dict["company"] = company
+
+    check("Save to Reckon capture", leadcapture)
     check("Integration panel save", lambda: api_channels.save_settings(
         {"calling_hours": "09:00-20:00", "sms_provider": "BulkSMSBD", "sms_api_key": ""}))
 
