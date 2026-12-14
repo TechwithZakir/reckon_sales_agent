@@ -95,3 +95,19 @@ To check on a real bench against what the extension relies on:
 5. **`resolve` with a candidate that is already saved** must set `saved` (the popup shows the warning from `lookup`, which it calls itself after the pick).
 6. **Wrapping.** The extension accepts both `{"ok": ...}` and Frappe's `{"message": {"ok": ...}}`; keep one of them consistent.
 7. **Preflight.** Extension pages with granted host access are exempt from CORS in Chrome; nothing is needed server-side, but confirm in the real browser run.
+
+## 7. Real browser run (2026-12-14, lead session)
+
+The unpacked extension was loaded in a **real Chromium browser** (Microsoft Edge 14x, headless, `--load-extension`; Chrome 159 branded builds no longer accept that flag, and the Playwright Chromium on the machine would not start). The mock server was reached over HTTPS through a self-signed proxy (`extension/dev/real_browser/proxy.mjs`, certificate made with `openssl` and not committed). The browser was driven over the DevTools protocol (`extension/dev/real_browser/drive.mjs`). Real: manifest and service worker loading, extension-page CSP, `chrome.storage.session` and `local`, `chrome.scripting.executeScript` on a live page, real `fetch` with `credentials: omit`, mouse events.
+
+| Case | Result |
+|---|---|
+| Manifest accepted, service worker `src/background.js` runs | Pass |
+| Connect: `me` and `lists` answered 200 with **no cookie**; token only in `storage.session`; site address, queue and remember flag in `storage.local` | Pass |
+| Live page (JSON-LD test page): the popup read it with the real `scripting.executeScript`; name, website, phone, email, address **and City (Sylhet)** pre-filled (the LC5 minor item, now fixed) | Pass |
+| Save: `lookup` then `capture` carried only the fields shown plus the page URL without query or hash | Pass |
+| Server down: message "Saved on this computer and it will be sent later", footer "1 waiting to be sent" | Pass |
+| Server back, **Send now**: the same `Idempotency-Key` was resent, answer 200, **one** receipt, queue empty | Pass |
+| Permission prompt (`permissions.request`): in a headless browser it never resolves, so for these runs a **test copy** of the manifest listed the mock host under `host_permissions` | Not exercised for real |
+
+Still not verified: the real permission prompt wording and flow, `activeTab` granted by clicking the toolbar icon, the toolbar popup size, branded Chrome, the Chrome Web Store checks, a real bench, a real Places key.
