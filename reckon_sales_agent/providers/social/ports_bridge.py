@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from reckon_sales_agent.content_studio.ports import CommentRow, MetricRow
@@ -13,7 +14,8 @@ CHANNEL_SLUGS = {"facebook": "Facebook Page", "instagram": "Instagram", "linkedi
 
 def epoch(value: str) -> float:
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        text = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", str(value).strip().replace("Z", "+00:00"))  # Python 3.10 wants +00:00
+        parsed = datetime.fromisoformat(text)
     except ValueError:
         return 0.0
     return (parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)).timestamp()

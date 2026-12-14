@@ -15,6 +15,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -145,11 +146,18 @@ def release_snapshot(path: Path | None = None, now: float | None = None) -> dict
 
 def _version() -> str:
     try:
-        import tomllib
-
-        return str(tomllib.loads((APP_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])
-    except Exception:  # noqa: BLE001
+        text = (APP_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    except OSError:
         return "unknown"
+    try:
+        try:
+            import tomllib
+        except ModuleNotFoundError:  # Python 3.10
+            import tomli as tomllib  # type: ignore[no-redef]
+        return str(tomllib.loads(text)["project"]["version"])
+    except Exception:  # noqa: BLE001
+        found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+        return found.group(1) if found else "unknown"
 
 
 # ----------------------------------------------------------------------------------------------- queue and database
