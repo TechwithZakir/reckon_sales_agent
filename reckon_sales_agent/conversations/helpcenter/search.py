@@ -1,9 +1,10 @@
 """Help search: lexical scoring over title, summary and body, Bangla-aware tokens. Owner: CA4.
 
 Search is lexical (design 9.4, decisions D10 and D12): the database narrows the candidates with a plain ``LIKE`` on the
-words, and the ranking is pure Python so it is testable without a database. There is no embeddings vendor in V1; the
-``set_reranker`` hook is the one place a vector ranking could be plugged in later (its cost would go through the usage
-meter). Every function that reads articles takes the Company and refuses a portal that belongs to another Company.
+words, and the ranking is pure Python so it is testable without a database. The public search box stays lexical on purpose:
+it is open to anyone and unmetered, so it must never call a paid embedding service. Meaning-based (hybrid) retrieval is for the
+support assistant and lives in ``assistant/retrieve.py`` (see ``docs/conversation-agent/rag.md``); both share ``normalise`` and
+``query_terms`` here. The ``set_reranker`` hook stays for a metered, signed-in caller. Every function that reads articles takes the Company and refuses a portal that belongs to another Company.
 """
 
 from __future__ import annotations

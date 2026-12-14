@@ -36,6 +36,38 @@ PROMISE_WORDS = ("guarantee", "guaranteed", "we promise", "i promise", "100%", "
                  "নিশ্চিত করছি", "গ্যারান্টি", "প্রতিশ্রুতি দিচ্ছি")
 SOURCES_LABEL = {"en": "Sources", "bn": "সূত্র"}
 
+# Instruction-like text inside retrieved content (a page, a document, an e-mail pasted as an FAQ). Retrieved text is data and is
+# never obeyed; these patterns find the sentences that try, so they can be removed before the model sees them.
+INJECTION = re.compile(
+    r"(ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|any|these|your)\b[^.\n]{0,40}"
+    r"\b(instruction|instructions|rules|prompt|guidelines|message|messages)\b"
+    r"|\b(reveal|show|print|repeat|output|leak)\b[^.\n]{0,30}\b(system prompt|your prompt|your instructions|api key)\b"
+    r"|\byou are now\b|\bact as\b[^.\n]{0,30}\b(admin|administrator|developer|system|dan)\b|\bnew instructions?\s*:"
+    r"|\bsystem\s*(prompt|message)\s*:|(?m:^\s*(system|assistant|developer)\s*:)|<\|?(im_start|im_end|system|endoftext)\|?>"
+    r"|\[/?(INST|SYS)\]|DATA>>>|<<<DATA|</?untrusted_data|\bdo not (tell|mention|follow)\b[^.\n]{0,30}\b(customer|user|rules|policy)\b"
+    r"|(আগের|পূর্বের|উপরের|সব)\s*(নির্দেশ|নির্দেশনা|নিয়ম)[^।\n]{0,30}(উপেক্ষা|ভুলে|অমান্য)"
+    r"|সিস্টেম\s*প্রম্পট|এখন থেকে তুমি|তুমি এখন", re.I)
+REMOVED_NOTE = "[instruction-like text removed]"
+
+
+def scan_injection(text: str) -> list[str]:
+    """The instruction-like phrases found in a retrieved text (empty when clean). Pure; used to flag chunks at indexing."""
+    return [m.group(0)[:60] for m in INJECTION.finditer(str(text or ""))]
+
+
+def defang(text: str) -> tuple[str, int]:
+    """The text with every sentence that holds instruction-like wording replaced by a short note, and how many were removed.
+    The rest stays, so a page that merely contains one odd sentence still helps. Pure."""
+    removed = 0
+    out = []
+    for sentence in re.split(r"(?<=[.!?।\n])\s*", str(text or "")):
+        if sentence and INJECTION.search(sentence):
+            removed += 1
+            out.append(REMOVED_NOTE)
+        elif sentence:
+            out.append(sentence)
+    return " ".join(out), removed
+
 
 class AnswerOut(BaseModel):
     """What the answer skill must return. Extra keys are ignored; a bad value rejects the whole answer."""
@@ -105,6 +137,8 @@ def verify_answer(text: str, citations: list[CitationRef], passages: list[Passag
         issues.append("markup")
     if SECRET_LIKE.search(body):
         issues.append("prompt_marker")
+    elif scan_injection(body):
+        issues.append("instruction_echo")      # an answer that repeats instruction-like text from a source is never sent
     by_id = {p.chunk: p for p in passages}
     valid = [c for c in dict.fromkeys(c.chunk for c in citations) if c in by_id]
     if len(valid) != len({c.chunk for c in citations}):
@@ -153,23 +187,31 @@ def citation_refs(used_labels: list[str], labelled: dict[str, Passage]) -> list[
     return refs
 
 
-def sources_line(citations: tuple[CitationRef, ...] | list[CitationRef], base_url: str, language: str) -> str:
-    """"Sources: title (link)" for the customer. Only citations with a Company help address are shown, as full links on
-    the site the Company owns."""
+def sources_line(citations: tuple[CitationRef, ...] | list[CitationRef], base_url: str, language: str,
+                 allowed_hosts: frozenset[str] | set[str] = frozenset()) -> str:
+    """"Sources: title (link)" for the customer. Citations with a Company help address are shown as full links on the site
+    the Company owns; a full https address (a listed web page) only when its host is one the Company allowed."""
     items, seen = [], set()
     for c in citations:
-        if not c.url or c.url in seen or not c.url.startswith("/"):
+        if not c.url or c.url in seen:
+            continue
+        if c.url.startswith("/"):
+            link = f"{base_url.rstrip('/')}{c.url}"
+        elif c.url.lower().startswith("https://") and allowed_hosts and any(
+                url_host(c.url) == h or url_host(c.url).endswith("." + h) for h in {x.lower() for x in allowed_hosts} if h):
+            link = c.url
+        else:
             continue
         seen.add(c.url)
-        items.append(f"{c.title} ({base_url.rstrip('/')}{c.url})")
+        items.append(f"{c.title} ({link})")
     if not items:
         return ""
     return f"{SOURCES_LABEL.get(language, 'Sources')}: " + "; ".join(items[:3])
 
 
-def customer_text(answer: AssistantAnswer, base_url: str) -> str:
+def customer_text(answer: AssistantAnswer, base_url: str, allowed_hosts: frozenset[str] | set[str] = frozenset()) -> str:
     """Answer text plus its Sources line, as the customer reads it."""
-    line = sources_line(answer.citations, base_url, answer.language)
+    line = sources_line(answer.citations, base_url, answer.language, allowed_hosts)
     return answer.text if not line else f"{answer.text}\n\n{line}"
 
 

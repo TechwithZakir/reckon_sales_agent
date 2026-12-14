@@ -1,7 +1,7 @@
 # Skill guide: Support assistant (conversations, CA4)
 
 Where things are
-- `conversations/assistant/`: `policy` (pure: intent, language, send decision), `knowledge` (chunking, document text), `retrieve` (BM25 ranking), `answer` (checks), `skill_runner`, `fake_llm`, `graph` (the answer run), `usage` (meter, auto-resolve rules, texts), `copilot`, `admin`, `frappe_ports` (the only Frappe-bound adapter).
+- `conversations/assistant/`: `policy` (pure: intent, language, send decision), `knowledge` (sources, document text, indexing, summary), `chunking` (pure), `embeddings` (vector job), `rerank`, `retrieve` (BM25 + embeddings, RRF, Company filter first), `answer` (checks), `skill_runner`, `fake_llm`, `graph` (the answer run), `usage` (meter, auto-resolve rules, texts), `copilot`, `admin`, `frappe_ports` (the only Frappe-bound adapter).
 - Graph entry: `graph.run_answer(company, conversation, message, trace, ports)`; the action `answer_support_question` is `runtime/support_node.py`.
 - Prompts: `skills/conversations/<name>/{SKILL.md,prompt.md}` (support-answer, support-copilot-reply, support-summary, support-rewrite, support-translate, support-labels), version pinned on every answer (`skill_pin`).
 - API `api_v1_conversations_ai.py`; Desk page `page/support_assistant`.
@@ -15,11 +15,17 @@ Rules the code enforces (do not loosen)
 
 Recipes
 - New sensitive phrase: `policy.py` lists (en + bn), add a test row in `tests/test_conv_assistant_policy.py` and the eval set.
-- Tune ranking: `retrieve.py` (`rank`); check `tests/test_conv_assistant_eval.py` and `data/conv_eval_questions.json`.
+- Tune ranking: `retrieve.py` (`rank`, `hybrid_rank`); check `tests/test_conv_assistant_eval.py` and `data/conv_eval_questions.json`.
 - Change a prompt: bump `version` in its SKILL.md, keep the evaluation example valid (`tests/test_conv_skills.py`).
 - Test without a model: `FakeSupportLLM(script=[...])` and `tests/conv_assistant_fakes.py` (`FakePorts`).
+- New source kind or extraction rule: `knowledge.py` (`_rows_for`, `extract_text`; documents are read by `extract_isolated`, keep it that way); test in `tests/test_conv_rag_pipeline.py`.
+- Embeddings: `providers/embeddings.py` is the only vendor code; everything else takes an `EmbeddingProvider`. Test with `FakeEmbeddingProvider(concepts=...)`; no key means silently lexical, never an error. See `docs/conversation-agent/rag.md`.
+- New injection pattern: `answer.INJECTION` (English and Bangla), add to `HOSTILE` in `tests/test_conv_rag_core.py`.
 
 Lessons
 - Business-hours must not be relaxable by a flag (found by a test); keep `decide_send` the only gate.
 - Lexical search misses synonyms and word forms: add Company synonyms rather than loosening the score floor.
 - Passwords/refunds/legal words hand over by design; the eval set records that.
+- Retrieved text is data: `defang` removes instruction-like sentences before a passage reaches a model; a chunk of another Company is dropped by `scope_to_company` before any scoring.
+- A dense score is not a probability: confidence = max(lexical, calibrated cosine) so the Company's floor keeps its meaning; do not feed a raw cosine to the floor.
+- The scripted model is extractive: Banglish is scored at retrieval level in the eval set.

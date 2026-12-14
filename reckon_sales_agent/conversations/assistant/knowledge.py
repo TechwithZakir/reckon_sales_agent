@@ -9,7 +9,6 @@ Pure functions (``chunk_text``, ``build_chunks``, ``extract_text``) are separate
 
 from __future__ import annotations
 
-import hashlib
 import io
 import re
 import unicodedata
@@ -17,19 +16,29 @@ import zipfile
 from typing import Protocol
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
-from reckon_sales_agent.conversations.assistant.language import script_share
+from reckon_sales_agent.conversations.assistant.chunking import (  # noqa: F401 - re-exported: older code imports these from here
+    MAX_CHUNK_CHARS,
+    MAX_CHUNKS_PER_SOURCE,
+    SENTENCE_END,
+    build_chunks,
+    chunk_text,
+    content_hash,
+    dedupe,
+    faq_pairs,
+    faq_sections,
+    plain_sections,
+    tag_language,
+)
 from reckon_sales_agent.conversations.helpcenter.render import html_to_text, split_sections
-from reckon_sales_agent.conversations.helpcenter.search import normalise
 
-MAX_CHUNK_CHARS = 1100
-MAX_CHUNKS_PER_SOURCE = 400
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
 MAX_TEXT_CHARS = 400_000
 MAX_PDF_PAGES = 150
 DOCUMENT_TYPES = {".txt": "text/plain", ".md": "text/markdown", ".markdown": "text/markdown", ".html": "text/html",
                   ".htm": "text/html", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                   ".pdf": "application/pdf", ".csv": "text/csv"}
-SENTENCE_END = re.compile(r"[.!?।]$")
+EXTRACT_TIMEOUT_SECONDS = 40
+EXTRACT_MEMORY_BYTES = 1024 * 1024 * 1024
 
 
 class DocumentStore(Protocol):
@@ -40,82 +49,6 @@ class DocumentStore(Protocol):
 
     def read(self, company: str, drive_file_id: str) -> bytes:
         """The original's bytes (capped), read for extraction only; nothing is written locally."""
-
-
-# --------------------------------------------------------------------------- pure: chunking
-
-def chunk_text(text: str, heading: str | None, max_words: int = 200, overlap: int = 20) -> list[str]:
-    """Split text into overlapping chunks of about ``max_words`` words (each at most 1,100 characters). A chunk ends on a
-    sentence end when one is near. ``heading`` is accepted for the contract; the caller stores it with the chunk."""
-    words = unicodedata.normalize("NFC", str(text or "")).split()
-    if not words:
-        return []
-    max_words = max(20, int(max_words))
-    overlap = max(0, min(int(overlap), max_words // 2))
-    chunks, start = [], 0
-    while start < len(words):
-        end = min(start + max_words, len(words))
-        if end < len(words):
-            for back in range(end, max(start + max_words // 2, start + 1), -1):   # prefer a sentence end in the last half
-                if SENTENCE_END.search(words[back - 1]):
-                    end = back
-                    break
-        piece = " ".join(words[start:end])
-        while len(piece) > MAX_CHUNK_CHARS:        # very long words or unspaced text: cut by characters
-            cut = piece.rfind(" ", 0, MAX_CHUNK_CHARS) or MAX_CHUNK_CHARS
-            cut = cut if cut > 200 else MAX_CHUNK_CHARS
-            chunks.append(piece[:cut].strip())
-            piece = piece[cut:].strip()
-        if piece:
-            chunks.append(piece)
-        if end >= len(words):
-            break
-        start = max(end - overlap, start + 1)
-    return chunks
-
-
-def content_hash(heading: str | None, text: str) -> str:
-    return hashlib.sha256(f"{heading or ''}\x00{text}".encode()).hexdigest()[:40]
-
-
-def build_chunks(sections: list[tuple[str | None, str]], ref_doctype: str, ref_name: str, title: str, url: str | None,
-                 language: str | None = None, limit: int = MAX_CHUNKS_PER_SOURCE) -> list[dict]:
-    """Chunk rows (dicts) for one reference, heading-aware. ``language`` None detects it per chunk."""
-    rows: list[dict] = []
-    for heading, text in sections:
-        for piece in chunk_text(text, heading):
-            lang = language or ("bn" if script_share(piece) >= 0.35 else "en")
-            rows.append({"ref_doctype": ref_doctype, "ref_name": ref_name, "title": title[:140], "url": url,
-                         "heading": (heading or "")[:140], "text": piece, "language": lang,
-                         "token_count": len(normalise(piece)), "content_hash": content_hash(heading, piece),
-                         "position": len(rows)})
-            if len(rows) >= limit:
-                return rows
-    return rows
-
-
-def faq_sections(question: str, answer: str) -> list[tuple[str | None, str]]:
-    return [(question.strip()[:140], answer.strip())]
-
-
-def plain_sections(text: str) -> list[tuple[str | None, str]]:
-    """Sections of plain text: a line that looks like a heading (short, no end punctuation, followed by text) starts one;
-    otherwise one section."""
-    sections: list[tuple[str | None, list[str]]] = [(None, [])]
-    lines = str(text or "").replace("\r\n", "\n").split("\n")
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        is_heading = (stripped.startswith("#") or (0 < len(stripped) <= 70 and not SENTENCE_END.search(stripped)
-                                                    and not stripped.endswith((",", ";", ":"))
-                                                    and i + 1 < len(lines) and not lines[i + 1].strip()
-                                                    and len(stripped.split()) <= 9 and stripped[0].isupper()))
-        if is_heading and sections[-1][1]:
-            sections.append((stripped.lstrip("# ").strip(), []))
-        elif is_heading and sections[-1][0] is None and not sections[-1][1]:
-            sections[-1] = (stripped.lstrip("# ").strip(), [])
-        else:
-            sections[-1][1].append(line)
-    return [(h, "\n".join(b).strip()) for h, b in sections if "\n".join(b).strip()]
 
 
 # --------------------------------------------------------------------------- pure: text extraction
@@ -213,6 +146,54 @@ def extract_text(name: str, data: bytes) -> str:
     return text
 
 
+_WORKER = (
+    "import sys, json\n"
+    "try:\n"
+    "    import resource\n"
+    "    resource.setrlimit(resource.RLIMIT_AS, (int(sys.argv[3]), int(sys.argv[3])))\n"
+    "except Exception:\n"
+    "    pass\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "from reckon_sales_agent.conversations.assistant import knowledge as k\n"
+    "data = sys.stdin.buffer.read(k.MAX_DOCUMENT_BYTES + 1)\n"
+    "try:\n"
+    "    out = {'ok': True, 'text': k.extract_text(sys.argv[2], data)}\n"
+    "except k.ValidationFailed as exc:\n"
+    "    out = {'ok': False, 'error': str(exc.message_for_user)}\n"
+    "sys.stdout.write(json.dumps(out))\n"
+)
+
+
+def extract_isolated(name: str, data: bytes, timeout: int = EXTRACT_TIMEOUT_SECONDS) -> str:
+    """Plain text of an uploaded document, read by a separate short-lived Python process: no access to the site's
+    configuration (a minimal environment), a memory ceiling where the system has one, a time limit, the same size and page
+    caps. A hostile or broken file can crash or hang that process, never the worker that asked. Raises ``ValidationFailed``."""
+    import json
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    validate_document(name, len(data))
+    root = str(Path(__file__).resolve().parents[3])
+    env = {k: v for k, v in os.environ.items() if k in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "LANG", "LC_ALL")}
+    try:
+        done = subprocess.run([sys.executable, "-I", "-c", _WORKER, root, extension_of(name) and f"file{extension_of(name)}",
+                               str(EXTRACT_MEMORY_BYTES)], input=data, capture_output=True, timeout=timeout, env=env,
+                              check=False)
+    except subprocess.TimeoutExpired:
+        raise ValidationFailed("That file took too long to read. Split it into smaller files or upload the text.") from None
+    except OSError:
+        raise ValidationFailed("Documents could not be read on this server right now. Try again later.") from None
+    try:
+        result = json.loads(done.stdout.decode("utf-8"))
+    except ValueError:
+        raise ValidationFailed("That file could not be read safely. Save it again or upload a text version.") from None
+    if not result.get("ok"):
+        raise ValidationFailed(str(result.get("error") or "That file could not be read."))
+    return str(result["text"])
+
+
 # --------------------------------------------------------------------------- Frappe side
 
 HELP_SOURCE = "Help articles"
@@ -257,12 +238,12 @@ def _rows_for(company: str, doc, store: DocumentStore | None) -> list[dict]:
     if kind == "Uploaded document":
         if store is None or not doc.drive_file_id:
             raise ValidationFailed("The original document is not available. Upload it again.")
-        text = extract_text(doc.get("file_name") or "document.txt", store.read(company, doc.drive_file_id))
+        text = extract_isolated(doc.get("file_name") or "document.txt", store.read(company, doc.drive_file_id))
         return build_chunks(plain_sections(text), "Conv Knowledge Source", doc.name, doc.title, None, doc.language or None)
     if kind == "Web page":
         return build_chunks(*web_sections(company, doc))
     if kind == "FAQ":
-        return build_chunks(faq_sections(doc.title, doc.get("faq_answer") or ""), "Conv Knowledge Source", doc.name,
+        return build_chunks(faq_pairs(doc.title, doc.get("faq_answer") or ""), "Conv Knowledge Source", doc.name,
                             doc.title, None, doc.language or None)
     raise ValidationFailed("That kind of source is not available.")
 
@@ -289,9 +270,52 @@ def approved_items(company: str) -> list[dict]:
                                                                     or getdate(r["valid_until"]) >= today)]
 
 
+def fetch_web(url: str, fetcher=None) -> tuple[str, str]:
+    """Read one listed page: robots.txt first (a site that says no, or whose rules cannot be read now, is not read), the safe
+    fetcher (public addresses only, every hop checked), and the page must end on the same host it started on (a redirect to
+    another site is refused). Returns (title, markdown) or raises ``ValidationFailed`` in plain words."""
+    from reckon_sales_agent.conversations.helpcenter.importer import html_to_markdown
+    from reckon_sales_agent.conversations.helpcenter.render import url_host
+    from reckon_sales_agent.research.politeness import Politeness
+    from reckon_sales_agent.research.url_safety import FetchError, UnsafeURL, fetch
+
+    if fetcher is None:
+        from reckon_sales_agent.research.url_safety import validate_url
+
+        try:
+            validate_url(url)          # a private or odd address is refused up front, in its own words
+        except UnsafeURL:
+            raise ValidationFailed("That address cannot be used. Use the public address of a web page (https://...).") from None
+    fetcher = fetcher or fetch
+    agent = "ReckonSalesAgent/1.0"
+    try:
+        from reckon_sales_agent.usage import platform_settings
+
+        platform = platform_settings()
+        agent, timeout, max_bytes = platform.user_agent or agent, platform.fetch_timeout or 10, (platform.max_page_kb or 1024) * 1024
+    except Exception:  # noqa: BLE001 - settings are optional here (tests)
+        timeout, max_bytes = 10, 1024 * 1024
+    try:
+        verdict = Politeness(agent, fetcher=fetcher, timeout=timeout).check(url)
+        if verdict == "disallowed":
+            raise ValidationFailed("That website asks software not to read it (robots.txt), so it was not added.")
+        if verdict == "unavailable":
+            raise ValidationFailed("That website could not be checked right now. Try again later.")
+        result = fetcher(url, user_agent=agent, timeout=timeout, max_bytes=max_bytes)
+    except UnsafeURL:
+        raise ValidationFailed("That address cannot be used. Use the public address of a web page (https://...).") from None
+    except FetchError:
+        raise ValidationFailed("That page could not be read. Check the address and try again.") from None
+    if url_host(result.url) != url_host(url):
+        raise ValidationFailed("That page sends visitors to another website, which is not allowed. Use the final address.")
+    title, markdown = html_to_markdown(result.text, result.url)
+    if not markdown.strip():
+        raise ValidationFailed("No readable text was found on that page.")
+    return title, markdown
+
+
 def web_sections(company: str, doc) -> tuple[list[tuple[str | None, str]], str, str, str, str | None, str | None]:
-    """Fetch a listed page through the safe fetcher. Only hosts the Company listed (``web_allowed_domains``) are read."""
-    from reckon_sales_agent.conversations.helpcenter.importer import fetch_page
+    """Fetch a listed page. Only hosts the Company listed (``web_allowed_domains``) are read."""
     from reckon_sales_agent.conversations.helpcenter.render import url_host
 
     frappe = _frappe()
@@ -301,10 +325,7 @@ def web_sections(company: str, doc) -> tuple[list[tuple[str | None, str]], str, 
     host = url_host(doc.source_url or "")
     if not host or host not in allowed:
         raise ValidationFailed("Add this website to 'Websites the assistant may read' in the settings first.")
-    try:
-        _title, markdown = fetch_page(doc.source_url)
-    except ValueError as exc:
-        raise ValidationFailed(str(exc)) from None
+    _title, markdown = fetch_web(doc.source_url)
     return split_sections(markdown), "Conv Knowledge Source", doc.name, doc.title, doc.source_url, doc.language or None
 
 
@@ -333,6 +354,33 @@ def _replace_chunks(company: str, source: str, rows: list[dict], ref: tuple[str,
     return written
 
 
+def _queue_embeddings(company: str, source: str | None) -> None:
+    """Queue the embedding job after rows changed. Never lets a queue problem break indexing."""
+    try:
+        from reckon_sales_agent.conversations.assistant.embeddings import queue_embeddings
+
+        queue_embeddings(company, source)
+    except Exception:  # noqa: BLE001 - search works without vectors
+        return
+
+
+def _on_index_failed(company: str, doc, message: str) -> None:
+    """A source that could not be rebuilt. If it already has chunks (a page that is down for a day, a document moved in Drive)
+    the last good copy stays usable but is marked stale, so it counts for less and is dropped after ``STALE_DROP_DAYS``;
+    otherwise the source is Failed. Either way the message is plain words for the Company."""
+    from frappe.utils import now_datetime
+
+    frappe = _frappe()
+    have = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": doc.name})
+    if have and doc.source_type in ("Web page", "Uploaded document"):
+        values = {"status": "Active", "stale": 1, "error": f"Showing the last saved copy. {message}"[:300]}
+        if not doc.get("stale_since"):
+            values["stale_since"] = now_datetime()
+        doc.db_set(values)
+    else:
+        doc.db_set({"status": "Failed", "error": message[:300]})
+
+
 def index_source(company: str, source: str, store: DocumentStore | None = None) -> int:
     """Background job: rebuild one source's chunks. Returns the number of chunks now stored. A failure is recorded on the
     source in plain words and never raises out of the job."""
@@ -352,13 +400,15 @@ def index_source(company: str, source: str, store: DocumentStore | None = None) 
         rows = _rows_for(company, doc, store)
         _replace_chunks(company, source, rows)
         total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
-        doc.db_set({"status": "Active", "chunk_count": total, "last_indexed_at": now_datetime(), "error": ""})
+        doc.db_set({"status": "Active", "chunk_count": total, "last_indexed_at": now_datetime(), "error": "", "stale": 0,
+                    "stale_since": None})
+        _queue_embeddings(company, source)
         return total
     except ValidationFailed as exc:
-        doc.db_set({"status": "Failed", "error": str(exc.message_for_user)[:300]})
+        _on_index_failed(company, doc, str(exc.message_for_user))
     except Exception as exc:  # noqa: BLE001 - recorded by class name only, never the content
         frappe.log_error(title=f"Knowledge index failed: {type(exc).__name__}")
-        doc.db_set({"status": "Failed", "error": "This source could not be read. Try again, or contact support."})
+        _on_index_failed(company, doc, "This source could not be read. Try again, or contact support.")
     return 0
 
 
@@ -411,3 +461,81 @@ def on_article_published(company: str, article: str) -> None:
     total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
     frappe.db.set_value("Conv Knowledge Source", source, {"chunk_count": total, "last_indexed_at": now_datetime()},
                         update_modified=False)
+    _queue_embeddings(company, source)
+
+
+# --------------------------------------------------------------------------- freshness and the Settings summary
+
+DEFAULT_REFRESH_DAYS = 7
+
+
+def is_overdue(last_indexed, refresh_days: int, now) -> bool:
+    """Whether a source indexed at ``last_indexed`` is due for a refresh. Pure. Never indexed counts as overdue."""
+    if not last_indexed:
+        return True
+    return (now - last_indexed).total_seconds() >= max(int(refresh_days or DEFAULT_REFRESH_DAYS), 1) * 86400
+
+
+def refresh_web_sources() -> int:
+    """Daily job (the lead registers it): re-read each Company's web page sources that are due, so changed pages replace old
+    chunks and pages that vanished become stale. Returns the number queued. Documents and help articles do not need it."""
+    from frappe.utils import get_datetime, now_datetime
+
+    frappe = _frappe()
+    now, queued = now_datetime(), 0
+    rows = frappe.get_all("Conv Knowledge Source", filters={"source_type": "Web page", "status": ["in", ["Active", "Failed"]]},
+                          fields=["name", "company", "last_indexed_at", "refresh_days"], limit=2000)
+    for r in rows:
+        last = get_datetime(r["last_indexed_at"]) if r.get("last_indexed_at") else None
+        if is_overdue(last, r.get("refresh_days") or DEFAULT_REFRESH_DAYS, now):
+            from reckon_sales_agent.conversations.assistant.admin import _queue_index
+
+            _queue_index(r["company"], r["name"])
+            queued += 1
+    return queued
+
+
+def knowledge_summary(company: str) -> dict:
+    """Numbers for the Settings page (Company-scoped, read-only, safe to return to the browser):
+
+    ``sources`` per status and kind, ``chunks`` (total, embedded, flagged, per language), ``embeddings`` (available, state,
+    cap), ``last_indexed_at``, ``stale`` (count) and ``attention`` (a short plain-language list of sources that need a look).
+    """
+    frappe = _frappe()
+    from reckon_sales_agent.conversations.assistant.embeddings import (
+        MAX_EMBEDDED_PER_COMPANY,
+        summarise_states,
+    )
+
+    rows = frappe.get_all("Conv Knowledge Source", filters={"company": company},
+                          fields=["name", "title", "source_type", "status", "stale", "error", "last_indexed_at",
+                                  "chunk_count", "embedding_state"], limit=500)
+    by_status: dict[str, int] = {}
+    by_kind: dict[str, int] = {}
+    attention = []
+    for r in rows:
+        by_status[r["status"]] = by_status.get(r["status"], 0) + 1
+        by_kind[r["source_type"]] = by_kind.get(r["source_type"], 0) + 1
+        if r["status"] == "Failed" or r.get("stale"):
+            attention.append({"source": r["name"], "title": r["title"], "problem": r.get("error") or
+                              ("This source is out of date." if r.get("stale") else "This source needs a look.")})
+    chunk_filters = {"company": company, "archived": 0}
+    languages = {lang: frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "language": lang})
+                 for lang in ("en", "bn", "banglish")}
+    embedded = frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "embedding": ["is", "set"]})
+    try:
+        from reckon_sales_agent.providers.embeddings import get_embedder
+
+        available = get_embedder(company) is not None
+    except Exception:  # noqa: BLE001
+        available = False
+    stamps = [str(r["last_indexed_at"]) for r in rows if r.get("last_indexed_at")]
+    return {"sources": {"total": len(rows), "by_status": by_status, "by_kind": by_kind},
+            "chunks": {"total": sum(int(r.get("chunk_count") or 0) for r in rows), "embedded": embedded,
+                       "flagged": frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "flagged": 1}),
+                       "by_language": languages},
+            "embeddings": {"available": available, "state": summarise_states([r.get("embedding_state") or "Not used"
+                                                                               for r in rows]) if available else "Not used",
+                           "capacity": MAX_EMBEDDED_PER_COMPANY},
+            "last_indexed_at": max(stamps) if stamps else "", "stale": sum(1 for r in rows if r.get("stale")),
+            "attention": attention[:20]}

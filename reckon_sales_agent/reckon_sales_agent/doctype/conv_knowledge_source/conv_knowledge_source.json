@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-14 12:00:00.000000",
- "modified": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -28,7 +28,13 @@
   "chunk_count",
   "error",
   "faq_answer",
-  "file_name"
+  "file_name",
+  "stale",
+  "stale_since",
+  "refresh_days",
+  "embedding_state",
+  "embedded_count",
+  "embedding_note"
  ],
  "fields": [
   {
@@ -111,6 +117,45 @@
    "fieldname": "file_name",
    "fieldtype": "Data",
    "label": "File name"
+  },
+  {
+   "fieldname": "stale",
+   "fieldtype": "Check",
+   "label": "Out of date",
+   "read_only": 1,
+   "description": "The last refresh failed; the last saved copy is still used but counts for less."
+  },
+  {
+   "fieldname": "stale_since",
+   "fieldtype": "Datetime",
+   "label": "Out of date since",
+   "read_only": 1
+  },
+  {
+   "fieldname": "refresh_days",
+   "fieldtype": "Int",
+   "label": "Re-read web page every (days)",
+   "default": "7"
+  },
+  {
+   "fieldname": "embedding_state",
+   "fieldtype": "Select",
+   "label": "Search by meaning",
+   "options": "Not used\nPending\nDone\nBudget reached\nCap reached\nError",
+   "default": "Not used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "embedded_count",
+   "fieldtype": "Int",
+   "label": "Passages with a meaning index",
+   "read_only": 1
+  },
+  {
+   "fieldname": "embedding_note",
+   "fieldtype": "Small Text",
+   "label": "Meaning index note",
+   "read_only": 1
   }
  ],
  "permissions": [

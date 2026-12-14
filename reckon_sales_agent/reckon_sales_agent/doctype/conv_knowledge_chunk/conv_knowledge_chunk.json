@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-14 12:00:00.000000",
- "modified": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -28,7 +28,10 @@
   "content_hash",
   "archived",
   "title",
-  "url"
+  "url",
+  "embedding",
+  "embedding_model",
+  "flagged"
  ],
  "fields": [
   {
@@ -105,6 +108,28 @@
    "fieldname": "url",
    "fieldtype": "Data",
    "label": "Link"
+  },
+  {
+   "fieldname": "embedding",
+   "fieldtype": "Long Text",
+   "label": "Embedding",
+   "read_only": 1,
+   "hidden": 1,
+   "description": "Packed int8 vector (providers.embeddings.pack_vector). Derived and rebuildable."
+  },
+  {
+   "fieldname": "embedding_model",
+   "fieldtype": "Data",
+   "label": "Embedding model",
+   "read_only": 1,
+   "hidden": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "flagged",
+   "fieldtype": "Check",
+   "label": "Has instruction-like text",
+   "read_only": 1
   }
  ],
  "permissions": [

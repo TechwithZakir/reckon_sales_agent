@@ -27,6 +27,7 @@ FIXED_HOST = {
     "connectors/scrapingdog_maps.py", "connectors/search_api.py", "connectors/serpapi_maps.py",
     "leads_bridge.py", "providers/brevo.py", "providers/llm.py", "providers/sms.py", "providers/twilio.py",
     "providers/whatchimp.py", "research/website_finder.py", "telephony.py", "storage/drive_client.py",
+    "providers/embeddings.py",   # embeddings: the AI provider base URL already chosen and checked by providers/factory.get_llm
     "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "agents/voice.py", "providers/routing.py",   # routing: a counting Session wrapper, no URL of its own
     "leadimport/sheets.py",   # Google Sheets import: https docs.google.com / *.google.com only, redirects checked by hand

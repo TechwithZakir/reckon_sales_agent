@@ -248,7 +248,9 @@ class PathAndNameTests(unittest.TestCase):
     def test_only_the_ffmpeg_module_starts_processes(self):
         users = [rel(p) for p in python_files() if "subprocess" in p.read_text(encoding="utf-8")
                  and any(isinstance(n, ast.Call) and ast.unparse(n.func).startswith("subprocess.") for n in ast.walk(parse(p)))]
-        self.assertEqual(users, ["media/video/ffmpeg.py"])
+        # knowledge.py: the one other process, a short-lived document text reader (python -I, minimal environment, memory
+        # and time limits, fixed argument list, no shell, the file bytes go in on stdin and never in a path or command line).
+        self.assertEqual(users, ["conversations/assistant/knowledge.py", "media/video/ffmpeg.py"])
 
     def test_the_download_filename_header_cannot_be_split(self):
         with api(roles=USER, company="Acme") as (mod, _svc, _state):
