@@ -1,0 +1,28 @@
+:root { color-scheme: light; font-family: system-ui, "Segoe UI", "Noto Sans Bengali", sans-serif; font-size: 13px; }
+body { width: 360px; margin: 0; padding: 12px 14px 14px; color: #1f2933; background: #fff; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+h1 { font-size: 15px; margin: 0; }
+label { display: block; margin: 8px 0 3px; font-weight: 600; }
+label.check { display: flex; gap: 6px; font-weight: 400; align-items: flex-start; }
+input[type="text"], input[type="password"], select, textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #b8c1cc; border-radius: 6px; font: inherit; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #1d6fd1; outline-offset: 1px; }
+button { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid #b8c1cc; background: #f4f6f8; cursor: pointer; }
+button.primary { width: 100%; margin-top: 12px; background: #1d6fd1; border-color: #1d6fd1; color: #fff; font-weight: 600; }
+button.primary[disabled] { opacity: .6; cursor: default; }
+button.link { border: 0; background: none; color: #1d6fd1; padding: 2px 4px; text-decoration: underline; }
+.hint { color: #52606d; margin: 4px 0; font-size: 12px; }
+.err { color: #b42318; margin: 3px 0 0; font-size: 12px; }
+.warn { background: #fff4e5; border: 1px solid #f5b971; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.page { margin: 0 0 6px; color: #52606d; word-break: break-word; }
+.label { margin: 6px 0 4px; font-weight: 600; }
+#dup-text { white-space: pre-line; margin: 0 0 4px; }
+#status { padding: 7px 10px; border-radius: 6px; background: #e8f3ff; margin: 6px 0; }
+#status.error { background: #fdecea; color: #7a1b13; }
+#status.ok { background: #e6f6ec; color: #0f5132; }
+.cand { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid #d5dbe1; border-radius: 6px; margin-bottom: 5px; cursor: pointer; }
+.cand small { display: block; color: #52606d; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+.chip { border: 1px solid #b8c1cc; border-radius: 12px; padding: 2px 8px; background: #f4f6f8; }
+.chip.suggest { background: #fff; border-style: dashed; cursor: pointer; }
+footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e4e7eb; display: flex; justify-content: space-between; align-items: center; }
+[hidden] { display: none !important; }

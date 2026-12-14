@@ -1,0 +1,291 @@
+{
+  "extName": {
+    "message": "Save to Reckon"
+  },
+  "extDescription": {
+    "message": "Save the business on the page you are viewing to your Reckon Sales Agent. You press the button; nothing is read in the background."
+  },
+  "actionTitle": {
+    "message": "Save this business to Reckon"
+  },
+  "signOut": {
+    "message": "Sign out"
+  },
+  "loading": {
+    "message": "Loading..."
+  },
+  "connectIntro": {
+    "message": "Connect this extension to your Reckon site. On your site open \"Connect the Chrome extension\", create a token and paste it here."
+  },
+  "siteLabel": {
+    "message": "Site address"
+  },
+  "sitePlaceholder": {
+    "message": "https://your-company.example.com"
+  },
+  "tokenLabel": {
+    "message": "Token"
+  },
+  "rememberLabel": {
+    "message": "Keep me signed in on this computer"
+  },
+  "rememberHint": {
+    "message": "Off by default: the token is forgotten when you close the browser."
+  },
+  "consentNotice": {
+    "message": "When you press Save, this extension sends the web address and title of the page you are on, and anything you type, to your own Reckon site. It reads nothing else from your browser."
+  },
+  "connectButton": {
+    "message": "Connect"
+  },
+  "tryAgain": {
+    "message": "Try again"
+  },
+  "pickPlace": {
+    "message": "Which business is this?"
+  },
+  "noneOfThese": {
+    "message": "None of these, I will type it"
+  },
+  "dupSaveAnyway": {
+    "message": "Save it again anyway"
+  },
+  "fName": {
+    "message": "Business name"
+  },
+  "fWebsite": {
+    "message": "Website"
+  },
+  "fPhone": {
+    "message": "Phone"
+  },
+  "fEmail": {
+    "message": "Email"
+  },
+  "fAddress": {
+    "message": "Address"
+  },
+  "fList": {
+    "message": "Add to list or campaign"
+  },
+  "fTags": {
+    "message": "Tags"
+  },
+  "fNote": {
+    "message": "Note"
+  },
+  "noList": {
+    "message": "No list"
+  },
+  "tagPlaceholder": {
+    "message": "Type a tag and press Enter"
+  },
+  "removeTag": {
+    "message": "Remove tag $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveButton": {
+    "message": "Save to Reckon"
+  },
+  "sendNow": {
+    "message": "Send now"
+  },
+  "errNameRequired": {
+    "message": "Please enter the business name."
+  },
+  "errTooLong": {
+    "message": "This is too long."
+  },
+  "errEmail": {
+    "message": "This email address does not look right."
+  },
+  "errPhone": {
+    "message": "This phone number does not look right."
+  },
+  "errWebsite": {
+    "message": "This website address does not look right."
+  },
+  "errSiteEmpty": {
+    "message": "Please enter your site address."
+  },
+  "errSiteInvalid": {
+    "message": "This site address does not look right. Use the address you use to open Reckon, for example https://your-company.example.com"
+  },
+  "errSiteInsecure": {
+    "message": "The site address must start with https://"
+  },
+  "errTokenFormat": {
+    "message": "This does not look like a Reckon token. Copy it again from the \"Connect the Chrome extension\" page."
+  },
+  "msgPermissionDenied": {
+    "message": "Chrome did not give this extension access to your site. It needs that access only to send your saves to your own site."
+  },
+  "msgTokenRejected": {
+    "message": "Your site did not accept this token. It may be wrong, expired or turned off. Create a new one on the \"Connect the Chrome extension\" page."
+  },
+  "msgCannotReach": {
+    "message": "Could not reach your site. Check the address and your internet connection, then try again."
+  },
+  "msgFeatureOff": {
+    "message": "Saving from Chrome is not turned on for your company yet. Ask a manager to turn on \"Save to Reckon\" in your Reckon settings."
+  },
+  "msgRateLimited": {
+    "message": "You have saved a lot in a short time. Please wait about $P1$ minute(s) and try again.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSessionEnded": {
+    "message": "Your connection has ended (the token expired or was turned off). Please connect again."
+  },
+  "msgNoPage": {
+    "message": "Open a normal web page first, then click the extension again."
+  },
+  "msgNoCandidates": {
+    "message": "We could not match this to a business automatically. Please type the details."
+  },
+  "msgLookingUp": {
+    "message": "Looking up this business..."
+  },
+  "msgSavingTo": {
+    "message": "Saving to $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageLine": {
+    "message": "Page: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgOfflineNote": {
+    "message": "Could not reach your site. You can still save; it will be sent later."
+  },
+  "msgConfirmDuplicate": {
+    "message": "This business may already be saved. Tick the box to save it again."
+  },
+  "msgSaved": {
+    "message": "Saved: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSavedDuplicate": {
+    "message": "Already in your CRM, nothing new was added: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueued": {
+    "message": "No connection right now. Saved on this computer and it will be sent later."
+  },
+  "msgQueuedRateLimited": {
+    "message": "Too many saves for now. Kept on this computer and it will be sent in about $P1$ minute(s).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueueDropped": {
+    "message": "The waiting list is full (50). The oldest waiting item was removed."
+  },
+  "msgRejected": {
+    "message": "Your site could not save this. Please check the details and try again."
+  },
+  "msgQueueCount": {
+    "message": "$P1$ waiting to be sent",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueueSent": {
+    "message": "$P1$ waiting item(s) sent",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSignedOut": {
+    "message": "Signed out. The token and the waiting list were removed from this browser."
+  },
+  "dupFound": {
+    "message": "Already in your CRM: $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupBy": {
+    "message": "Saved by $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupStatus": {
+    "message": "Status: $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupLast": {
+    "message": "Last activity: $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupDnc": {
+    "message": "This business is on your do-not-contact list."
+  },
+  "fCity": {
+    "message": "City"
+  },
+  "msgQuota": {
+    "message": "Your company has used up this month's allowance for saved businesses. Ask a manager."
+  },
+  "msgNotEntitled": {
+    "message": "Your company does not have an active Sales Agent subscription."
+  },
+  "msgScope": {
+    "message": "This connection is not allowed to do that. Create a new connection on the \"Connect the Chrome extension\" page."
+  },
+  "msgNoPlacesKey": {
+    "message": "Your company has not added its Google Places key, so we cannot look this up. Please type the details."
+  },
+  "msgPlacesDown": {
+    "message": "Google Places is not answering right now. Please type the details."
+  },
+  "msgSavedFlagged": {
+    "message": "Saved, but it is on your do-not-contact list and cannot be contacted: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  }
+}

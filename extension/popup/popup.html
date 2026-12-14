@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Save to Reckon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1 data-i18n="extName">Save to Reckon</h1>
+    <button type="button" id="btn-signout" class="link" hidden data-i18n="signOut">Sign out</button>
+  </header>
+
+  <p id="status" role="status" aria-live="polite" hidden></p>
+
+  <section id="view-loading" hidden>
+    <p data-i18n="loading">Loading...</p>
+  </section>
+
+  <section id="view-connect" hidden>
+    <p data-i18n="connectIntro">Connect this extension to your Reckon site. On your site open "Connect the Chrome extension", create a token and paste it here.</p>
+    <form id="form-connect" autocomplete="off">
+      <label for="in-site" data-i18n="siteLabel">Site address</label>
+      <input id="in-site" type="text" inputmode="url" placeholder="https://your-company.example.com" data-i18n-placeholder="sitePlaceholder" required>
+      <label for="in-token" data-i18n="tokenLabel">Token</label>
+      <input id="in-token" type="password" autocomplete="off" spellcheck="false" placeholder="rsl_..." required>
+      <label class="check"><input id="in-remember" type="checkbox"> <span data-i18n="rememberLabel">Keep me signed in on this computer</span></label>
+      <p class="hint" data-i18n="rememberHint">Off by default: the token is forgotten when you close the browser.</p>
+      <p class="hint" data-i18n="consentNotice">When you press Save, this extension sends the web address and title of the page you are on, and anything you type, to your own Reckon site. It reads nothing else from your browser.</p>
+      <button type="submit" id="btn-connect" class="primary" data-i18n="connectButton">Connect</button>
+    </form>
+  </section>
+
+  <section id="view-blocked" hidden>
+    <p id="blocked-text"></p>
+    <button type="button" id="btn-blocked-retry" data-i18n="tryAgain">Try again</button>
+  </section>
+
+  <section id="view-save" hidden>
+    <p id="page-line" class="page"></p>
+
+    <div id="box-candidates" hidden>
+      <p class="label" data-i18n="pickPlace">Which business is this?</p>
+      <div id="candidates"></div>
+    </div>
+
+    <div id="box-duplicate" class="warn" hidden>
+      <p id="dup-text"></p>
+      <label class="check" id="dup-confirm-row" hidden><input id="dup-confirm" type="checkbox"> <span data-i18n="dupSaveAnyway">Save it again anyway</span></label>
+    </div>
+
+    <form id="form-save" autocomplete="off" novalidate>
+      <div id="fields">
+        <label for="f-name" data-i18n="fName">Business name</label>
+        <input id="f-name" type="text" maxlength="140">
+        <p class="err" id="err-name" hidden></p>
+
+        <div id="contact-fields">
+          <label for="f-website" data-i18n="fWebsite">Website</label>
+          <input id="f-website" type="text" inputmode="url" maxlength="1000">
+          <p class="err" id="err-website" hidden></p>
+          <label for="f-city" data-i18n="fCity">City</label>
+          <input id="f-city" type="text" maxlength="140">
+          <p class="err" id="err-city" hidden></p>
+          <label for="f-phone" data-i18n="fPhone">Phone</label>
+          <input id="f-phone" type="text" inputmode="tel" maxlength="30">
+          <p class="err" id="err-phone" hidden></p>
+          <label for="f-email" data-i18n="fEmail">Email</label>
+          <input id="f-email" type="text" inputmode="email" maxlength="140">
+          <p class="err" id="err-email" hidden></p>
+        </div>
+
+        <label for="f-address" data-i18n="fAddress">Address</label>
+        <input id="f-address" type="text" maxlength="140">
+        <p class="err" id="err-address" hidden></p>
+      </div>
+
+      <label for="f-list" data-i18n="fList">Add to list or campaign</label>
+      <select id="f-list"></select>
+
+      <label for="f-tag" data-i18n="fTags">Tags</label>
+      <div id="tag-chips" class="chips"></div>
+      <input id="f-tag" type="text" maxlength="40" placeholder="Type a tag and press Enter" data-i18n-placeholder="tagPlaceholder">
+      <div id="tag-suggestions" class="chips"></div>
+
+      <label for="f-note" data-i18n="fNote">Note</label>
+      <textarea id="f-note" rows="3" maxlength="1000"></textarea>
+      <p class="err" id="err-note" hidden></p>
+
+      <button type="submit" id="btn-save" class="primary" data-i18n="saveButton">Save to Reckon</button>
+    </form>
+  </section>
+
+  <footer id="queue-line" hidden>
+    <span id="queue-text"></span>
+    <button type="button" id="btn-flush" class="link" data-i18n="sendNow">Send now</button>
+  </footer>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

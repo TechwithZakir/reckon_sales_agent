@@ -1,0 +1,291 @@
+{
+  "extName": {
+    "message": "Reckon-এ সংরক্ষণ করুন"
+  },
+  "extDescription": {
+    "message": "আপনি যে পেজ দেখছেন সেই ব্যবসাটি আপনার Reckon Sales Agent-এ সংরক্ষণ করুন। আপনি বোতাম চাপলে তবেই কাজ হয়; পেছনে কিছু পড়া হয় না।"
+  },
+  "actionTitle": {
+    "message": "এই ব্যবসাটি Reckon-এ সংরক্ষণ করুন"
+  },
+  "signOut": {
+    "message": "সাইন আউট"
+  },
+  "loading": {
+    "message": "লোড হচ্ছে..."
+  },
+  "connectIntro": {
+    "message": "এই এক্সটেনশনটি আপনার Reckon সাইটের সাথে যুক্ত করুন। আপনার সাইটে \"Connect the Chrome extension\" পেজ খুলে একটি টোকেন তৈরি করুন এবং এখানে পেস্ট করুন।"
+  },
+  "siteLabel": {
+    "message": "সাইটের ঠিকানা"
+  },
+  "sitePlaceholder": {
+    "message": "https://your-company.example.com"
+  },
+  "tokenLabel": {
+    "message": "টোকেন"
+  },
+  "rememberLabel": {
+    "message": "এই কম্পিউটারে আমাকে সাইন-ইন রাখুন"
+  },
+  "rememberHint": {
+    "message": "ডিফল্টভাবে বন্ধ: ব্রাউজার বন্ধ করলে টোকেন ভুলে যাওয়া হয়।"
+  },
+  "consentNotice": {
+    "message": "আপনি Save চাপলে এই এক্সটেনশন শুধু আপনার বর্তমান পেজের ঠিকানা ও শিরোনাম এবং আপনার টাইপ করা তথ্য আপনার নিজের Reckon সাইটে পাঠায়। ব্রাউজার থেকে আর কিছু পড়া হয় না।"
+  },
+  "connectButton": {
+    "message": "যুক্ত করুন"
+  },
+  "tryAgain": {
+    "message": "আবার চেষ্টা করুন"
+  },
+  "pickPlace": {
+    "message": "এটি কোন ব্যবসা?"
+  },
+  "noneOfThese": {
+    "message": "এগুলোর কোনোটি নয়, আমি নিজে লিখব"
+  },
+  "dupSaveAnyway": {
+    "message": "তবুও আবার সংরক্ষণ করুন"
+  },
+  "fName": {
+    "message": "ব্যবসার নাম"
+  },
+  "fWebsite": {
+    "message": "ওয়েবসাইট"
+  },
+  "fPhone": {
+    "message": "ফোন"
+  },
+  "fEmail": {
+    "message": "ইমেইল"
+  },
+  "fAddress": {
+    "message": "ঠিকানা"
+  },
+  "fList": {
+    "message": "তালিকা বা ক্যাম্পেইনে যোগ করুন"
+  },
+  "fTags": {
+    "message": "ট্যাগ"
+  },
+  "fNote": {
+    "message": "নোট"
+  },
+  "noList": {
+    "message": "কোনো তালিকা নয়"
+  },
+  "tagPlaceholder": {
+    "message": "ট্যাগ লিখে Enter চাপুন"
+  },
+  "removeTag": {
+    "message": "ট্যাগ $P1$ মুছুন",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveButton": {
+    "message": "Reckon-এ সংরক্ষণ করুন"
+  },
+  "sendNow": {
+    "message": "এখনই পাঠান"
+  },
+  "errNameRequired": {
+    "message": "অনুগ্রহ করে ব্যবসার নাম লিখুন।"
+  },
+  "errTooLong": {
+    "message": "এটি অনেক বড় হয়ে গেছে।"
+  },
+  "errEmail": {
+    "message": "এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না।"
+  },
+  "errPhone": {
+    "message": "এই ফোন নম্বরটি সঠিক মনে হচ্ছে না।"
+  },
+  "errWebsite": {
+    "message": "এই ওয়েবসাইটের ঠিকানাটি সঠিক মনে হচ্ছে না।"
+  },
+  "errSiteEmpty": {
+    "message": "অনুগ্রহ করে আপনার সাইটের ঠিকানা লিখুন।"
+  },
+  "errSiteInvalid": {
+    "message": "এই সাইটের ঠিকানাটি সঠিক মনে হচ্ছে না। যে ঠিকানা দিয়ে Reckon খোলেন সেটি দিন, যেমন https://your-company.example.com"
+  },
+  "errSiteInsecure": {
+    "message": "সাইটের ঠিকানা অবশ্যই https:// দিয়ে শুরু হতে হবে।"
+  },
+  "errTokenFormat": {
+    "message": "এটি Reckon টোকেনের মতো দেখাচ্ছে না। \"Connect the Chrome extension\" পেজ থেকে আবার কপি করুন।"
+  },
+  "msgPermissionDenied": {
+    "message": "Chrome এই এক্সটেনশনকে আপনার সাইটে প্রবেশের অনুমতি দেয়নি। শুধু আপনার নিজের সাইটে সংরক্ষণ পাঠাতে এই অনুমতি লাগে।"
+  },
+  "msgTokenRejected": {
+    "message": "আপনার সাইট এই টোকেন গ্রহণ করেনি। এটি ভুল, মেয়াদোত্তীর্ণ বা বন্ধ হতে পারে। \"Connect the Chrome extension\" পেজে নতুন একটি তৈরি করুন।"
+  },
+  "msgCannotReach": {
+    "message": "আপনার সাইটে পৌঁছানো যায়নি। ঠিকানা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "msgFeatureOff": {
+    "message": "আপনার কোম্পানির জন্য Chrome থেকে সংরক্ষণ এখনো চালু করা হয়নি। একজন ম্যানেজারকে Reckon সেটিংসে \"Save to Reckon\" চালু করতে বলুন।"
+  },
+  "msgRateLimited": {
+    "message": "আপনি অল্প সময়ে অনেকগুলো সংরক্ষণ করেছেন। অনুগ্রহ করে প্রায় $P1$ মিনিট অপেক্ষা করে আবার চেষ্টা করুন।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSessionEnded": {
+    "message": "আপনার সংযোগ শেষ হয়ে গেছে (টোকেনের মেয়াদ শেষ বা বন্ধ করা হয়েছে)। অনুগ্রহ করে আবার যুক্ত করুন।"
+  },
+  "msgNoPage": {
+    "message": "প্রথমে একটি সাধারণ ওয়েব পেজ খুলুন, তারপর এক্সটেনশনে আবার ক্লিক করুন।"
+  },
+  "msgNoCandidates": {
+    "message": "এটি স্বয়ংক্রিয়ভাবে কোনো ব্যবসার সাথে মেলানো যায়নি। অনুগ্রহ করে তথ্য লিখুন।"
+  },
+  "msgLookingUp": {
+    "message": "ব্যবসাটি খোঁজা হচ্ছে..."
+  },
+  "msgSavingTo": {
+    "message": "$P1$-এ সংরক্ষণ হচ্ছে",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageLine": {
+    "message": "পেজ: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgOfflineNote": {
+    "message": "আপনার সাইটে পৌঁছানো যাচ্ছে না। তবুও সংরক্ষণ করতে পারেন; পরে পাঠানো হবে।"
+  },
+  "msgConfirmDuplicate": {
+    "message": "এই ব্যবসাটি হয়তো আগেই সংরক্ষিত আছে। আবার সংরক্ষণ করতে বাক্সে টিক দিন।"
+  },
+  "msgSaved": {
+    "message": "সংরক্ষিত হয়েছে: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSavedDuplicate": {
+    "message": "আগে থেকেই আপনার CRM-এ আছে, নতুন কিছু যোগ হয়নি: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueued": {
+    "message": "এখন সংযোগ নেই। এই কম্পিউটারে রাখা হয়েছে, পরে পাঠানো হবে।"
+  },
+  "msgQueuedRateLimited": {
+    "message": "এখন অনেক বেশি সংরক্ষণ হয়েছে। এই কম্পিউটারে রাখা হয়েছে, প্রায় $P1$ মিনিট পরে পাঠানো হবে।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueueDropped": {
+    "message": "অপেক্ষার তালিকা পূর্ণ (৫০)। সবচেয়ে পুরনো অপেক্ষমাণ আইটেমটি সরানো হয়েছে।"
+  },
+  "msgRejected": {
+    "message": "আপনার সাইট এটি সংরক্ষণ করতে পারেনি। তথ্য দেখে আবার চেষ্টা করুন।"
+  },
+  "msgQueueCount": {
+    "message": "$P1$টি পাঠানোর অপেক্ষায়",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgQueueSent": {
+    "message": "$P1$টি অপেক্ষমাণ আইটেম পাঠানো হয়েছে",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "msgSignedOut": {
+    "message": "সাইন আউট হয়েছে। এই ব্রাউজার থেকে টোকেন ও অপেক্ষার তালিকা সরানো হয়েছে।"
+  },
+  "dupFound": {
+    "message": "আপনার CRM-এ আগেই আছে: $P1$।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupBy": {
+    "message": "সংরক্ষণ করেছেন: $P1$।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupStatus": {
+    "message": "অবস্থা: $P1$।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupLast": {
+    "message": "সর্বশেষ কাজ: $P1$।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dupDnc": {
+    "message": "এই ব্যবসাটি আপনার যোগাযোগ-নিষিদ্ধ তালিকায় আছে।"
+  },
+  "fCity": {
+    "message": "শহর"
+  },
+  "msgQuota": {
+    "message": "আপনার কোম্পানি এই মাসের সংরক্ষণের সীমা শেষ করেছে। একজন ম্যানেজারকে জানান।"
+  },
+  "msgNotEntitled": {
+    "message": "আপনার কোম্পানির কোনো সক্রিয় Sales Agent সাবস্ক্রিপশন নেই।"
+  },
+  "msgScope": {
+    "message": "এই সংযোগের এটি করার অনুমতি নেই। \"Connect the Chrome extension\" পেজে নতুন সংযোগ তৈরি করুন।"
+  },
+  "msgNoPlacesKey": {
+    "message": "আপনার কোম্পানি Google Places কী যোগ করেনি, তাই এটি খোঁজা যাচ্ছে না। অনুগ্রহ করে তথ্য লিখুন।"
+  },
+  "msgPlacesDown": {
+    "message": "Google Places এখন সাড়া দিচ্ছে না। অনুগ্রহ করে তথ্য লিখুন।"
+  },
+  "msgSavedFlagged": {
+    "message": "সংরক্ষিত হয়েছে, কিন্তু এটি আপনার যোগাযোগ-নিষিদ্ধ তালিকায় আছে, তাই যোগাযোগ করা যাবে না: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  }
+}
