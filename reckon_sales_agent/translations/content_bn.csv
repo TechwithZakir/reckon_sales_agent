@@ -284,3 +284,4 @@ Your words appear here as you type.,আপনি যা লিখবেন ত�
 "{0} rows added, {1} skipped.","{0}টি সারি যোগ হয়েছে, {1}টি বাদ গেছে।"
 {0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা
 I have read it and checked it,আমি এটি পড়েছি এবং যাচাই করেছি
+"Year-month-day hour:minute, for example 2026-12-20 09:00","বছর-মাস-দিন ঘণ্টা:মিনিট, যেমন 2026-12-20 09:00"
