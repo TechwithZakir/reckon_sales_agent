@@ -1,0 +1,273 @@
+{
+ "doctype": "DocType",
+ "name": "Media Publication",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-13 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "states": [],
+ "field_order": [
+  "company",
+  "asset",
+  "revision",
+  "channel",
+  "account",
+  "status",
+  "scheduled_for",
+  "content_section",
+  "caption",
+  "link_url",
+  "alt_text",
+  "approval_section",
+  "requested_by",
+  "approved_by",
+  "approved_on",
+  "revision_approved_by",
+  "revision_approved_on",
+  "approval_fingerprint",
+  "result_section",
+  "idempotency_key",
+  "attempts",
+  "last_attempt_at",
+  "outcome_unknown",
+  "external_id",
+  "external_url",
+  "published_on",
+  "error"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Picture",
+   "options": "Media Asset",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Version",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "label": "Channel",
+   "options": "Facebook Page\nLinkedIn\nInstagram\nFake (test only)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Sales Social Account",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "draft\npending_approval\napproved\nscheduled\npublishing\npublished\nfailed\ncancelled",
+   "default": "draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "scheduled_for",
+   "fieldtype": "Datetime",
+   "label": "Scheduled for",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "content_section",
+   "fieldtype": "Section Break",
+   "label": "Post"
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Text",
+   "label": "Text",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "link_url",
+   "fieldtype": "Data",
+   "label": "Link",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alt_text",
+   "fieldtype": "Small Text",
+   "label": "Picture description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Post approved by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Post approved on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision_approved_by",
+   "fieldtype": "Link",
+   "label": "Picture version approved by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Picture version approved on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_fingerprint",
+   "fieldtype": "Data",
+   "label": "Approved content fingerprint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Duplicate guard key",
+   "search_index": 1,
+   "description": "Not unique on purpose: a cancelled or failed post may be created again.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Last attempt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outcome_unknown",
+   "fieldtype": "Check",
+   "label": "Outcome unknown",
+   "description": "A worker stopped after contacting the channel; a person must check before trying again.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "Channel post ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "external_url",
+   "fieldtype": "Data",
+   "label": "Channel post address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "published_on",
+   "fieldtype": "Datetime",
+   "label": "Published on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Problem",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ]
+}

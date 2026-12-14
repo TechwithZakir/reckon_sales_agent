@@ -127,7 +127,7 @@ def _connection_view(view: Any) -> dict:
 def _design_view(view: Any) -> dict:
     """A design as the page may see it. The stored address is never passed on; only get_edit_link adds a fresh one."""
     data = _dump(view)
-    keep = ("name", "source_asset", "source_revision", "status", "created_at")
+    keep = ("name", "source_asset", "source_revision", "status", "created_at", "exported_revision", "result_revision")
     return {k: data.get(k) for k in keep if k in data}
 
 

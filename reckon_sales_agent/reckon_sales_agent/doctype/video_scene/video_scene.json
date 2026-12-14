@@ -32,7 +32,11 @@
   "visual_prompt",
   "narration",
   "error_code",
-  "error_message"
+  "error_message",
+  "processing_job",
+  "drive_file_id",
+  "checksum_sha256",
+  "stored"
  ],
  "fields": [
   {
@@ -150,6 +154,31 @@
    "fieldtype": "Small Text",
    "label": "What went wrong",
    "read_only": 1
+  },
+  {
+   "fieldname": "processing_job",
+   "fieldtype": "Data",
+   "label": "Saved scene (storage job)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_file_id",
+   "fieldtype": "Data",
+   "label": "Drive file",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checksum_sha256",
+   "fieldtype": "Data",
+   "label": "Checksum",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stored",
+   "fieldtype": "Check",
+   "label": "Saved in Google Drive",
+   "read_only": 1,
+   "default": "0"
   }
  ],
  "permissions": [

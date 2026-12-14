@@ -5,7 +5,9 @@
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Google Drive"), single_column: true });
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
 		// RSA-805 (Canva): load the Canva helper and its styles before the first draw, so the Canva card can be mounted.
-		frappe.require(["/assets/reckon_sales_agent/js/rsa_canva.js", "/assets/reckon_sales_agent/css/rsa_canva.css"], () => {
+		// The ?v= number changes with every release so a browser never keeps an old copy of a script.
+		const v = "?v=20261213a";
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_picker.js" + v, "/assets/reckon_sales_agent/js/rsa_canva.js" + v, "/assets/reckon_sales_agent/css/rsa_canva.css" + v], () => {
 			wrapper.drive = new DriveConnection(page);
 			wrapper.drive.load();
 		});
@@ -42,8 +44,14 @@
 			this.handleReturn();
 			return frappe.call({ method: API + "connection_status", type: "GET" }).then((r) => r.message).then((s) => {
 				this.s = s;
-				this.render();
-			});
+				if (!canManage() || s.state !== "connected" || this.picker) return null;
+				// Three public values for Google's folder chooser, or empty when it is not set up on this site.
+				return frappe.call({ method: API + "get_picker_config", type: "GET", freeze: false }).then((r) => {
+					this.picker = r.message || { enabled: false };
+				}, () => {
+					this.picker = { enabled: false };
+				});
+			}).then(() => this.render());
 		}
 
 		render() {
@@ -56,17 +64,26 @@
 					<div class="rsa-drive-row"><span class="rsa-drive-dot ok"></span><b>${e(__("Connected"))}</b></div>
 					<div class="rsa-drive-muted">${e(__("Google account"))}: ${e(s.account || "")}</div>
 					<div class="rsa-drive-muted">${e(__("Saving to the folder"))}: ${s.root_selected ? e(s.root_folder_name) : e(__("Not chosen yet"))}</div>`;
-				if (!s.root_selected && manage) {
+				if (manage) {
+					const chooser = this.picker && this.picker.enabled;
 					body += `
 						<div class="rsa-drive-box">
-							<p>${e(__("Choose where your pictures are saved."))}</p>
-							<button class="btn btn-primary" data-act="newFolder">${e(__("Use a new Reckon Sales Agent folder"))}</button>
-							<p class="rsa-drive-muted">${e(__("We can only see folders we create, so this makes a new folder in your Google Drive. Picking one of your existing folders is coming later."))}</p>
-							<!-- Google Picker hook: when the Picker is added, show a second button here that passes the chosen folder
-							     id to select_root_folder. drive.file access cannot browse existing folders on its own. -->
+							<p>${e(s.root_selected ? __("Want your pictures saved somewhere else?") : __("Choose where your pictures are saved."))}</p>
+							<div class="rsa-drive-actions">
+								${chooser ? `<button class="btn btn-primary" data-act="pickFolder">${e(__("Choose a folder in Google Drive"))}</button>` : ""}
+								<button class="btn ${chooser ? "btn-default" : "btn-primary"}" data-act="newFolder">${e(__("Use a new Reckon Sales Agent folder"))}</button>
+							</div>
+							<p class="rsa-drive-muted">${e(chooser
+								? __("We can only see the folder you choose and the files we make in it. Files already saved stay where they are; new ones go to the new folder.")
+								: __("We can only see folders we create, so this makes a new folder in your Google Drive. Choosing one of your own folders is not switched on for this site yet."))}</p>
 						</div>`;
 				}
-				if (manage) body += `<div class="rsa-drive-actions"><button class="btn btn-default" data-act="disconnect">${e(__("Disconnect Google Drive"))}</button></div>`;
+				if (manage) {
+					body += `<div class="rsa-drive-actions">
+						<button class="btn btn-default" data-act="connect">${e(__("Reconnect Google Drive"))}</button>
+						<button class="btn btn-default" data-act="disconnect">${e(__("Disconnect and remove access"))}</button></div>
+						<p class="rsa-drive-muted">${e(__("Disconnecting deletes our saved sign-in and removes our access at Google. Your files stay in your Drive."))}</p>`;
+				}
 			} else {
 				const word = s.needs_reconnect ? __("Reconnect Google Drive") : __("Connect Google Drive");
 				body = `
@@ -91,6 +108,20 @@
 				this.render();
 				frappe.show_alert({ message: __("Your folder is ready."), indicator: "green" });
 			});
+		}
+
+		// Google's own chooser opens; only the one folder picked comes back, and the server checks it before using it.
+		pickFolder() {
+			const picker = window.rsa_picker;
+			if (!picker || !this.picker || !this.picker.enabled) return;
+			picker.pickFolder(this.picker).then((folder) => {
+				if (!folder) return null;
+				return frappe.xcall(API + "select_root_folder", { folder_id: folder }).then((s) => {
+					this.s = s;
+					this.render();
+					frappe.show_alert({ message: __("Your folder is ready."), indicator: "green" });
+				});
+			}).catch(() => frappe.msgprint(__("Google Drive could not be opened. Please try again, or use a new Reckon Sales Agent folder.")));
 		}
 
 		disconnect() {

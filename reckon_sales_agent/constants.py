@@ -57,6 +57,7 @@ COMPANY_DOCTYPES = (
     "Video Scene",
     "Canva Connection",
     "Canva Design",
+    "Media Publication",
     "Sales Agent Settings",
     "Sales CRM Action",
     "Sales Source Connector",
@@ -132,7 +133,8 @@ LOOKUP_ONLY_DOCTYPES = frozenset(
 )
 ALLOWED_PAGES = frozenset({HOME_PAGE, REVIEW_PAGE, ANALYTICS_PAGE, STUDIO_PAGE, SETUP_PAGE, INBOX_PAGE, MEETINGS_PAGE,
                            TEMPLATES_PAGE, CHANNELS_PAGE, CAMPAIGN_STUDIO_PAGE, CAPTURE_STUDIO_PAGE,
-                           AUTOMATION_STUDIO_PAGE, "media-studio", "video-studio", "drive-connection", "print", "user-profile", "home"})
+                           AUTOMATION_STUDIO_PAGE, "media-studio", "video-studio", "drive-connection",
+                           "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "print", "user-profile", "home"})
 
 LEAD_SOURCE = "Sales Agent"
 

@@ -55,6 +55,23 @@ def check_inputs(prompt: str, aspect_ratio: str, reference_bytes: list[bytes]) -
         raise ValidationFailed("A reference image is too large.", "reference too large")
 
 
+def sniff_mime(blob: bytes) -> str:
+    """image/png, image/jpeg or image/webp from the first bytes (reference pictures come from the customer's Drive, so
+    they are often JPEG; labelling them PNG can make a provider refuse the file). Unknown content is sent as PNG."""
+    if blob[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if blob[:4] == b"RIFF" and blob[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/png"
+
+
+_EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+
+
+def sniff_extension(blob: bytes) -> str:
+    return _EXT[sniff_mime(blob)]
+
+
 def status_error(status: int | None, detail: str = ""):
     """Map an HTTP status to the typed error: 408/429/5xx retryable, 401/403 is a setup problem, other 4xx rejected."""
     from reckon_sales_agent.contracts.errors import ProviderRejected, ProviderUnavailable, Timeout

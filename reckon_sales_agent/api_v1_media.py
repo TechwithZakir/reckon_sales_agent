@@ -23,6 +23,7 @@ from pydantic import ValidationError
 
 from reckon_sales_agent.contracts import MediaGenerationRequest, PermissionDenied, SalesAgentError
 from reckon_sales_agent.contracts.media import ApprovalStatus
+from reckon_sales_agent.media.carousel import MAX_SLIDES, MIN_SLIDES
 
 USER_ROLES = frozenset({"Reckon Sales Agent Admin", "Reckon Sales Agent Manager", "Reckon Sales Agent User",
                         "Reckon Vendor Superuser", "System Manager"})
@@ -167,7 +168,7 @@ def _view(asset) -> dict:
 def _job_view(job: dict) -> dict:
     """A job as the page shows it. Only known, plain fields pass through."""
     keep = ("name", "job_id", "status", "campaign", "asset_type", "brief", "estimated_cost", "actual_cost", "progress",
-            "message", "approval_required", "assets", "created_at", "modified_at", "language", "aspect_ratio")
+            "message", "approval_required", "assets", "created_at", "modified_at", "language", "aspect_ratio", "asset")
     out = {k: job[k] for k in keep if k in job}
     if isinstance(out.get("message"), str):
         out["message"] = out["message"][:300]
@@ -206,8 +207,75 @@ def estimate_cost(brief: str, asset_type: str = "image", language: str = "Englis
     if method is None:
         return {"available": False, "estimated_cost": 0.0}
     value = _call(method, company, user, request)
-    amount = float(value.get("estimated_cost", 0.0) if isinstance(value, dict) else value or 0.0)
-    return {"available": True, "estimated_cost": round(amount, 4)}
+    if not isinstance(value, dict):
+        return {"available": True, "estimated_cost": round(float(value or 0.0), 4), "items": []}
+    out = {"available": bool(value.get("available", True)), "estimated_cost": round(float(value.get("estimated_cost") or 0.0), 4),
+           "items": [{"label": str(i.get("label") or "")[:60], "unit_cost": round(float(i.get("unit_cost") or 0.0), 4)}
+                     for i in (value.get("per_item") or [])][:MAX_SLIDES]}
+    for key in ("within_budget",):
+        if key in value:
+            out[key] = bool(value[key])
+    if "remaining_budget" in value:
+        out["remaining_budget"] = round(float(value["remaining_budget"] or 0.0), 4)
+    if value.get("reason"):
+        out["reason"] = str(value["reason"])[:300]
+    return out
+
+
+def _slides(value: Any) -> int:
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        count = 5
+    if not MIN_SLIDES <= count <= MAX_SLIDES:
+        frappe.throw(_("A carousel needs between {0} and {1} slides.").format(MIN_SLIDES, MAX_SLIDES), frappe.ValidationError)
+    return count
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=60, seconds=3600)
+def preview_carousel(brief: str, language: str = "English", aspect_ratio: str = "1:1", campaign: str | None = None,
+                     provider_tier: str = "standard", slide_count: int = 5) -> dict:
+    """The slide list and its price before anything is made or spent. Needs a service that can plan slides."""
+    _require_user()
+    request = _request(brief, "carousel", language, aspect_ratio, campaign, None, provider_tier, None, None)
+    method = getattr(default_media_service(), "plan_carousel_preview", None)
+    if method is None:
+        return {"available": False, "slides": [], "estimated_cost": 0.0}
+    data = _call(method, _company(), _user(), request, _slides(slide_count))
+    slides = [{"number": s.get("number"), "title": str(s.get("title") or "")[:80], "body": str(s.get("body") or "")[:200]}
+              for s in (data.get("slides") or [])]
+    return {"available": True, "slides": slides, "estimated_cost": round(float(data.get("estimated_cost") or 0.0), 4)}
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=30, seconds=3600)
+def create_carousel(brief: str, language: str = "English", aspect_ratio: str = "1:1", campaign: str | None = None,
+                    reference_asset_ids=None, provider_tier: str = "standard", budget_limit: float | None = None,
+                    idempotency_key: str | None = None, slide_count: int = 5) -> dict:
+    """Start a set of slides with a chosen number of slides. Same checks as ``create_generation``."""
+    _require_user()
+    request = _request(brief, "carousel", language, aspect_ratio, campaign, reference_asset_ids, provider_tier,
+                       budget_limit, idempotency_key)
+    method = getattr(default_media_service(), "create_carousel", None)
+    if method is None:
+        return _call(default_media_service().create_generation, _company(), _user(), request).model_dump(mode="json")
+    return _call(method, _company(), _user(), request, _slides(slide_count)).model_dump(mode="json")
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=30, seconds=3600)
+def create_variation(asset: str, change_request: str, idempotency_key: str | None = None) -> dict:
+    """A new version made from a saved picture. The old version is never overwritten; the new one waits for approval."""
+    _require_user()
+    asset = _clean_name(asset, "a picture")
+    text = (change_request or "").strip()
+    if len(text) < 3 or len(text) > 4000:
+        frappe.throw(_("Describe what to change in a few words (at least 3 characters)."), frappe.ValidationError)
+    method = getattr(default_media_service(), "create_variation", None)
+    if method is None:
+        frappe.throw(_("Variations are not available yet."), frappe.ValidationError)
+    return _call(method, _company(), _user(), asset, text, (idempotency_key or "").strip()[:64] or None).model_dump(mode="json")
 
 
 @frappe.whitelist(methods=["GET"])
@@ -285,16 +353,21 @@ def _safe_filename(name: str) -> str:
 
 
 @frappe.whitelist(methods=["GET"])
-def asset_file(asset: str, download: int = 0):
-    """The file itself, streamed from the customer's Drive. Headers carry only the type and a safe file name."""
+def asset_file(asset: str, download: int = 0, revision: int | None = None):
+    """The file itself, streamed from the customer's Drive. Headers carry only the type and a safe file name.
+
+    ``revision`` picks an older version; without it the newest is sent. The service checks the Company and permission.
+    """
     from werkzeug.wrappers import Response
 
     _require_user()
     asset = _clean_name(asset, "a picture")
+    number = _revision_number(revision) if revision not in (None, "", 0, "0") else None
     company, user = _company(), _user()
     service = default_media_service()
     view = _call(service.get_asset, company, user, asset)  # permission and Company checked first
-    opened = _call(service.open_asset, company, user, asset)
+    opened = _call(service.open_asset, company, user, asset, number) if number else \
+        _call(service.open_asset, company, user, asset)
     mime = view.mime_type if view.mime_type in _SAFE_INLINE else "application/octet-stream"
     disposition = "attachment" if str(download) in ("1", "true", "True") or mime == "application/octet-stream" \
         else "inline"
@@ -304,6 +377,42 @@ def asset_file(asset: str, download: int = 0):
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return response
+
+
+def _revision_number(value: Any) -> int:
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        number = 0
+    if not 1 <= number <= 10000:
+        frappe.throw(_("Choose a version from the list."), frappe.ValidationError)
+    return number
+
+
+@frappe.whitelist(methods=["GET"])
+def get_versions(asset: str) -> dict:
+    """The versions of one picture or video, newest first, so an older one can be viewed or downloaded.
+
+    ``{current, versions: [{revision, approval_status?, change_description?}]}``. Uses the service's own list when it has
+    one; otherwise every number from 1 to the newest (a number with no stored file simply does not open).
+    """
+    _require_user()
+    asset = _clean_name(asset, "a picture")
+    company, user = _company(), _user()
+    service = default_media_service()
+    view = _call(service.get_asset, company, user, asset)
+    current = int(getattr(view, "revision", 1) or 1)
+    lister = getattr(service, "list_revisions", None)
+    rows: list[dict] = []
+    if callable(lister):
+        for row in _call(lister, company, user, asset) or []:
+            data = row.model_dump(mode="json") if hasattr(row, "model_dump") else dict(row)
+            if data.get("revision"):
+                rows.append({k: data[k] for k in ("revision", "approval_status", "change_description") if k in data})
+    if not rows:
+        rows = [{"revision": n} for n in range(1, current + 1)]
+    rows.sort(key=lambda r: int(r["revision"]), reverse=True)
+    return {"current": current, "versions": rows[:100]}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -317,3 +426,210 @@ def approval_inbox(limit: int = 50) -> list[dict]:
         size = 50
     rows = _call(default_media_service().list_assets, _company(), _user(), approval_status=status, limit=size)
     return [_view(a) for a in rows][:size]
+
+
+# --------------------------------------------------------------------------- job list (RSA-5xx: survives a refresh)
+
+
+JOB_STATUSES = ("queued", "generating", "quality_check", "needs_review", "uploading", "completed", "failed", "cancelled")
+
+
+@frappe.whitelist(methods=["GET"])
+def list_jobs(status: str | None = None, limit: int = 20) -> dict:
+    """The person's recent jobs from the server, so the list survives a refresh and another browser.
+
+    ``available`` is False when the service has no job list yet; the page then falls back to the ids it remembers.
+    """
+    _require_user()
+    if status and status not in JOB_STATUSES:
+        frappe.throw(_("Choose a status from the list."), frappe.ValidationError)
+    try:
+        size = max(1, min(int(limit), MAX_LIST))
+    except (TypeError, ValueError):
+        size = 20
+    method = getattr(default_media_service(), "list_jobs", None)
+    if method is None:
+        return {"available": False, "jobs": []}
+    rows = _call(method, _company(), _user(), limit=size, status=status or None)
+    return {"available": True, "jobs": [_job_view(j) for j in (rows or [])][:size]}
+
+
+# --------------------------------------------------------------------------- Brand Profile screen (design phase 3)
+
+BRAND = "Brand Profile"
+LOGO_POSITIONS = ("bottom_right", "bottom_left", "top_right", "top_left", "centre")
+_HEX_LINE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+_PROVIDER = re.compile(r"^[a-z0-9_\-]{2,40}$")
+_BRAND_TEXT = {"brand_name": 140, "tone": 300}
+
+
+def _read_brand(company: str) -> dict | None:
+    if not frappe.db.exists(BRAND, company):
+        return None
+    return frappe.db.get_value(BRAND, company, "*", as_dict=True)
+
+
+def _write_brand(company: str, values: dict) -> None:
+    existing = bool(frappe.db.exists(BRAND, company))
+    if existing:
+        doc = frappe.get_doc(BRAND, company)
+        doc.update(values)
+    else:
+        doc = frappe.get_doc({"doctype": BRAND, "company": company, **values})
+    doc.flags.ignore_permissions = True  # the role and the Company were checked by the caller
+    doc.save() if existing else doc.insert()
+    frappe.db.commit()
+
+
+def _provider_choices() -> list[dict]:
+    """The AI services this site has switched on for pictures and video: ``[{key, label}]``. Names only, no prices."""
+    seen: dict[str, str] = {}
+    for row in frappe.get_all("Model Registry", filters={"enabled": 1, "capability": ["in", ["image", "video"]]},
+                              fields=["provider", "display_name"]):
+        key = str(row.get("provider") or "").strip().lower()
+        if _PROVIDER.match(key) and key not in seen:
+            seen[key] = str(row.get("display_name") or key)[:80]
+    return [{"key": k, "label": v} for k, v in sorted(seen.items())]
+
+
+def _lines(value: Any) -> list[str]:
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith("["):
+            import json
+
+            try:
+                value = json.loads(text)
+            except ValueError:
+                value = text.splitlines()
+        else:
+            value = text.splitlines()
+    return [str(v).strip() for v in (value or []) if str(v).strip()]
+
+
+@frappe.whitelist(methods=["GET"])
+def get_brand_profile() -> dict:
+    """The business's brand rules, in the form the Brand screen edits. No Drive ids: only whether a logo is set."""
+    _require_user()
+    row = _read_brand(_company()) or {}
+    return {
+        "exists": bool(row),
+        "can_edit": _is_manager(),
+        "brand_name": row.get("brand_name") or "",
+        "colours": _lines(row.get("colours")),
+        "tone": row.get("tone") or "",
+        "do_rules": _lines(row.get("do_rules")),
+        "dont_rules": _lines(row.get("dont_rules")),
+        "banned_claims": _lines(row.get("banned_claims")),
+        "logo_required": bool(row.get("logo_required")),
+        "logo_set": bool(row.get("logo_drive_file_id")),
+        "logo_position": row.get("logo_position") or "bottom_right",
+        "logo_scale_pct": float(row.get("logo_scale_pct") or 18),
+        "logo_margin_pct": float(row.get("logo_margin_pct") or 5),
+        "monthly_media_budget": float(row.get("monthly_media_budget") or 0),
+        "allowed_providers": _lines(row.get("allowed_providers")),
+        "allow_cross_retention": bool(row.get("allow_cross_retention")),
+        "provider_choices": _provider_choices(),
+    }
+
+
+def _logo_from_asset(asset: str) -> str:
+    """The Drive id of one of this business's own approved pictures, resolved on the server. Never typed in a form."""
+    view = _call(default_media_service().get_asset, _company(), _user(), _clean_name(asset, "a picture"))
+    if view.asset_type != "image" or view.approval_status != "approved":
+        frappe.throw(_("Choose an approved picture for the logo."), frappe.ValidationError)
+    return view.drive_file_id
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=60, seconds=3600)
+def save_brand_profile(brand_name: str = "", colours=None, tone: str = "", do_rules=None, dont_rules=None,
+                       banned_claims=None, logo_required: int = 0, logo_asset: str | None = None, clear_logo: int = 0,
+                       logo_position: str = "bottom_right", logo_scale_pct: float = 18, logo_margin_pct: float = 5,
+                       monthly_media_budget: float | None = None, allowed_providers=None,
+                       allow_cross_retention: int = 0) -> dict:
+    """Save the brand rules. Admins and managers only. Every value is checked here, not just in the page."""
+    _require_manager()
+    from reckon_sales_agent.media.brand import BrandRules
+
+    hexes = _lines(colours)
+    if any(not _HEX_LINE.match(c) for c in hexes):
+        frappe.throw(_("Colours must look like #1A2B3C."), frappe.ValidationError)
+    if len(hexes) > 8:
+        frappe.throw(_("Use at most 8 colours."), frappe.ValidationError)
+    if logo_position not in LOGO_POSITIONS:
+        frappe.throw(_("Choose the logo position from the list."), frappe.ValidationError)
+    try:
+        scale, margin = float(logo_scale_pct), float(logo_margin_pct)
+        budget = None if monthly_media_budget in (None, "") else float(monthly_media_budget)
+    except (TypeError, ValueError):
+        frappe.throw(_("Please check the numbers."), frappe.ValidationError)
+    if not (5 <= scale <= 50 and 0 <= margin <= 20):
+        frappe.throw(_("The logo must be 5 to 50 percent of the picture wide, with a margin of 0 to 20 percent."),
+                     frappe.ValidationError)
+    if budget is not None and not (0 <= budget <= 1000000):
+        frappe.throw(_("The budget must be zero or more."), frappe.ValidationError)
+    allowed = [p.lower() for p in _lines(allowed_providers)]
+    known = {c["key"] for c in _provider_choices()}
+    if any(p not in known for p in allowed):
+        frappe.throw(_("Choose the services from the list."), frappe.ValidationError)
+    for key, limit in _BRAND_TEXT.items():
+        if len(str({"brand_name": brand_name, "tone": tone}[key] or "")) > limit:
+            frappe.throw(_("Please shorten the text."), frappe.ValidationError)
+    rules = {"do": _lines(do_rules), "dont": _lines(dont_rules), "claims": _lines(banned_claims)}
+    try:
+        BrandRules(colours=hexes, tone=tone or "", do=rules["do"], dont=rules["dont"], banned_claims=rules["claims"])
+    except ValidationError:
+        frappe.throw(_("Please check the brand rules."), frappe.ValidationError)
+    values = {
+        "brand_name": (brand_name or "").strip()[:140], "colours": "\n".join(hexes), "tone": (tone or "").strip()[:300],
+        "do_rules": "\n".join(rules["do"]), "dont_rules": "\n".join(rules["dont"]),
+        "banned_claims": "\n".join(rules["claims"]), "logo_required": 1 if str(logo_required) in ("1", "true", "True") else 0,
+        "logo_position": logo_position, "logo_scale_pct": scale, "logo_margin_pct": margin,
+        "monthly_media_budget": budget, "allowed_providers": "\n".join(allowed),
+        "allow_cross_retention": 1 if str(allow_cross_retention) in ("1", "true", "True") else 0,
+    }
+    if str(clear_logo) in ("1", "true", "True"):
+        values["logo_drive_file_id"] = ""
+    elif logo_asset:
+        values["logo_drive_file_id"] = _logo_from_asset(logo_asset)
+    _write_brand(_company(), values)
+    return get_brand_profile()
+
+
+# --------------------------------------------------------------------------- cost and usage overview
+
+
+def _usage_overview(company: str, period: str, limit: float) -> dict:
+    """Seam: the month's totals from the usage ledger (pure ``usage_media.overview`` over the Frappe store)."""
+    from reckon_sales_agent.media import usage_media
+    from reckon_sales_agent.media.frappe_ports import FrappeBudgetStore
+
+    return usage_media.overview(FrappeBudgetStore(), company, period, limit)
+
+
+_PERIOD = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+@frappe.whitelist(methods=["GET"])
+def get_usage_overview(period: str | None = None) -> dict:
+    """What picture and video making cost this month, in plain money. Managers only. No provider or model names.
+
+    ``{period, currency, monthly_limit, spent, remaining, actual, waiting, pictures_and_videos, by_kind: [{kind, amount}]}``.
+    """
+    _require_manager()
+    company = _company()
+    if period in (None, ""):
+        from frappe.utils import nowdate
+
+        period = nowdate()[:7]
+    if not _PERIOD.match(str(period)):
+        frappe.throw(_("Choose a month like 2026-12."), frappe.ValidationError)
+    brand = _read_brand(company) or {}
+    limit = float(brand.get("monthly_media_budget") or 0) or float(frappe.conf.get("rsa_media_monthly_budget") or 5.0)
+    data = _usage_overview(company, str(period), limit)
+    kinds = [{"kind": str(k), "amount": round(float(v), 4)} for k, v in sorted((data.get("by_category") or {}).items())]
+    return {"period": str(period), "currency": "USD", "monthly_limit": round(limit, 2),
+            "spent": round(float(data.get("total_counted") or 0), 4), "remaining": round(float(data.get("remaining") or 0), 4),
+            "actual": round(float(data.get("actual") or 0), 4), "waiting": round(float(data.get("reserved_estimate") or 0), 4),
+            "pictures_and_videos": int(data.get("images") or 0), "by_kind": kinds}

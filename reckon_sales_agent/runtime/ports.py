@@ -144,6 +144,19 @@ class FrappeRepo:
     def list_waiting_expired(self, now: float) -> list[dict]:
         return self._list({"status": LABELS[st.WAITING_APPROVAL], "approval_expires": ["<", _to_dt(now)]})
 
+    def list_runs(self, company: str | None, status: str | None = None, since: float | None = None, limit: int = 50,
+                  start: int = 0) -> list[dict]:
+        filters: dict = {}
+        if company:
+            filters["company"] = company
+        if status:
+            filters["status"] = LABELS[status]
+        if since:
+            filters["creation"] = [">=", _to_dt(since)]
+        rows = frappe.get_all(DOCTYPE, filters=filters, fields=["*"], order_by="creation desc", limit_start=start,
+                              limit_page_length=limit)
+        return [self._rec(r) for r in rows]
+
     def commit(self) -> None:
         frappe.db.commit()  # only the execution service reaches this: nodes never commit
 
@@ -200,6 +213,19 @@ class FrappeChecks:
 
         return bool(get_settings(company).kill_switch)
 
+    def media_budget_available(self, company: str, amount: float) -> bool:
+        """Room left in this month's media budget (the same ledger and limit Media Studio reserves against)."""
+        import time
+
+        from reckon_sales_agent.media import budget as bud
+        from reckon_sales_agent.media.frappe_ports import FrappeBudgetStore
+
+        brand = frappe.db.get_value("Brand Profile", company, "monthly_media_budget") if frappe.db.exists(
+            "Brand Profile", company) else None
+        monthly = float(brand or 0) or float(frappe.conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET)
+        left = bud.remaining(FrappeBudgetStore(), company, time.strftime("%Y-%m", time.gmtime()), monthly)
+        return left + 1e-9 >= float(amount or 0)
+
 
 def enqueue(execution_id: str, kind: str) -> None:
     run_count = frappe.db.get_value(DOCTYPE, execution_id, "run_count") or 0
@@ -209,4 +235,8 @@ def enqueue(execution_id: str, kind: str) -> None:
 
 
 def default_service() -> ExecutionService:
-    return ExecutionService(FrappeRepo(), FrappeChecks(), enqueue, FrappeThreadStore())
+    from reckon_sales_agent.runtime.bindings import frappe_binding
+    from reckon_sales_agent.runtime.guard import FrappeClaimStore
+
+    return ExecutionService(FrappeRepo(), FrappeChecks(), enqueue, FrappeThreadStore(), bind=frappe_binding,
+                            claims=FrappeClaimStore())

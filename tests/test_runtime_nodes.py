@@ -140,3 +140,16 @@ class NodeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_facts_become_evidence_with_a_verified_flag_only_when_sourced(self):
+        from reckon_sales_agent.runtime.evidence import evidence_from_facts
+
+        items = evidence_from_facts([
+            {"statement": "Sells rice", "evidence_url": "https://x.example/a", "is_inference": 0},
+            {"statement": "Probably exports", "evidence_url": "https://x.example/a", "is_inference": 1},
+            {"statement": "No source here", "evidence_url": "", "is_inference": 0}, {"statement": ""}])
+        self.assertEqual([(i["summary"], i["verified"]) for i in items],
+                         [("Sells rice", True), ("Probably exports", False), ("No source here", False)])
+        nodes.AgentExecutionResult(task_id="t", status="completed", trace_id="t", evidence=items)  # valid contract

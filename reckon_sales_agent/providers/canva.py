@@ -3,7 +3,13 @@
 Every call has a timeout, never follows a redirect on its own, never sends a token to a download host, and never logs a
 token, a secret, a signed URL or a response body. Fields are read only in the documented shape; a missing field is an
 error (``ProviderRejected``), never a guess. Docs: docs/architecture/canva-gate.md and
-https://www.canva.dev/docs/connect/ (read 2026-12-10).
+https://www.canva.dev/docs/apps/rest-apis/ (the "Connect" pages moved there; re-read 2026-12-13).
+Verified 2026-12-13: profile is GET /v1/users/me/profile -> {"profile": {"display_name"}}; export job statuses
+in_progress/success/failed, error codes license_required/approval_required/internal_failure, urls valid 24 h; a 429 body
+has code ``too_many_requests`` and NO Retry-After header is documented (a header is used if present, else 30 s);
+asset upload needs Asset-Upload-Metadata {"name_base64"} (50 chars) and polling needs ``asset:read``; create design
+``type`` is optional (``type_and_asset`` assumed). Download hosts are only exemplified (export-download.canva.com), so
+the allow-list stays ``.canva.com`` plus ``rsa_canva_download_hosts`` from site config.
 """
 
 from __future__ import annotations
@@ -37,7 +43,7 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024        # Canva: images under 50 MB
 MAX_NAME_CHARS = 50                        # Asset-Upload-Metadata name: 1 to 50 characters
 MAX_TITLE_CHARS = 255
 MAX_REDIRECTS = 3
-ALLOWED_DOWNLOAD_SUFFIXES = (".canva.com",)   # unverified: the host of export URLs; extend by site config if needed
+ALLOWED_DOWNLOAD_SUFFIXES = (".canva.com",)   # docs only show export-download.canva.com as an example; extend by site config
 MAX_RETRY_AFTER = 120
 
 EXPORT_MESSAGES = {
@@ -288,7 +294,7 @@ class HttpCanvaClient:
         raise ProviderRejected("Canva sent an answer we could not read.", "export status unknown")
 
     def account_label(self, token: str) -> str:
-        """Display name of the connected person. Best effort: the profile endpoint shape is not verified."""
+        """Display name of the connected person (documented: GET /v1/users/me/profile -> profile.display_name). Best effort."""
         try:
             body = self._json("GET", f"{API_BASE}/users/me/profile", token, "profile")
             return str(((body.get("profile") or {}).get("display_name")) or "")[:120]

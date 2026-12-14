@@ -1,7 +1,7 @@
 """OpenAI image adapter. The ``openai`` SDK is imported lazily, only in this file. Key: site config ``rsa_openai_api_key``.
 
-Verified against openai 3.x: ``client.images.generate(model, prompt, size, n, output_format, timeout)`` and
-``client.images.edit(image=[(name, bytes, mime)], prompt, ...)`` return ``ImagesResponse`` with ``data[i].b64_json``
+Verified against openai 3.68: ``client.images.generate(model, prompt, size, n, output_format, timeout)`` and
+``client.images.edit(image=[(name, bytes, mime)], prompt, size, n, input_fidelity, timeout)`` return ``ImagesResponse`` with ``data[i].b64_json``
 (may be None) and ``usage`` (``input_tokens`` / ``output_tokens``, may be None). URLs are never fetched.
 """
 
@@ -15,6 +15,8 @@ from reckon_sales_agent.providers.media.base import (
     ImageResult,
     ImageUsage,
     check_inputs,
+    sniff_extension,
+    sniff_mime,
     translate_sdk_error,
 )
 
@@ -51,9 +53,11 @@ class OpenAIImageProvider:
         size = SIZES[aspect_ratio]
         try:
             if reference_bytes:
-                files = [(f"reference{i}.png", blob, "image/png") for i, blob in enumerate(reference_bytes)]
+                files = [(f"reference{i}.{sniff_extension(blob)}", blob, sniff_mime(blob))
+                         for i, blob in enumerate(reference_bytes)]
+                # input_fidelity="high" keeps the details of the supplied product photographs and logos (gpt-image models)
                 response = client.images.edit(model=self.model, image=files, prompt=prompt, size=size, n=1,
-                                              timeout=self.timeout)
+                                              input_fidelity="high", timeout=self.timeout)
             else:
                 response = client.images.generate(model=self.model, prompt=prompt, size=size, n=1,
                                                   output_format="png", timeout=self.timeout)

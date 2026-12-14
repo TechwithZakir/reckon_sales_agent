@@ -80,12 +80,17 @@ class FakeTTSProvider:
     def estimate_cost(self, characters: int) -> float:
         return round(self.price * int(characters), 6)
 
-    def synthesize(self, text: str, language: str) -> tuple[bytes, dict]:
+    def voices(self, language: str) -> list[str]:
+        return [f"fake-{language.lower()}-a", f"fake-{language.lower()}-b"] if self.supports(language) else []
+
+    def synthesize(self, text: str, language: str, voice: str | None = None) -> tuple[bytes, dict]:
         if not text.strip() or len(text) > MAX_CHARS:
             raise ValidationFailed("The voiceover text is empty or too long.", "tts text length")
         if not self.supports(language):
             raise ValidationFailed(f"Voiceover is not available in {language} yet.", "tts language")
-        self.calls.append({"characters": len(text), "language": language})
+        if voice and voice not in self.voices(language):
+            raise ValidationFailed("That voice is not available.", f"tts voice {voice!r}")
+        self.calls.append({"characters": len(text), "language": language, "voice": voice or ""})
         if self.fail_with:
             raise self.fail_with.pop(0)
         seconds = duration_for(text)

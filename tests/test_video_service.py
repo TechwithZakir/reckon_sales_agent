@@ -158,6 +158,9 @@ class StoryboardAndApprovalGateTests(Base):
     def test_bangla_voiceover_fails_plainly_but_silent_bangla_works(self):
         self.w.repo.registry.append({"capability": "tts", "provider": "fake", "model": "fake-tts-1", "unit_price": 0,
                                      "enabled": 0, "languages": "English"})
+        for model in ("google-tts-standard", "google-tts-wavenet"):             # no Bangla voice provider is on
+            self.w.repo.registry.append({"capability": "tts", "provider": "google", "model": model, "unit_price": 0,
+                                         "enabled": 0, "languages": "English\nBangla"})
         with self.assertRaises(ValidationFailed) as ctx:
             self.create(language="Bangla")
         self.assertIn("not available in Bangla", ctx.exception.message_for_user)
@@ -268,7 +271,7 @@ class PipelineTests(Base):
     def test_assembly_is_bounded_number_of_steps(self):
         self.finished()
         steps = [c for c in self.w.runner.calls if "ffprobe" not in c[0] and "volumedetect" not in c]
-        self.assertEqual(len(steps), 3 + 1 + 1 + 1)       # normalize x3, concat, audio mix, burn subtitles
+        self.assertEqual(len(steps), 1 + 3 + 1 + 1 + 1)   # clean voice, normalize x3, concat, audio mix, burn subtitles
 
     def test_worker_is_idempotent(self):
         ref = self.finished()
@@ -404,7 +407,7 @@ class FailureAndRetryTests(Base):
 
     def test_retry_attempts_are_limited(self):
         self.w.vbook.failures[self.video_key()] = [ProviderRejected("refused", "policy")] * 5
-        ref = self.started(target_seconds=5)                      # one scene
+        ref = self.started(target_seconds=10)                     # two scenes; only scene 1 is retried
         self.run_all()
         for _attempt in range(2):
             self.svc.retry_scene("acme", MGR, ref.job_id, 1)
@@ -462,7 +465,7 @@ class FailureAndRetryTests(Base):
         self.assertEqual(view["status"], "queued")
         self.assertIn("Another video", view["message"])
         self.assertEqual(self.w.runner.calls, [])
-        self.assertEqual(view["cost_report"]["open"], 1)                        # the render line stays reserved while waiting
+        self.assertEqual(view["cost_report"]["open"], 2)                        # transcription and render stay reserved while waiting (the voice is paid and kept)
         self.w.lock.release("another-bench-job")
         self.w.now += 400
         self.assertEqual(self.svc.recover_stale()["requeued"], 1)

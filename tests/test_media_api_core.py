@@ -79,7 +79,7 @@ class CreateGenerationTests(unittest.TestCase):
 class EstimateTests(unittest.TestCase):
     def test_the_cost_is_shown_before_anything_is_made(self):
         with api() as (mod, svc, _):
-            self.assertEqual(mod.estimate_cost("A bright banner"), {"available": True, "estimated_cost": 0.04})
+            self.assertEqual(mod.estimate_cost("A bright banner"), {"available": True, "estimated_cost": 0.04, "items": []})
             self.assertEqual([c[0] for c in svc.calls], ["estimate"])  # nothing was created
 
     def test_a_service_without_an_estimate_says_so(self):

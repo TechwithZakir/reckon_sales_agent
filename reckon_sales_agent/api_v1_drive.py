@@ -7,6 +7,7 @@ state to match the signed-in person and Company.
 
 from __future__ import annotations
 
+import re
 from urllib.parse import quote
 
 import frappe
@@ -57,6 +58,28 @@ def _status_payload(company: str) -> dict:
         "root_folder_name": record.root_folder_name if record else "",
         "needs_reconnect": state in ("expired", "revoked"),
     }
+
+
+_PUBLIC_KEY = re.compile(r"^[A-Za-z0-9_\-]{10,120}$")
+_PUBLIC_ID = re.compile(r"^[A-Za-z0-9_\-.]{6,200}$")
+_APP_NUMBER = re.compile(r"^\d{4,20}$")
+
+
+@frappe.whitelist(methods=["GET"])
+def get_picker_config() -> dict:
+    """What the page needs to open Google's folder Picker: three PUBLIC values, or all empty when it is not set up.
+
+    ``picker_key`` is a browser key restricted to this site's address in the Google console, ``client_id`` is the public
+    sign-in client number and ``app_id`` is the Google project number. No client secret, token or refresh token is ever
+    returned. With no values the page offers 'Use a new Reckon Sales Agent folder' only.
+    """
+    _require_manager()
+    current_company()  # the Company comes from the session, never the browser
+    from reckon_sales_agent.storage.frappe_adapters import conf_value
+
+    key, client, app = conf_value("rsa_google_picker_key"), conf_value("rsa_google_client_id"), conf_value("rsa_google_app_id")
+    ok = bool(_PUBLIC_KEY.match(key) and _PUBLIC_ID.match(client) and _APP_NUMBER.match(app))
+    return {"enabled": ok, "picker_key": key if ok else "", "client_id": client if ok else "", "app_id": app if ok else ""}
 
 
 @frappe.whitelist(methods=["GET"])

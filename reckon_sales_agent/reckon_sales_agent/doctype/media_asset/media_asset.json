@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -27,7 +27,18 @@
   "approval_status",
   "created_by_user",
   "group_job",
-  "slide_no"
+  "slide_no",
+  "provider",
+  "model",
+  "prompt_version",
+  "generation_job",
+  "drive_folder_id",
+  "file_size",
+  "origin",
+  "source_asset",
+  "variant_label",
+  "reference_role",
+  "human_review_required"
  ],
  "fields": [
   {
@@ -117,6 +128,77 @@
    "fieldname": "slide_no",
    "fieldtype": "Int",
    "label": "Slide",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Data",
+   "label": "Provider",
+   "read_only": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prompt_version",
+   "fieldtype": "Data",
+   "label": "Prompt version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "generation_job",
+   "fieldtype": "Link",
+   "label": "Generation job",
+   "read_only": 1,
+   "options": "Media Generation Job"
+  },
+  {
+   "fieldname": "drive_folder_id",
+   "fieldtype": "Data",
+   "label": "Drive folder ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_size",
+   "fieldtype": "Int",
+   "label": "File size (bytes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Select",
+   "label": "Origin",
+   "read_only": 1,
+   "options": "generated\nuploaded\nderived",
+   "default": "generated"
+  },
+  {
+   "fieldname": "source_asset",
+   "fieldtype": "Link",
+   "label": "Source asset",
+   "read_only": 1,
+   "options": "Media Asset"
+  },
+  {
+   "fieldname": "variant_label",
+   "fieldtype": "Data",
+   "label": "Variant",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_role",
+   "fieldtype": "Select",
+   "label": "Reference role",
+   "read_only": 1,
+   "options": "\nproduct\nlogo\nreference"
+  },
+  {
+   "fieldname": "human_review_required",
+   "fieldtype": "Check",
+   "label": "Human review required",
    "read_only": 1
   }
  ],

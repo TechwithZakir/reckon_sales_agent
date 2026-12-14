@@ -5,10 +5,21 @@ on:
   pull_request:
   workflow_dispatch:  # re-run from the Actions tab, e.g. after a dependency app changed
 
+# Least privilege: no job writes to the repository or reads secrets. A job that needs more asks for it by name.
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the older run. Pushes to main are never cancelled: every commit that
+# reaches main must have its own CI result (the owner's rule is to read CI after every push).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   unit:
     name: Lint and unit tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -26,8 +37,54 @@ jobs:
         run: python -c "import glob, json; [json.load(open(p, encoding='utf-8')) for p in glob.glob('reckon_sales_agent/**/*.json', recursive=True)]"
       - name: Unit tests (no bench needed)
         run: python -m unittest discover -s tests -v
-      - name: JavaScript syntax
-        run: for f in $(git ls-files '*.js'); do node --check "$f"; done
+      - name: JavaScript syntax (every tracked .js file)
+        run: |
+          status=0
+          for f in $(git ls-files '*.js'); do node --check "$f" || status=1; done
+          exit $status
+      - name: Workflow and script sanity
+        run: python -m unittest discover -s tests -p "test_release_*.py" -v
+
+  secrets:
+    # Fails when a tracked file holds something shaped like a live credential (scripts/secret_scan.py, stdlib only).
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan tracked files
+        run: python scripts/secret_scan.py
+
+  dependencies:
+    # Known vulnerabilities, licences, and a software bill of materials, for the packages the app declares.
+    name: Dependency audit, licences and SBOM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the app's declared dependencies and the audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python scripts/declared_requirements.py > requirements-declared.txt
+          python -m pip install -r requirements-declared.txt
+          python -m pip install pip-audit pip-licenses cyclonedx-bom
+      - name: Known vulnerabilities (pip-audit)
+        run: python -m pip_audit --strict --desc
+      - name: Licences against .github/license-allowlist.json
+        run: pip-licenses --format=json | python scripts/license_check.py
+      - name: Software bill of materials (CycloneDX)
+        run: cyclonedx-py environment --output-format JSON --outfile sbom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+          retention-days: 90
 
   bench:
     # A real Frappe v16 site: the app installs, migrates and every page's API answers (database-free tests cannot
@@ -89,11 +146,27 @@ jobs:
           run bench new-site --db-root-password root --admin-password admin --mariadb-user-host-login-scope='%' ci.local
           for app in erpnext crm reckon_saas_platform reckon_sales_agent; do run bench --site ci.local install-app "$app"; done
           run bench --site ci.local migrate
+      - name: Migrate a second time (must be a no-op that succeeds)
+        # A patch or schema sync that only works once would break every later release.
+        run: |
+          cd ~/frappe-bench
+          set -o pipefail
+          bench --site ci.local migrate 2>&1 | tee -a ~/ci.log
+      - name: Every module imports
+        run: |
+          cd ~/frappe-bench
+          set -o pipefail
+          bench --site ci.local execute reckon_sales_agent.observability.smoke.import_all 2>&1 | tee -a ~/ci.log
       - name: Smoke test
         run: |
           cd ~/frappe-bench
           set -o pipefail
           bench --site ci.local execute reckon_sales_agent.ci_smoke.run 2>&1 | tee -a ~/ci.log
+      - name: Operations dashboard data loads on a real site
+        run: |
+          cd ~/frappe-bench
+          set -o pipefail
+          bench --site ci.local execute reckon_sales_agent.observability.metrics.collect 2>&1 | tee -a ~/ci.log
       - name: Tenant scoping audit
         # Fails when this module opens a doctype to tenants without a company scope (or a declared read-only reference).
         run: |

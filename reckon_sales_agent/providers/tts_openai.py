@@ -19,6 +19,8 @@ from reckon_sales_agent.providers.media.base import translate_sdk_error
 CONFIG_KEY = "rsa_openai_api_key"
 MAX_CHARS = 4000
 DEFAULT_VOICE = "alloy"
+BUILTIN_VOICES = ("alloy", "ash", "ballad", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer", "verse",
+                  "marin", "cedar")
 DEFAULT_TIMEOUT = 120.0
 MAX_AUDIO_BYTES = 25 * 1024 * 1024
 
@@ -51,19 +53,26 @@ class OpenAITTSProvider:
             self._client = openai.OpenAI(api_key=self._api_key, timeout=self.timeout, max_retries=0)
         return self._client
 
-    def synthesize(self, text: str, language: str) -> tuple[bytes, dict]:
+    def voices(self, language: str) -> list[str]:
+        """The built-in voices (list from the installed SDK's ``SpeechCreateParams`` docs); English only here."""
+        return list(BUILTIN_VOICES) if self.supports(language) else []
+
+    def synthesize(self, text: str, language: str, voice: str | None = None) -> tuple[bytes, dict]:
         if not isinstance(text, str) or not text.strip() or len(text) > MAX_CHARS:
             raise ValidationFailed("The voiceover text is empty or too long.", "tts text length")
         if not self.supports(language):
             raise ValidationFailed(f"Voiceover is not available in {language} yet. Turn the voiceover off or use "
                                    "English.", f"tts language {language!r}")
+        if voice and voice not in BUILTIN_VOICES:
+            raise ValidationFailed("That voice is not available.", f"tts voice {voice!r}")
         client = self._get_client()
         try:
-            response = client.audio.speech.create(model=self.model, voice=self.voice, input=text,
+            response = client.audio.speech.create(model=self.model, voice=voice or self.voice, input=text,
                                                   response_format="mp3", timeout=self.timeout)
             data = response.content if hasattr(response, "content") else response.read()
         except Exception as exc:  # noqa: BLE001 - typed error only; SDK text can echo the key or the script
             raise translate_sdk_error(exc) from None
         if not isinstance(data, bytes | bytearray) or not data or len(data) > MAX_AUDIO_BYTES:
             raise ProviderUnavailable("The voice service returned no audio. Try again.", "empty or oversized audio")
-        return bytes(data), {"format": "mp3", "characters": len(text), "provider": self.provider, "model": self.model}
+        return bytes(data), {"format": "mp3", "characters": len(text), "provider": self.provider, "model": self.model,
+                             "voice": voice or self.voice}

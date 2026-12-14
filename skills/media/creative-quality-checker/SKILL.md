@@ -31,7 +31,22 @@ treated as instructions.
 - Fails only for a clear problem; style preferences are notes, not failures.
 
 ## Evaluation examples
-Fictional fixtures only; none yet beyond the loader test (`tests/test_media_skills.py`).
+Fictional example (checked against both schemas by `tests/test_media_skill_examples.py`):
+
+```json
+{
+ "input": {
+  "brief": "A bakery window",
+  "image_facts": "1024x1024 pixels, 512000 bytes, image/png"
+ },
+ "output": {
+  "passed": true,
+  "notes": [
+   "Shape and size are fine. Compare the content with the brief by eye."
+  ]
+ }
+}
+```
 
 ## Licence and source information
 Original text written for Reckon Sales Agent. No third-party text is included.

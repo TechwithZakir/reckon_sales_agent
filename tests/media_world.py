@@ -83,6 +83,11 @@ class MemMediaRepo:
                 return row["name"]
         return None
 
+    def list_jobs(self, company, limit):
+        self._use("list_jobs")
+        rows = [dict(r) for r in self.jobs.values() if r["company"] == company and not r.get("parent_job")]
+        return list(reversed(rows))[:limit]
+
     def children(self, parent):
         self._use("children")
         return [dict(r) for r in self.jobs.values() if r.get("parent_job") == parent]
@@ -183,6 +188,17 @@ class MemMediaRepo:
         self._use("known_hashes")
         return {r["checksum_sha256"] for r in self.revs.values() if r["company"] == company}
 
+    def known_phashes(self, company):
+        self._use("known_phashes")
+        return {r["perceptual_hash"] for r in self.revs.values() if r["company"] == company and r.get("perceptual_hash")}
+
+    def find_asset_by_drive_file(self, company, drive_file_id):
+        self._use("find_asset_by_drive_file")
+        for row in self.assets.values():
+            if row["company"] == company and row.get("drive_file_id") == drive_file_id:
+                return dict(row)
+        return None
+
     def add_approval(self, fields):
         self._use("add_approval")
         key = (fields["asset"], fields["revision"])
@@ -215,7 +231,13 @@ class MemBudgetStore:
 
     def rows(self, company, period):
         self.repo._use("usage.rows")
-        return [r for r in self._rows.values() if r.company == company and r.period == period]
+        return [r for r in self._rows.values() if r.company == company and r.period == period
+                and r.row_type != "Metric"]
+
+    def metric_rows(self, company, period):
+        self.repo._use("usage.metric_rows")
+        return [r for r in self._rows.values() if r.company == company and r.period == period
+                and r.row_type == "Metric"]
 
     def add(self, row):
         self.repo._use("usage.add")

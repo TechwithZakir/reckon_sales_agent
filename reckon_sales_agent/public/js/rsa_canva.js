@@ -181,21 +181,31 @@
 		});
 	}
 
-	function designRow(d) {
+	// What a design is in plain words: still open, or brought back as a new version of the picture.
+	function designState(d) {
+		if (d.status === "exported") {
+			const n = d.exported_revision || d.result_revision;
+			return n ? __("Brought back as version {0}", [n]) : __("Brought back");
+		}
+		return __("Open");
+	}
+
+	function designRow(d, names) {
 		const manage = canManage();
+		const label = (names && names[d.source_asset]) || __("Picture");
 		return `<div class="rsa-canva-design" data-design="${e(d.name)}">
-			<div class="grow"><b>${e(__("Picture {0}", [d.source_asset]))}</b>
-				<div class="rsa-canva-muted">${e(__("Version {0}", [d.source_revision || 1]))} · ${e(DESIGN[d.status] || d.status || "")}</div></div>
+			<div class="grow"><b>${e(label)}</b>
+				<div class="rsa-canva-muted">${e(__("From version {0}", [d.source_revision || 1]))} · ${e(designState(d))}</div></div>
 			<button class="btn btn-xs btn-default" data-canva-open="${e(d.name)}" aria-label="${e(__("Open this design in Canva"))}">${e(__("Open in Canva"))}</button>
 			${manage ? `<button class="btn btn-xs btn-primary" data-canva-back="${e(d.name)}" aria-label="${e(__("Bring this design back from Canva"))}">${e(__("Bring back from Canva"))}</button>` : ""}
 		</div>`;
 	}
 
-	function mountDesigns($host, onChange) {
+	function mountDesigns($host, onChange, names) {
 		const load = () => call("list_designs").then((rows) => {
 			rows = rows || [];
 			$host.html(`<div class="rsa-canva-sec"><h3>${e(__("Your Canva designs"))}</h3>
-				${rows.length ? rows.map(designRow).join("") : `<div class="rsa-canva-muted">${e(__("No designs yet. Choose Edit in Canva on an approved picture."))}</div>`}
+				${rows.length ? rows.map((d) => designRow(d, names)).join("") : `<div class="rsa-canva-muted">${e(__("No designs yet. Choose Edit in Canva on an approved picture."))}</div>`}
 				${explainer()}</div>`);
 		});
 		$host.off("click.rsacanva")
@@ -210,7 +220,9 @@
 		$body.off("click.rsacanvaedit").on("click.rsacanvaedit", "[data-canva-edit]", (ev) =>
 			edit(ev.currentTarget.dataset.canvaEdit, Number(ev.currentTarget.dataset.revision) || 1));
 		const $host = $('<div class="rsa-canva-designs"></div>').appendTo($body);
-		return mountDesigns($host, onChange);
+		const names = {};
+		(assets || []).forEach((a) => { names[a.name] = a.filename || ''; });
+		return mountDesigns($host, onChange, names);
 	}
 
 	// ---------------------------------------------------------------- Canva card on the Google Drive page

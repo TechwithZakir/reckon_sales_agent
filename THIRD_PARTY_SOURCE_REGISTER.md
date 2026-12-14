@@ -47,4 +47,5 @@ Copy this block for each source and fill every field. Use "n/a" only with a reas
 
 ## Entries
 
-None yet.
+None yet (nothing is copied). The licence review of the candidates (SocialForge is AGPL-3.0 despite MIT claims in its README;
+Canva Skills Apache-2.0; 37Studio MIT; all reference only) is in `skills/SOURCES.md`, reviewed 2026-12-13.

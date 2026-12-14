@@ -26,10 +26,13 @@ from reckon_sales_agent.storage.drive_errors import scrub
 from reckon_sales_agent.storage.schema import TokenSet
 
 SKEW_SECONDS = 120
+# Canva documents GET /v1/asset-uploads/{jobId} (polling an upload) as needing ``asset:read``, so it is required on top
+# of the frozen contract tuple (canva.dev docs read 2026-12-13; contract change requested from the lead).
+REQUIRED_SCOPES = tuple(CANVA_SCOPES) + (("asset:read",) if "asset:read" not in CANVA_SCOPES else ())
 
 
 def missing_scopes(scopes) -> list[str]:
-    return [s for s in CANVA_SCOPES if s not in set(scopes or ())]
+    return [s for s in REQUIRED_SCOPES if s not in set(scopes or ())]
 
 
 def not_connected() -> StorageNotConnected:
@@ -95,4 +98,4 @@ class CanvaCredentials:
         self.repo.commit()
 
 
-__all__ = ["CanvaCredentials", "missing_scopes", "CONNECTED"]
+__all__ = ["CanvaCredentials", "missing_scopes", "REQUIRED_SCOPES", "CONNECTED"]

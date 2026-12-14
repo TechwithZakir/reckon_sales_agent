@@ -61,6 +61,10 @@ class FrappeMediaRepo:
     def find_job_by_key(self, company, key):
         return frappe.db.get_value(JOB, {"company": company, "idempotency_key": key, "parent_job": ""}, "name")
 
+    def list_jobs(self, company, limit):
+        return [dict(r) for r in frappe.get_all(JOB, filters={"company": company, "parent_job": ""}, fields=["*"],
+                                                order_by="creation desc", limit_page_length=limit)]
+
     def children(self, parent):
         return [dict(r) for r in frappe.get_all(JOB, filters={"parent_job": parent}, fields=["*"], order_by="slide_no asc")]
 
@@ -137,6 +141,13 @@ class FrappeMediaRepo:
         doc.update(fields)
         _save(doc)
 
+    def known_phashes(self, company):
+        return {h for h in frappe.get_all(REVISION, filters={"company": company}, pluck="perceptual_hash") if h}
+
+    def find_asset_by_drive_file(self, company, drive_file_id):
+        name = frappe.db.get_value(ASSET, {"company": company, "drive_file_id": drive_file_id}, "name")
+        return self.get_asset(name) if name else None
+
     def known_hashes(self, company):
         return {h for h in frappe.get_all(REVISION, filters={"company": company}, pluck="checksum_sha256") if h}
 
@@ -173,16 +184,30 @@ class FrappeBudgetStore:
                             provider=r.get("provider") or "", model=r.get("model") or "",
                             estimated_cost=float(r.get("estimated_cost") or 0), actual_cost=float(r.get("actual_cost") or 0),
                             status=r["status"], quantity=float(r.get("quantity") or 1), unit=r.get("unit") or "image",
-                            currency=r.get("currency") or "USD")
+                            currency=r.get("currency") or "USD", category=r.get("category") or "image",
+                            row_type=r.get("row_type") or "Usage", resolution=r.get("resolution") or "",
+                            input_tokens=int(r.get("input_tokens") or 0), output_tokens=int(r.get("output_tokens") or 0),
+                            latency_ms=int(r.get("latency_ms") or 0), response_meta=r.get("response_meta") or "")
 
     def rows(self, company, period):
-        return [self._row(r) for r in frappe.get_all(USAGE, filters={"company": company, "period": period}, fields=["*"])]
+        """Spend rows only. Metric rows (latency, fallbacks, errors) are read through ``metric_rows``."""
+        return [self._row(r) for r in frappe.get_all(
+            USAGE, filters={"company": company, "period": period, "row_type": ["!=", "Metric"]}, fields=["*"])]
+
+    def metric_rows(self, company, period):
+        return [self._row(r) for r in frappe.get_all(
+            USAGE, filters={"company": company, "period": period, "row_type": "Metric"}, fields=["*"],
+            limit_page_length=5000)]
 
     def add(self, row):
         doc = frappe.get_doc({"doctype": USAGE, "company": row.company, "job": row.job, "period": row.period,
-                              "status": row.status, "provider": row.provider, "model": row.model, "category": "image",
-                              "quantity": row.quantity, "unit": row.unit, "estimated_cost": row.estimated_cost,
-                              "actual_cost": row.actual_cost, "currency": row.currency})
+                              "status": row.status, "provider": row.provider, "model": row.model,
+                              "category": row.category, "row_type": row.row_type, "quantity": row.quantity,
+                              "unit": row.unit, "estimated_cost": row.estimated_cost, "actual_cost": row.actual_cost,
+                              "currency": row.currency, "resolution": row.resolution,
+                              "input_tokens": row.input_tokens, "output_tokens": row.output_tokens,
+                              "latency_ms": row.latency_ms, "response_meta": row.response_meta,
+                              "recorded_at": frappe.utils.now_datetime()})
         doc.insert(ignore_permissions=True)
         return doc.name
 
@@ -254,14 +279,46 @@ def _log_error(title: str, exc: Exception) -> None:
     frappe.log_error(title=title, message=type(exc).__name__)       # class name only: never the SDK message
 
 
+def _reserve_ai(company: str) -> bool:
+    """Count one AI call in the Company's monthly AI plan (the same quota the research and content agents use).
+    False when the limit is used up, so the skill uses its standard rules instead."""
+    from reckon_sales_agent.constants import USAGE_AI
+    from reckon_sales_agent.usage import QuotaExceeded, remaining, reserve
+
+    if remaining(company, USAGE_AI) <= 0:
+        return False
+    try:
+        reserve(company, USAGE_AI, 1)
+    except QuotaExceeded:
+        return False
+    return True
+
+
+def _llm_for(allow_fake: bool):
+    """The Company's AI (``providers.factory.get_llm``: honours the platform and Company AI switches, key, pause on a
+    billing problem). With no AI set up, a sandbox that allows fake providers gets the offline fake LLM."""
+    def pick(company: str):
+        from reckon_sales_agent.providers.factory import get_llm
+
+        llm = get_llm(company)
+        if llm is None and allow_fake:
+            from reckon_sales_agent.media.fake_llm import FakeLLM
+
+            return FakeLLM()
+        return llm
+    return pick
+
+
 def build() -> MediaStudioService:
     from reckon_sales_agent.providers.media.factory import build_image_provider
 
     conf = frappe.conf
     settings = MediaSettings(
         default_monthly_budget=float(conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET),
-        allow_fake=bool(conf.get("rsa_media_allow_fake")))
+        allow_fake=bool(conf.get("rsa_media_allow_fake")),
+        recommended_side=int(conf.get("rsa_media_recommended_side") or 1024))
     return MediaStudioService(
         FrappeMediaRepo(), FrappeMediaChecks(), FrappeBudgetStore(), LazyStorage(), workspace_manager(),
         lambda entry: build_image_provider(entry, lambda key: str(frappe.conf.get(key) or "")), SkillRegistry(),
-        enqueue, settings=settings, log_error=_log_error)
+        enqueue, settings=settings, log_error=_log_error, llm_for=_llm_for(settings.allow_fake),
+        ai_quota=_reserve_ai)

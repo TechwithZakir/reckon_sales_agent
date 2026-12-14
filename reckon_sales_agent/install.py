@@ -55,6 +55,7 @@ def after_migrate() -> None:
     ensure_telephony_fields()
     ensure_shared_lead_source()
     ensure_workspace_sidebar()
+    sync_sidebar_record()  # the menu Desk shows is the Sidebar record; keep it in step on every migrate
     from reckon_sales_agent.access import backfill_users
 
     backfill_users()

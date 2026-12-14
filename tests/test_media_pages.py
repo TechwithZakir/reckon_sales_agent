@@ -13,6 +13,9 @@ JS = {
     "media_studio": PAGES / "media_studio" / "media_studio.js",
     "drive_connection": PAGES / "drive_connection" / "drive_connection.js",
     "helper": APP / "public" / "js" / "rsa_media.js",
+    "brand": APP / "public" / "js" / "rsa_brand.js",
+    "publish": APP / "public" / "js" / "rsa_publish.js",
+    "inbox": PAGES / "approval_inbox" / "approval_inbox.js",
 }
 API = (APP / "api_v1_media.py").read_text(encoding="utf-8")
 DRIVE_API = (APP / "api_v1_drive.py").read_text(encoding="utf-8")
@@ -54,13 +57,13 @@ class PageSafetyTests(unittest.TestCase):
 
     def test_the_pages_call_only_endpoints_that_exist(self):
         media = whitelisted(API)
-        calls = set(re.findall(r'call\("(\w+)"', self.text("media_studio") + self.text("helper")))
+        calls = set(re.findall(r'call\("(\w+)"', self.text("media_studio") + self.text("helper") + self.text("brand")))
         calls |= set(re.findall(r'API \+ "(\w+)"', self.text("helper")))
         self.assertTrue(calls)
         self.assertEqual(calls - media, set())
         drive = whitelisted(DRIVE_API)
         drive_calls = set(re.findall(r'API \+ "(\w+)"', self.text("drive_connection")))
-        self.assertEqual(drive_calls, {"connection_status", "start_oauth", "select_root_folder", "disconnect"})
+        self.assertEqual(drive_calls, {"connection_status", "get_picker_config", "start_oauth", "select_root_folder", "disconnect"})
         self.assertEqual(drive_calls - drive, set())
         self.assertIn("reckon_sales_agent.api_v1_drive.connection_status", self.text("media_studio"))
 
@@ -81,7 +84,7 @@ class PageSafetyTests(unittest.TestCase):
         self.assertIn("https:", text)
         self.assertIn("drive_error", text)
         self.assertIn('"drive"', text)
-        self.assertIn("Google Picker hook", text)
+        self.assertIn("rsa_picker", text)
         self.assertIn("select_root_folder", text)
 
     def test_the_form_asks_before_spending_and_shows_the_estimate(self):

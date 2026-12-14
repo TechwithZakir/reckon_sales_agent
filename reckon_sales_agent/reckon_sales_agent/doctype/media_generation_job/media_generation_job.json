@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -50,7 +50,15 @@
   "error_message",
   "cancel_requested",
   "idempotency_key",
-  "trace_id"
+  "trace_id",
+  "operation",
+  "request_details",
+  "workspace_ref",
+  "drive_upload_status",
+  "pack_id",
+  "error_details",
+  "fallback_count",
+  "latency_ms"
  ],
  "fields": [
   {
@@ -286,6 +294,58 @@
    "fieldname": "trace_id",
    "fieldtype": "Data",
    "label": "Trace ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Select",
+   "label": "Operation",
+   "read_only": 1,
+   "options": "generate\nvariation\nresize\nlogo_overlay",
+   "default": "generate"
+  },
+  {
+   "fieldname": "request_details",
+   "fieldtype": "Small Text",
+   "label": "Request details (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "workspace_ref",
+   "fieldtype": "Data",
+   "label": "Temporary workspace reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_upload_status",
+   "fieldtype": "Select",
+   "label": "Drive upload status",
+   "read_only": 1,
+   "options": "Not started\nPending\nUploading\nVerified\nFailed",
+   "default": "Not started"
+  },
+  {
+   "fieldname": "pack_id",
+   "fieldtype": "Data",
+   "label": "Campaign pack",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_details",
+   "fieldtype": "Small Text",
+   "label": "Technical details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fallback_count",
+   "fieldtype": "Int",
+   "label": "Fallbacks used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Provider time (ms)",
    "read_only": 1
   }
  ],

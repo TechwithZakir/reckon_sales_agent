@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -28,7 +28,10 @@
   "limits_section",
   "monthly_media_budget",
   "allowed_providers",
-  "allow_cross_retention"
+  "allow_cross_retention",
+  "logo_position",
+  "logo_scale_pct",
+  "logo_margin_pct"
  ],
  "fields": [
   {
@@ -106,6 +109,25 @@
    "fieldname": "allow_cross_retention",
    "fieldtype": "Check",
    "label": "Allow a backup service with different data rules"
+  },
+  {
+   "fieldname": "logo_position",
+   "fieldtype": "Select",
+   "label": "Logo position",
+   "options": "bottom_right\nbottom_left\ntop_right\ntop_left\ncentre",
+   "default": "bottom_right"
+  },
+  {
+   "fieldname": "logo_scale_pct",
+   "fieldtype": "Float",
+   "label": "Logo width (% of picture)",
+   "default": "18"
+  },
+  {
+   "fieldname": "logo_margin_pct",
+   "fieldtype": "Float",
+   "label": "Logo safe margin (% of shorter side)",
+   "default": "5"
   }
  ],
  "permissions": [

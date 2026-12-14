@@ -4,7 +4,9 @@
 	frappe.pages["video-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Video Studio"), single_column: true });
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
-		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js", "/assets/reckon_sales_agent/js/rsa_video.js"], () => {
+		// The ?v= number changes with every release so a browser never keeps an old copy of a script.
+		const v = "?v=20261213a";
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + v, "/assets/reckon_sales_agent/js/rsa_video.js" + v, "/assets/reckon_sales_agent/css/rsa_media.css" + v], () => {
 			wrapper.studio = new VideoStudio(page);
 			wrapper.studio.load();
 		});
@@ -16,7 +18,10 @@
 	const SHAPES = [
 		["9:16", __("Story or reel (tall, full screen)")], ["1:1", __("Square (feed post)")], ["16:9", __("Wide (website, YouTube)")],
 	];
-	const LENGTHS = [10, 15, 20, 30, 45, 60];
+	const LENGTHS = [10, 15, 20, 30];
+	const TEXT_PLACES = [["bottom", __("Bottom")], ["center", __("Middle")], ["top", __("Top")]];
+	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")]];
+	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
 	const TIERS = [["economy", __("Lowest cost")], ["standard", __("Balanced")], ["premium", __("Best quality")]];
 
 	const M = () => window.rsa_media;
@@ -119,6 +124,18 @@
 						<label class="rsa-video-check"><span><input type="checkbox" data-f="with_subtitles" checked> ${e(__("Add subtitles"))}</span></label>
 					</div>
 					<div class="rsa-media-row">
+						<label>${e(__("Where will it be shown?"))}<select class="form-control" data-f="platform">${PLACES.map(([v, l]) => `<option value="${e(v)}">${e(l)}</option>`).join("")}</select></label>
+						<label>${e(__("Voice"))}<select class="form-control" data-f="voice"><option value="">${e(__("Standard voice"))}</option></select></label>
+						<label>${e(__("Logo"))}<select class="form-control" data-f="logo_position">${this.options(LOGO_PLACES, "top_right")}</select></label>
+					</div>
+					<div class="rsa-media-row">
+						<label>${e(__("Words to show on the video (optional)"))}
+							<input class="form-control" data-f="overlay_text" maxlength="80" placeholder="${e(__("For example: 20% off this week"))}"></label>
+						<label>${e(__("Where should the words go?"))}<select class="form-control" data-f="overlay_position">${this.options(TEXT_PLACES, "bottom")}</select></label>
+					</div>
+					<label>${e(__("How to say certain words (optional)"))}
+						<textarea class="form-control" data-f="lexicon" rows="2" placeholder="${e(__("One per line, like: Reckon = Reckon, as in reckoning"))}"></textarea></label>
+					<div class="rsa-media-row">
 						<label>${e(__("Campaign (optional)"))}<div class="rsa-media-campaign"></div></label>
 						<label>${e(__("Most you want to spend on this (optional)"))}
 							<input class="form-control" data-f="budget_limit" type="number" min="0" step="0.01"></label>
@@ -133,6 +150,22 @@
 				render_input: true,
 			});
 			this.$body.find("[data-act=plan]").on("click", () => this.plan());
+			this.$body.find("[data-f=platform]").on("change", (ev) => {
+				const hit = PLACES.find((p) => p[0] === ev.currentTarget.value);
+				if (hit && hit[2]) this.$body.find("[data-f=aspect_ratio]").val(hit[2]);
+			});
+			this.loadVoices();
+			this.$body.find("[data-f=language]").on("change", () => this.loadVoices());
+		}
+
+		// Voices the voice service offers for the chosen language. The list may be empty: then the standard voice is used.
+		loadVoices() {
+			const e = M().e;
+			const language = (this.$body.find("[data-f=language]").val() || "English").toString();
+			V().call("get_video_options", { language }).then((r) => {
+				const voices = (r && r.voices) || [];
+				this.$body.find("[data-f=voice]").html(`<option value="">${e(__("Standard voice"))}</option>${voices.map((n) => `<option value="${e(n)}">${e(n)}</option>`).join("")}`);
+			}, () => {});
 		}
 
 		values() {
@@ -142,7 +175,24 @@
 				brief: get("brief"), language: get("language"), aspect_ratio: get("aspect_ratio"), target_seconds: get("target_seconds"),
 				provider_tier: get("provider_tier"), with_voiceover: on("with_voiceover"), with_subtitles: on("with_subtitles"),
 				budget_limit: get("budget_limit") || null, campaign: (this.campaign && this.campaign.get_value()) || null,
+				options: JSON.stringify(this.options_(get)),
 			};
+		}
+
+		// Voice, logo, words on the video and how to say words. Left out when not used, so the plain path stays plain.
+		options_(get) {
+			const out = {};
+			if (get("voice")) out.voice = get("voice");
+			if (get("platform")) out.platform = get("platform");
+			if (get("logo_position") && get("logo_position") !== "top_right") out.logo_position = get("logo_position");
+			if (get("overlay_text")) out.overlays = [{ text: get("overlay_text"), position: get("overlay_position") || "bottom" }];
+			const lexicon = {};
+			(this.$body.find("[data-f=lexicon]").val() || "").toString().split("\n").forEach((line) => {
+				const [word, say] = line.split("=").map((x) => (x || "").trim());
+				if (word && say) lexicon[word] = say;
+			});
+			if (Object.keys(lexicon).length) out.lexicon = lexicon;
+			return out;
 		}
 
 		plan() {
@@ -328,13 +378,35 @@
 			V().call("list_videos", { limit: 30 }).then((rows) => {
 				rows = rows || [];
 				this.$body.html(rows.length
-					? `<div class="rsa-media-grid rsa-video-grid">${rows.map((a) => V().card(a, { decide: true })).join("")}</div>`
+					? `<div class="rsa-media-grid rsa-video-grid">${rows.map((a) => V().card(a, { decide: true, studio: true })).join("")}</div>`
 					: `<div class="rsa-media-empty">${e(__("No videos yet. Describe one under “Make a video”."))}</div>`);
-				this.$body.off("click.dec").on("click.dec", "[data-decide]", (ev) => {
+				this.$body.off("click.dec").on("click.dec", "[data-decide],[data-size]", (ev) => {
 					const $c = $(ev.currentTarget).closest(".rsa-video-card");
+					if (ev.currentTarget.dataset.size) return this.otherSize($c.data("asset"), Number($c.data("revision")) || 1);
 					V().decide($c.data("asset"), Number($c.data("revision")) || 1, ev.currentTarget.dataset.decide, () => this.loadVideos());
 				});
 			});
+		}
+
+		// A resized copy for one place (for example Reels). It is a new version that waits for your approval.
+		otherSize(asset, revision) {
+			const places = PLACES.filter((p) => p[0]);
+			const d = new frappe.ui.Dialog({
+				title: __("Make another size"),
+				fields: [
+					{ fieldtype: "Select", fieldname: "platform", label: __("Where will it be shown?"), options: places.map((p) => p[0]).join("\n"), reqd: 1, description: places.map((p) => p[1]).join(", ") },
+					{ fieldtype: "Select", fieldname: "mode", label: __("How should it fit?"), options: ["pad", "crop"].join("\n"), default: "pad", description: __("“pad” keeps the whole picture. “crop” fills the frame.") },
+				],
+				primary_action_label: __("Make it"),
+				primary_action: (v) => {
+					d.disable_primary_action();
+					V().call("make_platform_version", { asset, revision, platform: v.platform, mode: v.mode }, "POST").then(() => {
+						d.hide();
+						frappe.show_alert({ message: __("Started. The new size will wait for your approval."), indicator: "green" });
+					}).catch(() => d.enable_primary_action());
+				},
+			});
+			d.show();
 		}
 	}
 })();

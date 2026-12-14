@@ -17,6 +17,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any, Literal
 
 from reckon_sales_agent.contracts.errors import (
@@ -31,12 +32,23 @@ from reckon_sales_agent.contracts.errors import (
 )
 from reckon_sales_agent.contracts.media import MediaAssetView, MediaGenerationRequest, MediaJobRef
 from reckon_sales_agent.media import budget as bud
+from reckon_sales_agent.media import imaging
 from reckon_sales_agent.media.approval import check_can_decide
-from reckon_sales_agent.media.brand import BrandRules
+from reckon_sales_agent.media.brand import BrandRules, banned_claims_in, brand_summary
 from reckon_sales_agent.media.carousel import DEFAULT_SLIDES, CarouselPlan, plan_carousel
+from reckon_sales_agent.media.llm_skills import (
+    VISION_NOTE,
+    BrandOut,
+    ComplianceOut,
+    SkillRunner,
+    deterministic_brand,
+    plan_resizes,
+)
+from reckon_sales_agent.media.metrics import classify_provider_error
+from reckon_sales_agent.media.pack import build_pack_manifest, slide_export_name
 from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
 from reckon_sales_agent.media.prompting import JsonLLM, clean, engineer_prompt
-from reckon_sales_agent.media.quality import EXTENSIONS, check_image
+from reckon_sales_agent.media.quality import EXTENSIONS, INFO, Check, check_image
 from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.providers.media.base import MAX_REFERENCE_BYTES
 from reckon_sales_agent.providers.media.registry import ImageModelEntry, merge_registry
@@ -69,6 +81,13 @@ class MediaSettings:
     min_side: int = 256
     stale_generating_seconds: int = 1800
     stale_queued_seconds: int = 900
+    recommended_side: int = 0                # advice only (0 = off); the Frappe build sets 1024: smaller pictures get a "may look soft" warning
+    derived_max_bytes: int = 20 * 1024 * 1024
+
+
+DERIVED_OPS = ("resize", "logo_overlay")
+_LOCAL = SimpleNamespace(spec=SimpleNamespace(provider="local", model="pillow"))   # the "provider" of a local edit
+REFERENCE_ROLES = ("product", "logo", "reference")
 
 
 def _iso(epoch: float) -> str:
@@ -94,17 +113,50 @@ def aggregate_status(states: set[str]) -> str:
     return "completed" if "completed" in states else "cancelled"
 
 
+class _LlmMeter:
+    """Counts each AI call in the Company's AI quota and as a non-spending ``llm`` row in Media Generation Usage."""
+
+    def __init__(self, service: MediaStudioService, company: str, job: str):
+        self.service, self.company, self.job = service, company, job
+
+    def reserve(self) -> bool:
+        gate = self.service.ai_quota
+        return True if gate is None else bool(gate(self.company))
+
+    def record(self, skill, model, ok, input_chars, output_chars, latency_ms, note="") -> None:
+        try:
+            row = bud.metric_row(self.company, self.job, self.service._period(), "llm", model or "unknown", "llm", 1.0,
+                                 "call", f"skill={skill}; ok={ok}; {note}".strip("; "), latency_ms)
+            row.input_tokens, row.output_tokens = input_chars // 4, output_chars // 4      # estimate: ~4 characters a token
+            self.service.budget_store.add(row)
+        except Exception as exc:  # noqa: BLE001
+            self.service._log_error("Media AI usage not recorded", exc)
+
+
 class MediaStudioService:
     def __init__(self, repo: MediaRepo, checks: MediaChecks, budget_store: bud.BudgetStore, storage, workspaces,
                  provider_factory: Callable[[ImageModelEntry], Any], skills: SkillRegistry,
                  enqueue: Callable[[str, str], None], *, llm: JsonLLM | None = None,
                  settings: MediaSettings | None = None, now: Callable[[], float] = time.time,
-                 log_error: Callable[[str, Exception], None] | None = None):
+                 log_error: Callable[[str, Exception], None] | None = None,
+                 monotonic: Callable[[], float] = time.monotonic,
+                 llm_for: Callable[[str], JsonLLM | None] | None = None,
+                 ai_quota: Callable[[str], bool] | None = None):
+        self.monotonic = monotonic
+        self.llm_for, self.ai_quota = llm_for, ai_quota
         self.repo, self.checks, self.budget_store = repo, checks, budget_store
         self.storage, self.workspaces, self.provider_factory = storage, workspaces, provider_factory
         self.skills, self._enqueue, self.llm = skills, enqueue, llm
         self.settings, self.now = settings or MediaSettings(), now
         self._log_error = log_error or (lambda title, exc: None)
+
+    # ------------------------------------------------------------------ the AI for the skills
+
+    def _runner(self, company: str, job: str = "") -> SkillRunner:
+        """The skill runner for a Company: its AI (None when AI is off or no key is set), counted against the
+        Company's AI quota and written to Media Generation Usage as ``llm`` rows."""
+        llm = self.llm_for(company) if self.llm_for else self.llm
+        return SkillRunner(self.skills, llm, _LlmMeter(self, company, job), self.monotonic)
 
     # ------------------------------------------------------------------ guards and lookups
 
@@ -189,12 +241,73 @@ class MediaStudioService:
         """The slide list and its price, with nothing created or spent. The person reviews it before generating."""
         self._guard(company, user, "view")
         rules, brand = self._brand(company)
-        plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count, self.llm)
+        plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count,
+                             runner=self._runner(company))
         decision = self._route(company, request.provider_tier, request.language, brand,
                                bool(request.reference_asset_ids), None)
         per = decision.primary.price_per_image()
         return {"slides": [x.as_dict() for x in plan.slides], "estimated_cost": round(per * len(plan.slides), 6),
-                "per_image": per}
+                "per_image": per, "written_by_ai": plan.used_llm, "note": plan.note}
+
+    def estimate_cost(self, company: str, user: str, request: MediaGenerationRequest) -> dict:
+        """What this request would cost, before anything is made. Spends and reserves nothing; the caller must be
+        allowed to create pictures in the Company. Shape (stream S5 reads it by name)::
+
+            {"available": bool, "estimated_cost": float, "currency": "USD",
+             "per_item": [{"label": str, "provider": str, "model": str, "unit_cost": float}, ...]}
+
+        ``available`` is False when no image service can take the request (then the cost is 0 and ``reason`` says why
+        in plain words). Extra keys: ``within_budget`` and ``remaining_budget`` for the month.
+        """
+        self._guard(company, user, "create")
+        if request.asset_type == "video":
+            return {"available": False, "estimated_cost": 0.0, "currency": "USD", "per_item": [],
+                    "reason": "Video prices are shown in the Video Studio."}
+        references = self._check_references(company, request.reference_asset_ids)
+        rules, brand = self._brand(company)
+        labels = [""]
+        if request.asset_type == "carousel":
+            plan = plan_carousel(self.skills, request.brief, request.language, rules, DEFAULT_SLIDES, None)
+            labels = [f"Slide {x.number}" for x in plan.slides]
+        try:
+            decision = self._route(company, request.provider_tier, request.language, brand, bool(references), None)
+        except ValidationFailed as exc:
+            return {"available": False, "estimated_cost": 0.0, "currency": "USD", "per_item": [],
+                    "reason": exc.message_for_user}
+        entry = decision.primary
+        per = entry.price_per_image()
+        items = [{"label": label or "Picture", "provider": entry.spec.provider, "model": entry.spec.model,
+                  "unit_cost": per} for label in labels]
+        total = round(per * len(items), 6)
+        monthly = float(brand.get("monthly_media_budget") or 0) or self.settings.default_monthly_budget
+        left = bud.remaining(self.budget_store, company, self._period(), monthly)
+        limit = request.budget_limit
+        return {"available": True, "estimated_cost": total, "currency": "USD", "per_item": items,
+                "remaining_budget": left,
+                "within_budget": total <= left + 1e-9 and (limit is None or total <= float(limit) + 1e-9)}
+
+    def list_jobs(self, company: str, user: str, limit: int = 50, status: str | None = None) -> list[dict]:
+        """The Company's recent jobs, newest first. A carousel is one entry (its slides are not listed again). Plain
+        dicts: ``{job_id, asset_type, status, brief (120 characters), estimated_cost, actual_cost, created_at, asset}``."""
+        self._guard(company, user, "view")
+        size = max(1, min(int(limit), 200))
+        out = []
+        for job in self.repo.list_jobs(company, 500):
+            if job["company"] != company or job.get("parent_job"):
+                continue
+            state = self._status(job)
+            if status and state != status:
+                continue
+            kids = self.repo.children(job["name"]) if self._is_parent(job) else []
+            actual = sum(float(k.get("actual_cost") or 0) for k in kids) if kids else float(job.get("actual_cost") or 0)
+            estimated = float(job.get("estimated_cost") or 0)
+            out.append({"job_id": job["name"], "asset_type": job["asset_type"], "status": state,
+                        "brief": clean(job.get("brief") or "", 120), "estimated_cost": estimated,
+                        "actual_cost": round(actual, 6), "created_at": str(job.get("creation") or ""),
+                        "asset": job.get("asset") or None})
+            if len(out) >= size:
+                break
+        return out
 
     def create_generation(self, company: str, user: str, request: MediaGenerationRequest) -> MediaJobRef:
         return self._create(company, user, request, source_asset=None, slide_count=DEFAULT_SLIDES)
@@ -237,7 +350,8 @@ class MediaStudioService:
             carousel = request.asset_type == "carousel"
             plan: CarouselPlan | None = None
             if carousel:
-                plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count, self.llm)
+                plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count,
+                                     runner=self._runner(company))
             count = len(plan.slides) if plan else 1
             limit_each = (request.budget_limit / count) if request.budget_limit is not None else None
             decision = self._route(company, request.provider_tier, request.language, brand, bool(references), limit_each)
@@ -261,13 +375,17 @@ class MediaStudioService:
                                                    "idempotency_key": request.idempotency_key or "",
                                                    "plan": json.dumps([x.as_dict() for x in plan.slides]),
                                                    "skill_pins": plan.skill_pin})
-                    briefs = [(x.number, f"{x.title}. {x.body} {x.image_brief}".strip()) for x in plan.slides]
+                    plan_note = {"request_details": json.dumps({"llm_note": plan.note})} if plan.note else {}
+                    anchor = (f"Slide {{n}} of {len(plan.slides)} of one carousel. Use exactly the same colours, fonts, "
+                              "layout style and logo placement on every slide. ")
+                    briefs = [(x.number, anchor.format(n=x.number) + f"{x.title}. {x.body} {x.image_brief}".strip())
+                              for x in plan.slides]
                 else:
                     briefs = [(0, request.brief)]
                 for number, brief in briefs:
                     fields = {**common, "asset_type": request.asset_type, "brief": clean(brief, 4000),
                               "estimated_cost": per, "slide_no": number, "parent_job": parent or "",
-                              "source_asset": source_asset or "",
+                              "source_asset": source_asset or "", **(plan_note if carousel else {}),
                               "idempotency_key": "" if parent else (request.idempotency_key or "")}
                     if source_asset:
                         fields["plan"] = json.dumps({"original_brief": clean(original_brief, 1500)})
@@ -346,6 +464,13 @@ class MediaStudioService:
             created_by=asset.get("created_by_user") or "", created_at=str(asset.get("creation") or ""),
             extra={"quality_status": revision.get("quality_status"), "stored_revision": stored.get("revision"),
                    "slide": asset.get("slide_no") or None, "group": asset.get("group_job") or None,
+                   "origin": asset.get("origin") or "generated", "source_asset": asset.get("source_asset") or None,
+                   "variant_label": asset.get("variant_label") or "", "reference_role": asset.get("reference_role") or None,
+                   "human_review_required": bool(revision.get("human_review_required") or asset.get("human_review_required")),
+                   "review_reasons": [r for r in (revision.get("review_reasons") or "").splitlines() if r],
+                   "change_description": revision.get("change_description") or "",
+                   "provider": asset.get("provider") or revision.get("provider") or "",
+                   "model": asset.get("model") or revision.get("model") or "",
                    "approved_by": revision.get("approved_by"),
                    "approved_on": str(revision.get("approved_on") or "") or None})
 
@@ -434,6 +559,8 @@ class MediaStudioService:
         if job["status"] != "queued":
             return "skipped"
         company, user = job["company"], job["requested_by"]
+        if job.get("operation") in DERIVED_OPS:
+            return self._run_derived(job)
         try:
             self._guard(company, user, "create")
             usage = self.budget_store.get(job.get("usage") or "")
@@ -476,14 +603,16 @@ class MediaStudioService:
         store = self.repo.processing_store()
         advance(store, store.load(proc), s.GENERATING)
         # prompt (skill) --------------------------------------------------------------------------------------
+        llm_note = ""
         if job.get("source_asset"):
             variation = self.skills.get("image-variation")
             original = json.loads(job["plan"]).get("original_brief", "") if job.get("plan") else ""
             prompt, pins = clean(f"{original} Change: {job['brief']}", 3500), variation.pin
         else:
             engineered = engineer_prompt(self.skills, job["brief"], rules, job["language"], job["aspect_ratio"],
-                                         len(reference_bytes), self.llm)
+                                         len(reference_bytes), runner=self._runner(company, job_id))
             prompt, pins = engineered.prompt, engineered.skill_pin
+            llm_note = engineered.note or json.loads(job.get("request_details") or "{}").get("llm_note", "")
         pins = "\n".join(p for p in (job.get("skill_pins"), pins) if p)
         self.repo.update_job(job_id, skill_pins=pins)
         if (self.repo.get_job(job_id) or {}).get("cancel_requested"):
@@ -494,10 +623,16 @@ class MediaStudioService:
         entry, tried, log = decision.primary, [], []
         while True:
             provider = self.provider_factory(entry)
+            started = self.monotonic()
+            self._metric(company, job_id, entry, "provider_call")
             try:
                 result = provider.generate(prompt, job["aspect_ratio"], reference_bytes)
+                latency = int((self.monotonic() - started) * 1000)
+                self._metric(company, job_id, entry, "latency", unit="ms", latency_ms=latency)
                 break
             except (ProviderUnavailable, Timeout, ProviderRejected) as exc:
+                self._metric(company, job_id, entry, "provider_error", unit=classify_provider_error(exc),
+                             meta=exc.code)
                 if isinstance(exc, ProviderRejected) and exc.code != "provider_auth":
                     raise                              # a policy refusal would be refused elsewhere too
                 tried.append(entry.key)
@@ -507,19 +642,30 @@ class MediaStudioService:
                     raise
                 entry, record = step
                 log.append(record.as_log())
+                self._metric(company, job_id, entry, "fallback", meta=f"{record.from_model}->{record.to_model}")
+        self.repo.update_job(job_id, fallback_count=len(log), latency_ms=latency)
         if log:
             self.repo.update_job(job_id, fallback_log=json.dumps(log))
         self.repo.update_job(job_id, status="quality_check")
         # checks, cost, temporary file ----------------------------------------------------------------------------
         is_fake = entry.spec.provider == "fake"
         known = set() if is_fake else self.repo.known_hashes(company)
-        facts, report = check_image(result.data, job["aspect_ratio"], known, rules.colours if rules else [],
-                                    bool(rules and rules.logo_required), 16 if is_fake else self.settings.min_side)
+        phashes = set() if is_fake else self._known_phashes(company)
+        facts, report = check_image(
+            result.data, job["aspect_ratio"], known, rules.colours if rules else [],
+            bool(rules and rules.logo_required), 16 if is_fake else self.settings.min_side,
+            brief=job.get("brief") or "", known_phashes=phashes,
+            recommended_side=0 if is_fake else self.settings.recommended_side,
+            product_references=len(reference_bytes) if job.get("reference_assets") else 0)
         if facts is None:
             raise ProviderRejected("The image service did not return a usable picture. Please try again.",
                                    "unusable output")
+        report.checks.append(Check("ai_vision", INFO, VISION_NOTE))
         price = entry.price_per_image()
-        bud.reconcile(self.budget_store, job["usage"], price, entry.spec.provider, entry.spec.model)
+        bud.reconcile(self.budget_store, job["usage"], price, entry.spec.provider, entry.spec.model,
+                      resolution=f"{facts.width}x{facts.height}", input_tokens=result.usage.input_tokens,
+                      output_tokens=result.usage.output_tokens, latency_ms=latency,
+                      response_meta=f"images={result.usage.images}; mime={facts.mime}")
         self.repo.update_job(job_id, actual_cost=price, provider=entry.spec.provider, model=entry.spec.model)
         revision = self.repo.next_revision(job["source_asset"]) if job.get("source_asset") else 1
         filename = f"media-{job_id}-r{revision}.{EXTENSIONS[facts.mime]}"
@@ -531,28 +677,111 @@ class MediaStudioService:
         status = "failed" if not report.passed else "needs_attention" if report.notes() else "passed"
         notes = "\n".join(report.notes())
         approval = "draft" if status == "failed" else "pending_approval"
-        asset = self._record_revision(job, revision, facts, filename, status, notes, approval, entry, pins)
+        change = ("Generated from the brief. " + llm_note + " " + " ".join(report.info()[-1:])).strip() \
+            if not job.get("source_asset") else ""
+        asset = self._record_revision(job, revision, facts, filename, status, notes, approval, entry, pins, report,
+                                      change=change)
         self.repo.update_job(job_id, status="needs_review", asset=asset, revision=revision, quality_status=status,
-                             quality_notes=notes)
+                             quality_notes=notes, workspace_ref=proc, drive_upload_status="Pending")
         self.repo.commit()
 
-    def _record_revision(self, job, revision, facts, filename, status, notes, approval, entry, pins) -> str:
-        if job.get("source_asset"):
+    def _record_revision(self, job, revision, facts, filename, status, notes, approval, entry, pins, report=None,
+                         origin: str = "generated", change: str = "", extra: dict | None = None) -> str:
+        review = bool(report and report.human_review_required)
+        reasons = "\n".join(report.review_reasons) if report else ""
+        prompt_version = pins.splitlines()[-1] if pins else ""
+        extra = extra or {}
+        if job.get("source_asset") and origin == "generated":
             asset = job["source_asset"]
-            self.repo.update_asset(asset, current_revision=revision)
+            self.repo.update_asset(asset, current_revision=revision, human_review_required=1 if review else 0)
         else:
             asset = self.repo.create_asset({
                 "company": job["company"], "asset_type": job["asset_type"], "campaign": job.get("campaign") or "",
                 "filename": filename, "mime_type": facts.mime, "drive_file_id": "", "checksum_sha256": facts.sha256,
                 "current_revision": revision, "approval_status": approval, "created_by_user": job["requested_by"],
-                "group_job": job.get("parent_job") or "", "slide_no": job.get("slide_no") or 0})
+                "group_job": job.get("parent_job") or "", "slide_no": job.get("slide_no") or 0,
+                "provider": entry.spec.provider, "model": entry.spec.model, "prompt_version": prompt_version,
+                "generation_job": job["name"], "file_size": facts.size, "origin": origin,
+                "source_asset": job.get("source_asset") if origin == "derived" else "",
+                "variant_label": extra.get("variant_label", ""), "human_review_required": 1 if review else 0})
         self.repo.create_revision({
             "company": job["company"], "asset": asset, "revision": revision, "approval_status": approval,
             "checksum_sha256": facts.sha256, "mime_type": facts.mime, "size_bytes": facts.size, "width": facts.width,
             "height": facts.height, "quality_status": status, "quality_notes": notes, "generation_job": job["name"],
             "provider": entry.spec.provider, "model": entry.spec.model, "skill_pins": pins,
-            "created_by_user": job["requested_by"]})
+            "created_by_user": job["requested_by"], "perceptual_hash": report.phash if report else "",
+            "human_review_required": 1 if review else 0, "review_reasons": reasons,
+            "change_description": change or (clean(job.get("brief") or "", 300) if job.get("source_asset") else "Generated from the brief."),
+            "operation": job.get("operation") or "generate", "preset": extra.get("preset", ""),
+            "source_revision": extra.get("source_revision") or 0})
         return asset
+
+    def _metric(self, company: str, job: str, entry, category: str, unit: str = "count", latency_ms: int = 0,
+                meta: str = "") -> None:
+        """Provider calls, latency, fallbacks and errors as non-spending usage rows (feeds ``media.metrics``). A failure
+        to record one must never fail the picture."""
+        try:
+            self.budget_store.add(bud.metric_row(company, job, self._period(), entry.spec.provider, entry.spec.model,
+                                                 category, 1.0, unit, meta, latency_ms))
+        except Exception as exc:  # noqa: BLE001
+            self._log_error(f"Media metric {category} not recorded", exc)
+
+    # ------------------------------------------------------------------ skills that need no picture job
+
+    def analyze_brand_notes(self, company: str, user: str, notes: str, language: str = "English") -> dict:
+        """Brand rules suggested from notes the person pasted (skill ``brand-analyzer``). Nothing is saved: the person
+        reads the suggestion and saves it on the Brand page. ``note`` says when the standard rules were used instead."""
+        self._guard(company, user, "view")
+        text = clean(notes, 4000)
+        run = self._runner(company).run("brand-analyzer", {"brand_notes": text, "language": language},
+                                        frozenset({"brand_notes"}), BrandOut, language, 1200)
+        data = run.data or deterministic_brand(text)
+        return {"rules": data.model_dump(), "written_by_ai": run.used_llm, "note": run.note, "skill": run.skill_pin}
+
+    def check_brand_compliance(self, company: str, user: str, asset: str, caption: str = "") -> dict:
+        """Brand check of a picture's facts and its caption (skill ``brand-compliance-checker``). Banned claims in
+        the caption are always found by rule, whatever the model says; the model may only add findings. It reads
+        measured facts, never the picture itself."""
+        self._guard(company, user, "view")
+        record = self._asset(company, asset)
+        rules, _brand = self._brand(company)
+        stored = self._latest_stored(asset) or {}
+        facts = (f"{stored.get('width', '?')}x{stored.get('height', '?')} {record.get('mime_type', '')}, "
+                 f"quality: {stored.get('quality_status', 'not run')}")
+        caption = clean(caption, 2000)
+        found = banned_claims_in(caption, rules)
+        findings = [f"The caption uses a claim your brand rules ban: {x}." for x in found]
+        run = self._runner(company).run(
+            "brand-compliance-checker", {"brand_summary": brand_summary(rules), "image_facts": facts, "caption": caption},
+            frozenset({"brand_summary", "image_facts", "caption"}), ComplianceOut, "English", 800)
+        compliant = not found
+        if run.data is not None:
+            findings += [x for x in run.data.findings if x not in findings]
+            compliant = compliant and run.data.compliant
+        return {"compliant": compliant and not findings, "findings": findings, "written_by_ai": run.used_llm,
+                "note": run.note, "vision": VISION_NOTE}
+
+    def plan_resize(self, company: str, user: str, asset: str, targets: list[str]) -> dict:
+        """How each platform size should be made (skill ``social-resizer``): crop or pad. A crop that would lose over
+        30% of the picture is always changed to padding. Nothing is created."""
+        self._guard(company, user, "view")
+        self._asset(company, asset)
+        stored = self._latest_stored(asset)
+        if not stored or not stored.get("width") or not stored.get("height"):
+            raise ValidationFailed("Only a picture saved in Google Drive can be resized.", "no stored revision")
+        sizes = imaging.expand_targets(targets)
+        by_key = {x.key: x for x in sizes}
+
+        def loss(source, key):
+            return imaging.crop_loss(source[0], source[1], by_key[key].width / by_key[key].height)
+
+        plans, run = plan_resizes(self._runner(company), (int(stored["width"]), int(stored["height"])),
+                                  [x.key for x in sizes], loss)
+        return {"plans": [p.model_dump() for p in plans.plans], "written_by_ai": run.used_llm, "note": run.note}
+
+    def _known_phashes(self, company: str) -> set[str]:
+        source = getattr(self.repo, "known_phashes", None)
+        return set(source(company)) if source else set()
 
     def _read_references(self, company: str, names: list[str]) -> list[bytes]:
         blobs = []
@@ -628,14 +857,15 @@ class MediaStudioService:
             self._prepare_upload(company, job)             # Drive connected, draft still there: before any record
         self.repo.add_approval({"company": company, "asset": asset, "revision": int(revision), "decision": decision,
                                 "decided_by": user, "decided_on": _iso(self.now()), "comment": clean(comment, 500),
-                                "generation_job": job["name"]})
+                                "generation_job": job["name"], "requested_by": row.get("created_by_user") or "",
+                                "status": "Approved" if decision == "approve" else "Rejected"})
         if decision == "reject":
             self._discard_draft({**job, "asset": asset, "revision": int(revision)}, "rejected")
             self.repo.update_job(job["name"], status="cancelled", error_code="rejected")
             self._refresh_parent(job)
             self.repo.commit()
         else:
-            self.repo.update_job(job["name"], status="uploading")
+            self.repo.update_job(job["name"], status="uploading", drive_upload_status="Uploading")
             self.repo.commit()
             self._upload(job)
         return self._view(self._asset(company, asset))
@@ -646,7 +876,8 @@ class MediaStudioService:
         self.storage.get_reference(company, row["drive_file_id"])           # tenant check on the Drive file
         self.repo.add_approval({"company": company, "asset": asset, "revision": revision, "decision": decision,
                                 "decided_by": user, "decided_on": now, "comment": clean(comment, 500),
-                                "generation_job": ""})
+                                "generation_job": "", "requested_by": row.get("created_by_user") or "",
+                                "status": "Approved" if decision == "approve" else "Rejected"})
         if decision == "approve":
             self.repo.update_revision(asset, revision, approval_status="approved", approved_by=user, approved_on=now)
             self.repo.update_asset(asset, drive_file_id=row["drive_file_id"], checksum_sha256=row["checksum_sha256"],
@@ -676,11 +907,13 @@ class MediaStudioService:
         snap = run_drive_stages(proc, company, self.repo.processing_store(), self.storage, self.workspaces,
                                 self._commit_metadata)
         if snap.status == s.COMPLETED:
-            self.repo.update_job(job["name"], status="completed", error_code="", error_message="")
+            self.repo.update_job(job["name"], status="completed", error_code="", error_message="",
+                                 drive_upload_status="Verified")
         else:
             self.repo.update_job(job["name"], status="failed", error_code=snap.error_code or "storage_upload_failed",
                                  error_message="Saving to Google Drive did not finish. It will be retried; "
-                                               "your approval is recorded.")
+                                               "your approval is recorded.", drive_upload_status="Failed",
+                                 error_details=str(snap.extra.get("error_detail", ""))[:300])
             if snap.attempts < MAX_ATTEMPTS:
                 self._enqueue(job["name"], f"upload-{snap.attempts}")
         self.repo.commit()
@@ -695,12 +928,15 @@ class MediaStudioService:
         approval = self.repo.get_approval(job["asset"], job["revision"])
         if not approval or approval["decision"] != "approve":
             raise ValidationFailed("There is no approval for this picture.", "metadata commit without approval")
+        stored = self.repo.get_revision(job["asset"], job["revision"]) or {}
         self.repo.update_revision(job["asset"], job["revision"], drive_file_id=snap.output_drive_file_id,
                                   checksum_sha256=snap.expected_sha256, approval_status="approved",
-                                  approved_by=approval["decided_by"], approved_on=approval["decided_on"])
+                                  approved_by=approval["decided_by"], approved_on=approval["decided_on"],
+                                  drive_folder_id=snap.folder_id)
         self.repo.update_asset(job["asset"], drive_file_id=snap.output_drive_file_id,
                                checksum_sha256=snap.expected_sha256, mime_type=snap.mime_type,
-                               filename=snap.temp_file, approval_status="approved", current_revision=job["revision"])
+                               filename=snap.temp_file, approval_status="approved", current_revision=job["revision"],
+                               drive_folder_id=snap.folder_id, file_size=int(stored.get("size_bytes") or 0))
 
     def retry_job(self, company: str, user: str, job_id: str) -> MediaJobRef:
         """Resume a Drive save that failed (the approval is already recorded)."""
@@ -727,6 +963,238 @@ class MediaStudioService:
         self.repo.update_job(job_id, status="uploading")
         self._upload(job)
         return "done"
+
+
+    # ------------------------------------------------------------------ references, sizes, logo, packs (blueprint 7.1, 7.3)
+
+    def register_reference(self, company: str, user: str, drive_file_id: str, role: str = "reference",
+                           campaign: str | None = None, label: str = "") -> MediaAssetView:
+        """Use a picture the person picked in their Drive (a product photograph, the brand logo, any reference) as a
+        reference asset. The file is not copied: the asset keeps only its Drive file ID and facts. Registering the same
+        Drive file again returns the same asset."""
+        self._guard(company, user, "create")
+        if role not in REFERENCE_ROLES:
+            raise ValidationFailed("Choose product photograph, logo or other reference.", f"role {role!r}")
+        finder = getattr(self.repo, "find_asset_by_drive_file", None)
+        existing = finder(company, drive_file_id) if finder else None
+        if existing and existing["company"] == company:
+            return self._view(existing)
+        picked = self.storage.adopt_file(company, drive_file_id)
+        data = bytearray()
+        for chunk in self.storage.open_stream(company, picked.file_id):
+            data += chunk
+            if len(data) > MAX_REFERENCE_BYTES:
+                raise ValidationFailed("That picture is too large to use as a reference.", "reference too large")
+        facts = check_image(bytes(data), "1:1", min_side=1)[0]
+        if facts is None:
+            raise ValidationFailed("That file is not a usable picture.", "reference not an image")
+        campaign_id = self._campaign(campaign) if campaign else ""
+        now = _iso(self.now())
+        asset = self.repo.create_asset({
+            "company": company, "asset_type": "image", "campaign": campaign_id,
+            "filename": clean(label, 120) or picked.name, "mime_type": facts.mime, "drive_file_id": picked.file_id,
+            "checksum_sha256": facts.sha256, "current_revision": 1, "approval_status": "approved",
+            "created_by_user": user, "file_size": facts.size, "drive_folder_id": picked.folder_id,
+            "origin": "uploaded", "reference_role": role, "human_review_required": 0})
+        self.repo.create_revision({
+            "company": company, "asset": asset, "revision": 1, "approval_status": "approved",
+            "drive_file_id": picked.file_id, "checksum_sha256": facts.sha256, "mime_type": facts.mime,
+            "size_bytes": facts.size, "width": facts.width, "height": facts.height, "quality_status": "not_run",
+            "created_by_user": user, "approved_by": user, "approved_on": now, "drive_folder_id": picked.folder_id,
+            "change_description": f"Picked from Google Drive as a {role} reference.", "operation": "upload"})
+        self.repo.commit()
+        return self._view(self._asset(company, asset))
+
+    def _create_derived(self, company: str, user: str, record: dict, operation: str, details: dict, pack: str,
+                        label: str, aspect: str, idempotency_key: str | None) -> MediaJobRef:
+        if idempotency_key:
+            found = self.repo.find_job_by_key(company, idempotency_key)
+            if found:
+                return self._ref(self._job(company, found))
+        trace = uuid.uuid4().hex
+        name = self.repo.create_job({
+            "company": company, "requested_by": user, "campaign": record.get("campaign") or "", "language": "English",
+            "aspect_ratio": aspect, "provider_tier": "standard", "budget_limit": 0, "asset_type": "image",
+            "brief": clean(label, 300), "status": "queued", "trace_id": trace, "provider": "local", "model": "pillow",
+            "source_asset": record["name"], "operation": operation, "pack_id": pack, "estimated_cost": 0,
+            "request_details": json.dumps(details), "idempotency_key": idempotency_key or ""})
+        self._enqueue(name, "generate")
+        return MediaJobRef(job_id=name, status="queued", estimated_cost=0.0, approval_required=True, trace_id=trace)
+
+    def create_resize(self, company: str, user: str, asset: str, targets: list[str], method: str = "auto",
+                      idempotency_key: str | None = None) -> list[MediaJobRef]:
+        """New platform-size copies of a picture saved in Drive (``targets``: size keys or a platform such as
+        "instagram"). Each size is a NEW picture (a variation asset linked to the original), checked and approved like
+        any other; the original is never overwritten. Free: no image service is called."""
+        self._guard(company, user, "create")
+        record = self._asset(company, asset)
+        if not self._latest_stored(asset):
+            raise ValidationFailed("Only a picture saved in Google Drive can be resized.", "no stored revision")
+        sizes = imaging.expand_targets(targets)
+        pack = uuid.uuid4().hex[:12]
+        refs = []
+        for size in sizes:
+            key = f"{idempotency_key}:{size.key}" if idempotency_key else None
+            refs.append(self._create_derived(company, user, record, "resize", {"preset": size.key, "method": method},
+                                             pack, f"{size.label} ({size.width}x{size.height})", size.aspect, key))
+        self.repo.commit()
+        return refs
+
+    def create_logo_overlay(self, company: str, user: str, asset: str, logo_asset: str | None = None,
+                            position: str | None = None, idempotency_key: str | None = None) -> MediaJobRef:
+        """Put the customer's own logo on a saved picture, inside the brand's safe margin. The result is a new picture
+        awaiting approval. The logo is the file from the brand profile, or a reference asset registered as a logo."""
+        self._guard(company, user, "create")
+        record = self._asset(company, asset)
+        if not self._latest_stored(asset):
+            raise ValidationFailed("Only a picture saved in Google Drive can get a logo.", "no stored revision")
+        _rules, brand = self._brand(company)
+        if logo_asset:
+            self._check_references(company, [logo_asset])
+        elif not brand.get("logo_drive_file_id"):
+            raise ValidationFailed("Add your logo first: register a logo picture or set it in the brand profile.",
+                                   "no logo configured")
+        where = position or brand.get("logo_position") or imaging.DEFAULT_LOGO_POSITION
+        if where not in imaging.LOGO_POSITIONS:
+            raise ValidationFailed("Choose where the logo goes.", f"position {where!r}")
+        details = {"logo_asset": logo_asset or "", "position": where,
+                   "scale_pct": float(brand.get("logo_scale_pct") or imaging.DEFAULT_LOGO_SCALE),
+                   "margin_pct": float(brand.get("logo_margin_pct") or imaging.DEFAULT_LOGO_MARGIN)}
+        ref = self._create_derived(company, user, record, "logo_overlay", details, uuid.uuid4().hex[:12],
+                                   "Logo added", "1:1", idempotency_key)
+        self.repo.commit()
+        return ref
+
+    def _read_stored(self, company: str, file_id: str, limit: int) -> bytes:
+        data = bytearray()
+        for chunk in self.storage.open_stream(company, file_id):
+            data += chunk
+            if len(data) > limit:
+                raise ValidationFailed("A picture is too large to edit.", "derived source too large")
+        return bytes(data)
+
+    def _run_derived(self, job: dict) -> str:
+        """RQ worker for resize and logo jobs: read the Drive original, process in the job workspace, record a new
+        picture awaiting approval. Same guards as generation; no provider call and no spend."""
+        job_id, company, user = job["name"], job["company"], job["requested_by"]
+        try:
+            self._guard(company, user, "create")
+        except SalesAgentError as exc:
+            self._stop(job, exc, release=False)
+            return "failed"
+        if job.get("cancel_requested"):
+            self._stop(job, SalesAgentError("Cancelled.", code="cancelled"), release=False, status="cancelled")
+            return "cancelled"
+        self.repo.update_job(job_id, status="generating")
+        self.repo.commit()
+        try:
+            self._derive(job)
+        except SalesAgentError as exc:
+            self._stop(job, exc, release=False, status="cancelled" if exc.code == "cancelled" else "failed")
+            return "cancelled" if exc.code == "cancelled" else "failed"
+        except Exception as exc:  # noqa: BLE001
+            self._log_error(f"Media job {job_id} failed", exc)
+            self._stop(job, SalesAgentError(GENERIC_ERROR, type(exc).__name__, code="error"), release=False)
+            return "failed"
+        self._refresh_parent(job)
+        return "needs_review"
+
+    def _derive(self, job: dict) -> None:
+        job_id, company = job["name"], job["company"]
+        details = json.loads(job.get("request_details") or "{}")
+        rules, brand = self._brand(company)
+        source = self._asset(company, job["source_asset"])
+        stored = self._latest_stored(source["name"])
+        if not stored:
+            raise ValidationFailed("The original picture is not saved in Google Drive.", "source not stored")
+        base = self._read_stored(company, stored["drive_file_id"], self.settings.derived_max_bytes)
+        proc = self.repo.create_processing_job(company, f"media:{job_id}")
+        self.repo.update_job(job_id, processing_job=proc, workspace_ref=proc)
+        store = self.repo.processing_store()
+        advance(store, store.load(proc), s.GENERATING)
+        if (self.repo.get_job(job_id) or {}).get("cancel_requested"):
+            raise SalesAgentError("Cancelled.", code="cancelled")
+        logo_applied = False
+        if job["operation"] == "resize":
+            size = imaging.preset(details["preset"])
+            background = imaging.dominant_background(base)
+            data, mime, method = imaging.resize_to_preset(base, size, details.get("method") or "auto", background)
+            label, aspect = size.label, size.aspect
+            change = f"Resized to {size.label} ({size.width}x{size.height}) by {method.replace('_', ' ')}."
+            skill = self.skills.get("social-resizer")
+            extra = {"variant_label": size.label, "preset": size.key, "source_revision": stored["revision"]}
+        else:
+            logo_file = brand.get("logo_drive_file_id") or ""
+            if details.get("logo_asset"):
+                logo_row = self._latest_stored(self._asset(company, details["logo_asset"])["name"])
+                logo_file = (logo_row or {}).get("drive_file_id") or ""
+            if not logo_file:
+                raise ValidationFailed("The logo is not saved in Google Drive.", "logo not stored")
+            self.storage.get_reference(company, logo_file)          # tenant check on the Drive file
+            logo = self._read_stored(company, logo_file, MAX_REFERENCE_BYTES)
+            data, mime = imaging.overlay_logo(base, logo, details["position"], details["scale_pct"],
+                                              details["margin_pct"])
+            label, aspect, logo_applied = "With logo", job["aspect_ratio"], True
+            change = (f"Logo placed {details['position'].replace('_', ' ')} inside a "
+                      f"{details['margin_pct']:g}% safe margin.")
+            skill = self.skills.get("brand-compliance-checker")
+            extra = {"variant_label": label, "source_revision": stored["revision"]}
+        known = self.repo.known_hashes(company)
+        facts, report = check_image(data, aspect, known, rules.colours if rules else [], False,
+                                    self.settings.min_side, logo_applied=logo_applied)
+        if facts is None:
+            raise ProviderRejected("The picture could not be prepared. Please try again.", "unusable derived output")
+        revision = 1
+        filename = f"media-{job_id}-r{revision}.{EXTENSIONS[facts.mime]}"
+        self.workspaces.write(proc, filename, [data])
+        self.repo.set_processing_fields(proc, temp_file=filename, mime_type=facts.mime, expected_sha256=facts.sha256)
+        snap = store.load(proc)
+        advance(store, snap, s.TEMPORARY_OUTPUT)
+        advance(store, snap, s.QUALITY_CHECK)
+        status = "failed" if not report.passed else "needs_attention" if report.notes() else "passed"
+        notes = "\n".join(report.notes())
+        approval = "draft" if status == "failed" else "pending_approval"
+
+        asset = self._record_revision(job, revision, facts, filename, status, notes, approval, _LOCAL, skill.pin, report,
+                                      origin="derived", change=change, extra=extra)
+        self.budget_store.add(bud.UsageRow("", company, job_id, self._period(), "local", "pillow", 0.0, 0.0,
+                                           bud.RECONCILED, 1.0, "operation", "USD", "processing",
+                                           resolution=f"{facts.width}x{facts.height}"))
+        self.repo.update_job(job_id, status="quality_check")
+        self.repo.update_job(job_id, status="needs_review", asset=asset, revision=revision, quality_status=status,
+                             quality_notes=notes, drive_upload_status="Pending")
+        self.repo.commit()
+
+    def export_carousel(self, company: str, user: str, job_id: str) -> dict:
+        """Every slide of a carousel as its own saved picture, in slide order, with the file name to download it under.
+        Nothing is copied: ``drive_file_id`` is the canonical reference. ``ready`` is True once every slide is approved
+        and saved in Drive."""
+        self._guard(company, user, "view")
+        job = self._job(company, job_id)
+        if not self._is_parent(job):
+            raise ValidationFailed("That is not a carousel.", "not a carousel job")
+        slides = []
+        for kid in sorted(self.repo.children(job_id), key=lambda k: k.get("slide_no") or 0):
+            row = self._asset(company, kid["asset"]) if kid.get("asset") else None
+            view = self._view(row) if row else None
+            slides.append({"slide": kid.get("slide_no"), "job_id": kid["name"], "status": kid["status"],
+                           "asset": kid.get("asset") or None,
+                           "approval_status": view.approval_status if view else None,
+                           "drive_file_id": view.drive_file_id if view else "",
+                           "export_name": slide_export_name(job.get("campaign") or "carousel", kid.get("slide_no") or 0,
+                                                            view.mime_type if view else "image/png"),
+                           "human_review_required": bool(view and view.extra.get("human_review_required"))})
+        ready = bool(slides) and all(x["approval_status"] == "approved" and x["drive_file_id"] for x in slides)
+        return {"job_id": job_id, "campaign": job.get("campaign") or None, "slides": slides, "ready": ready}
+
+    def campaign_pack(self, company: str, user: str, campaign: str) -> dict:
+        """The campaign pack: its carousels, size variations and pictures grouped, with what is approved and what still
+        needs a person (see ``media.pack.build_pack_manifest``)."""
+        self._guard(company, user, "view")
+        campaign = self._campaign(campaign)
+        views = [v for v in (self._view(r) for r in self.repo.list_assets(company, campaign, None, 200))
+                 if (v.extra or {}).get("reference_role") is None]
+        return build_pack_manifest(campaign, views)
 
     # ------------------------------------------------------------------ recovery (scheduler)
 

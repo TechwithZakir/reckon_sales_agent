@@ -16,7 +16,7 @@ from reckon_sales_agent.storage.schema import DRIVE_SCOPE, FOLDER_MIME, TokenSet
 
 CHUNK = 1024 * 1024
 RESUMABLE_OVER = 5 * 1024 * 1024
-FIELDS = "id,name,mimeType,size,parents,trashed,appProperties,md5Checksum"
+FIELDS = "id,name,mimeType,size,parents,trashed,appProperties,md5Checksum,capabilities(canAddChildren,canEdit)"
 
 
 class DriveApi(Protocol):
@@ -28,7 +28,9 @@ class DriveApi(Protocol):
     def upload(self, local_path: str, name: str, parent_id: str, mime: str, app_properties: dict) -> dict: ...
     def download(self, file_id: str) -> Iterator[bytes]: ...
     def trash(self, file_id: str) -> None: ...
+    def set_properties(self, file_id: str, app_properties: dict) -> dict: ...
     def about_user(self) -> str: ...
+    def storage_quota(self) -> dict: ...
 
 
 def _q(value: str) -> str:
@@ -92,6 +94,14 @@ class GoogleDriveApi:
 
     def trash(self, file_id):
         self._svc.files().update(fileId=file_id, body={"trashed": True}).execute()
+
+    def set_properties(self, file_id, app_properties):
+        """Stamp app-private properties on a file or folder the person picked. Not visible in Drive, changes no sharing."""
+        return self._svc.files().update(fileId=file_id, body={"appProperties": app_properties}, fields=FIELDS).execute()
+
+    def storage_quota(self):
+        """The account's Drive quota (``limit`` is absent for unlimited plans). Counts only; no file names."""
+        return self._svc.about().get(fields="storageQuota(limit,usage,usageInDrive)").execute().get("storageQuota", {})
 
     def about_user(self):
         user = self._svc.about().get(fields="user(emailAddress,permissionId)").execute().get("user", {})

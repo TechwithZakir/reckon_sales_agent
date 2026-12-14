@@ -28,6 +28,7 @@ def sweep(workspaces: WorkspaceManager, lookup: Callable[[str], s.JobSnapshot | 
     report, now = SweepReport(), now or time.time()
     for job_id in workspaces.list_job_ids():
         try:
+            job = None
             job = lookup(job_id)
             expired = workspaces.is_expired(job_id, now)
             if job is None:
@@ -47,11 +48,18 @@ def sweep(workspaces: WorkspaceManager, lookup: Callable[[str], s.JobSnapshot | 
                 mark(job_id, reason)
         except Exception as exc:  # noqa: BLE001
             report.errors.append(f"{job_id}: {type(exc).__name__}")
+            if mark and job is not None:
+                try:
+                    mark(job_id, "Failed")      # visible to the observability stream as a cleanup failure
+                except Exception:  # noqa: BLE001
+                    pass
     return report
 
 
 def run_cleanup() -> dict:
-    """Scheduler entry point (add to hooks ``scheduler_events['hourly']``)."""
+    """Scheduler entry point (add to hooks ``scheduler_events['hourly']``): the orphan sweep and the crash
+    reconciliation in one pass. Jobs listed under ``resume`` stopped part-way; the media recovery job re-runs their
+    Drive stages (the workspace is kept until Drive has confirmed the file)."""
     import frappe
 
     from reckon_sales_agent.storage.frappe_adapters import FrappeJobStore, workspace_manager
@@ -60,8 +68,40 @@ def run_cleanup() -> dict:
     if manager is None:
         return {"skipped": "no scratch root"}
     store = FrappeJobStore()
-    report = sweep(manager, store.load, mark=store.mark_cleanup)
+    result = reconcile_orphans(manager, store.load, mark=store.mark_cleanup)
     frappe.db.commit()
-    if report.errors:
-        frappe.log_error(title="Drive workspace cleanup errors", message="\n".join(report.errors[:50]))
-    return {"removed": len(report.removed), "kept": len(report.kept), "errors": len(report.errors)}
+    if result["errors"]:
+        frappe.log_error(title="Drive workspace cleanup errors", message="\n".join(result["errors"][:50]))
+    return {"removed": len(result["removed"]), "kept": len(result["kept"]), "resume": len(result["resume"]),
+            "errors": len(result["errors"])}
+
+
+def reconcile_orphans(workspaces: WorkspaceManager, lookup: Callable[[str], s.JobSnapshot | None],
+                      mark: Callable[[str, str], None] | None = None, now: float | None = None,
+                      stale_seconds: float = 3600) -> dict:
+    """Scratch reconciliation after a worker crash (blueprint 8.6): one pass that sorts every workspace into
+
+    * ``removed``  - safe to delete (finished and verified in Drive, orphaned for longer than the retention, expired);
+    * ``resume``   - a job that stopped part-way (its worker died) with its temporary file still needed: the upload
+                     can be run again and the file is kept until Drive has confirmed it;
+    * ``kept``     - recent work that may still be running.
+
+    Nothing is deleted before Drive confirmed the file (``drive_verified``) unless the retention window has passed.
+    The result also counts what the observability stream needs.
+    """
+    now = now or time.time()
+    report = sweep(workspaces, lookup, mark, now)
+    resume = []
+    for job_id in report.kept:
+        job = lookup(job_id)
+        if job is None or job.status in (s.COMPLETED, s.QUEUED, s.GENERATING):
+            continue
+        try:
+            idle = workspaces.age_seconds(job_id, now)
+        except OSError:
+            continue
+        if idle > stale_seconds and job.status != s.FAILED:
+            resume.append(job_id)       # stuck mid-pipeline: needs another run of the Drive stages
+    return {"removed": list(report.removed), "kept": list(report.kept), "resume": resume,
+            "errors": list(report.errors),
+            "orphans_removed": sum(1 for j in report.removed if lookup(j) is None)}

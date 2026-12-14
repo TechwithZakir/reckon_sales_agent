@@ -1,0 +1,24 @@
+{
+ "doctype": "Page",
+ "name": "operations-dashboard",
+ "page_name": "operations-dashboard",
+ "title": "Health check",
+ "icon": "activity",
+ "module": "Reckon Sales Agent",
+ "standard": "Yes",
+ "roles": [
+  {
+   "role": "Reckon Sales Agent Admin"
+  },
+  {
+   "role": "Reckon Sales Agent Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "creation": "2026-12-13 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator"
+}

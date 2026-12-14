@@ -25,7 +25,7 @@ from reckon_sales_agent.storage.schema import TokenSet
 
 CONNECTION, DESIGN = "Canva Connection", "Canva Design"
 _SEP = " "
-DESIGN_FIELDS = ("source_asset", "source_revision", "canva_design_id", "status", "last_export_job", "exported_revision",
+DESIGN_FIELDS = ("campaign", "exported_drive_file_id", "source_asset", "source_revision", "canva_design_id", "status", "last_export_job", "exported_revision",
                  "created_by", "export_format", "export_requested_by", "export_started_at", "last_error")
 
 
@@ -160,16 +160,16 @@ def redirect_uri() -> str:
 def build() -> CanvaServiceImpl:
     from frappe.utils.password import get_encryption_key
 
-    from reckon_sales_agent.contracts.canva import CANVA_SCOPES
+    from reckon_sales_agent.media.canva.credentials import REQUIRED_SCOPES
     from reckon_sales_agent.providers.canva import CanvaAuth, build_client
     from reckon_sales_agent.providers.canva_fake import FakeCanvaAuth, FakeCanvaClient
 
     settings = CanvaSettings()
     if frappe.conf.get("rsa_media_allow_fake") and not conf_value(settings.client_id_key):
-        client, auth = FakeCanvaClient(lenient=True), FakeCanvaAuth(CANVA_SCOPES)
+        client, auth = FakeCanvaClient(lenient=True), FakeCanvaAuth(REQUIRED_SCOPES, redirect_uri=redirect_uri())
     else:
         client_id, secret = canva_client_credentials()
-        client, auth = build_client(conf_value, settings), CanvaAuth(client_id, secret, redirect_uri(), CANVA_SCOPES)
+        client, auth = build_client(conf_value, settings), CanvaAuth(client_id, secret, redirect_uri(), REQUIRED_SCOPES)
     repo = FrappeCanvaConnectionRepo()
     credentials = CanvaCredentials(repo, auth.refresh)
     deps = CanvaDeps(FrappeMediaRepo(), FrappeMediaChecks(), LazyStorage(), workspace_manager(), credentials, client,

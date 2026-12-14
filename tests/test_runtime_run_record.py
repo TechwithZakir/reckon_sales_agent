@@ -72,8 +72,9 @@ class ApiTests(unittest.TestCase):
             self.assertFalse(params & {"company", "tenant", "tenant_id", "user", "user_id"}, name)
 
     def test_company_comes_from_the_session(self):
-        source = ast.unparse(self.tree)
-        self.assertEqual(source.count("current_company()"), 4)
+        for name, fn in self.functions().items():
+            if any("frappe.whitelist" in ast.unparse(d) for d in fn.decorator_list):
+                self.assertIn("current_company()", ast.unparse(fn), name)
 
     def test_state_changing_endpoints_are_post_only(self):
         funcs = self.functions()

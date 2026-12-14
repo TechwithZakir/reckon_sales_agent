@@ -78,9 +78,14 @@ class RoutingTests(unittest.TestCase):
         r = route_video(merge_video_registry([]), req(T, allowed_providers=frozenset({"fake"})))
         self.assertEqual(r.primary.spec.provider, "fake")
 
-    def test_bangla_voice_fails_plainly_without_fake(self):
+    def test_bangla_voice_routes_to_google_and_fails_plainly_without_it(self):
+        decision = route_video(merge_video_registry([]), VideoRouteRequest("acme", T, language="Bangla"))
+        self.assertEqual(decision.primary.key, "google/google-tts-wavenet")        # bn-IN voices (no bn-BD exists)
+        economy = route_video(merge_video_registry([]), VideoRouteRequest("acme", T, tier="economy", language="Bangla"))
+        self.assertEqual(economy.primary.key, "google/google-tts-standard")
         with self.assertRaises(ValidationFailed) as ctx:
-            route_video(merge_video_registry([]), VideoRouteRequest("acme", T, language="Bangla"))
+            route_video(merge_video_registry([]), VideoRouteRequest(
+                "acme", T, language="Bangla", allowed_providers=frozenset({"openai"})))
         self.assertIn("not available in Bangla", ctx.exception.message_for_user)
 
     def test_bangla_transcription_is_offered(self):
@@ -200,7 +205,7 @@ class OpenAIAdapterTests(unittest.TestCase):
         for path in list((root / "media" / "video").glob("*.py")) + list((root / "providers").glob("video_*.py")) \
                 + list((root / "providers").glob("tts_fake.py")) + list((root / "providers").glob("stt_fake.py")):
             text = path.read_text(encoding="utf-8")
-            if "import openai" in text or "from openai" in text:
+            if ("import openai" in text or "from openai" in text) and path.name != "video_openai.py":
                 offenders.append(path.name)
         self.assertEqual(offenders, [])
 

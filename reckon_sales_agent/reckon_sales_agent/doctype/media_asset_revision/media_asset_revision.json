@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -35,7 +35,15 @@
   "skill_pins",
   "approved_by",
   "approved_on",
-  "created_by_user"
+  "created_by_user",
+  "change_description",
+  "drive_folder_id",
+  "human_review_required",
+  "review_reasons",
+  "perceptual_hash",
+  "operation",
+  "preset",
+  "source_revision"
  ],
  "fields": [
   {
@@ -178,6 +186,54 @@
    "label": "Created by",
    "read_only": 1,
    "options": "User"
+  },
+  {
+   "fieldname": "change_description",
+   "fieldtype": "Small Text",
+   "label": "Change description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_folder_id",
+   "fieldtype": "Data",
+   "label": "Drive folder ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "human_review_required",
+   "fieldtype": "Check",
+   "label": "Human review required",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_reasons",
+   "fieldtype": "Small Text",
+   "label": "Why a person must review",
+   "read_only": 1
+  },
+  {
+   "fieldname": "perceptual_hash",
+   "fieldtype": "Data",
+   "label": "Perceptual hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Data",
+   "label": "Operation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "preset",
+   "fieldtype": "Data",
+   "label": "Size preset",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_revision",
+   "fieldtype": "Int",
+   "label": "Source revision",
+   "read_only": 1
   }
  ],
  "permissions": [

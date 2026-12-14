@@ -25,16 +25,21 @@ from reckon_sales_agent.contracts import (
     SalesAgentError,
     ValidationFailed,
 )
+from reckon_sales_agent.runtime import guard, views
 from reckon_sales_agent.runtime import state as st
 from reckon_sales_agent.runtime.checkpointer import PersistentSaver, ThreadStore
 from reckon_sales_agent.runtime.graph import build_graph
 from reckon_sales_agent.runtime.nodes import (
+    ACTIONS,
+    MEDIA_ACTIONS,
     ActionSpec,
     Control,
     estimate_plan,
     plan_needs_approval,
     validate_plan,
 )
+from reckon_sales_agent.runtime.observability import approval_wait_total, log_event
+from reckon_sales_agent.runtime.state import trim
 
 HEARTBEAT_STALE_SECONDS = 300
 QUEUED_STALE_SECONDS = 600
@@ -51,6 +56,8 @@ class ExecutionRepo(Protocol):
     def list_running_stale(self, heartbeat_before: float) -> list[dict]: ...
     def list_queued_stale(self, created_before: float) -> list[dict]: ...
     def list_waiting_expired(self, now: float) -> list[dict]: ...
+    def list_runs(self, company: str | None, status: str | None = None, since: float | None = None,
+                  limit: int = 50, start: int = 0) -> list[dict]: ...
     def commit(self) -> None: ...
     def rollback(self) -> None: ...
     def reconnect(self) -> None: ...
@@ -63,15 +70,18 @@ class Checks(Protocol):
     def user_can(self, company: str, user: str, action: str) -> bool: ...
     def budget_available(self, company: str) -> bool: ...
     def kill_switch(self, company: str) -> bool: ...
+    # Optional (a Checks without it skips the media check): room left in the Company's media budget for ``amount``.
+    def media_budget_available(self, company: str, amount: float) -> bool: ...
 
 
 def revalidate(company: str, user: str, action: str, *, checks: Checks, customer_facing: bool = False,
-               spent: float = 0.0, limit: float | None = None) -> None:
+               spent: float = 0.0, limit: float | None = None, media_amount: float | None = None) -> None:
     """The one re-check every worker (and every node) makes before acting. Raises a typed error; fails closed.
 
-    Order: Company is live, subscription entitles it, the user may do ``action`` in that Company, budget remains,
-    and the kill switch is off (for steps that reach customers). Cancelling or rejecting skips the spend checks so a
-    person can always stop a run.
+    Order: Company is live, subscription entitles it, the user may do ``action`` in that Company, budget remains
+    (the AI quota, and the media budget too when ``media_amount`` is given: a media step is planned), and the kill
+    switch is off (for steps that reach customers). Cancelling or rejecting skips the spend checks so a person can
+    always stop a run.
     """
     if not company or not user:
         raise PermissionDenied("This run has no Company or user.")
@@ -87,23 +97,30 @@ def revalidate(company: str, user: str, action: str, *, checks: Checks, customer
             raise BudgetExceeded("This run reached its spending limit and was stopped.")
         if not checks.budget_available(company):
             raise BudgetExceeded("The monthly AI limit is used up, so the run was stopped.")
+        check_media = getattr(checks, "media_budget_available", None)
+        if media_amount is not None and check_media is not None and not check_media(company, media_amount):
+            raise BudgetExceeded("This month's picture and video budget is used up, so the run was stopped.")
     if customer_facing and checks.kill_switch(company):
         raise PermissionDenied("Outreach is paused by the Company's kill switch.", detail="kill switch")
 
 
 def _record_view(rec: dict) -> dict:
-    """What the API may return: no plan inputs, no pending decision internals."""
-    keys = ("name", "company", "status", "trace_id", "objective", "iteration_count", "estimated_cost", "actual_cost",
-            "error_summary", "approval_action", "approval_fingerprint", "approval_expires", "summary", "campaign_id")
-    return {k: rec.get(k) for k in keys}
+    """What the API may return: the steps and their state, no plan inputs, no pending decision internals."""
+    return views.detail_view(rec)
+
+
+def _media_estimate(plan: list[dict]) -> float:
+    return round(sum(ACTIONS[t["action"]].estimate for t in plan if t["action"] in MEDIA_ACTIONS), 4)
 
 
 class ExecutionService:
     def __init__(self, repo: ExecutionRepo, checks: Checks, enqueue: Callable[[str, str], None], store: ThreadStore,
                  *, now: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep,
                  max_iterations: int = st.DEFAULT_MAX_ITERATIONS, timeout: int = st.DEFAULT_TIMEOUT_SECONDS,
-                 runners: dict | None = None):
+                 runners: dict | None = None, bind: Callable[[dict, str], dict] | None = None,
+                 claims: guard.ClaimStore | None = None):
         self.repo, self.checks, self._enqueue, self.store = repo, checks, enqueue, store
+        self.bind, self.claims = bind, claims
         self.now, self.sleep = now, sleep
         self.max_iterations, self.timeout = max_iterations, timeout
         self.runners = runners or {}
@@ -123,6 +140,9 @@ class ExecutionService:
         estimate = estimate_plan(plan)
         if budget_limit is not None and estimate.amount > float(budget_limit):
             raise BudgetExceeded("The estimated cost is above the spending limit you set.")
+        media_estimate = _media_estimate(plan)
+        if media_estimate:  # a media step is planned: the media budget must have room, not just the AI quota
+            revalidate(company, user, "create", checks=self.checks, media_amount=media_estimate)
         if idempotency_key:
             existing = self.repo.find_by_key(company, idempotency_key)
             if existing:
@@ -162,8 +182,14 @@ class ExecutionService:
         if fingerprint != rec.get("approval_fingerprint"):
             raise ValidationFailed("What you saw has changed. Open the request again before deciding.")
         self._move(rec, st.QUEUED)
-        self.repo.update(execution_id, pending_decision=json.dumps({"approved": bool(approve), "fingerprint": fingerprint}),
-                         decided_by=user, run_count=int(rec.get("run_count", 0)) + 1)
+        waited = max(self.now() - (rec["approval_expires"] - APPROVAL_TTL_SECONDS), 0.0) if rec.get("approval_expires") else 0.0
+        summary = views.parse_summary(rec.get("summary"))
+        summary["approval_wait_seconds"] = round(approval_wait_total(summary) + waited, 2)
+        log_event("approval_wait", trace_id=rec["trace_id"], execution_id=execution_id, tenant_id=company,
+                  phase="decided", waited_seconds=round(waited, 2), approved=bool(approve))
+        self.repo.update(execution_id, pending_decision=json.dumps({"approved": bool(approve), "fingerprint": fingerprint,
+                                                                    "decided_by": user}),
+                         decided_by=user, run_count=int(rec.get("run_count", 0)) + 1, summary=json.dumps(summary))
         self._enqueue(execution_id, "resume")
         return {"execution_id": execution_id, "status": st.QUEUED, "trace_id": rec["trace_id"]}
 
@@ -177,6 +203,56 @@ class ExecutionService:
             self._finish(rec, st.CANCELLED, "Cancelled by a person.")
             return {"execution_id": execution_id, "status": st.CANCELLED, "trace_id": rec["trace_id"]}
         return {"execution_id": execution_id, "status": st.RUNNING, "trace_id": rec["trace_id"]}  # worker stops at next step
+
+    def preview(self, company: str, user: str, spec: dict) -> dict:
+        """Turn a plain campaign objective into the ordered plan the Supervisor would run, without starting anything."""
+        from reckon_sales_agent.runtime.planner import CampaignObjective, build_plan, plan_stages
+
+        revalidate(company, user, "view", checks=self.checks)
+        try:
+            plan = build_plan(CampaignObjective(**(spec or {})))
+        except ValueError as exc:
+            raise ValidationFailed(str(exc)) from None
+        except Exception:  # pydantic's ValidationError: say which field in plain words
+            raise ValidationFailed("The objective is incomplete or has a wrong detail. Check what you entered.") from None
+        return {"plan": [{"action": t["action"], "agent": t["agent"], "needs_approval": bool(t["requires_review"]),
+                          "label": views.STEP_LABELS.get(t["action"], t["action"])} for t in plan],
+                "stages": plan_stages(plan), "estimated_cost": estimate_plan(plan).amount,
+                "approval_required": plan_needs_approval(plan), "tasks": plan}
+
+    def create_from_objective(self, company: str, user: str, spec: dict, *, budget_limit: float | None = None,
+                              idempotency_key: str | None = None) -> dict:
+        """Supervisor entry: objective in, plan built, run created and queued (every customer-facing step still waits)."""
+        preview = self.preview(company, user, spec)
+        tasks = [{k: t[k] for k in ("action", "input_data", "requires_review")} for t in preview["tasks"]]
+        return self.create(company, user, str(spec.get("objective") or ""), tasks, campaign_id=spec.get("campaign_id"),
+                           budget_limit=budget_limit, idempotency_key=idempotency_key)
+
+    def list(self, company: str, user: str, status: str | None = None, limit: int = 50, start: int = 0) -> dict:
+        """The Company's runs, newest first. Same permission as ``get`` (anyone who may view runs)."""
+        revalidate(company, user, "view", checks=self.checks)
+        wanted = st.STATUS_LABELS_TO_STATE.get(status, status) if status else None
+        if wanted is not None and wanted not in st.STATUSES:
+            raise ValidationFailed("Choose a status from the list.")
+        limit = max(1, min(int(limit or 50), 200))
+        rows = self.repo.list_runs(company, status=wanted, limit=limit, start=max(int(start or 0), 0))
+        return {"items": [views.summary_view(r) for r in rows], "count": len(rows), "start": int(start or 0)}
+
+    def retry(self, company: str, user: str, execution_id: str) -> dict:
+        """Start a new run for the steps a failed or timed-out run did not finish. Repeating the click returns the
+        same new run (idempotency key), and nothing customer-facing is skipped: those steps wait for approval again."""
+        rec = self._owned(company, execution_id)
+        revalidate(company, user, "create", checks=self.checks)
+        if rec["status"] not in (st.FAILED, st.TIMED_OUT):
+            raise ValidationFailed("Only a run that failed or ran out of time can be tried again.")
+        start = views.first_incomplete(rec["plan"], rec.get("summary"))
+        remaining = [{k: t[k] for k in ("action", "input_data", "requires_review") if k in t} for t in rec["plan"][start:]]
+        if not remaining:
+            raise ValidationFailed("There is nothing left to run.")
+        out = self.create(company, user, rec["objective"], remaining, campaign_id=rec.get("campaign_id"),
+                          budget_limit=rec.get("budget_limit"), idempotency_key=f"retry:{execution_id}")
+        out["retried_from"] = execution_id
+        return out
 
     def _owned(self, company: str, execution_id: str) -> dict:
         rec = self.repo.get(execution_id)
@@ -238,9 +314,10 @@ class ExecutionService:
         company, user, name = rec["company"], rec["user"], rec["name"]
         started = rec.get("started_epoch") or self.now()
 
-        def guard(state: dict, spec: ActionSpec) -> None:
+        def check(state: dict, spec: ActionSpec) -> None:
+            media = (spec.estimate or 0.01) if spec.media else None  # a media step needs room in the media budget
             revalidate(company, user, "run", checks=self.checks, customer_facing=spec.customer_facing,
-                       spent=state.get("actual_cost", 0), limit=state.get("budget_limit"))
+                       spent=state.get("actual_cost", 0), limit=state.get("budget_limit"), media_amount=media)
 
         def heartbeat() -> None:
             if saver is not None:
@@ -249,9 +326,21 @@ class ExecutionService:
             self.repo.commit()
 
         return Control(tenant_id=company, cancelled=lambda: bool((self.repo.get(name) or {}).get("cancel_requested")),
-                       deadline=started + self.timeout, now=self.now, sleep=self.sleep, guard=guard,
+                       deadline=started + self.timeout, now=self.now, sleep=self.sleep, guard=check,
                        kill_switch=lambda: self.checks.kill_switch(company), heartbeat=heartbeat,
-                       runners=self.runners)
+                       runners=self.runners, **self._extras())
+
+    def _extras(self) -> dict:
+        extras: dict = {}
+        if self.bind is not None:
+            extras["bind"] = self.bind
+        if self.claims is not None:
+            claims = self.claims
+            extras.update(
+                claim=lambda tenant, step, ref, owner: guard.claim_step(tenant, step, ref, owner, store=claims),
+                claim_done=lambda tenant, step, ref, owner: guard.complete_step(tenant, step, ref, owner, store=claims),
+                claim_release=lambda tenant, step, ref: guard.release_step(tenant, step, ref, store=claims))
+        return extras
 
     def _drive(self, rec: dict, decision: dict | None) -> str:
         name = rec["name"]
@@ -264,6 +353,9 @@ class ExecutionService:
         self.repo.commit()
         saver.hydrate(rec["thread_ref"])  # all store reads happen here, on the thread that owns the DB connection
         snapshot = graph.get_state(config) if saver.has_checkpoint(rec["thread_ref"]) else None
+        log_event("checkpoint_recovered" if snapshot is not None else "graph_started", trace_id=rec["trace_id"],
+                  execution_id=name, tenant_id=rec["company"], run_count=int(rec.get("run_count") or 0),
+                  resumed_after_approval=bool(decision))
         if snapshot is None:
             payload: Any = st.initial_state(
                 tenant_id=rec["company"], user_id=rec["user"], execution_id=name, objective=rec["objective"],
@@ -288,8 +380,11 @@ class ExecutionService:
         values = final.values
         st.validate_state(values)
         fields = {"iteration_count": values.get("iteration_count", 0), "actual_cost": values.get("actual_cost", 0),
-                  "summary": json.dumps([{"task": r.get("task_id"), "status": r.get("status")}
-                                         for r in values.get("agent_results", [])]),
+                  "summary": json.dumps({
+                      "tasks": [{"task": r.get("task_id"), "status": r.get("status"),
+                                 "note": trim((r.get("warnings") or [""])[0], 200)}
+                                for r in values.get("agent_results", [])],
+                      "approval_wait_seconds": approval_wait_total(rec.get("summary"))}),
                   "pending_decision": None}
         if final.next:  # paused at the approval gate
             fields.update(approval_action=rec["plan"][values["cursor"]]["action"],
@@ -298,6 +393,8 @@ class ExecutionService:
             self.repo.update(name, **fields)
             self._move(self.repo.get(name), st.WAITING_APPROVAL)
             self.repo.commit()
+            log_event("approval_wait", trace_id=rec["trace_id"], execution_id=name, tenant_id=rec["company"],
+                      phase="started", action=fields["approval_action"])
             return "waiting_approval"
         self.repo.update(name, **fields)
         self._finish(self.repo.get(name), values.get("execution_status", st.FAILED), values.get("error"),
@@ -344,6 +441,11 @@ class ExecutionService:
             self._move(rec, status)
         self.repo.update(rec["name"], error_summary=(error or "")[:500] if status != st.COMPLETED else "",
                          finished_epoch=self.now())
+        started = rec.get("started_epoch") or rec.get("heartbeat") or self.now()
+        log_event("graph_failed" if status in (st.FAILED, st.TIMED_OUT) else "graph_finished",
+                  trace_id=rec.get("trace_id", ""), execution_id=rec["name"], tenant_id=rec.get("company"),
+                  status=status, duration_seconds=round(max(self.now() - started, 0), 2),
+                  cost=float(rec.get("actual_cost") or 0), error=(error or "")[:200] if status != st.COMPLETED else "")
         self.repo.commit()  # the final status is durable before any cleanup can fail
         try:  # checkpoints are only needed while a run can still continue
             PersistentSaver(rec["company"], self.store).delete_thread(rec["thread_ref"])

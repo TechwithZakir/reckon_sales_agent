@@ -67,6 +67,16 @@ class FakeRunner:
             infos = [self._clip(cwd, n) for n in names]
             merged = {"seconds": sum(i["seconds"] for i in infos), "width": infos[0]["width"],
                       "height": infos[0]["height"], "audio": False, "subtitles": False}
+        elif "-filter_complex" in args:                                          # logo and text overlays
+            merged = {**self._clip(cwd, inputs[0])}
+        elif "-af" in args and "silenceremove" in args[args.index("-af") + 1]:   # voice clean: same audio, new name
+            body = (Path(cwd) / inputs[0]).read_bytes()
+            WorkspaceManager(Path(cwd).parent).write(Path(cwd).name, output, [body])
+            return RunResult(0)
+        elif "-vf" in args and "-map" in args and "-t" not in args and "-an" not in args:      # platform resize
+            vf = args[args.index("-vf") + 1]
+            size = vf.split("scale=")[1].split(":")
+            merged = {**self._clip(cwd, inputs[0]), "width": int(size[0]), "height": int(size[1])}
         elif args.count("-i") >= 2 and "-shortest" in args:                      # audio mix
             video, audio = self._clip(cwd, inputs[0]), self._clip(cwd, inputs[1])
             seconds = video["seconds"] if "apad" in args else min(video["seconds"], audio["seconds"])
@@ -97,8 +107,10 @@ class FakeRunner:
         streams = []
         if info.get("kind") != "audio":
             streams.append({"codec_type": "video", "codec_name": "h264", "width": info["width"],
-                            "height": info["height"], "r_frame_rate": "30/1"})
+                            "height": info["height"], "r_frame_rate": "30/1", "pix_fmt": "yuv420p",
+                            "duration": f"{info['seconds']:.3f}"})
         if info.get("audio"):
-            streams.append({"codec_type": "audio", "codec_name": "aac"})
+            streams.append({"codec_type": "audio", "codec_name": "aac", "sample_rate": "44100",
+                            "duration": f"{info['seconds']:.3f}"})
         return RunResult(0, json.dumps({"streams": streams,
                                         "format": {"duration": f"{info['seconds']:.3f}", "size": str(size)}}))

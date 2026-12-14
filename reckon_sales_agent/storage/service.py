@@ -23,6 +23,7 @@ from reckon_sales_agent.contracts.errors import (
 from reckon_sales_agent.storage.credentials import CredentialManager
 from reckon_sales_agent.storage.drive_client import DriveApi
 from reckon_sales_agent.storage.drive_errors import (
+    FIX_FILE,
     MESSAGES,
     REPICK_FOLDER,
     WAIT_RETRY,
@@ -222,28 +223,134 @@ class DriveStorageService:
         yield from api.download(file_id)
 
     # -- root folder ---------------------------------------------------------------------------------------
-    def select_root(self, tenant_id: str, folder_id: str | None = None) -> DriveRef:
-        """Use an existing folder the app may see (picked in Google's Picker), or create 'Reckon Sales Agent'."""
+    def verify_picked_folder(self, tenant_id: str, folder_id: str) -> dict:
+        """Check a folder the person chose in Google's Picker (server side of the Picker flow).
+
+        ``drive.file`` cannot browse Drive: the app can open a folder only when the person picked it (or the app made
+        it). So the browser sends the picked ID, and the server checks, with this Company's own token, that the folder
+        can be read, is a real folder, is not in the bin, is not marked as another Company's, and that files can be
+        added to it. Returns facts for display; changes nothing in Drive or the database.
+        """
         api = self._api(tenant_id)
+        if not isinstance(folder_id, str) or not re.match(r"^[A-Za-z0-9_\-]{10,200}$", folder_id):
+            raise ValidationFailed("That folder cannot be used.", "folder id invalid")
+        try:
+            meta = self._call(lambda: api.get(folder_id))
+        except StorageUploadFailed as exc:
+            if exc.code == REPICK_FOLDER:
+                raise ValidationFailed("That folder cannot be found or opened. Choose it again with the folder picker.",
+                                       "root not accessible", code=REPICK_FOLDER) from None
+            raise
+        if meta.get("mimeType") != FOLDER_MIME or meta.get("trashed"):
+            raise ValidationFailed("Please choose a folder.", "not a folder")
+        owner = (meta.get("appProperties") or {}).get(TENANT_PROPERTY)
+        if owner and owner != tenant_id:
+            raise PermissionDenied("That folder belongs to another company.", "folder tenant mismatch",
+                                   code="permission_denied")
+        capabilities = meta.get("capabilities") or {}
+        if capabilities.get("canAddChildren") is False:
+            raise ValidationFailed("You cannot add files to that folder. Choose a folder you can edit.",
+                                   "folder not writable", code=REPICK_FOLDER)
+        return {"folder_id": meta["id"], "name": meta.get("name", ""), "writable": capabilities.get("canAddChildren") is not False,
+                "marked": owner == tenant_id}
+
+    def select_root(self, tenant_id: str, folder_id: str | None = None) -> DriveRef:
+        """Use an existing folder the app may see (picked in Google's Picker), or create 'Reckon Sales Agent'.
+
+        Changing the root forgets the old purpose folders (they belong to the old tree); new ones are made on demand
+        under the new root. Nothing in the old tree is moved, copied or deleted. Files already saved there keep their
+        Drive IDs, which stay valid.
+        """
         if folder_id:
-            if not re.match(r"^[A-Za-z0-9_\-]{10,200}$", folder_id):
-                raise ValidationFailed("That folder cannot be used.", "folder id invalid")
-            try:
-                meta = self._call(lambda: api.get(folder_id))
-            except StorageUploadFailed as exc:
-                if exc.code == REPICK_FOLDER:
-                    raise ValidationFailed("That folder cannot be found or opened.", "root not accessible",
-                                           code=REPICK_FOLDER) from None
-                raise
-            if meta.get("mimeType") != FOLDER_MIME or meta.get("trashed"):
-                raise ValidationFailed("Please choose a folder.", "not a folder")
+            info = self.verify_picked_folder(tenant_id, folder_id)
+            api = self._api(tenant_id)
+            meta = {"id": info["folder_id"], "name": info["name"]}
+            if not info["marked"]:      # mark it ours so every later read can prove the Company (app-private, invisible)
+                try:
+                    self._call(lambda: api.set_properties(info["folder_id"], self._props(tenant_id)))
+                except StorageUploadFailed:
+                    pass                # not fatal: ensure_folder re-checks the parent chain on every use
         else:
+            api = self._api(tenant_id)
             meta = self._call(lambda: api.create_folder(ROOT_FOLDER_NAME, None, self._props(tenant_id)))
         record = self.connections.get(tenant_id)
         if record and record.root_folder_id and record.root_folder_id != meta["id"]:
             self.folders.delete_all(tenant_id)      # the old tree belongs to the old root
         self.connections.set_root(tenant_id, meta["id"], meta.get("name", ""))
         return DriveRef(meta["id"], meta.get("name", ""), PURPOSE_ROOT)
+
+    adopt_picked_folder = select_root   # the Picker flow names it this way: same checks, same result
+
+    def ensure_standard_structure(self, tenant_id: str) -> list[DriveRef]:
+        """Create (or find) the fixed folders under the root: Media Studio, Brand Assets, Reference Media, Shared
+        Templates and Campaigns (blueprint 8.3). Campaign folders are made when the first picture of a campaign is saved.
+        Safe to run again: existing folders are reused, never duplicated."""
+        api = self._api(tenant_id)
+        fixed = [p for p in FOLDER_LAYOUT if p not in CAMPAIGN_PURPOSES]
+        return [self._ensure(api, tenant_id, purpose, None) for purpose in fixed]
+
+    def root_health(self, tenant_id: str) -> dict:
+        """Is the connection usable and the root folder still there? Never raises for a revoked connection: the state
+        and the plain-language next step are the answer (the Drive page shows it)."""
+        status = self.connection_status(tenant_id)
+        out = {"connection": status, "root_folder_id": "", "root_ok": False, "next_step": ""}
+        record = self.connections.get(tenant_id)
+        out["root_folder_id"] = record.root_folder_id if record else ""
+        if status != "connected":
+            out["next_step"] = MESSAGES["reconnect"] if status != "missing" else "Connect your Google Drive."
+            return out
+        try:
+            self._root(self._api(tenant_id), tenant_id)
+            out["root_ok"] = True
+            touch = getattr(self.connections, "touch_verified", None)
+            if touch:
+                touch(tenant_id)            # "last verification" of the connection (blueprint 8.4)
+        except (StorageNotConnected, StorageUploadFailed) as exc:
+            out["next_step"] = exc.message_for_user
+        return out
+
+    def storage_usage(self, tenant_id: str) -> dict:
+        """The customer's Drive space, for the usage page (blueprint 6.4 "Drive: customer storage consumption where
+        available"): ``{"used_bytes": int, "limit_bytes": int | None}``. Empty values when Google does not say."""
+        quota = self._call(lambda: self._api(tenant_id).storage_quota()) or {}
+        used = int(quota.get("usage") or 0)
+        limit = int(quota["limit"]) if quota.get("limit") else None
+        return {"used_bytes": used, "limit_bytes": limit}
+
+    # -- files the person picked ---------------------------------------------------------------------------
+    def adopt_file(self, tenant_id: str, file_id: str, max_bytes: int = 8 * 1024 * 1024) -> DriveFile:
+        """Accept a picture the person picked in Google's Picker (a product photograph or a logo) as a reference.
+
+        The file stays where it is. The app reads its facts, refuses other Companies' files and non-pictures, and marks
+        it with the Company so later reads pass the tenant check. Content is read by the caller through ``open_stream``.
+        """
+        api = self._api(tenant_id)
+        if not isinstance(file_id, str) or not re.match(r"^[A-Za-z0-9_\-]{10,200}$", file_id):
+            raise ValidationFailed("That file cannot be found.", "file id invalid")
+        try:
+            meta = self._call(lambda: api.get(file_id))
+        except StorageUploadFailed as exc:
+            if exc.code == REPICK_FOLDER:
+                raise ValidationFailed("That file cannot be found or opened. Choose it again with the file picker.",
+                                       "file not accessible", code=REPICK_FOLDER) from None
+            raise
+        owner = (meta.get("appProperties") or {}).get(TENANT_PROPERTY)
+        if meta.get("trashed") or (owner and owner != tenant_id):
+            raise PermissionDenied("That file cannot be opened.", "tenant mismatch or trashed", code="permission_denied")
+        if meta.get("mimeType") not in ("image/png", "image/jpeg", "image/webp"):
+            raise ValidationFailed("Please choose a PNG, JPEG or WebP picture.", "not a supported picture type")
+        size = int(meta.get("size") or 0)
+        if size <= 0 or size > max_bytes:
+            raise ValidationFailed("That picture is empty or too large to use as a reference.", "reference size")
+        if owner != tenant_id:
+            try:
+                self._call(lambda: api.set_properties(meta["id"], {**(meta.get("appProperties") or {}),
+                                                                   **self._props(tenant_id)}))
+            except StorageUploadFailed:
+                raise ValidationFailed("That file cannot be used. Check that you can edit it.", "cannot mark file",
+                                       code=FIX_FILE) from None
+        parents = meta.get("parents") or [""]
+        return DriveFile(meta["id"], parents[0], meta.get("name", ""), meta.get("mimeType", ""), size, "", False)
 
 
 __all__ = ["DriveStorageService", "idem_value", "file_sha256", "scrub", "classify"]

@@ -5,14 +5,13 @@ from urllib.parse import parse_qs, urlparse
 from canva_world import SECRET, MemCanvaConnections, _Nonces, new_world
 from test_canva_client import Http, Resp
 
-from reckon_sales_agent.contracts.canva import CANVA_SCOPES
 from reckon_sales_agent.contracts.errors import (
     PermissionDenied,
     ProviderRejected,
     StorageNotConnected,
     ValidationFailed,
 )
-from reckon_sales_agent.media.canva.credentials import CanvaCredentials
+from reckon_sales_agent.media.canva.credentials import REQUIRED_SCOPES, CanvaCredentials
 from reckon_sales_agent.media.canva.oauth import CanvaOAuth
 from reckon_sales_agent.providers.canva import CanvaAuth, CanvaNeedsReconnect, code_challenge
 from reckon_sales_agent.storage.drive_oauth import sign_state
@@ -23,7 +22,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.now = 1_000_000.0
         self.conns, self.nonces, self.revoked, self.exchanged = MemCanvaConnections(), _Nonces(), [], []
-        self.grant = TokenSet("ACCESS-1", "REFRESH-1", self.now + 14400, CANVA_SCOPES)
+        self.grant = TokenSet("ACCESS-1", "REFRESH-1", self.now + 14400, REQUIRED_SCOPES)
         self.oauth = CanvaOAuth(self.conns, self.nonces, SECRET, authorization_url=lambda state, code_verifier: f"https://c/a?state={state}",
                                 exchange_code=self._exchange, revoke=self.revoked.append, account_label=lambda t: "Ann",
                                 clock=lambda: self.now)
@@ -77,7 +76,7 @@ class StateTests(Base):
 
 class ScopeTests(Base):
     def test_fewer_scopes_refused_nothing_stored_and_grant_revoked(self):
-        self.grant.scopes = CANVA_SCOPES[:-1]
+        self.grant.scopes = REQUIRED_SCOPES[:-1]
         with self.assertRaises(ValidationFailed) as ctx:
             self.oauth.finish(self.begin(), "c")
         self.assertEqual(ctx.exception.code, "oauth_scope_missing")
@@ -91,7 +90,7 @@ class ScopeTests(Base):
         self.assertNotIn("acme", self.conns.rows)
 
     def test_extra_scopes_are_fine_and_missing_refresh_token_refused(self):
-        self.grant.scopes = CANVA_SCOPES + ("asset:read",)
+        self.grant.scopes = REQUIRED_SCOPES + ("design:folder:read",)
         self.oauth.finish(self.begin(), "c")
         self.grant.refresh_token = ""
         with self.assertRaises(ValidationFailed):
@@ -100,11 +99,11 @@ class ScopeTests(Base):
     def test_scopes_come_from_token_json_in_the_real_auth(self):
         def auth(body):
             http = Http(Resp(200, body))
-            return CanvaAuth("id", "secret", "https://site/cb", CANVA_SCOPES, http, clock=lambda: 10.0), http
-        full = {"access_token": "A", "refresh_token": "R", "expires_in": 14400, "scope": " ".join(CANVA_SCOPES)}
+            return CanvaAuth("id", "secret", "https://site/cb", REQUIRED_SCOPES, http, clock=lambda: 10.0), http
+        full = {"access_token": "A", "refresh_token": "R", "expires_in": 14400, "scope": " ".join(REQUIRED_SCOPES)}
         a, http = auth(full)
         tokens = a.exchange_code("code", "verifier" * 8)
-        self.assertEqual((set(tokens.scopes), tokens.expires_at), (set(CANVA_SCOPES), 10.0 + 14400))
+        self.assertEqual((set(tokens.scopes), tokens.expires_at), (set(REQUIRED_SCOPES), 10.0 + 14400))
         method, url, kw = http.requests[0]
         self.assertTrue(kw["headers"]["Authorization"].startswith("Basic "))
         self.assertIn("code_verifier=", kw["data"])
@@ -118,10 +117,10 @@ class ScopeTests(Base):
             a.exchange_code("c", "v")
 
     def test_authorization_url_is_pkce_s256_with_all_scopes(self):
-        a = CanvaAuth("cid", "sec", "https://site/cb", CANVA_SCOPES, Http())
+        a = CanvaAuth("cid", "sec", "https://site/cb", REQUIRED_SCOPES, Http())
         query = parse_qs(urlparse(a.authorization_url("STATE", "v" * 50)).query)
         self.assertEqual(query["code_challenge_method"], ["S256"])
-        self.assertEqual(query["scope"][0].split(), list(CANVA_SCOPES))
+        self.assertEqual(query["scope"][0].split(), list(REQUIRED_SCOPES))
         self.assertNotIn("sec", str(query))
 
 

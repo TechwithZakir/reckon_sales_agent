@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -29,14 +29,21 @@
   "priority",
   "retention_policy",
   "region",
-  "tenant_allowlist"
+  "tenant_allowlist",
+  "capability",
+  "unit",
+  "unit_price",
+  "input_modalities",
+  "output_modalities",
+  "context_limit",
+  "structured_output",
+  "default_task_mapping"
  ],
  "fields": [
   {
    "fieldname": "provider",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Provider",
-   "options": "openai\ngemini\nfake",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -80,7 +87,7 @@
    "fieldname": "price_per_image",
    "fieldtype": "Currency",
    "label": "Price per image (USD)",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "fieldname": "effective_from",
@@ -121,6 +128,51 @@
    "fieldtype": "Small Text",
    "label": "Only for these companies",
    "description": "One company per line. Empty means all."
+  },
+  {
+   "fieldname": "capability",
+   "fieldtype": "Select",
+   "label": "Capability",
+   "options": "image\nvideo\ntts\nstt",
+   "default": "image",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Price unit"
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Float",
+   "label": "Unit price (USD)",
+   "precision": "9"
+  },
+  {
+   "fieldname": "input_modalities",
+   "fieldtype": "Data",
+   "label": "Input modalities"
+  },
+  {
+   "fieldname": "output_modalities",
+   "fieldtype": "Data",
+   "label": "Output modalities"
+  },
+  {
+   "fieldname": "context_limit",
+   "fieldtype": "Int",
+   "label": "Context limit"
+  },
+  {
+   "fieldname": "structured_output",
+   "fieldtype": "Check",
+   "label": "Structured output"
+  },
+  {
+   "fieldname": "default_task_mapping",
+   "fieldtype": "Data",
+   "label": "Default tasks"
   }
  ],
  "permissions": [

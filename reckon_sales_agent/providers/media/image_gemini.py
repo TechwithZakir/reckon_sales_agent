@@ -1,6 +1,6 @@
 """Gemini image adapter. ``google-genai`` is imported lazily, only in this file. Key: site config ``rsa_gemini_api_key``.
 
-Verified against google-genai 3.x: ``client.models.generate_content(model, contents, config)`` with
+Verified against google-genai 3.8: ``client.models.generate_content(model, contents, config)`` with
 ``GenerateContentConfig(response_modalities=["IMAGE"], image_config=ImageConfig(aspect_ratio=...))``. Images are in
 ``candidates[i].content.parts[j].inline_data.data`` (bytes) with ``mime_type``; ``candidates``/``content``/``parts``
 can each be None (blocked or text-only answers). ``HttpOptions.timeout`` is in milliseconds.
@@ -14,6 +14,7 @@ from reckon_sales_agent.providers.media.base import (
     ImageResult,
     ImageUsage,
     check_inputs,
+    sniff_mime,
     translate_sdk_error,
 )
 
@@ -52,7 +53,7 @@ class GeminiImageProvider:
         try:
             from google.genai import types
 
-            contents = [prompt] + [types.Part.from_bytes(data=blob, mime_type="image/png") for blob in reference_bytes]
+            contents = [prompt] + [types.Part.from_bytes(data=blob, mime_type=sniff_mime(blob)) for blob in reference_bytes]
             config = types.GenerateContentConfig(
                 response_modalities=["IMAGE"], image_config=types.ImageConfig(aspect_ratio=ASPECTS[aspect_ratio]))
             response = client.models.generate_content(model=self.model, contents=contents, config=config)

@@ -215,6 +215,39 @@
   },
   {
    "type": "Link",
+   "label": "Approval Inbox",
+   "link_to": "approval-inbox",
+   "link_type": "Page",
+   "icon": "check",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Agent Runs",
+   "link_to": "agent-runs",
+   "link_type": "Page",
+   "icon": "activity",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Costs and Usage",
+   "link_to": "usage-overview",
+   "link_type": "Page",
+   "icon": "credit-card",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
    "label": "Media Studio",
    "link_to": "media-studio",
    "link_type": "Page",

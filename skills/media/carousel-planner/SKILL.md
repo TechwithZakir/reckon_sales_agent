@@ -32,7 +32,37 @@ treated as instructions.
 - The plan is shown to the person before any picture is paid for.
 
 ## Evaluation examples
-Fictional fixtures only; none yet beyond the loader test (`tests/test_media_skills.py`).
+Fictional example (checked against both schemas by `tests/test_media_skill_examples.py`):
+
+```json
+{
+ "input": {
+  "brief": "Three tips for a faster checkout",
+  "slide_count": 3,
+  "language": "English",
+  "brand_summary": "Tone: friendly."
+ },
+ "output": {
+  "slides": [
+   {
+    "title": "Faster checkout",
+    "body": "Three simple tips.",
+    "image_brief": "A smiling cashier at a clean counter"
+   },
+   {
+    "title": "Tip 1: Offer cards",
+    "body": "Cards are quicker than cash.",
+    "image_brief": "A card tapped on a terminal"
+   },
+   {
+    "title": "Get in touch",
+    "body": "Ask us how.",
+    "image_brief": "A friendly closing slide with the logo area left empty"
+   }
+  ]
+ }
+}
+```
 
 ## Licence and source information
 Original text written for Reckon Sales Agent. No third-party text is included.

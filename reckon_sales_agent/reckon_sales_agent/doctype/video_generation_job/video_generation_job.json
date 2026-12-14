@@ -57,7 +57,13 @@
   "resume_count",
   "cancel_requested",
   "idempotency_key",
-  "trace_id"
+  "trace_id",
+  "options",
+  "failed_step",
+  "queued_at",
+  "started_at",
+  "render_wait_started",
+  "render_wait_seconds"
  ],
  "fields": [
   {
@@ -335,6 +341,42 @@
    "fieldname": "trace_id",
    "fieldtype": "Data",
    "label": "Trace ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "options",
+   "fieldtype": "Small Text",
+   "label": "Options (overlays, logo, voice, pronunciation, platform)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "failed_step",
+   "fieldtype": "Data",
+   "label": "Failed step",
+   "read_only": 1
+  },
+  {
+   "fieldname": "queued_at",
+   "fieldtype": "Float",
+   "label": "Queued at (epoch seconds)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Float",
+   "label": "Started at (epoch seconds)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "render_wait_started",
+   "fieldtype": "Float",
+   "label": "Waiting for render since",
+   "read_only": 1
+  },
+  {
+   "fieldname": "render_wait_seconds",
+   "fieldtype": "Float",
+   "label": "Waited for the render slot (seconds)",
    "read_only": 1
   }
  ],

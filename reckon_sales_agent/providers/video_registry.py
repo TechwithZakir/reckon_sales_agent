@@ -64,6 +64,12 @@ SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
            "openai-api-default", "standard", ["English"], 10, ["text"], ["audio"]),
     _entry("openai", "tts-1-hd", "OpenAI voice (premium)", ProviderCapability.TTS, 0.00003, "openai-api-default",
            "premium", ["English"], 10, ["text"], ["audio"]),
+    # Google Cloud TTS: Bangla is the bn-IN locale (no bn-BD exists). PRICES ARE UNVERIFIED planning estimates: the
+    # pricing page could not be read; the owner must confirm them (or override the rows in the Model Registry).
+    _entry("google", "google-tts-standard", "Google voice (standard)", ProviderCapability.TTS, 0.000004,
+           "google-cloud-default", "economy", BOTH, 20, ["text"], ["audio"]),
+    _entry("google", "google-tts-wavenet", "Google voice (natural)", ProviderCapability.TTS, 0.000016,
+           "google-cloud-default", "standard", BOTH, 20, ["text"], ["audio"]),
     _entry("openai", "whisper-1", "OpenAI transcription", ProviderCapability.STT, 0.006, "openai-api-default",
            "standard", BOTH, 10, ["audio"], ["text"]),
 )

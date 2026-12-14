@@ -92,6 +92,14 @@ class FakeDrive:
         self.files[file_id]["trashed"] = True
         self.trashed_ids.append(file_id)
 
+    def set_properties(self, file_id, app_properties):
+        self.files[file_id]["appProperties"] = dict(app_properties)
+        self.property_writes = getattr(self, "property_writes", 0) + 1
+        return dict(self.files[file_id])
+
+    def storage_quota(self):
+        return getattr(self, "quota", {"usage": "2048", "limit": "16106127360"})
+
     def about_user(self):
         return "owner@example.com"
 
@@ -115,6 +123,9 @@ class MemConnections:
     def set_status(self, company, status, error=""):
         self.rows[company].status = status
         self.errors[company] = error
+
+    def touch_verified(self, company):
+        self.verified = getattr(self, "verified", []) + [company]
 
     def set_root(self, company, folder_id, name):
         self.rows[company].root_folder_id, self.rows[company].root_folder_name = folder_id, name

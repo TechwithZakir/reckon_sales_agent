@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -23,7 +23,9 @@
   "decided_by",
   "decided_on",
   "comment",
-  "generation_job"
+  "generation_job",
+  "requested_by",
+  "status"
  ],
  "fields": [
   {
@@ -92,6 +94,20 @@
    "label": "Generation job",
    "read_only": 1,
    "options": "Media Generation Job"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "Approved\nRejected"
   }
  ],
  "permissions": [

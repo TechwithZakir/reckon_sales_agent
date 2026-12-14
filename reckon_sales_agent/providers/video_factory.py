@@ -31,6 +31,13 @@ def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str],
     if provider == "openai" and cap == ProviderCapability.STT:
         from reckon_sales_agent.providers.stt_openai import OpenAISTTProvider
         return OpenAISTTProvider(conf_get(OPENAI_KEY), entry.spec.model, price, tuple(entry.languages))
+    if provider == "google" and cap == ProviderCapability.TTS:
+        from reckon_sales_agent.providers.tts_google import CONFIG_KEY, GoogleTTSProvider
+        kind = "WaveNet" if "wavenet" in entry.spec.model else "Standard"
+        return GoogleTTSProvider(conf_get(CONFIG_KEY), entry.spec.model, price, tuple(entry.languages), kind)
+    if provider == "openai" and cap == ProviderCapability.VIDEO:
+        from reckon_sales_agent.providers.video_openai import OpenAIVideoProvider
+        return OpenAIVideoProvider(conf_get(OPENAI_KEY), entry.spec.model, price)
     if cap == ProviderCapability.VIDEO:
         return UnconfiguredVideoProvider()          # a vendor was named in the registry but no adapter exists yet
     raise ValidationFailed("That service is not supported.", f"provider {provider!r} {cap.value}")

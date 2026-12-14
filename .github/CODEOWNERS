@@ -22,3 +22,12 @@
 /docs/architecture/                          @TechwithZakir
 /THIRD_PARTY_SOURCE_REGISTER.md              @TechwithZakir
 /THIRD_PARTY_NOTICES.md                      @TechwithZakir
+
+# Release, security and observability (stream S6)
+/scripts/                                    @TechwithZakir
+/reckon_sales_agent/observability/           @TechwithZakir
+/docs/security/                              @TechwithZakir
+/docs/release/                               @TechwithZakir
+/docs/runbooks/                              @TechwithZakir
+/.github/license-allowlist.json              @TechwithZakir
+/.github/secret-scan-allowlist.txt           @TechwithZakir

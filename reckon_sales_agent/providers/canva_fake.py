@@ -123,11 +123,16 @@ class FakeCanvaClient:
 class FakeCanvaAuth:
     """Stands in for ``CanvaAuth`` in sandbox runs with ``rsa_media_allow_fake`` and no Canva client id."""
 
-    def __init__(self, scopes, clock=None):
+    def __init__(self, scopes, clock=None, redirect_uri: str = ""):
         import time
-        self.scopes, self.clock = tuple(scopes), clock or time.time
+        self.scopes, self.clock, self.redirect_uri = tuple(scopes), clock or time.time, redirect_uri
 
     def authorization_url(self, state, code_verifier):
+        """With a redirect address the fake sign-in goes straight back to this site's own callback, so the whole connect
+        flow can be clicked through in a browser. Without one it is the old inert address (never used by a real tenant)."""
+        from urllib.parse import urlencode
+        if self.redirect_uri:
+            return f"{self.redirect_uri}?{urlencode({'code': 'fake-code', 'state': state})}"
         return f"https://www.canva.com/api/oauth/authorize?fake=1&state={state}"
 
     def exchange_code(self, code, code_verifier):

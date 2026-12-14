@@ -97,6 +97,7 @@
 					<a class="btn btn-xs btn-default" href="${e(fileUrl(a.name, true))}">${e(__("Download"))}</a>
 					${can ? `<button class="btn btn-xs btn-primary" data-decide="approve">${e(__("Approve"))}</button>
 						<button class="btn btn-xs btn-default" data-decide="reject">${e(__("Do not approve"))}</button>` : ""}
+					${opts.studio && a.approval_status === "approved" ? `<button class="btn btn-xs btn-default" data-size="1">${e(__("Make another size"))}</button>` : ""}
 				</div>
 			</div>
 		</div>`;

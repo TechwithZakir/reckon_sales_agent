@@ -108,6 +108,22 @@ def _ffmpeg_config() -> FFmpegConfig:
         burn_subtitles=conf.get("rsa_video_burn_subtitles") not in (0, "0", False))
 
 
+def _llm_factory(settings):
+    """Per-Company AI writer: counted in the Company's AI quota; the fake writer only when fakes are allowed."""
+    from reckon_sales_agent.constants import USAGE_AI
+    from reckon_sales_agent.media.video.fake_llm import FakeStoryboardLLM
+    from reckon_sales_agent.media.video.llm_port import llm_for_company
+    from reckon_sales_agent.providers.factory import get_llm
+    from reckon_sales_agent.usage import remaining, reserve
+
+    def factory(company):
+        return llm_for_company(company, get_llm=get_llm, remaining=lambda c: remaining(c, USAGE_AI),
+                               reserve=lambda c: (reserve(c, USAGE_AI, 1), frappe.db.commit()),
+                               fake=FakeStoryboardLLM() if settings.allow_fake else None)
+
+    return factory
+
+
 def build() -> VideoStudioService:
     from reckon_sales_agent.providers.video_factory import build_video_provider
 
@@ -142,4 +158,5 @@ def build() -> VideoStudioService:
         FrappeVideoRepo(), FrappeMediaRepo(), FrappeMediaChecks(), FrappeVideoBudgetStore(), LazyStorage(),
         workspaces, lambda entry: build_video_provider(
             entry, lambda key: str(frappe.conf.get(key) or ""), clip_maker=clip_maker, real_media=real_media),
-        SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error)
+        SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error,
+        llm_factory=_llm_factory(settings))

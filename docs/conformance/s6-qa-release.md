@@ -1,0 +1,41 @@
+# S6 conformance: security, failure injection, observability, CI/CD, release
+
+Status: complete for stream S6, nothing committed. Accepted deviation (ADR-010, CLAUDE.md): work goes straight to
+main, no PRs or held branches; CI is the gate and is read after every push.
+
+## Findings in files owned by other streams (ranked)
+| ID | Where | Problem | Test |
+|----|-------|---------|------|
+| F-9 | `storage/service.py` `upload()` | `api.upload` is retried inside `_call` after a transient error without a new `find()`. If Google stored the file but the reply was lost, the retry uploads a second copy. | `test_failure_injection` (expectedFailure) |
+| F-5 | `media/budget.py` | `reserve()` accepts a NaN estimate; `reconcile()` accepts a negative actual cost. | `test_security_controls` (expectedFailure) |
+| F-8 | `media/service.py`, `runtime/media_node.py` | The execution `trace_id` is not passed to media jobs; each job mints its own id. | `test_observability_trace` (expectedFailure) |
+| F-4 | `providers/llm.py` `untrusted()` | Only the exact lowercase closing tag is removed; case and spacing variants pass through. | `test_security_untrusted_input` (expectedFailure) |
+| F-3 | `storage/drive_errors.py` `scrub` | Does not hide `sk-...` or `AIza...` key shapes. | `test_security_secrets_exposure` |
+| F-7 | Sales Agent Settings, Sales Social Account, Sales Automation, Sales Webhook Subscription | Provider secrets are Password fields at permlevel 0 (masked, but readable by role). | `test_security_tenant_matrix` |
+| F-6 | Older doctypes with site-wide unique `idempotency_key` | Cross-tenant collision risk unless writers include the company in the key. | reviewed set in `test_security_tenant_matrix` |
+| F-10 | `constants.COMPANY_DOCTYPES` (lead) | `Media Publication` has a `company` field but is not listed, so the tenant hooks do not reach it. | `test_security_tenant_matrix` (fails until fixed) |
+
+## Registrations for the lead
+`constants.ALLOWED_PAGES += "operations-dashboard"`; sidebar entry; scheduler cron for
+`reckon_sales_agent.observability.alerts.check` (every 15 minutes); `release_manifest.json` in `.gitignore`.
+Site config: `rsa_alert_thresholds`. No migrate patch needed (standard Page JSON only).
+
+## Unverified
+Queue source (`get_queues`), Error Log SQL and Drive snapshot queries have not run on a bench. CI actions are pinned to
+version tags, not commit SHAs. `cyclonedx-py`, `pip-audit` flags are unverified until the first CI run.
+
+## Blueprint 11, 12, 13 conformance
+| Blueprint | Requirement | Status | Evidence |
+|---|---|---|---|
+| 11 | Roles and ownership per stream, lead-owned shared files | Met | `CLAUDE.md`, `.github/CODEOWNERS` (extended for scripts, observability, security/release docs) |
+| 11 | Mandatory coding rules (tenant from server, no tokens in logs, typed contracts, Drive-only media) | Met, tested | `tests/test_security_*.py`; known gaps F-3 to F-10 above |
+| 12 | Feature branches and pull requests | **Accepted deviation**: owner's rule is push to main | CI is the gate; PR template kept for if a PR is ever opened |
+| 12 | Required CI checks | Met on main by convention | `ci.yml` jobs: unit (3 Python versions), secrets, dependencies, bench |
+| 12 | Branch protection / required reviews | Not enforced (no PRs) | CODEOWNERS only takes effect with branch protection |
+| 12 | Risk policy: high-risk paths get review | Partly | CODEOWNERS plus lead review; not enforceable without PRs |
+| 13 | Environments: sandbox (erpdev.reckon.tech) and production (app.reckon.tech) | Met | `docs/runbooks/deployment.md`, sandbox first |
+| 13 | CI/CD: lint, tests, security scans, migrate on real bench | Met | `ci.yml` (second migrate, import of every module added) |
+| 13 | SHA-pinned actions | Not met: tags only, SHAs could not be verified offline | Pin before first production use of Actions secrets |
+| 13 | Deployment controls: backup first, migrate only sites with the app, manifest, rollback, smoke | Written, **never executed** | `scripts/release.sh`, `rollback.sh`, `smoke_test.py`, `restore_drill.sh`, `load_test.py` |
+| 13 | Restore drill | Script written, no drill run | `docs/runbooks/backup-restore.md` |
+| 17.5 | Acceptance steps | Mapped | `docs/release/acceptance-17-5.md` |

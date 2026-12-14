@@ -13,6 +13,7 @@ Frappe is imported lazily inside the default runners so this module loads (and i
 
 from __future__ import annotations
 
+import contextvars
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -66,6 +67,22 @@ class NoInput(_Input):
     pass
 
 
+class DiscoveryInput(_Input):
+    """A pilot campaign drafted for one lead search (what the hourly autopilot passes as its step reference)."""
+    discovery: str = Field(min_length=1, max_length=140)
+    count: int = Field(default=0, ge=0, le=100000)
+    with_email: int = Field(default=0, ge=0, le=100000)
+
+
+class CampaignRefInput(_Input):
+    campaign: str = Field(min_length=1, max_length=140)
+
+
+class SendInput(_Input):
+    campaign: str = Field(min_length=1, max_length=140)
+    limit: int = Field(default=50, ge=1, le=500)
+
+
 @dataclass(frozen=True)
 class ActionSpec:
     agent: str
@@ -74,20 +91,32 @@ class ActionSpec:
     estimate: float = 0.0    # static per-run estimate in USD until the model registry prices calls (Phase 2)
     customer_facing: bool = False
     doer: str | None = None  # orchestrator.DOERS key, when the adapter reuses an autopilot step
+    media: bool = False      # spends from the media budget: checked in addition to the AI quota
+    guarded: bool = False    # also an autopilot step: claim it first so the same step is not done twice
 
 
 ACTIONS: dict[str, ActionSpec] = {
     "research_company": ActionSpec("Research", "research_company", ProspectInput, 0.02),
-    "research_market": ActionSpec("Research", "research_company", NoInput, 0.05, doer="research_market"),
+    "research_market": ActionSpec("Research", "research_company", NoInput, 0.05, doer="research_market", guarded=True),
     "generate_draft": ActionSpec("Content", "generate_draft", CampaignDraftInput, 0.05),
-    "draft_campaign": ActionSpec("Content", "generate_draft", NoInput, 0.05, doer="draft_campaign"),
-    "draft_replies": ActionSpec("Engagement", "generate_draft", NoInput, 0.03, doer="draft_replies"),
+    "draft_campaign": ActionSpec("Content", "generate_draft", DiscoveryInput, 0.05, doer="draft_campaign",
+                                 guarded=True),
+    "draft_replies": ActionSpec("Engagement", "generate_draft", NoInput, 0.03, doer="draft_replies", guarded=True),
     "analyze_campaign": ActionSpec("Analytics", "analyze_campaign", AnalyticsInput, 0.0),
-    "generate_media": ActionSpec("Media", "generate_draft", MediaInput, 0.05),
-    "generate_video": ActionSpec("Media", "generate_draft", VideoInput, 0.5),
+    "generate_media": ActionSpec("Media", "generate_draft", MediaInput, 0.05, media=True),
+    "generate_video": ActionSpec("Media", "generate_draft", VideoInput, 0.5, media=True),
+    # Customer-facing: policy.decide says a person must approve (launch_campaign) or that only approved content may go
+    # out (send_approved_message); the approval is bound to the campaign content and the exact messages (bindings.py).
+    "launch_campaign": ActionSpec("Governance", "launch_campaign", CampaignRefInput, 0.0, customer_facing=True),
+    "send_approved_message": ActionSpec("Engagement", "send_approved_message", SendInput, 0.0, customer_facing=True),
 }
 AGENT_NODES = {"Research": "research", "Content": "content", "Engagement": "engagement", "Analytics": "analytics",
-               "Media": "media"}
+               "Media": "media", "Governance": "governance"}
+CUSTOMER_FACING_ACTIONS = frozenset(a for a, spec in ACTIONS.items() if spec.customer_facing)
+MEDIA_ACTIONS = frozenset(a for a, spec in ACTIONS.items() if spec.media)
+
+# Who approved the step being run now: set by the node around the runner, read by runners that record an approver.
+APPROVER: contextvars.ContextVar[str | None] = contextvars.ContextVar("rsa_step_approver", default=None)
 
 
 class TaskSpec(BaseModel):
@@ -120,8 +149,9 @@ def validate_plan(raw_tasks: list[dict]) -> list[dict]:
             data = ACTIONS[task.action].input_model(**task.input_data).model_dump(exclude_none=True)
         except ValidationError as exc:
             raise ValueError(f"Task {index + 1} is missing or has wrong details: {exc.errors()[0]['loc']}.") from None
+        # A step that reaches customers always waits for a person, whatever the caller asked for.
         plan.append({"agent": task.agent, "action": task.action, "input_data": data,
-                     "requires_review": task.requires_review})
+                     "requires_review": task.requires_review or task.action in CUSTOMER_FACING_ACTIONS})
     return plan
 
 
@@ -151,11 +181,18 @@ class Control:
     kill_switch: Callable[[], bool] = lambda: False
     heartbeat: Callable[[], None] = lambda: None
     runners: dict[str, Callable[[AgentExecutionInput], dict]] = field(default_factory=dict)
+    bind: Callable[[dict, str], dict] = lambda task, tenant: {}  # extra facts an approval covers (bindings.py)
+    claim: Callable[[str, str, dict, str], bool] = lambda tenant, step, ref, owner: True  # guard.py
+    claim_done: Callable[[str, str, dict, str], None] = lambda tenant, step, ref, owner: None
+    claim_release: Callable[[str, str, dict], None] = lambda tenant, step, ref: None
 
 
-def approval_payload(task: dict, tenant_id: str, campaign_id: str | None) -> dict:
+def approval_payload(task: dict, tenant_id: str, campaign_id: str | None, binding: dict | None = None) -> dict:
     """What a person approves: exactly this action on exactly these records, in this Company."""
-    return {"tenant": tenant_id, "campaign": campaign_id, "action": task["action"], "input": task["input_data"]}
+    payload = {"tenant": tenant_id, "campaign": campaign_id, "action": task["action"], "input": task["input_data"]}
+    if binding:  # listed only when there is one, so other actions keep the fingerprints they always had
+        payload["bound"] = binding
+    return payload
 
 
 def run_with_retry(fn: Callable[[], Any], control: Control, attempts: int = MAX_ATTEMPTS):
@@ -189,7 +226,12 @@ def make_agent_node(agent: str, control: Control):
         task_id = f"{state['execution_id']}:{state['cursor']}"
         results = list(state["agent_results"])
 
-        payload = approval_payload(task, tenant, state.get("campaign_id"))
+        try:
+            binding = control.bind(task, tenant)
+        except SalesAgentError as exc:
+            results.append(_result(task_id, "blocked", state["trace_id"], warnings=[exc.message_for_user]))
+            return _stop(state, results, exc.message_for_user)
+        payload = approval_payload(task, tenant, state.get("campaign_id"), binding)
         fp = fingerprint(payload)
         approved = state.get("approval_status") == "approved"
         current = approved and state.get("approval_fingerprint") == fp
@@ -221,7 +263,23 @@ def make_agent_node(agent: str, control: Control):
                 budget_limit=state.get("budget_limit"), approval_required=bool(task.get("requires_review")),
                 trace_id=state["trace_id"])
             runner = control.runners.get(task["action"]) or DEFAULT_RUNNERS[task["action"]]
-            output = run_with_retry(lambda: runner(inp), control)
+            guarded = bool(spec.guarded and spec.doer)
+            if guarded and not control.claim(tenant, spec.doer, task["input_data"], task_id):
+                # The hourly autopilot (or another run) did or is doing this very step: never do it twice.
+                output = {"output": {"skipped": True, "note": "This step was already done by another run."},
+                          "warnings": ["This step was already done recently, so it was not repeated."]}
+            else:
+                approver = APPROVER.set(state.get("approved_by") if current else None)
+                try:
+                    output = run_with_retry(lambda: runner(inp), control)
+                except BaseException:
+                    if guarded:
+                        control.claim_release(tenant, spec.doer, task["input_data"])
+                    raise
+                finally:
+                    APPROVER.reset(approver)
+                if guarded:
+                    control.claim_done(tenant, spec.doer, task["input_data"], task_id)
             result = AgentExecutionResult(
                 task_id=task_id, status="completed", output=_small(output.get("output", output)),
                 evidence=[EvidenceItem(**e) for e in output.get("evidence", [])] if isinstance(output, dict) else [],
@@ -247,7 +305,7 @@ def make_agent_node(agent: str, control: Control):
         cost = sum(u.cost for u in result.usage)
         return {"agent_results": results, "evidence": [*state["evidence"], *data["evidence"]][:200],
                 "actual_cost": float(state.get("actual_cost", 0)) + cost, "cursor": state["cursor"] + 1,
-                "approval_status": "none", "approval_fingerprint": None, "active_agent": agent,
+                "approval_status": "none", "approval_fingerprint": None, "approved_by": None, "active_agent": agent,
                 "execution_status": "running"}
 
     node.__name__ = f"{agent.lower()}_node"
@@ -280,10 +338,20 @@ def _owned(doctype: str, name: str, company: str):
 
 
 def _run_research_company(inp: AgentExecutionInput) -> dict:
+    import frappe
+
     from reckon_sales_agent.research.runner import research_prospect
+    from reckon_sales_agent.runtime.evidence import evidence_from_facts
 
     _owned("Sales Prospect", inp.input_data["prospect"], inp.tenant_id)
-    return {"output": {"report": research_prospect(inp.input_data["prospect"])}}
+    report = research_prospect(inp.input_data["prospect"])
+    facts, researched = [], None
+    if report:  # the facts the research found become evidence items, each with its source or marked unverified
+        facts = frappe.get_all("Sales Research Fact", filters={"parent": report, "parenttype": "Sales Research Report"},
+                               parent_doctype="Sales Research Report",
+                               fields=["statement", "evidence_url", "is_inference"], order_by="idx asc", limit=20)
+        researched = frappe.db.get_value("Sales Research Report", report, "researched_at")
+    return {"output": {"report": report}, "evidence": evidence_from_facts(facts, researched)}
 
 
 def _run_generate_draft(inp: AgentExecutionInput) -> dict:
@@ -309,9 +377,64 @@ def _doer_runner(key: str):
     def run(inp: AgentExecutionInput) -> dict:
         from reckon_sales_agent.agents import orchestrator
 
-        step = orchestrator.Step("Governance", key, orchestrator.DO, key.replace("_", " "))
+        if key == "draft_campaign":  # the lead search must belong to this Company
+            _owned("Sales Discovery Campaign", inp.input_data["discovery"], inp.tenant_id)
+        step = orchestrator.Step("Governance", key, orchestrator.DO, key.replace("_", " "), ref=dict(inp.input_data))
         return {"output": {"result": trim(orchestrator.DOERS[key](inp.tenant_id, step))}}
     return run
+
+
+def _run_launch_campaign(inp: AgentExecutionInput) -> dict:
+    """Start the campaign the person approved. Same effect as ``api.approve_campaign``; the approver is the person who
+    approved the step in the graph (their permission was checked when they decided and again by the worker)."""
+    import frappe
+
+    from reckon_sales_agent.agents.approvals import campaign_payload
+    from reckon_sales_agent.agents.approvals import fingerprint as fp
+    from reckon_sales_agent.campaigns.engine import build_members
+    from reckon_sales_agent.contracts import ValidationFailed
+    from reckon_sales_agent.usage import assert_entitled, log_activity
+
+    approver = APPROVER.get()
+    if not approver:
+        raise PermissionDenied("A person must approve before a campaign starts.", detail="no approver in context")
+    campaign = _owned("Sales Campaign", inp.input_data["campaign"], inp.tenant_id)
+    if campaign.status == "Active":  # a resumed or repeated step: already launched under this approval
+        return {"output": {"campaign": campaign.name, "launched": False, "note": "The campaign was already active."}}
+    if campaign.status not in ("Draft", "Pending Approval", "Paused", "Approved"):
+        raise ValidationFailed("This campaign cannot be started from its current state.", f"status {campaign.status}")
+    if campaign.get("content_status") == "Needs review":
+        raise ValidationFailed("The content check found issues. Review the campaign before it starts.",
+                               "content needs review")
+    assert_entitled(campaign.company)
+    campaign.db_set({"status": "Active", "approved_by": approver, "approved_on": frappe.utils.now_datetime(),
+                     "approval_fingerprint": fp(campaign_payload(campaign)), "approved_audience_size": 0})
+    added = build_members(campaign)
+    campaign.db_set("approved_audience_size", frappe.db.count("Sales Campaign Member", {"campaign": campaign.name}))
+    log_activity(campaign.company, "campaign_approved", campaign, f"{added} members added", agent="Governance",
+                 policy_outcome="approved by a person (agent run)")
+    return {"output": {"campaign": campaign.name, "launched": True, "members_added": int(added or 0)}}
+
+
+def _run_send_approved(inp: AgentExecutionInput) -> dict:
+    """Send the approved messages of one campaign through ``engine.send_message``: that function re-checks the kill
+    switch, suppression, consent and reachability, the WhatsApp 24-hour window, the campaign fingerprint, each
+    message's own approval, sending hours, daily limits, pacing and entitlement, and sends nothing that fails one."""
+    import frappe
+
+    from reckon_sales_agent.campaigns.engine import send_message
+
+    campaign = _owned("Sales Campaign", inp.input_data["campaign"], inp.tenant_id)
+    names = frappe.get_all("Sales Outreach Message", filters={"company": inp.tenant_id, "campaign": campaign.name,
+                                                              "status": "Approved"}, pluck="name",
+                           order_by="creation asc", limit=int(inp.input_data.get("limit", 50)))
+    sent = held = 0
+    for name in names:
+        if send_message(frappe.get_doc("Sales Outreach Message", name)):
+            sent += 1
+        else:
+            held += 1
+    return {"output": {"campaign": campaign.name, "sent": sent, "held_back": held, "checked": len(names)}}
 
 
 DEFAULT_RUNNERS: dict[str, Callable[[AgentExecutionInput], dict]] = {
@@ -320,5 +443,7 @@ DEFAULT_RUNNERS: dict[str, Callable[[AgentExecutionInput], dict]] = {
     "analyze_campaign": _run_analyze_campaign,
     "generate_media": run_generate_media,
     "generate_video": run_generate_video,
+    "launch_campaign": _run_launch_campaign,
+    "send_approved_message": _run_send_approved,
     **{action: _doer_runner(spec.doer) for action, spec in ACTIONS.items() if spec.doer},
 }

@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 09:00:00.000000",
- "modified": "2026-12-09 09:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -37,7 +37,8 @@
   "attempts",
   "error_code",
   "error_detail",
-  "trace_id"
+  "trace_id",
+  "cleanup_error"
  ],
  "fields": [
   {
@@ -61,7 +62,7 @@
    "fieldname": "operation",
    "fieldtype": "Select",
    "label": "Operation",
-   "options": "Upload\nResize\nAssemble\nSubtitle\nOther",
+   "options": "Upload\nResize\nAssemble\nSubtitle\nLogo Overlay\nVariation\nCarousel Export\nOther",
    "default": "Upload",
    "in_list_view": 1,
    "read_only": 1
@@ -152,7 +153,7 @@
    "fieldname": "cleanup_status",
    "fieldtype": "Select",
    "label": "Cleanup",
-   "options": "Pending\nDone\nExpired\nOrphan",
+   "options": "Pending\nDone\nExpired\nOrphan\nFailed",
    "default": "Pending",
    "read_only": 1
   },
@@ -185,6 +186,12 @@
    "fieldname": "trace_id",
    "fieldtype": "Data",
    "label": "Trace ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cleanup_error",
+   "fieldtype": "Small Text",
+   "label": "Cleanup error",
    "read_only": 1
   }
  ],

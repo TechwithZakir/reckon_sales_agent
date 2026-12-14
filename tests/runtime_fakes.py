@@ -104,6 +104,12 @@ class FakeRepo:
         return [dict(r) for r in self.rows.values()
                 if r["status"] == "waiting_approval" and (r.get("approval_expires") or now + 1) < now]
 
+    def list_runs(self, company, status=None, since=None, limit=50, start=0):
+        self._use('list_runs')
+        rows = [dict(r) for r in self.rows.values() if (company is None or r["company"] == company)
+                and (status is None or r["status"] == status) and (since is None or r.get("created_epoch", since) >= since)]
+        return rows[::-1][start:start + limit]
+
     def commit(self):
         self._use('commit')
         self.commits += 1
@@ -122,6 +128,7 @@ class FakeChecks:
         self.active = True
         self.subscribed = True
         self.budget = True
+        self.media_budget = True
         self.kill = False
         self.denied = set()  # (user, action) or user
 
@@ -139,6 +146,9 @@ class FakeChecks:
 
     def kill_switch(self, company):
         return self.kill
+
+    def media_budget_available(self, company, amount):
+        return self.media_budget
 
 
 class Harness:

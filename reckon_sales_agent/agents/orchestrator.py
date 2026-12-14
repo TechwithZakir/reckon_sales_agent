@@ -17,7 +17,11 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
+from reckon_sales_agent.runtime import guard
+
 DO, ASK, WAIT = "do", "ask", "wait"
+# Steps a graph run (runtime/nodes.py) can also do: claimed first so the same step is never done twice.
+GUARDED = frozenset({"research_market", "draft_campaign", "draft_replies"})
 BRIEF_MAX_AGE_DAYS = 30
 PILOT_CHECK_HOURS = 24
 
@@ -505,12 +509,20 @@ def run(company: str, trigger: str = "schedule") -> dict:
     for step in steps:
         if step.kind != DO:
             continue
+        guarded = step.key in GUARDED
+        if guarded and not guard.claim_step(company, step.key, step.ref, "autopilot"):
+            done.append(f"{step.title}: already done by another run")  # a graph run did or is doing this step
+            continue
         try:
             result = DOERS[step.key](company, step)
             frappe.db.commit()
+            if guarded:
+                guard.complete_step(company, step.key, step.ref, "autopilot")
             done.append(f"{step.title}: {result}" if result else step.title)
         except Exception as exc:
             frappe.db.rollback()
+            if guarded:
+                guard.release_step(company, step.key, step.ref)
             frappe.log_error(title=f"Sales Agent autopilot: {step.key}", reference_doctype="Company",
                              reference_name=company)
             failed.append(f"{step.title}: {str(exc)[:160]}")
@@ -551,12 +563,21 @@ def run_step(company: str, key: str, ref: dict | None = None) -> None:
     from reckon_sales_agent.usage import log_activity
 
     step = Step("Governance", key, DO, key.replace("_", " "), ref=ref or {})
+    guarded = key in GUARDED
+    if guarded and not guard.claim_step(company, key, step.ref, "user"):
+        log_activity(company, f"autopilot_{key}", None, "Already done or running from another run; not repeated.",
+                     actor_type="agent", policy_outcome="skipped: duplicate step")
+        return
     try:
         result = DOERS[key](company, step)
+        if guarded:
+            guard.complete_step(company, key, step.ref, "user")
         log_activity(company, f"autopilot_{key}", None, str(result or "done")[:500], actor_type="agent",
                      policy_outcome="started by a person")
     except Exception as exc:
         frappe.db.rollback()
+        if guarded:
+            guard.release_step(company, key, step.ref)
         frappe.log_error(title=f"Sales Agent step: {key}", reference_doctype="Company", reference_name=company)
         log_activity(company, f"autopilot_{key}_failed", None, str(exc)[:500], actor_type="agent")
     frappe.db.commit()

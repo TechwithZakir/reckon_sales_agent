@@ -8,13 +8,14 @@ without a vision model, so a company that requires a logo gets a "check by a per
 from __future__ import annotations
 
 import hashlib
+import re
 import struct
 import zlib
 from dataclasses import dataclass, field
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
 
-PASS, WARN, FAIL = "pass", "warn", "fail"
+PASS, WARN, FAIL, INFO = "pass", "warn", "fail", "info"
 MIN_SIDE, MAX_SIDE = 256, 8192
 MAX_BYTES = 20 * 1024 * 1024
 ASPECT_WARN, ASPECT_FAIL = 0.03, 0.35       # relative difference from the requested shape
@@ -22,6 +23,11 @@ MAX_DECODE_PIXELS = 4_000_000
 COLOUR_DISTANCE, COLOUR_MIN_SHARE = 60.0, 0.01
 RATIOS = {"1:1": 1.0, "4:5": 0.8, "9:16": 9 / 16, "16:9": 16 / 9, "1.91:1": 1.91}
 EXTENSIONS = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+RECOMMENDED_LONG_SIDE = 1024                # below this a social picture looks soft (warning only)
+# The brief asks for words inside the picture: image models often misspell or distort them (blueprint 7.3).
+TEXT_REQUEST = re.compile(r"\"[^\"]{2,}\"|“[^”]{2,}”|\b(text|headline|slogan|caption|tagline|words?|wording|lettering|"
+                          r"typography)\b|লেখা", re.I)
+HUMAN_REVIEW = "Human review required for brand-critical content."
 
 
 @dataclass(frozen=True)
@@ -46,6 +52,16 @@ class Check:
 @dataclass
 class QualityReport:
     checks: list[Check] = field(default_factory=list)
+    review_reasons: list[str] = field(default_factory=list)    # why a person must look at it (blueprint 7.3)
+    phash: str = ""                                            # perceptual hash, '' when Pillow is not available
+
+    @property
+    def human_review_required(self) -> bool:
+        return bool(self.review_reasons)
+
+    def info(self) -> list[str]:
+        """Things the machine cannot judge; shown beside the notes, never counted as a warning."""
+        return [c.message for c in self.checks if c.status == INFO]
 
     @property
     def passed(self) -> bool:
@@ -191,8 +207,14 @@ def brand_colour_share(pixels: list[tuple[int, int, int]], colours: list[tuple[i
 
 def check_image(data: bytes, requested_aspect: str, known_hashes: frozenset[str] | set[str] = frozenset(),
                 brand_colours: list[str] | None = None, logo_required: bool = False,
-                min_side: int = MIN_SIDE) -> tuple[ImageFacts | None, QualityReport]:
-    """Run every check. ``facts`` is None when the file is not an image at all (a failed report explains)."""
+                min_side: int = MIN_SIDE, *, brief: str = "", known_phashes: frozenset[str] | set[str] = frozenset(),
+                recommended_side: int = 0, product_references: int = 0,
+                logo_applied: bool = False) -> tuple[ImageFacts | None, QualityReport]:
+    """Run every check. ``facts`` is None when the file is not an image at all (a failed report explains).
+
+    Keyword inputs: the brief (to spot requested text), perceptual hashes of earlier pictures (near-duplicates),
+    ``recommended_side`` (0 = skip the resolution advice), how many product photographs were used as references, and
+    whether the customer's real logo was pasted on (then it is exact, but a person still confirms the placement)."""
     report = QualityReport()
     try:
         facts = facts_of(data)
@@ -232,6 +254,38 @@ def check_image(data: bytes, requested_aspect: str, known_hashes: frozenset[str]
             report.checks.append(Check("brand_colours", PASS, "Brand colours appear in the picture."))
         else:
             report.checks.append(Check("brand_colours", WARN, "None of your brand colours stand out in this picture."))
+    if recommended_side and max(facts.width, facts.height) < recommended_side:
+        report.checks.append(Check("resolution", WARN, f"The picture is smaller than {recommended_side} pixels on its long side and may look soft on screen."))
+    elif recommended_side:
+        report.checks.append(Check("resolution", PASS, "Resolution is good for social media."))
+    report.phash = _phash(data)
+    if report.phash and known_phashes:
+        from reckon_sales_agent.media.imaging import NEAR_DUPLICATE_BITS, nearest
+        if facts.sha256 not in known_hashes and nearest(report.phash, known_phashes) <= NEAR_DUPLICATE_BITS:
+            report.checks.append(Check("near_duplicate", WARN, "This looks almost the same as a picture you already have."))
+    if brief and TEXT_REQUEST.search(brief):
+        report.checks.append(Check("text_rendering", WARN, "The picture may contain words. Image makers often misspell or distort text, so read every word before approving."))
+    report.checks.append(Check("prompt_relevance", INFO, "Whether the picture matches your brief is not measured automatically. Please compare it with what you asked for."))
     if logo_required:
         report.checks.append(Check("logo", WARN, "Your brand rules need the logo. Please check the logo by eye before approving."))
+    if logo_applied:
+        report.checks.append(Check("logo_integrity", INFO, "Your own logo file was placed on the picture without redrawing it. Please confirm the placement."))
+    else:
+        report.checks.append(Check("logo_integrity", INFO, "A picture maker can change logo and packaging details. Compare any logo or product with the original."))
+    if logo_required or logo_applied:
+        report.review_reasons.append("The logo must be correct: please check it against your original.")
+    if product_references:
+        report.review_reasons.append("Product photographs were used as references. Check that the product and its packaging are unchanged.")
+    if any(c.name == "text_rendering" for c in report.checks):
+        report.review_reasons.append("The picture may contain text: read every word.")
+    if report.review_reasons:
+        report.review_reasons.insert(0, HUMAN_REVIEW)
     return facts, report
+
+
+def _phash(data: bytes) -> str:
+    try:
+        from reckon_sales_agent.media.imaging import perceptual_hash, pillow_available
+    except ImportError:          # pragma: no cover
+        return ""
+    return perceptual_hash(data) if pillow_available() else ""

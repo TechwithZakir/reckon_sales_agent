@@ -50,6 +50,7 @@ class SalesAgentState(TypedDict, total=False):
     evidence: list[dict]
     approval_status: str       # none | pending | approved | rejected
     approval_fingerprint: str | None
+    approved_by: str | None   # the person who approved the paused step (an id, never a credential)
     budget_limit: float | None
     estimated_cost: float
     actual_cost: float

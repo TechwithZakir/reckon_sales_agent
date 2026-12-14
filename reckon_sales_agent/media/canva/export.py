@@ -25,7 +25,8 @@ DRIVE_FAILED = ("Saving the Canva file to Google Drive did not finish. Choose Br
                 "your original picture was not changed.")
 MIN_SIDE = 64
 WORKER_WAIT_SECONDS = 240.0
-POLL_INTERVAL = 1.5
+POLL_INTERVAL = 1.5        # first wait; Canva documents no fixed interval, only "exponential backoff"
+POLL_MAX_INTERVAL = 10.0   # export polling is limited to 120 per minute per user
 
 
 class ExportService:
@@ -99,7 +100,7 @@ class ExportService:
         d = self.d
         row = d.designs.get(design)
         job = row["last_export_job"]
-        deadline = d.clock() + wait
+        deadline, delay = d.clock() + wait, POLL_INTERVAL
         while True:
             try:
                 token = d.credentials.access_token(row["company"])
@@ -116,7 +117,8 @@ class ExportService:
                 return self._fail(design, state["message"])
             if d.clock() >= deadline:
                 return {"status": "in_progress", "design": design, "job": job}
-            d.sleep(POLL_INTERVAL)
+            d.sleep(delay)
+            delay = min(delay * 1.5, POLL_MAX_INTERVAL)
 
     def _import(self, design: str, row: dict, url: str) -> dict:
         d = self.d
@@ -142,15 +144,18 @@ class ExportService:
             for step in (s.GENERATING, s.TEMPORARY_OUTPUT, s.QUALITY_CHECK):
                 advance(store, snap, step)
             new_revision: list[int] = []
+            exported_file: list[str] = []
 
             def commit_metadata(job: JobSnapshot) -> None:
+                exported_file[:] = [job.output_drive_file_id or ""]
                 new_revision.append(self._commit_revision(company, user, row, design, job, facts, mime, len(data),
                                                           quality, notes))
 
             result = run_drive_stages(proc, company, store, d.storage, d.workspaces, commit_metadata)
             if result.status != s.COMPLETED or not new_revision:
                 return self._fail(design, DRIVE_FAILED)
-            d.designs.update(design, status="exported", exported_revision=new_revision[0], last_error="")
+            d.designs.update(design, status="exported", exported_revision=new_revision[0], last_error="",
+                             exported_drive_file_id=exported_file[0] if exported_file else "")
             d.media.commit()
             return {"status": "exported", "design": design, "asset": row["source_asset"], "revision": new_revision[0],
                     "approval_status": "draft" if quality == "failed" else "pending_approval",

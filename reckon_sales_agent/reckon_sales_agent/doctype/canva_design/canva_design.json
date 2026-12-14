@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-10 12:00:00.000000",
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -17,6 +17,7 @@
  "states": [],
  "field_order": [
   "company",
+  "campaign",
   "source_asset",
   "source_revision",
   "canva_design_id",
@@ -28,6 +29,7 @@
   "export_requested_by",
   "export_started_at",
   "exported_revision",
+  "exported_drive_file_id",
   "last_error"
  ],
  "fields": [
@@ -40,6 +42,14 @@
    "reqd": 1,
    "in_standard_filter": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Data",
+   "label": "Campaign",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Copied from the picture when the design is created."
   },
   {
    "fieldname": "source_asset",
@@ -123,6 +133,13 @@
    "fieldtype": "Int",
    "label": "Exported as version",
    "read_only": 1
+  },
+  {
+   "fieldname": "exported_drive_file_id",
+   "fieldtype": "Data",
+   "label": "Exported Drive file ID",
+   "read_only": 1,
+   "description": "The Google Drive file of the exported version. The file itself is only in Drive."
   },
   {
    "fieldname": "last_error",

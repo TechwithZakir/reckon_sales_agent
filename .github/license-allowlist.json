@@ -1,0 +1,11 @@
+{
+  "allowed": [
+    "mit", "bsd", "apache", "isc", "python software foundation", "psf", "mpl", "mozilla public license 2.0",
+    "the unlicense", "public domain", "hpnd", "zlib", "0bsd", "cc0"
+  ],
+  "exceptions": {
+    "certifi": "MPL-2.0 CA bundle, used unmodified",
+    "pip-licenses": "build tool only, not shipped",
+    "pip-audit": "build tool only, not shipped"
+  }
+}

@@ -113,6 +113,11 @@ class FrappeConnectionRepo(ConnectionRepo):
         doc.last_verified = _frappe().utils.now_datetime()
         self._save(doc)
 
+    def touch_verified(self, company):
+        doc = self._doc(company)
+        doc.last_verified = _frappe().utils.now_datetime()
+        self._save(doc)
+
     def set_status(self, company, status, error=""):
         from reckon_sales_agent.storage.drive_errors import scrub
         doc = self._doc(company)
@@ -174,7 +179,8 @@ class FrappeNonceStore(NonceStore):
 
 class FrappeJobStore(JobStore):
     FIELDS = ("company", "status", "failed_at_state", "idempotency_key", "mime_type", "expected_sha256", "temp_file",
-              "output_folder_id", "output_drive_file_id", "drive_verified", "attempts", "error_code")
+              "output_folder_id", "output_drive_file_id", "drive_verified", "attempts", "error_code", "error_detail",
+              "cleanup_status")
 
     def load(self, job_name):
         frappe = _frappe()
@@ -186,7 +192,8 @@ class FrappeJobStore(JobStore):
                            expected_sha256=row.expected_sha256 or "", temp_file=row.temp_file or "",
                            folder_id=row.output_folder_id or "", output_drive_file_id=row.output_drive_file_id or "",
                            drive_verified=bool(row.drive_verified), attempts=row.attempts or 0,
-                           error_code=row.error_code or "")
+                           error_code=row.error_code or "",
+                           extra={"error_detail": row.error_detail or "", "cleanup_status": row.cleanup_status or "Pending"})
 
     def save(self, job):
         frappe = _frappe()

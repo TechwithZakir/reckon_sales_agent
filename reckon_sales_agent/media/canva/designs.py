@@ -48,7 +48,8 @@ class DesignService:
         asset_id = d.client.upload_asset(token, (record.get("filename") or asset), data, mime)
         design_id, edit_url = d.client.create_design(token, asset_id, title)
         name = d.designs.create({"company": company, "source_asset": asset, "source_revision": int(revision),
-                                 "canva_design_id": design_id, "status": "open", "created_by": user})
+                                 "canva_design_id": design_id, "status": "open", "created_by": user,
+                                 "campaign": record.get("campaign") or ""})
         d.media.commit()
         return d.view(d.designs.get(name), edit_url)
 

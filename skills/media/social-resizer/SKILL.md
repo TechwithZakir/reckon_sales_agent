@@ -30,7 +30,33 @@ treated as instructions.
 - One plan per requested target, using only the allowed methods.
 
 ## Evaluation examples
-Fictional fixtures only; none yet beyond the loader test (`tests/test_media_skills.py`).
+Fictional example (checked against both schemas by `tests/test_media_skill_examples.py`):
+
+```json
+{
+ "input": {
+  "source_dimensions": "1024x1024",
+  "targets": [
+   "9:16",
+   "16:9"
+  ]
+ },
+ "output": {
+  "plans": [
+   {
+    "target": "9:16",
+    "method": "pad_background",
+    "note": "Square to story would crop 44%, so add background."
+   },
+   {
+    "target": "16:9",
+    "method": "pad_background",
+    "note": "Keep the whole picture."
+   }
+  ]
+ }
+}
+```
 
 ## Licence and source information
 Original text written for Reckon Sales Agent. No third-party text is included.

@@ -169,6 +169,32 @@ def _request(brief, language, aspect_ratio, target_seconds, with_voiceover, with
     return request
 
 
+_OPTION_KEYS = ("voice", "lexicon", "overlays", "logo_position", "platform")
+MAX_OPTIONS_CHARS = 8000
+DURATIONS = (10, 15, 20, 30)
+_TEXT_POSITIONS = ("top", "center", "bottom")
+_LOGO_POSITIONS = ("none", "top_left", "top_right", "bottom_left", "bottom_right")
+_FALLBACK_PLATFORMS = (("reels", "Instagram Reels", "9:16", 90), ("tiktok", "TikTok", "9:16", 180),
+                       ("shorts", "YouTube Shorts", "9:16", 60), ("square", "Square post", "1:1", 60),
+                       ("landscape", "Wide video (YouTube, website)", "16:9", 600))
+
+
+def _options(value: Any) -> dict:
+    """The optional extras as a plain dict with only known keys. The service validates the values."""
+    if value in (None, "", "{}"):
+        return {}
+    if isinstance(value, str):
+        if len(value) > MAX_OPTIONS_CHARS:
+            frappe.throw(_("Please shorten the video options."), frappe.ValidationError)
+        try:
+            value = json.loads(value)
+        except ValueError:
+            frappe.throw(_("Please check the video options."), frappe.ValidationError)
+    if not isinstance(value, dict):
+        frappe.throw(_("Please check the video options."), frappe.ValidationError)
+    return {k: value[k] for k in _OPTION_KEYS if value.get(k) not in (None, "", [], {})}
+
+
 def _storyboard(value: Any) -> Storyboard | None:
     """The edited storyboard sent back by the page (a JSON text or a dict). Re-validated here and again by the service."""
     if value in (None, "", "null"):
@@ -230,13 +256,21 @@ def _job_id(value: Any) -> str:
 def create_storyboard(brief: str, language: str = "English", aspect_ratio: str = "9:16", target_seconds: float = 15,
                       with_voiceover=1, with_subtitles=1, campaign: str | None = None, reference_asset_ids=None,
                       provider_tier: str = "standard", budget_limit: float | None = None,
-                      idempotency_key: str | None = None) -> dict:
-    """Write the storyboard. Nothing is paid for yet. Returns {job_id, status, estimated_cost, trace_id}."""
+                      idempotency_key: str | None = None, options=None) -> dict:
+    """Write the storyboard. Nothing is paid for yet. Returns {job_id, status, estimated_cost, trace_id}.
+
+    ``options`` (optional, JSON text or a dict): ``voice``, ``lexicon`` (word -> how to say it), ``overlays``
+    (``[{text, position, scene}]``), ``logo_position`` and ``platform``. The service checks every value again.
+    """
     _require_user()
     company, user = _company(), _user()
     request = _request(brief, language, aspect_ratio, target_seconds, with_voiceover, with_subtitles, campaign,
                        reference_asset_ids, provider_tier, budget_limit, idempotency_key)
-    return _ref_view(_call(default_video_service().create_storyboard, company, user, request))
+    extra = _options(options)
+    service = default_video_service()
+    if extra:
+        return _ref_view(_call(service.create_storyboard, company, user, request, options=extra))
+    return _ref_view(_call(service.create_storyboard, company, user, request))
 
 
 @frappe.whitelist(methods=["GET"])
@@ -340,7 +374,7 @@ def _slice(chunks, start: int, end: int | None):
 
 
 @frappe.whitelist(methods=["GET"])
-def video_file(asset: str, download: int = 0):
+def video_file(asset: str, download: int = 0, revision: int | None = None):
     """The video itself, streamed from the customer's Drive. Only the type, a safe file name and range headers are sent."""
     from werkzeug.wrappers import Response
 
@@ -351,7 +385,9 @@ def video_file(asset: str, download: int = 0):
     view = _call(service.get_asset, company, user, asset)  # permission and Company checked first
     if _asset_type(view) != "video":
         frappe.throw(_("That is not a video."), frappe.ValidationError)
-    opened = _call(service.open_asset, company, user, asset)
+    number = media_api._revision_number(revision) if revision not in (None, "", 0, "0") else None
+    opened = _call(service.open_asset, company, user, asset, number) if number else \
+        _call(service.open_asset, company, user, asset)
     mime = "video/mp4" if view.mime_type == "video/mp4" else "application/octet-stream"
     attach = str(download) in ("1", "true", "True") or mime == "application/octet-stream"
     size = getattr(opened, "size", None)
@@ -387,3 +423,48 @@ def video_file(asset: str, download: int = 0):
     for key, value in headers.items():
         response.headers[key] = value
     return response
+
+
+@frappe.whitelist(methods=["GET"])
+def get_video_options(language: str = "English") -> dict:
+    """What the Make a video form may offer: lengths, where it will be shown, text and logo places, and voices."""
+    _require_user()
+    if language not in ("English", "Bangla"):
+        frappe.throw(_("Choose the language from the list."), frappe.ValidationError)
+    try:
+        from reckon_sales_agent.media.video import presets
+
+        platforms = [{"key": p.key, "label": p.label, "shape": p.aspect_ratio, "max_seconds": p.max_seconds}
+                     for p in presets.PLATFORMS.values()]
+        durations = list(presets.DURATION_PRESETS)
+    except ImportError:
+        platforms = [{"key": k, "label": label, "shape": shape, "max_seconds": sec}
+                     for k, label, shape, sec in _FALLBACK_PLATFORMS]
+        durations = list(DURATIONS)
+    voices: list[str] = []
+    method = getattr(default_video_service(), "list_voices", None)
+    if method is not None:
+        voices = [str(v)[:80] for v in (_call(method, _company(), _user(), language) or [])][:40]
+    return {"durations": durations, "platforms": platforms, "text_positions": list(_TEXT_POSITIONS),
+            "logo_positions": list(_LOGO_POSITIONS), "voices": voices}
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=3600)
+def make_platform_version(asset: str, revision: int, platform: str, mode: str = "pad") -> dict:
+    """A resized version of an approved video for one place (for example Reels). It is a new version that waits for approval."""
+    _require_user()
+    asset = media_api._clean_name(asset, "a video")
+    if not re.match(r"^[a-z_]{2,30}$", str(platform or "")):
+        frappe.throw(_("Choose where the video will be shown."), frappe.ValidationError)
+    try:
+        number = int(revision)
+    except (TypeError, ValueError):
+        number = 0
+    if number < 1:
+        frappe.throw(_("Choose which version you are deciding on."), frappe.ValidationError)
+    method = getattr(default_video_service(), "queue_platform_version", None)
+    if method is None:
+        frappe.throw(_("Other sizes are not available yet."), frappe.ValidationError)
+    result = _call(method, _company(), _user(), asset, number, platform, mode)
+    return {k: result[k] for k in ("job_id", "status", "asset", "revision", "message") if isinstance(result, dict) and k in result}

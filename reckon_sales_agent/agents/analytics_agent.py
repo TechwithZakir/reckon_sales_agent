@@ -8,6 +8,7 @@ import frappe
 from frappe.utils import add_days, now_datetime, nowdate
 
 from reckon_sales_agent.agents.analytics import AGENT_FAMILY, funnel, pilot_result, recommendations
+from reckon_sales_agent.agents.analytics_media import ai_recommendations, read_media_analytics
 from reckon_sales_agent.campaigns.replies import POSITIVE
 from reckon_sales_agent.usage import log_activity
 
@@ -197,6 +198,7 @@ def dashboard(company: str, days: int = 30, campaign: str | None = None) -> dict
                                 order_by="modified desc", page_length=20)
     from reckon_sales_agent.campaigns.analytics import campaign_metrics
 
+    media, runs = media_and_runs(company, days)
     return {
         "days": days, "start": str(start), "campaign": campaign,
         "kpis": kpis,
@@ -211,9 +213,27 @@ def dashboard(company: str, days: int = 30, campaign: str | None = None) -> dict
         "campaigns": [{**c, "metrics": campaign_metrics(c.name)} for c in campaigns],
         "campaign_options": frappe.get_list("Sales Campaign", fields=["name", "campaign_name"],
                                             order_by="modified desc", page_length=50),
-        "recommendations": recommendations(segments=segments, sources=sources),
+        "recommendations": ai_recommendations(segments=segments, sources=sources, media=media, runs=runs),
+        "media": media.as_dict() if media else None,
+        "agent_runs": runs,
         "channels": channel_report(company, str(start)),
     }
+
+
+def media_and_runs(company: str, days: int):
+    """Media usage and agent-run facts for the dashboard. Each is optional: a missing table never breaks analytics."""
+    media = runs = None
+    try:
+        media = read_media_analytics(company, days)
+    except Exception:
+        frappe.clear_messages()
+    try:
+        from reckon_sales_agent.runtime.observability import metrics_snapshot
+
+        runs = metrics_snapshot(company, days)
+    except Exception:
+        frappe.clear_messages()
+    return media, runs
 
 
 def channel_report(company: str, start: str) -> dict:

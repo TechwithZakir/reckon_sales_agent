@@ -7,6 +7,7 @@ must confirm against the vendors' price pages before relying on them for billing
 
 from __future__ import annotations
 
+import importlib
 from datetime import date
 
 from pydantic import BaseModel, Field
@@ -15,6 +16,39 @@ from reckon_sales_agent.contracts.providers import ModelSpec, PriceTier, Provide
 
 Tier = str  # "economy" | "standard" | "premium"
 TIERS = ("economy", "standard", "premium")
+CAPABILITIES = ("image", "video", "tts", "stt")   # Model Registry ``capability`` values; a row without one is an image row
+UNIT_FOR = {"image": "image", "video": "second", "tts": "character", "stt": "minute"}
+
+
+def row_capability(row: dict) -> str:
+    """The row's capability, lower-cased; rows saved before the field existed are image rows."""
+    return str(row.get("capability") or "image").strip().lower()
+
+
+def rows_for(capability_or_rows, capability_or_none=None) -> list[dict]:
+    """Model Registry rows of one capability (``image``, ``video``, ``tts`` or ``stt``), plain dicts, in stored order.
+
+    Call as ``rows_for("video")`` to read this site's Model Registry (lazy Frappe import), or as
+    ``rows_for(rows, "video")`` / ``rows_for("video", rows)`` to filter rows you already read. Disabled rows are
+    returned (routing decides); each dict gets ``capability`` and ``unit`` filled in. Seeded defaults are not rows:
+    ``merge_registry`` (images) and the video registry's ``merge_video_registry`` add them when no row overrides.
+    """
+    if isinstance(capability_or_rows, str):
+        capability, rows = capability_or_rows, capability_or_none
+    else:
+        rows, capability = capability_or_rows, capability_or_none
+    capability = str(capability or "").strip().lower()
+    if capability not in CAPABILITIES:
+        raise ValueError(f"unknown capability {capability!r}")
+    if rows is None:
+        frappe = importlib.import_module("frappe")      # only when a caller reads this site's registry
+
+        rows = [dict(r) for r in frappe.get_all("Model Registry", fields=["*"])]
+    out = []
+    for row in rows:
+        if row_capability(row) == capability:
+            out.append({**row, "capability": capability, "unit": row.get("unit") or UNIT_FOR[capability]})
+    return out
 
 
 class ImageModelEntry(BaseModel):
@@ -62,12 +96,17 @@ SEED_MODELS: tuple[ImageModelEntry, ...] = (
 
 def entry_from_row(row: dict) -> ImageModelEntry:
     """Build an entry from a Model Registry DocType row (plain dict). Raises ValueError on bad data."""
-    price = float(row.get("price_per_image") or 0)
+    if row_capability(row) != "image":
+        raise ValueError("not an image row")
+    price = float(row.get("price_per_image") or row.get("unit_price") or 0)
+    modalities_in = [m.strip() for m in str(row.get("input_modalities") or "").replace(",", "\n").splitlines() if m.strip()]
+    modalities_out = [m.strip() for m in str(row.get("output_modalities") or "").replace(",", "\n").splitlines() if m.strip()]
     spec = ModelSpec(
         provider=str(row["provider"]).strip().lower(), model=str(row["model"]).strip(),
         display_name=row.get("display_name") or row["model"], capabilities=[ProviderCapability.IMAGE],
-        input_modalities=["text", "image"] if row.get("supports_reference") else ["text"],
-        output_modalities=["image"], availability=row.get("availability") or "available", region=row.get("region"),
+        input_modalities=modalities_in or (["text", "image"] if row.get("supports_reference") else ["text"]),
+        output_modalities=modalities_out or ["image"], context_limit=row.get("context_limit") or None,
+        structured_output=bool(row.get("structured_output")), availability=row.get("availability") or "available", region=row.get("region"),
         pricing=[PriceTier(effective_from=row.get("effective_from") or date(2026, 1, 1), unit="image", price=price)],
         retention_policy=row.get("retention_policy") or "",
         tenant_allowlist=[c.strip() for c in (row.get("tenant_allowlist") or "").splitlines() if c.strip()])
@@ -80,12 +119,15 @@ def entry_from_row(row: dict) -> ImageModelEntry:
 
 
 def merge_registry(rows: list[dict], include_seeds: bool = True) -> list[ImageModelEntry]:
-    """Rows override seeds with the same provider/model; bad rows are skipped, never fatal."""
+    """Image rows override seeds with the same provider/model; bad rows and rows of other capabilities (video, voice,
+    transcription) are skipped, never fatal. With no rows the seeded defaults stand."""
     merged: dict[str, ImageModelEntry] = {e.key: e for e in SEED_MODELS} if include_seeds else {}
     for row in rows:
+        if row_capability(row) != "image":
+            continue
         try:
             entry = entry_from_row(row)
-        except (KeyError, ValueError):
+        except (KeyError, ValueError, TypeError):
             continue
         merged[entry.key] = entry
     return list(merged.values())

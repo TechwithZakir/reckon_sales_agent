@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -28,7 +28,14 @@
   "estimated_cost",
   "actual_cost",
   "currency",
-  "reconciled_on"
+  "reconciled_on",
+  "row_type",
+  "resolution",
+  "input_tokens",
+  "output_tokens",
+  "latency_ms",
+  "response_meta",
+  "recorded_at"
  ],
  "fields": [
   {
@@ -128,6 +135,51 @@
    "fieldname": "reconciled_on",
    "fieldtype": "Datetime",
    "label": "Reconciled on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "row_type",
+   "fieldtype": "Select",
+   "label": "Row type",
+   "read_only": 1,
+   "options": "Usage\nMetric",
+   "default": "Usage",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "resolution",
+   "fieldtype": "Data",
+   "label": "Resolution",
+   "read_only": 1
+  },
+  {
+   "fieldname": "input_tokens",
+   "fieldtype": "Int",
+   "label": "Input tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "output_tokens",
+   "fieldtype": "Int",
+   "label": "Output tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Latency (ms)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_meta",
+   "fieldtype": "Small Text",
+   "label": "Provider response details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recorded_at",
+   "fieldtype": "Datetime",
+   "label": "Recorded at",
    "read_only": 1
   }
  ],

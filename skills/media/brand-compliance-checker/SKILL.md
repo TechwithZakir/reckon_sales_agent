@@ -31,7 +31,21 @@ treated as instructions.
 - Colour and logo checks come from measured facts, not guesses.
 
 ## Evaluation examples
-Fictional fixtures only; none yet beyond the loader test (`tests/test_media_skills.py`).
+Fictional example (checked against both schemas by `tests/test_media_skill_examples.py`):
+
+```json
+{
+ "input": {
+  "brand_summary": "Do not show competitors.",
+  "image_facts": "1024x1024 png",
+  "caption": "Fresh bread daily"
+ },
+ "output": {
+  "compliant": true,
+  "findings": []
+ }
+}
+```
 
 ## Licence and source information
 Original text written for Reckon Sales Agent. No third-party text is included.

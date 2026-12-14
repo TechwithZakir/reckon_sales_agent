@@ -9,8 +9,8 @@ from contextlib import contextmanager
 from drive_fakes import Clock
 from media_world import World
 
-from reckon_sales_agent.contracts.canva import CANVA_SCOPES, CanvaSettings
-from reckon_sales_agent.media.canva.credentials import CanvaCredentials
+from reckon_sales_agent.contracts.canva import CanvaSettings
+from reckon_sales_agent.media.canva.credentials import REQUIRED_SCOPES, CanvaCredentials
 from reckon_sales_agent.media.canva.deps import CanvaDeps
 from reckon_sales_agent.media.canva.oauth import CanvaOAuth
 from reckon_sales_agent.media.canva.ports import CanvaRecord
@@ -119,7 +119,7 @@ class CanvaWorld(World):
         self.rotator = RotatingCanva(self.cclock)
         for company in companies:
             self.conns.rows[company] = CanvaRecord(company, "connected", "Ann", TokenSet(
-                "access-0", "refresh-0", self.cclock.now + 3600, CANVA_SCOPES, "Ann"))
+                "access-0", "refresh-0", self.cclock.now + 3600, REQUIRED_SCOPES, "Ann"))
         self.credentials = CanvaCredentials(self.conns, self.rotator.refresh, self.cclock)
         self.queue2: list[tuple[str, str]] = []
         self.deps = CanvaDeps(self.repo, self.checks, self.storage, self.workspaces, self.credentials, self.canva,
@@ -129,7 +129,7 @@ class CanvaWorld(World):
         self.nonces = {}
         self.revoked: list[str] = []
         self.oauth = CanvaOAuth(self.conns, _Nonces(), SECRET, authorization_url=lambda state, code_verifier: f"https://canva/auth?state={state}",
-                                exchange_code=lambda code, code_verifier: TokenSet("a", "r", self.cclock.now + 100, CANVA_SCOPES),
+                                exchange_code=lambda code, code_verifier: TokenSet("a", "r", self.cclock.now + 100, REQUIRED_SCOPES),
                                 revoke=self.revoked.append, account_label=lambda token: "Ann", clock=self.cclock)
         self.service = CanvaServiceImpl(self.deps, self.oauth)
 

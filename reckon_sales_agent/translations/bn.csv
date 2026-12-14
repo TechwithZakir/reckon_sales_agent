@@ -2769,3 +2769,233 @@ Choose which version of the picture to edit.,ছবির কোন সংস্
 Canva could not be reached right now. Try again in a minute.,এখন ক্যানভার সাথে যোগাযোগ করা যাচ্ছে না। এক মিনিট পরে আবার চেষ্টা করুন।
 "Choose the picture type: PNG, JPG or MP4.","ছবির ধরন বেছে নিন: PNG, JPG বা MP4।"
 Canva did not give a link to open. Try again in a minute.,ক্যানভা খোলার লিংক দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।
+Approval Inbox,অনুমোদনের ইনবক্স
+Posts,পোস্ট
+Your brand,আপনার ব্র্যান্ড
+Where will you use it?,কোথায় ব্যবহার করবেন?
+How many slides?,কয়টি স্লাইড?
+See the slides first,আগে স্লাইডগুলো দেখুন
+"Once you approve a picture, you can use it here as a guide for new ones.",একটি ছবি অনুমোদন করলে নতুন ছবির জন্য এখানে সেটিকে নির্দেশিকা হিসেবে ব্যবহার করতে পারবেন।
+The slides cannot be shown before you start.,শুরু করার আগে স্লাইডগুলো দেখানো যাচ্ছে না।
+{0} pictures,{0}টি ছবি
+Left in this month’s budget,এই মাসের বাজেটে বাকি আছে
+"This is more than your budget allows. Change the quality, the number of slides or your budget on the “Your brand” tab.","এটি আপনার বাজেটের চেয়ে বেশি। “আপনার ব্র্যান্ড” ট্যাবে মান, স্লাইডের সংখ্যা বা বাজেট বদলান।"
+Make a new version,নতুন সংস্করণ বানান
+What should be different?,কী আলাদা হওয়া উচিত?
+The picture you have now stays as it is. The new version waits for your approval.,আপনার এখনকার ছবি যেমন আছে তেমনই থাকবে। নতুন সংস্করণ আপনার অনুমোদনের অপেক্ষায় থাকবে।
+Want your pictures saved somewhere else?,ছবিগুলো অন্য কোথাও সংরক্ষণ করতে চান?
+Choose a folder in Google Drive,গুগল ড্রাইভে একটি ফোল্ডার বেছে নিন
+We can only see the folder you choose and the files we make in it. Files already saved stay where they are; new ones go to the new folder.,"আপনি যে ফোল্ডার বেছে নেবেন এবং তাতে আমরা যে ফাইল বানাব, শুধু সেগুলোই আমরা দেখতে পাই। আগে সংরক্ষিত ফাইল যেখানে আছে সেখানেই থাকবে; নতুনগুলো নতুন ফোল্ডারে যাবে।"
+"We can only see folders we create, so this makes a new folder in your Google Drive. Choosing one of your own folders is not switched on for this site yet.","আমরা শুধু নিজেদের বানানো ফোল্ডার দেখতে পাই, তাই এটি আপনার গুগল ড্রাইভে একটি নতুন ফোল্ডার বানায়। নিজের ফোল্ডার বেছে নেওয়ার সুবিধা এই সাইটে এখনও চালু হয়নি।"
+Disconnect and remove access,সংযোগ বিচ্ছিন্ন করুন ও অনুমতি তুলে নিন
+Disconnecting deletes our saved sign-in and removes our access at Google. Your files stay in your Drive.,সংযোগ বিচ্ছিন্ন করলে আমাদের সংরক্ষিত সাইন-ইন মুছে যায় এবং গুগলে আমাদের অনুমতি তুলে নেওয়া হয়। আপনার ফাইল আপনার ড্রাইভেই থাকে।
+"Google Drive could not be opened. Please try again, or use a new Reckon Sales Agent folder.","গুগল ড্রাইভ খোলা যায়নি। আবার চেষ্টা করুন, অথবা নতুন রেকন সেলস এজেন্ট ফোল্ডার ব্যবহার করুন।"
+Bottom,নিচে
+Middle,মাঝখানে
+Top,উপরে
+No logo,লোগো নয়
+Top right,উপরে ডানে
+Top left,উপরে বামে
+Bottom right,নিচে ডানে
+Bottom left,নিচে বামে
+Choose where it will be shown (optional),কোথায় দেখানো হবে বেছে নিন (ঐচ্ছিক)
+Instagram Reels,ইনস্টাগ্রাম রিলস
+TikTok,টিকটক
+YouTube Shorts,ইউটিউব শর্টস
+Square post,চৌকো পোস্ট
+"Wide video (YouTube, website)","চওড়া ভিডিও (ইউটিউব, ওয়েবসাইট)"
+Where will it be shown?,কোথায় দেখানো হবে?
+Voice,কণ্ঠস্বর
+Standard voice,সাধারণ কণ্ঠস্বর
+Logo,লোগো
+Words to show on the video (optional),ভিডিওতে দেখানোর লেখা (ঐচ্ছিক)
+For example: 20% off this week,যেমন: এই সপ্তাহে ২০% ছাড়
+Where should the words go?,লেখাটি কোথায় থাকবে?
+How to say certain words (optional),কিছু শব্দ কীভাবে বলা হবে (ঐচ্ছিক)
+"One per line, like: Reckon = Reckon, as in reckoning","প্রতি লাইনে একটি, যেমন: রেকন = রেকন, যেমন হিসাব করা অর্থে"
+Make another size,আরেকটি মাপ বানান
+How should it fit?,এটি কীভাবে মাপে বসবে?
+“pad” keeps the whole picture. “crop” fills the frame.,“pad” পুরো ছবি রাখে। “crop” ফ্রেম ভরে দেয়।
+Started. The new size will wait for your approval.,শুরু হয়েছে। নতুন মাপটি আপনার অনুমোদনের অপেক্ষায় থাকবে।
+Waiting for your decision,আপনার সিদ্ধান্তের অপেক্ষায়
+{0} waiting,{0}টি অপেক্ষায়
+Refresh,নতুন করে দেখুন
+The list could not be loaded.,তালিকাটি লোড করা যায়নি।
+Try again,আবার চেষ্টা করুন
+Nothing is waiting for you. New items appear here when they are ready.,আপনার জন্য কিছু অপেক্ষায় নেই। নতুন কিছু তৈরি হলে এখানে দেখা যাবে।
+Agent runs,এজেন্টের কাজ
+Not shown yet: {0}. They appear here once they are switched on.,এখনও দেখানো হচ্ছে না: {0}। চালু হলে এগুলো এখানে দেখা যাবে।
+Pictures,ছবি
+Videos,ভিডিও
+Brought back from Canva,ক্যানভা থেকে ফিরে আসা
+These are new versions made in Canva. Your original is untouched.,এগুলো ক্যানভায় বানানো নতুন সংস্করণ। আপনার মূল ছবি অপরিবর্তিত আছে।
+An agent run,একটি এজেন্টের কাজ
+Waiting for your approval,আপনার অনুমোদনের অপেক্ষায়
+Requested by {0},অনুরোধ করেছেন {0}
+Approve and post now,অনুমোদন করে এখনই পোস্ট করুন
+Approve for later,অনুমোদন করে পরে পোস্ট করুন
+Approve this step?,এই ধাপ অনুমোদন করবেন?
+Do not approve this step?,এই ধাপ অনুমোদন করবেন না?
+Approved. The agent continues.,অনুমোদিত। এজেন্ট এগিয়ে যাচ্ছে।
+Saved. The agent stops here.,সংরক্ষিত। এজেন্ট এখানে থামছে।
+Do not approve this post? It will not be sent.,এই পোস্ট অনুমোদন করবেন না? এটি পাঠানো হবে না।
+Saved. This post will not be sent.,সংরক্ষিত। এই পোস্ট পাঠানো হবে না।
+Approve this post and send it now?,এই পোস্ট অনুমোদন করে এখনই পাঠাবেন?
+Approved. It is being posted.,অনুমোদিত। পোস্ট করা হচ্ছে।
+Choose when to post,কখন পোস্ট হবে বেছে নিন
+Date and time,তারিখ ও সময়
+Approve for this time,এই সময়ের জন্য অনুমোদন করুন
+Approved. It will go out at the time you chose.,অনুমোদিত। আপনার বেছে নেওয়া সময়ে এটি যাবে।
+Choose where you will use it (optional),কোথায় ব্যবহার করবেন তা বেছে নিন (ঐচ্ছিক)
+Facebook or Instagram post (square),ফেসবুক বা ইনস্টাগ্রাম পোস্ট (চৌকো)
+Facebook or Instagram post (tall),ফেসবুক বা ইনস্টাগ্রাম পোস্ট (লম্বা)
+"Story, reel or WhatsApp status","স্টোরি, রিল বা হোয়াটসঅ্যাপ স্ট্যাটাস"
+LinkedIn post or link preview,লিংকডইন পোস্ট বা লিংক প্রিভিউ
+Website banner or video cover,ওয়েবসাইট ব্যানার বা ভিডিওর কভার
+Make variations,আরও সংস্করণ বানান
+Post it,পোস্ট করুন
+Scheduled,নির্ধারিত
+Being posted,পোস্ট হচ্ছে
+Posted,পোস্ট হয়েছে
+Cancelled,বাতিল করা হয়েছে
+Only an approved picture can be posted.,শুধু অনুমোদিত ছবি পোস্ট করা যায়।
+"You are a manager, so your choice here approves the post. It goes out at the time you choose.","আপনি ম্যানেজার, তাই এখানে আপনার পছন্দই পোস্টটি অনুমোদন করে। আপনার বেছে নেওয়া সময়ে এটি যাবে।"
+A manager has to approve the post first. It waits in the Approval Inbox and nothing goes out before that.,প্রথমে একজন ম্যানেজারকে পোস্টটি অনুমোদন করতে হবে। এটি অনুমোদনের ইনবক্সে অপেক্ষা করে এবং তার আগে কিছুই যায় না।
+"Only the exact text, place and account approved here can go out. If you change any of them, it needs approving again.","এখানে অনুমোদিত লেখা, জায়গা ও অ্যাকাউন্টই শুধু যেতে পারে। এর কোনোটি বদলালে আবার অনুমোদন লাগবে।"
+You can cancel a post at any time before it is posted.,পোস্ট হওয়ার আগে যেকোনো সময় এটি বাতিল করতে পারেন।
+How posting works,পোস্ট কীভাবে কাজ করে
+Post this picture,এই ছবি পোস্ট করুন
+Where to post,কোথায় পোস্ট করবেন
+Which account,কোন অ্যাকাউন্ট
+One of your connected accounts.,আপনার সংযুক্ত অ্যাকাউন্টগুলোর একটি।
+Post text,পোস্টের লেখা
+Link to add (optional),যোগ করার লিংক (ঐচ্ছিক)
+Describe the picture for people who cannot see it (optional),যাঁরা ছবি দেখতে পান না তাঁদের জন্য ছবির বর্ণনা (ঐচ্ছিক)
+As soon as possible,যত তাড়াতাড়ি সম্ভব
+At a time I choose,আমার বেছে নেওয়া সময়ে
+Approve and post,অনুমোদন করে পোস্ট করুন
+Send for approval,অনুমোদনের জন্য পাঠান
+Choose a date and time first.,আগে একটি তারিখ ও সময় বেছে নিন।
+Sent for approval. Nothing is posted until a manager approves it.,অনুমোদনের জন্য পাঠানো হয়েছে। একজন ম্যানেজার অনুমোদন না করা পর্যন্ত কিছুই পোস্ট হবে না।
+Done. You can follow it under “Posts”.,হয়েছে। “পোস্ট” অংশে এটি দেখতে পারবেন।
+Cancel,বাতিল করুন
+Posting is not switched on yet. Ask your Sales Agent administrator.,পোস্ট করা এখনও চালু হয়নি। আপনার সেলস এজেন্ট অ্যাডমিনকে বলুন।
+"Nothing has been posted yet. Approve a picture, then use “Post it”.","এখনও কিছু পোস্ট হয়নি। একটি ছবি অনুমোদন করুন, তারপর “পোস্ট করুন” ব্যবহার করুন।"
+Cancel this post? It will not be sent.,এই পোস্ট বাতিল করবেন? এটি পাঠানো হবে না।
+Centre,মাঝখানে
+Every picture and video is made to follow these rules. You approve each one before it is used.,প্রতিটি ছবি ও ভিডিও এই নিয়মগুলো মেনে বানানো হয়। ব্যবহারের আগে আপনি প্রতিটি অনুমোদন করেন।
+Ask a Sales Agent admin or manager to change these.,এগুলো বদলাতে একজন সেলস এজেন্ট অ্যাডমিন বা ম্যানেজারকে বলুন।
+Brand name,ব্র্যান্ডের নাম
+How should it sound?,এর সুর কেমন হবে?
+"For example: warm, simple, family friendly","যেমন: আন্তরিক, সহজ, পরিবারবান্ধব"
+Brand colours,ব্র্যান্ডের রং
+"One colour per line, like #1A2B3C. Up to 8.","প্রতি লাইনে একটি রং, যেমন #1A2B3C। সর্বোচ্চ ৮টি।"
+Always do,সবসময় করুন
+One rule per line.,প্রতি লাইনে একটি নিয়ম।
+Never do,কখনও করবেন না
+Never claim,কখনও দাবি করবেন না
+"Words or promises that must never appear, one per line.","যে শব্দ বা প্রতিশ্রুতি কখনও আসা চলবে না, প্রতি লাইনে একটি।"
+A logo is set.,একটি লোগো দেওয়া আছে।
+"No logo is set yet. Approve a picture of your logo first, then choose it here.","এখনও কোনো লোগো দেওয়া নেই। আগে আপনার লোগোর একটি ছবি অনুমোদন করুন, তারপর এখানে বেছে নিন।"
+Choose your logo,আপনার লোগো বেছে নিন
+Logo position,লোগোর অবস্থান
+Logo width (percent of the picture),লোগোর প্রস্থ (ছবির শতকরা)
+Space around the logo (percent),লোগোর চারপাশের ফাঁকা জায়গা (শতকরা)
+The logo must be on every picture,প্রতিটি ছবিতে লোগো থাকতে হবে
+Remove the current logo,বর্তমান লোগো সরিয়ে দিন
+AI services you allow (leave all unticked to allow every service we offer),যে এআই সেবাগুলো অনুমতি দেবেন (সব বাদ রাখলে আমাদের সব সেবা অনুমোদিত)
+Most you want to spend each month (USD),প্রতি মাসে সর্বোচ্চ কত খরচ করতে চান (মার্কিন ডলার)
+Leave empty to use the standard limit.,খালি রাখলে সাধারণ সীমা ব্যবহার হবে।
+Allow a backup service that follows different data rules,ভিন্ন তথ্য-নিয়মের একটি বিকল্প সেবা ব্যবহারের অনুমতি দিন
+Saved.,সংরক্ষিত হয়েছে।
+A carousel needs between {0} and {1} slides.,একটি ক্যারোসেলে {0} থেকে {1}টি স্লাইড লাগে।
+Describe what to change in a few words (at least 3 characters).,কী বদলাতে হবে তা কয়েকটি শব্দে লিখুন (অন্তত ৩টি অক্ষর)।
+Variations are not available yet.,আরও সংস্করণ এখনও পাওয়া যায় না।
+Choose an approved picture for the logo.,লোগোর জন্য একটি অনুমোদিত ছবি বেছে নিন।
+Colours must look like #1A2B3C.,রং এমন হতে হবে: #1A2B3C।
+Use at most 8 colours.,সর্বোচ্চ ৮টি রং ব্যবহার করুন।
+Choose the logo position from the list.,তালিকা থেকে লোগোর অবস্থান বেছে নিন।
+Please check the numbers.,সংখ্যাগুলো আবার দেখুন।
+"The logo must be 5 to 50 percent of the picture wide, with a margin of 0 to 20 percent.",লোগো ছবির প্রস্থের ৫ থেকে ৫০ শতাংশ হতে হবে এবং ফাঁকা জায়গা ০ থেকে ২০ শতাংশ।
+Choose the services from the list.,তালিকা থেকে সেবাগুলো বেছে নিন।
+Please shorten the text.,লেখাটি ছোট করুন।
+Please check the brand rules.,ব্র্যান্ডের নিয়মগুলো আবার দেখুন।
+Please shorten the video options.,ভিডিওর বিকল্পগুলো ছোট করুন।
+Please check the video options.,ভিডিওর বিকল্পগুলো আবার দেখুন।
+Choose the language from the list.,তালিকা থেকে ভাষা বেছে নিন।
+Choose where the video will be shown.,ভিডিও কোথায় দেখানো হবে তা বেছে নিন।
+Other sizes are not available yet.,অন্য মাপ এখনও পাওয়া যায় না।
+This is not available yet.,এটি এখনও পাওয়া যায় না।
+This is no longer waiting for you.,এটি আর আপনার অপেক্ষায় নেই।
+Choose a date and time in the future.,ভবিষ্যতের একটি তারিখ ও সময় বেছে নিন।
+"Choose where to post: Facebook Page, LinkedIn or Instagram.","কোথায় পোস্ট করবেন তা বেছে নিন: ফেসবুক পেজ, লিংকডইন বা ইনস্টাগ্রাম।"
+Write the post text (up to {0} characters).,পোস্টের লেখা লিখুন (সর্বোচ্চ {0}টি অক্ষর)।
+Choose which version you are posting.,কোন সংস্করণ পোস্ট করবেন তা বেছে নিন।
+Posting is not available yet.,পোস্ট করা এখনও পাওয়া যায় না।
+The Google Drive connection has expired. Please reconnect.,গুগল ড্রাইভের সংযোগের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সংযোগ করুন।
+Google Drive access was removed. Please reconnect.,গুগল ড্রাইভের অনুমতি তুলে নেওয়া হয়েছে। অনুগ্রহ করে আবার সংযোগ করুন।
+Versions,সংস্করণ
+All versions,সব সংস্করণ
+Newest,সর্বশেষ
+There is only one version.,শুধু একটি সংস্করণ আছে।
+Video,ভিডিও
+Brought back as version {0},সংস্করণ {0} হিসেবে ফিরিয়ে আনা হয়েছে
+From version {0},সংস্করণ {0} থেকে
+Picture,ছবি
+Choose a version from the list.,তালিকা থেকে একটি সংস্করণ বেছে নিন।
+Agent Runs,এজেন্টের কাজ
+Waiting for you,আপনার সিদ্ধান্তের অপেক্ষায়
+Took too long,অনেক সময় লেগেছে
+Working on it,কাজ চলছে
+Not started,শুরু হয়নি
+Stop this run?,এই কাজটি থামাবেন?
+Work that is already done stays. Nothing more will be sent.,যা হয়ে গেছে তা থাকবে। আর কিছু পাঠানো হবে না।
+Stop it,থামান
+Stopped.,থামানো হয়েছে।
+Try again?,আবার চেষ্টা করবেন?
+The Sales Agent will start a new run for the steps that did not finish.,যে ধাপগুলো শেষ হয়নি সেগুলোর জন্য সেলস এজেন্ট নতুন করে কাজ শুরু করবে।
+Started again.,আবার শুরু হয়েছে।
+This could not be shown. Please refresh the page.,এটি দেখানো যায়নি। পাতাটি রিফ্রেশ করুন।
+What the Sales Agent is doing,সেলস এজেন্ট এখন কী করছে
+A task,একটি কাজ
+About {0},প্রায় {0}
+See the steps,ধাপগুলো দেখুন
+"Nothing has run yet. When the Sales Agent works on a campaign for you, each step shows here.",এখনও কিছু চলেনি। সেলস এজেন্ট ক্যাম্পেইনে কাজ করলে প্রতিটি ধাপ এখানে দেখাবে।
+← All runs,← সব কাজ
+This run is waiting for your decision: {0},এই কাজটি আপনার সিদ্ধান্তের অপেক্ষায়: {0}
+Go to the Approval Inbox,অনুমোদনের ইনবক্সে যান
+Cost so far: {0},এ পর্যন্ত খরচ: {0}
+Stop this run,এই কাজ থামান
+Costs and Usage,খরচ ও ব্যবহার
+This could not be shown. Only admins and managers can see costs.,এটি দেখানো যায়নি। শুধু অ্যাডমিন ও ম্যানেজার খরচ দেখতে পারেন।
+This month ({0}),এই মাস ({0})
+Spent or set aside,খরচ হয়েছে বা আলাদা রাখা হয়েছে
+Left to use,ব্যবহারের জন্য বাকি
+Monthly limit,মাসিক সীমা
+Pictures and videos made,বানানো ছবি ও ভিডিও
+{0}% of the limit used,সীমার {0}% ব্যবহার হয়েছে
+Change the limit,সীমা বদলান
+Set aside means work that has started and is not finished yet.,আলাদা রাখা মানে যে কাজ শুরু হয়েছে কিন্তু এখনও শেষ হয়নি।
+Where it went,কোথায় খরচ হয়েছে
+Nothing has been spent this month.,এই মাসে কিছু খরচ হয়নি।
+Research your market,আপনার বাজার নিয়ে গবেষণা
+Research a company,একটি কোম্পানি নিয়ে গবেষণা
+Write the campaign messages,ক্যাম্পেইনের বার্তা লেখা
+Write a pilot campaign,একটি পরীক্ষামূলক ক্যাম্পেইন লেখা
+Draft replies,উত্তরের খসড়া
+Make a picture,একটি ছবি বানানো
+Plan a video,একটি ভিডিওর পরিকল্পনা
+Start the campaign,ক্যাম্পেইন শুরু করা
+Send the approved messages,অনুমোদিত বার্তা পাঠানো
+Measure the campaign,ক্যাম্পেইন মাপা
+Choose a month like 2026-12.,২০২৬-১২ এর মতো একটি মাস বেছে নিন।
+Add a colour,একটি রঙ যোগ করুন
+Click a colour to change it. Up to 8.,রঙ বদলাতে ক্লিক করুন। সর্বোচ্চ ৮টি।
+Brand colour,ব্র্যান্ডের রঙ
+Remove this colour,এই রঙটি সরান
+Friendly,বন্ধুসুলভ
+Professional,পেশাদার
+Bold,সাহসী
+Playful,প্রাণবন্ত
+Calm,শান্ত
+Quick choices,দ্রুত বেছে নিন

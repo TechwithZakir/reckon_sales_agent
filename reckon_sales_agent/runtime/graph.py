@@ -16,6 +16,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
 from reckon_sales_agent.runtime.nodes import AGENT_NODES, Control, make_agent_node
+from reckon_sales_agent.runtime.observability import log_event
 from reckon_sales_agent.runtime.state import (
     CANCELLED,
     COMPLETED,
@@ -55,6 +56,8 @@ def route(state: dict, control: Control) -> dict:
     if cursor >= len(state.get("plan", [])):
         return finish(COMPLETED)
     if state.get("iteration_count", 0) >= state.get("max_iterations", 12):
+        log_event("max_iterations", trace_id=state.get("trace_id", ""), execution_id=state.get("execution_id"),
+                  tenant_id=state.get("tenant_id"), iterations=state.get("iteration_count", 0))
         return finish(FAILED, "The run reached its step limit and was stopped.")
     agent = state["plan"][cursor]["agent"]
     if agent not in AGENT_NODES:
@@ -72,7 +75,8 @@ def make_gate(control: Control):
         })
         decision = decision if isinstance(decision, dict) else {}
         if decision.get("approved") is True and decision.get("fingerprint") == state["approval_fingerprint"]:
-            return {"approval_status": "approved", "execution_status": RUNNING}
+            return {"approval_status": "approved", "execution_status": RUNNING,
+                    "approved_by": trim(decision.get("decided_by"), 140) or None}
         return {"approval_status": "rejected", "execution_status": RUNNING}
     return approval_gate
 
