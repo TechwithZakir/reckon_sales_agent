@@ -7,7 +7,7 @@ Usage:
     python scripts/ci_status.py --recent     # the latest 10 runs
 
 Exit code: 0 all green, 1 a run failed, 2 still running or nothing found.
-Set GITHUB_TOKEN (read-only, optional) to raise the rate limit from 60 to 5000 requests an hour;
+Set GITHUB_TOKEN, or put a read-only token in ~/.reckon_ci_token (optional), to raise the rate limit from 60 to 5000 requests an hour;
 the token is only sent to api.github.com and never printed.
 """
 from __future__ import annotations
@@ -24,9 +24,19 @@ REPO = os.environ.get("CI_REPO", "TechwithZakir/reckon_sales_agent")
 API = f"https://api.github.com/repos/{REPO}"
 
 
+def _token_file() -> str | None:
+    """Optional read-only token kept outside the repo: ~/.reckon_ci_token (never printed, never committed)."""
+    path = os.path.join(os.path.expanduser("~"), ".reckon_ci_token")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().strip() or None
+    except OSError:
+        return None
+
+
 def _get(path: str) -> dict:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "ci-status"}
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") or _token_file()
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
