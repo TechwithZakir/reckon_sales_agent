@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214b";
+	const V = "?v=20261214c";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -391,7 +391,7 @@
 		schedule() {
 			const d = new frappe.ui.Dialog({
 				title: __("When should it go out?"),
-				fields: [{ fieldtype: "Datetime", fieldname: "when", label: __("Date and time"), reqd: 1, default: this.planned || "" }],
+				fields: [{ fieldtype: "Datetime", fieldname: "when", label: __("Date and time"), reqd: 1, default: this.planned && frappe.datetime && frappe.datetime.str_to_user ? frappe.datetime.str_to_user(this.planned.length === 16 ? this.planned + ":00" : this.planned) : (this.planned || "") }],
 				primary_action_label: __("Schedule it"),
 				primary_action: (v) => {
 					const ok = window.rsa_content_cal.check(C().parse(v.when));
