@@ -27,6 +27,8 @@
 			this.page = page;
 			this.days = 30;
 			this.campaign = "";
+			this.tab = "overview";
+			this.by = "source";
 			this.$root = $('<div class="sad"></div>').appendTo(page.main);
 			this.$tip = $('<div class="sad-tip"></div>').appendTo(document.body);
 			$(window).on("resize.sad", frappe.utils.debounce(() => this.data && this.render(), 200));
@@ -36,7 +38,18 @@
 			return getComputedStyle(this.$root[0]).getPropertyValue(v).trim();
 		}
 
+		tabs_html() {
+			const tabs = [["overview", __("Overview")], ["sources", __("Source Analytics")]];
+			return `<div class="sad-tabs" role="tablist">${tabs.map(([k, name]) =>
+				`<button role="tab" data-tab="${k}" aria-selected="${k === this.tab}" class="${k === this.tab ? "on" : ""}">${e(name)}</button>`).join("")}</div>`;
+		}
+
+		bind_tabs() {
+			this.$root.find(".sad-tabs button").on("click", (ev) => { this.tab = ev.currentTarget.dataset.tab; this.load(); });
+		}
+
 		load() {
+			if (this.tab === "sources") return this.load_sources();
 			this.$root.css("opacity", 0.6);
 			return frappe.xcall("reckon_sales_agent.api.analytics_dashboard", { days: this.days, campaign: this.campaign })
 				.then((d) => { this.data = d; this.render(); })
@@ -46,7 +59,7 @@
 		render() {
 			const d = this.data;
 			const label = { 7: __("7 days"), 30: __("30 days"), 90: __("90 days"), 180: __("180 days") };
-			this.$root.html(`
+			this.$root.html(`${this.tabs_html()}
 				<div class="sad-bar"><div><h2>${__("From discovery to revenue")}</h2>
 					<p>${__("Last {0}, compared with the {0} before.", [label[this.days] || this.days])}</p></div>
 					<div class="sad-filters">
@@ -62,6 +75,7 @@
 				<div class="sad-grid even"><div class="sad-card sad-segments"></div><div class="sad-card sad-sources"></div></div>
 				<div class="sad-card sad-camp" style="margin-bottom:12px"></div>
 				<div class="sad-card sad-advice"></div>`);
+			this.bind_tabs();
 			this.$root.find(".sad-seg button").on("click", (ev) => { this.days = Number(ev.currentTarget.dataset.days); this.load(); });
 			this.$root.find(".sad-campaign").on("change", (ev) => { this.campaign = ev.target.value; this.load(); });
 			this.render_kpis(d.kpis);
@@ -77,6 +91,86 @@
 				<ul class="sad-recs">${(d.recommendations || []).map((r) => `<li>${e(r)}</li>`).join("")}</ul>`);
 			// Every table here is searchable, sortable and paged (ten rows at a time).
 			if (window.rsa_tables) this.$root.find("table.t").each((_, t) => window.rsa_tables.enhance($(t), { size: 10 }));
+		}
+
+
+		// ------------------------------------------------------------ Source Analytics tab
+		load_sources() {
+			this.$root.css("opacity", 0.6);
+			const call = (method, args) => frappe.xcall(`reckon_sales_agent.api_v1_leadstats.${method}`, args);
+			return Promise.all([call("get_overview", { days: this.days, by: this.by }), call("list_failed_queries", {})])
+				.then(([overview, failed]) => { this.render_sources(overview, failed); })
+				.finally(() => this.$root.css("opacity", 1));
+		}
+
+		render_sources(o, failed) {
+			const label = { 7: __("7 days"), 30: __("30 days"), 90: __("90 days"), 180: __("180 days") };
+			const money = (v) => (v == null ? "–" : `$${Number(v).toFixed(v < 1 ? 3 : 2)}`);
+			const pct = (v) => (v == null ? "–" : `${v}%`);
+			const t = o.totals, a = o.attention || {};
+			this.$root.html(`${this.tabs_html()}
+				<div class="sad-bar"><div><h2>${__("Where your leads come from")}</h2>
+					<p>${__("Each source or campaign: leads found, how many are usable, and what they cost. Last {0}.", [label[o.days] || o.days])}</p></div>
+					<div class="sad-filters">
+						<div class="sad-seg" role="group" aria-label="${__("Group by")}">${[["source", __("By source")], ["campaign", __("By campaign")]].map(([k, name]) =>
+							`<button data-by="${k}" class="${k === o.by ? "on" : ""}">${e(name)}</button>`).join("")}</div>
+						<div class="sad-seg" role="group" aria-label="${__("Period")}">${[7, 30, 90, 180].map((n) =>
+							`<button data-days="${n}" class="${n === o.days ? "on" : ""}">${e(label[n])}</button>`).join("")}</div>
+					</div></div>
+				<div class="sad-attn"></div>
+				<div class="sad-kpis">
+					${[[__("Leads found"), num(t.leads)], [__("Duplicates skipped"), pct(t.duplicate_rate)], [__("Have a way to contact"), pct(t.contact_rate)],
+						[__("Qualified"), num(t.qualified)], [__("Deals won"), num(t.won)],
+						[__("Cost per lead"), money(t.cost_per_lead)], [__("Cost per qualified lead"), money(t.cost_per_qualified)]].map(([name, value]) =>
+						`<div class="sad-kpi"><div class="label">${e(name)}</div><div class="value">${value}</div></div>`).join("")}</div>
+				<div class="sad-card sad-yield" style="margin-bottom:12px"></div>
+				<div class="sad-card sad-failed"></div>`);
+			this.bind_tabs();
+			this.$root.find("[data-by]").on("click", (ev) => { this.by = ev.currentTarget.dataset.by; this.load(); });
+			this.$root.find("[data-days]").on("click", (ev) => { this.days = Number(ev.currentTarget.dataset.days); this.load(); });
+
+			const notes = [];
+			(a.paused_sources || []).forEach((p) => notes.push([__("{0} is paused after repeated failures. It tries again by itself in about {1} minutes.",
+				[p.provider, Math.max(1, Math.ceil(p.retry_in_seconds / 60))]), "critical"]));
+			(a.yield_drops || []).forEach((d) => notes.push([__("{0} found no leads in its latest run, but usually finds about {1}. Check the failed searches below.",
+				[d.source, d.baseline]), "warning"]));
+			if (a.dead_letters) notes.push([__("{0} searches failed and can be retried below.", [a.dead_letters]), "warning"]);
+			if (!o.costs_configured) notes.push([__("Costs are not shown because no price per search is set. Ask your Reckon administrator."), "muted"]);
+			this.$root.find(".sad-attn").html(notes.map(([text, kind]) => `<div class="sad-note ${kind}">${e(text)}</div>`).join(""));
+
+			const el = this.$root.find(".sad-yield");
+			el.html(`<h3>${o.by === "campaign" ? __("Campaigns") : __("Sources")}</h3>
+				<div class="sub">${__("Cost is an estimate: searches made times the price per search. Unknown costs show a dash, never zero.")}</div>`);
+			if (!o.rows.length) {
+				el.append(`<div class="sad-empty">${__("No leads or searches in this period yet.")}</div>`);
+			} else {
+				el.append(`<div class="tw"><table class="t"><thead><tr><th>${o.by === "campaign" ? __("Campaign") : __("Source")}</th>
+					<th>${__("Searches")}</th><th>${__("Leads found")}</th><th>${__("Duplicates")}</th><th>${__("Can be contacted")}</th>
+					<th>${__("Qualified")}</th><th>${__("Approved")}</th><th>${__("Deals won")}</th><th>${__("Cost")}</th>
+					<th>${__("Per lead")}</th><th>${__("Per qualified")}</th></tr></thead><tbody>
+					${o.rows.map((r) => `<tr><td>${e(o.by === "campaign" ? r.label : (SOURCES[r.label] || r.label))}</td>
+						<td>${num(r.queries)}</td><td>${num(r.leads)}</td><td>${num(r.duplicates)} <span class="rate">${pct(r.duplicate_rate)}</span></td>
+						<td>${num(r.contactable)} <span class="rate">${pct(r.contact_rate)}</span></td>
+						<td>${num(r.qualified)} <span class="rate">${pct(r.qualified_rate)}</span></td><td>${num(r.approved)}</td>
+						<td>${num(r.won)}</td><td>${money(r.cost)}</td><td>${money(r.cost_per_lead)}</td><td>${money(r.cost_per_qualified)}</td></tr>`).join("")}
+					</tbody></table></div>`);
+			}
+
+			const box = this.$root.find(".sad-failed");
+			box.html(`<h3>${__("Failed searches")}</h3><div class="sub">${__("Searches that still failed after three tries. Nothing was charged to your plan for them.")}</div>`);
+			if (!failed.length) {
+				box.append(`<div class="sad-empty">${__("No failed searches. Good.")}</div>`);
+			} else {
+				box.append(`<div class="tw"><table class="t"><thead><tr><th>${__("Campaign")}</th><th>${__("Search")}</th><th>${__("Why it failed")}</th><th></th></tr></thead><tbody>
+					${failed.map((f) => `<tr><td>${e(f.campaign_name)}</td><td>${e(f.keyword)}${f.location ? ` · ${e(f.location)}` : ""}</td>
+						<td>${e(f.reason || __("The source did not answer."))}</td>
+						<td><button class="btn btn-xs btn-default retry" data-campaign="${e(f.campaign)}" data-row="${e(f.id)}">${__("Try again")}</button></td></tr>`).join("")}
+					</tbody></table></div>`);
+				box.find("button.retry").on("click", (ev) => frappe.call({ method: "reckon_sales_agent.api_v1_leadstats.retry_query",
+					args: { campaign: ev.currentTarget.dataset.campaign, row: ev.currentTarget.dataset.row }, freeze: true })
+					.then(() => { frappe.show_alert({ message: __("The search is queued again."), indicator: "green" }); this.load(); }));
+			}
+			if (window.rsa_tables) this.$root.find("table.t").each((_, tbl) => window.rsa_tables.enhance($(tbl), { size: 10 }));
 		}
 
 		// ------------------------------------------------------------ stat tiles

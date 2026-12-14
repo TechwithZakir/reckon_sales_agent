@@ -1,0 +1,40 @@
+Overview,সারসংক্ষেপ
+Source Analytics,উৎস বিশ্লেষণ
+Where your leads come from,আপনার লিড কোথা থেকে আসছে
+"Each source or campaign: leads found, how many are usable, and what they cost. Last {0}.","প্রতিটি উৎস বা ক্যাম্পেইন: কতগুলো লিড পাওয়া গেছে, কতগুলো কাজে লাগবে, আর খরচ কত। শেষ {0}।"
+By source,উৎস অনুযায়ী
+By campaign,ক্যাম্পেইন অনুযায়ী
+Group by,এভাবে সাজান
+Duplicates skipped,বাদ পড়া ডুপ্লিকেট
+Have a way to contact,যোগাযোগের উপায় আছে
+Deals won,জেতা ডিল
+Cost per lead,প্রতি লিডের খরচ
+Cost per qualified lead,প্রতি যোগ্য লিডের খরচ
+Sources,উৎস
+"Cost is an estimate: searches made times the price per search. Unknown costs show a dash, never zero.","খরচ একটি আনুমানিক হিসাব: করা অনুসন্ধান গুণ প্রতি অনুসন্ধানের দাম। অজানা খরচ ড্যাশ (–) দিয়ে দেখানো হয়, কখনও শূন্য নয়।"
+No leads or searches in this period yet.,এই সময়ে এখনও কোনো লিড বা অনুসন্ধান নেই।
+Searches,অনুসন্ধান
+Duplicates,ডুপ্লিকেট
+Can be contacted,যোগাযোগ করা যাবে
+Approved,অনুমোদিত
+Cost,খরচ
+Per lead,প্রতি লিড
+Per qualified,প্রতি যোগ্য লিড
+Failed searches,ব্যর্থ অনুসন্ধান
+Searches that still failed after three tries. Nothing was charged to your plan for them.,তিনবার চেষ্টার পরও যে অনুসন্ধানগুলো ব্যর্থ হয়েছে। এগুলোর জন্য আপনার প্ল্যানের কোনো সীমা খরচ হয়নি।
+No failed searches. Good.,কোনো ব্যর্থ অনুসন্ধান নেই। ভালো।
+Search,অনুসন্ধান
+Why it failed,কেন ব্যর্থ হলো
+The source did not answer.,উৎসটি সাড়া দেয়নি।
+Try again,আবার চেষ্টা করুন
+The search is queued again.,অনুসন্ধানটি আবার সারিতে দেওয়া হয়েছে।
+{0} is paused after repeated failures. It tries again by itself in about {1} minutes.,বারবার ব্যর্থ হওয়ায় {0} সাময়িক বন্ধ আছে। প্রায় {1} মিনিট পর এটি নিজে থেকেই আবার চেষ্টা করবে।
+"{0} found no leads in its latest run, but usually finds about {1}. Check the failed searches below.","{0} শেষ রানে কোনো লিড পায়নি, অথচ সাধারণত প্রায় {1}টি পায়। নিচের ব্যর্থ অনুসন্ধানগুলো দেখুন।"
+{0} searches failed and can be retried below.,{0}টি অনুসন্ধান ব্যর্থ হয়েছে; নিচ থেকে আবার চেষ্টা করা যাবে।
+Costs are not shown because no price per search is set. Ask your Reckon administrator.,"প্রতি অনুসন্ধানের দাম ঠিক করা নেই, তাই খরচ দেখানো হচ্ছে না। আপনার Reckon অ্যাডমিনকে বলুন।"
+"This source keeps failing, so searches to it are paused for a few minutes. Nothing was lost; start the run again later.","এই উৎস বারবার ব্যর্থ হচ্ছে, তাই কয়েক মিনিট এতে অনুসন্ধান বন্ধ রাখা হয়েছে। কিছু হারায়নি; একটু পরে রান আবার শুরু করুন।"
+"This source keeps failing, so it is paused for a few minutes. Try again a little later.","এই উৎস বারবার ব্যর্থ হচ্ছে, তাই কয়েক মিনিট বন্ধ রাখা হয়েছে। একটু পরে আবার চেষ্টা করুন।"
+That search is not waiting for a retry any more.,এই অনুসন্ধান আর আবার চেষ্টার অপেক্ষায় নেই।
+Not found.,পাওয়া যায়নি।
+Ask a Sales Agent admin to give you access to Sales Analytics.,সেলস অ্যানালিটিক্স দেখার অনুমতির জন্য সেলস এজেন্ট অ্যাডমিনকে বলুন।
+Source,উৎস

@@ -119,3 +119,11 @@
 	.sad-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.sad-kpi .value { font-size: 22px; }
 }
+
+/* Source Analytics tab */
+.sad-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ring); margin-bottom: 14px; }
+.sad-tabs button { border: 0; background: none; padding: 8px 14px; font-size: 13px; color: var(--ink-2); border-bottom: 2px solid transparent; cursor: pointer; }
+.sad-tabs button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--s1); }
+.sad-note { border: 1px solid var(--ring); border-left: 4px solid var(--warning); background: var(--surface); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+.sad-note.critical { border-left-color: var(--critical); }
+.sad-note.muted { border-left-color: var(--axis); color: var(--ink-2); }

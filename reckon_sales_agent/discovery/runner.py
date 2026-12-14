@@ -30,8 +30,10 @@ from reckon_sales_agent.discovery.normalize import (
     normalize_phone,
 )
 from reckon_sales_agent.discovery.planner import split_lines
+from reckon_sales_agent.leadstats import breaker
+from reckon_sales_agent.providers.routing import family_of
 from reckon_sales_agent.research.identity import identity_confidence, merge_sources
-from reckon_sales_agent.usage import get_settings, log_activity, remaining, reserve
+from reckon_sales_agent.usage import get_settings, log_activity, release, reserve_up_to
 
 MAX_ATTEMPTS = 3
 
@@ -126,6 +128,7 @@ def _run(job, campaign) -> None:
     targeting = (frappe.get_doc("Sales Targeting Profile", campaign.targeting_profile).as_dict()
                  if campaign.get("targeting_profile") else {})
     country = market_country(targeting)
+    provider = family_of(connector_doc.connector_type) or connector_doc.connector_type
     new_prospects: list[str] = []
     failed: list[ConnectorError] = []  # searches that still failed after retries
     for row in campaign.planned_queries:
@@ -134,23 +137,36 @@ def _run(job, campaign) -> None:
         if frappe.db.get_value("Sales Discovery Job", job.name, "cancel_requested"):
             _finish(job, campaign, "Cancelled")
             return
-        allowed = remaining(job.company, USAGE_DISCOVERY)
+        if not breaker.allow(provider):
+            _finish(job, campaign, "Failed", "provider_paused",
+                    _("This source keeps failing, so searches to it are paused for a few minutes. "
+                      "Nothing was lost; start the run again later."))
+            return
+        # Reserve before the paid call and give back what was not used, so a Company at its limit costs nothing.
+        ledger_row, allowed = reserve_up_to(job.company, USAGE_DISCOVERY, row.max_results or 20, job)
         if allowed <= 0:
             _finish(job, campaign, "Failed", "quota_exceeded", _("Monthly discovery limit reached."))
             return
-        query = DiscoveryQuery(row.keyword, row.location or "", row.query_text,
-                               min(row.max_results or 20, allowed))
-        frappe.db.commit()  # never hold a transaction across the network call
+        query = DiscoveryQuery(row.keyword, row.location or "", row.query_text, allowed)
+        frappe.db.commit()  # keeps the reservation, and never holds a transaction across the network call
         try:
-            records = _discover_with_retry(connector, query, job)
+            records = _discover_with_retry(connector, query, job)[:allowed]
         except ConnectorError as exc:
+            release(ledger_row, allowed, 0)
+            breaker.record(provider, False, exc.code)
             row.db_set("status", "Failed")
+            _log_failed_query(job, row, exc)
             frappe.db.commit()
             if exc.permanent:
                 _finish(job, campaign, "Failed", exc.code, str(exc))
                 return
             failed.append(exc)
             continue
+        except Exception:
+            release(ledger_row, allowed, 0)  # a crash must not keep quota for work that never happened
+            frappe.db.commit()
+            raise
+        breaker.record(provider, True)
         created = updated = 0
         for record in records:
             if targeting and excluded(" ".join(str(v) for v in record.fields.values() if v), targeting):
@@ -171,8 +187,7 @@ def _run(job, campaign) -> None:
                 new_prospects.append(prospect)
             elif outcome == "duplicate":
                 updated += 1
-        if records:
-            reserve(job.company, USAGE_DISCOVERY, len(records), job)
+        release(ledger_row, allowed, len(records))
         row.db_set({"status": "Done", "results": len(records)})
         job.db_set({
             "progress_done": (job.progress_done or 0) + 1,
@@ -202,6 +217,16 @@ def _run(job, campaign) -> None:
         from reckon_sales_agent.jobs import enqueue_research
 
         enqueue_research(job.company, new_prospects)
+
+
+def _log_failed_query(job, row, exc: ConnectorError) -> None:
+    """Remember why a search failed, for the dead-letter list. Row name, code and the source's own message only."""
+    try:
+        log_activity(job.company, "discovery_query_failed", job, f"{row.name}|{exc.code}|{str(exc)[:300]}",
+                     actor_type="system")
+    except Exception:  # noqa: BLE001 - the audit line must never turn one failed search into a crashed job
+        frappe.log_error(title="Sales Agent could not record a failed search", reference_doctype="Sales Discovery Job",
+                         reference_name=job.name)
 
 
 def _discover_with_retry(connector, query: DiscoveryQuery, job) -> list:

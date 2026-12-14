@@ -42,6 +42,7 @@ class Thresholds:
     cleanup_failures: int = 1
     release_smoke_bad: bool = True             # last smoke test not "passed"
     cost_per_company_per_day: float = 10.0     # one Company's media spend: handled in the Company snapshot
+    lead_dead_letters: int = 10                # failed planned searches waiting for a retry, per Company
 
 
 @dataclass(frozen=True)
@@ -146,6 +147,30 @@ def evaluate(snapshot: OpsSnapshot, t: Thresholds | None = None, cost_today: flo
     return out
 
 
+def evaluate_leads(health: dict | None, scope: str = "platform", t: Thresholds | None = None) -> list[Alert]:
+    """Lead discovery failures (Lead Agent LA3). ``health`` comes from ``leadstats.report.health`` for one Company,
+    or ``{"paused_sources": [...]}`` for the platform. Counts and source names only, never lead or customer content."""
+    t = t or Thresholds()
+    out: list[Alert] = []
+    health = health or {}
+    for item in health.get("paused_sources") or []:
+        out.append(Alert(f"source_paused_{item['provider']}", WARNING,
+                         f"Lead searches to {item['provider']} are paused after repeated failures.",
+                         "Check the provider's status page and its key in Platform Settings; searches resume on their own.",
+                         scope, float(item.get("failures", 0)), 0.0))
+    for item in health.get("yield_drops") or []:
+        out.append(Alert(f"yield_drop_{item['source']}", WARNING,
+                         f"The latest run of {item['source']} found no leads, but it usually finds about {item['baseline']:g} per run.",
+                         "Open Sales Analytics, Source Analytics, and check the failed searches; the source may have changed.",
+                         scope, 0.0, float(item.get("baseline", 0))))
+    dead = int(health.get("dead_letters") or 0)
+    if dead >= t.lead_dead_letters:
+        out.append(Alert("lead_dead_letters", WARNING, f"{dead} lead searches failed and are waiting for a retry.",
+                         "Open Sales Analytics, Source Analytics, Failed searches, and retry them.", scope, dead,
+                         t.lead_dead_letters))
+    return out
+
+
 # ----------------------------------------------------------------------------------------------- delivery
 
 
@@ -199,6 +224,7 @@ def check(now: float | None = None) -> list[dict]:
         alerts = evaluate(platform, thresholds, cost_today=_safe(_cost_today))
         for company in _companies_with_drive():
             alerts += evaluate(collect(company, stamp), thresholds)
+        alerts += _lead_alerts(thresholds, stamp)
         written = deliver(alerts, stamp)
         frappe.db.commit()
         return [{"code": a.code, "scope": a.scope, "severity": a.severity} for a in written]
@@ -223,3 +249,27 @@ def _companies_with_drive() -> list[str]:
     import frappe
 
     return frappe.get_all("Media Storage Connection", pluck="company", limit=2000)
+
+
+def _lead_alerts(thresholds: Thresholds, now: float) -> list[Alert]:
+    """Provider circuit breakers (platform) and, per Company with recent discovery, dead letters and yield drops."""
+    try:
+        import frappe
+
+        from reckon_sales_agent.leadstats import breaker, report
+        from reckon_sales_agent.providers.routing import FAMILIES
+
+        alerts = evaluate_leads({"paused_sources": breaker.open_providers(list(FAMILIES), now)}, "platform", thresholds)
+        companies = frappe.get_all("Sales Discovery Job", filters={"creation": [">", frappe.utils.add_days(frappe.utils.nowdate(), -30)]},
+                                   pluck="company", limit=20000)
+        for company in sorted(set(companies)):
+            alerts += evaluate_leads(report.health(company), company, thresholds)
+        return alerts
+    except Exception as exc:  # noqa: BLE001 - lead alerts must not stop the other alerts
+        try:
+            import frappe
+
+            frappe.log_error(title="Sales Agent lead alert check failed", message=type(exc).__name__)
+        except Exception:  # noqa: BLE001
+            pass
+        return []

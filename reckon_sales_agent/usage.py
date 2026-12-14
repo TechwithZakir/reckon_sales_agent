@@ -124,6 +124,50 @@ def reserve(company: str, usage_type: str, quantity: int = 1, reference=None) ->
     ).insert(ignore_permissions=True)
 
 
+def grantable(requested: int, available: int) -> int:
+    """How much of a request can be reserved now (pure): never more than asked, never below zero."""
+    return max(min(int(requested or 0), int(available or 0)), 0)
+
+
+def reserve_up_to(company: str, usage_type: str, quantity: int, reference=None) -> tuple[str | None, int]:
+    """Reserve as much of ``quantity`` as the monthly limit still allows, before the paid call is made.
+
+    Returns ``(ledger_row, granted)``; ``(None, 0)`` when nothing is left. Pair it with :func:`release` once the real
+    use is known, so a Company at its limit never causes provider spend and unused quota is given back.
+    """
+    granted = grantable(quantity, remaining(company, usage_type))
+    if granted <= 0:
+        return None, 0
+    row = frappe.get_doc(
+        {
+            "doctype": "Sales Usage Ledger",
+            "company": company,
+            "usage_type": usage_type,
+            "period": current_period(),
+            "quantity": granted,
+            "reference_doctype": reference.doctype if reference else None,
+            "reference_name": reference.name if reference else None,
+        }
+    ).insert(ignore_permissions=True)
+    return row.name, granted
+
+
+def release(ledger_row: str | None, granted: int, used: int) -> int:
+    """Give back the unused part of a reservation; returns how much was released.
+
+    The row keeps the quantity actually used and is removed when nothing was used.
+    """
+    unused = max(int(granted or 0) - max(int(used or 0), 0), 0)
+    if not ledger_row or not unused:
+        return 0
+    keep = int(granted) - unused
+    if keep > 0:
+        frappe.db.set_value("Sales Usage Ledger", ledger_row, "quantity", keep, update_modified=False)
+    else:
+        frappe.db.delete("Sales Usage Ledger", {"name": ledger_row})
+    return unused
+
+
 def usage_summary(company: str) -> dict:
     return {
         usage_type: {"used": get_used(company, usage_type), "limit": get_limit(company, usage_type)}
