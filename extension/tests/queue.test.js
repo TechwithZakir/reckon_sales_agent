@@ -160,3 +160,18 @@ test('flush skips items not yet due and drops expired ones', async () => {
   assert.equal(h.state.sent.length, 0);
   assert.ok(r.expired >= 1);
 });
+
+test('Send now (force) tries items that are still waiting out a back-off; a normal flush does not', async () => {
+  let q = enqueue([], item('a'), 1000).queue;
+  q = q.map((i) => ({ ...i, nextAt: 10000 + 30000, attempts: 1 }));
+  let h = harness(q, [{ status: 200 }]);
+  assert.equal((await flushQueue(h.deps)).sent, 0);
+  h = harness(q, [{ status: 200 }]);
+  const r = await flushQueue({ ...h.deps, force: true });
+  assert.equal(r.sent, 1);
+  assert.equal(h.state.queue.length, 0);
+  h = harness(q, ['throw', { status: 200 }]);
+  const stopped = await flushQueue({ ...h.deps, force: true });
+  assert.equal(stopped.status, 'offline');
+  assert.equal(h.state.queue.length, 1);
+});

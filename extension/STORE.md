@@ -87,7 +87,7 @@ wording (and its Bangla version) when changing the screen.
    [registration page](https://developer.chrome.com/docs/webstore/register) before planning dates). Decide who owns the account.
 2. Run the checks: `python extension/tools/static_check.py` and `node --test extension/tests/*.test.js`.
 3. Set the version in `manifest.json` (a higher number than any earlier upload). Zip the **contents** of `extension/` without
-   `tests/`, `tools/`, `package.json`, `README.md` and `STORE.md`; `manifest.json` must be at the zip root.
+   `tests/`, `tools/`, `dev/`, `package.json`, `README.md` and `STORE.md`; `manifest.json` must be at the zip root.
 4. Developer dashboard: **New item**, upload the zip.
 5. Store listing: paste the name, summary, description above; screenshots (1280x800) of the connect screen, the candidate
    choice and the saved message; the 128 px icon from `icons/`; category and language.

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ALLOWED_PERMISSIONS = {"activeTab", "scripting", "storage"}
 ALLOWED_OPTIONAL_HOSTS = {"https://*/*"}
 FORBIDDEN_MANIFEST_KEYS = ["host_permissions", "externally_connectable", "content_scripts", "web_accessible_resources", "declarative_net_request", "chrome_url_overrides", "devtools_page", "sandbox", "update_url"]
-SKIP_DIRS = {"tests", "tools", "node_modules"}
+SKIP_DIRS = {"tests", "tools", "node_modules", "dev"}  # dev/ is the QA harness: never shipped (STORE.md)
 
 JS_FORBIDDEN = [
     (r"\binnerHTML\b", "innerHTML"),

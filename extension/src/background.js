@@ -4,7 +4,7 @@ import { createClient } from './api.js';
 import { flushQueue } from './flush.js';
 import { getConnection, loadQueue, saveQueue, wipeCredentialsAndQueue, wipeAll } from './storage.js';
 
-async function runFlush() {
+async function runFlush(force) {
   const conn = await getConnection();
   if (!conn) return { status: 'no_connection', sent: 0, remaining: 0 };
   const client = createClient({ origin: conn.origin, token: conn.token });
@@ -12,6 +12,7 @@ async function runFlush() {
     load: loadQueue,
     save: saveQueue,
     now: () => Date.now(),
+    force: !!force,
     send: (payload, key) => client.capture(payload, key),
   });
   if (summary.status === 'auth') await wipeCredentialsAndQueue();
@@ -26,7 +27,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Only our own extension pages may talk to us.
   if (!sender || sender.id !== chrome.runtime.id || !message || typeof message.type !== 'string') return false;
   if (message.type === 'flush') {
-    runFlush().then(sendResponse, () => sendResponse({ status: 'offline', sent: 0, remaining: 0 }));
+    runFlush(message.force === true).then(sendResponse, () => sendResponse({ status: 'offline', sent: 0, remaining: 0 }));
     return true;
   }
   if (message.type === 'signout') {

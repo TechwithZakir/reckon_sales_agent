@@ -109,3 +109,9 @@ one capture per click; never log or display the token.
 * Owner defaults used: tokens last 90 days, unlisted store listing, captures count against the Discovery quota, off per
   company until a manager turns it on.
 * Phase 2 ideas (side panel, user-paced multi-capture on permitted pages, OAuth) are not built.
+
+## Local QA harness (not shipped)
+
+`extension/dev/` holds a mock of the capture API, two test pages and a thin `chrome.*` shim so the real popup and service-worker code can be driven in an
+ordinary browser tab. Start it with `node extension/dev/mock_server.mjs 8765` and see `docs/lead-agent/extension-qa.md` for the URL options and the last results.
+It is excluded from the static check and from the store zip.

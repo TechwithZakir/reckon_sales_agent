@@ -96,7 +96,15 @@ async function onConnect(ev) {
   const res = await client.me();
   $('btn-connect').disabled = false;
   const kind = classifyStatus(res.status, res.code);
-  if (kind === 'auth') return setStatus(t('msgTokenRejected'), 'error');
+  if (kind === 'auth') {
+    // Nothing was saved, so give the site access back too: a refused token leaves no trace in the browser.
+    try {
+      await chrome.permissions.remove({ origins: [site.origin + '/*'] });
+    } catch (e) {
+      // Chrome may refuse; nothing else is stored.
+    }
+    return setStatus(t('msgTokenRejected'), 'error');
+  }
   if (kind === 'rate_limited') return setStatus(t('msgRateLimited', [minutes(res.retryAfterMs)]), 'error');
   if (kind === 'retry' || kind === 'reject') return setStatus(t('msgCannotReach'), 'error');
   // feature_off, quota, not_entitled, scope: the token is real, so keep it and explain on the next screen.
@@ -425,7 +433,7 @@ async function refreshQueueLine() {
 
 async function onFlush() {
   $('btn-flush').disabled = true;
-  const r = await chrome.runtime.sendMessage({ type: 'flush' }).catch(() => null);
+  const r = await chrome.runtime.sendMessage({ type: 'flush', force: true }).catch(() => null);
   $('btn-flush').disabled = false;
   await refreshQueueLine();
   if (!r) return;
@@ -436,7 +444,10 @@ async function onFlush() {
   }
   if (r.status === 'feature_off') return setStatus(t('msgFeatureOff'), 'error');
   if (r.sent) setStatus(t('msgQueueSent', [String(r.sent)]), 'ok');
-  else if (r.remaining) setStatus(t('msgQueued'));
+  else if (r.status === 'rate_limited') {
+    const next = Math.min(...(await loadQueue()).map((i) => i.nextAt));
+    setStatus(t('msgRateLimited', [minutes(Number.isFinite(next) ? next - Date.now() : 0)]), 'error');
+  } else if (r.remaining) setStatus(t('msgQueued'));
 }
 
 // ---------------------------------------------------------------- start

@@ -16,7 +16,7 @@ button.link { border: 0; background: none; color: #1d6fd1; padding: 2px 4px; tex
 .page { margin: 0 0 6px; color: #52606d; word-break: break-word; }
 .label { margin: 6px 0 4px; font-weight: 600; }
 #dup-text { white-space: pre-line; margin: 0 0 4px; }
-#status { padding: 7px 10px; border-radius: 6px; background: #e8f3ff; margin: 6px 0; }
+#status { padding: 7px 10px; border-radius: 6px; background: #e8f3ff; margin: 6px 0; position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 #fff; }
 #status.error { background: #fdecea; color: #7a1b13; }
 #status.ok { background: #e6f6ec; color: #0f5132; }
 .cand { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid #d5dbe1; border-radius: 6px; margin-bottom: 5px; cursor: pointer; }

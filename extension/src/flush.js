@@ -3,7 +3,8 @@ import { classifyStatus, waitAfterFailure, BLOCKING_KINDS } from './retry.js';
 import { pruneExpired, dueItems, removeKey, updateItem, deferAll, sanitize } from './queue.js';
 
 /**
- * deps: {load(): Promise<array>, save(array): Promise<void>, send(payload, key): Promise<{status, retryAfterMs}>, now(): number}
+ * deps: {load(): Promise<array>, save(array): Promise<void>, send(payload, key): Promise<{status, retryAfterMs}>, now(): number, force?: boolean}
+ * force (the person pressed "Send now"): items still waiting out a back-off are tried now too. It still stops at the first failure.
  * Returns {status: 'done'|'rate_limited'|'offline'|a blocking kind (auth, feature_off, quota, not_entitled, scope), sent, rejected, expired, remaining}.
  * Items are removed only after the server answered ok (a repeat is safe anyway because of the idempotency key).
  */
@@ -14,7 +15,7 @@ export async function flushQueue(deps) {
   queue = pruned.queue;
   const summary = { status: 'done', sent: 0, rejected: 0, expired: pruned.expired, remaining: 0 };
 
-  for (const item of dueItems(queue, now)) {
+  for (const item of deps.force ? queue.slice() : dueItems(queue, now)) {
     let res;
     try {
       res = await deps.send(item.payload, item.key);
