@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214i";
+	const V = "?v=20261214j";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -280,6 +280,7 @@
 				${mgr && st === "Pending Approval" ? b("approve", __("Approve this version"), "btn-primary", !saved) : ""}
 				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved) : ""}
 				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved) : ""}
+				${mgr && st === "Failed" ? b("publish", __("Try again"), "btn-primary", !saved) : ""}
 				${!this.isNew() ? b("duplicate", __("Make a copy"), "") : ""}
 				${this.active && this.input(this.active).caption.trim() ? b("savecaption", __("Save this caption to your library"), "") : ""}
 				${this.active && R().tagList(this.input(this.active).hashtags).length ? b("savetags", __("Save these hashtags to your library"), "") : ""}

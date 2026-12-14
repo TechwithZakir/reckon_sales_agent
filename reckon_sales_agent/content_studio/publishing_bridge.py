@@ -23,6 +23,19 @@ STARTABLE = frozenset({"Approved", "Failed", "Draft", "Pending Approval"})   # v
 LIVE = frozenset({"Scheduled", "Publishing"})
 
 
+GENERIC_FAILURE = "The post could not be sent. Try again in a few minutes. If it fails again, ask your administrator."
+
+
+def plain_failure(exc: BaseException) -> str:
+    """The reason to show next to a post that did not go out. Only a message the app wrote itself (a validation or
+    app error) is passed on, trimmed to plain text; anything else could hold a URL or token, so it becomes a generic line."""
+    names = {c.__name__ for c in type(exc).__mro__}
+    if not names & {"ValidationError", "SalesAgentError", "ContentError"}:
+        return GENERIC_FAILURE
+    text = " ".join(str(exc).replace("<", " ").replace(">", " ").split())[:300]
+    return text if text and "http" not in text.lower() and "token" not in text.lower() else GENERIC_FAILURE
+
+
 def variant_route(variant: dict) -> str:
     return cr.publish_route(variant["channel"], [m.get("kind") or "image" for m in variant.get("media") or []])
 

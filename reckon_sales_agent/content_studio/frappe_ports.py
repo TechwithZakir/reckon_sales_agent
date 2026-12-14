@@ -400,9 +400,14 @@ def run_text_post(post: str) -> None:
     try:
         social_agent.publish(doc)
         frappe.db.commit()
-    except Exception:  # noqa: BLE001 - detail may hold a URL or token: only the title is logged
+    except Exception as exc:  # noqa: BLE001 - detail may hold a URL or token: only the title is logged
+        from reckon_sales_agent.content_studio.publishing_bridge import plain_failure
+
         frappe.db.rollback()
         frappe.db.set_value(POST, post, "status", "Failed")
+        for target in doc.targets[:1]:                              # the reason the post screen shows, in plain words
+            if not (frappe.db.get_value("Sales Social Post Target", target.name, "error") or ""):
+                frappe.db.set_value("Sales Social Post Target", target.name, "error", plain_failure(exc))
         frappe.log_error(title="Social Content text post failed", reference_doctype=POST, reference_name=post)
         frappe.db.commit()
 
