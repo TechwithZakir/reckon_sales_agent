@@ -29,6 +29,7 @@ FIXED_HOST = {
     "providers/whatchimp.py", "research/website_finder.py", "telephony.py", "storage/drive_client.py",
     "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "agents/voice.py", "providers/routing.py",   # routing: a counting Session wrapper, no URL of its own
+    "leadimport/sheets.py",   # Google Sheets import: https docs.google.com / *.google.com only, redirects checked by hand
 }
 # Modules that fetch a URL a customer typed or a page contained: each must validate it with url_safety first.
 CUSTOMER_URL = {"api_channels.py": "validate_url", "automation/engine.py": "validate_url",
