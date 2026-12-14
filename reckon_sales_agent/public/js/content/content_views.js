@@ -71,7 +71,7 @@
 
 	const KINDS = { image: __("Picture"), video: __("Video"), carousel: __("Slides"), caption: __("Caption"), template: __("Template"), hashtag_set: __("Hashtags") };
 	function libraryCard(r) {
-		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: r.kind === "video" ? "video" : "image" }, r.title)}</div>` : "";
+		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: (r.mediaType || r.kind) === "video" ? "video" : "image" }, r.title)}</div>` : "";
 		const text = r.text || (r.tags || []).join(" ");
 		return `<div class="rsa-ct-tilecard" data-key="${e(r.name || r.asset)}">${media}<div class="meta">
 			<div><span class="rsa-ct-badge info">${e(KINDS[r.kind] || r.kind || "")}</span></div>

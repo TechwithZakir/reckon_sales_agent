@@ -1,7 +1,7 @@
 // Content Library: approved pictures and videos, saved captions, templates and hashtag sets. Search, reuse, copy.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214a";
+	const V = "?v=20261214b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-library"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Library"), single_column: true });
@@ -38,9 +38,10 @@
 		load(more) {
 			if (!more) this.$root.html(this.bar() + C().loading());
 			return C().api("library", { kind: this.kind, q: this.q, page: this.pageNo }).then((r) => {
-				const got = rows(r);
+				// A picture or video comes as {kind: "media", media: {asset, revision, asset_type}}; the cards and "Use" read it flat.
+				const got = rows(r).map((x) => (x && x.media ? Object.assign({}, x, { asset: x.media.asset, revision: x.media.revision, mediaType: x.media.asset_type }) : x));
 				this.rows = more ? this.rows.concat(got) : got;
-				this.hasMore = !!(r && r.more);
+				this.hasMore = !!(r && (r.has_more || r.more));
 				this.draw();
 			}).catch((err) => this.$root.html(this.bar() + C().failure(err)));
 		}
@@ -67,7 +68,7 @@
 				if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => C().toast(__("Copied.")), () => C().toast(__("Could not copy. Select the text and copy it by hand."), "orange"));
 				return;
 			}
-			C().go("content-studio", { asset: r.asset || "", revision: r.revision || 1, kind: r.kind, text: r.text || "", tags: (r.tags || []).join(" "), channel: r.channel || "" });
+			C().go("content-studio", { asset: r.asset || "", revision: r.revision || 1, kind: r.mediaType || r.kind, text: r.text || "", tags: (r.tags || []).join(" "), channel: r.channel || "" });
 		}
 	}
 })();

@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214a";
+	const V = "?v=20261214b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -12,6 +12,15 @@
 		});
 	};
 	frappe.pages["content-studio"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+
+	// The server answers in UTC ("2026-12-18T04:00:00Z"); the box shows, and sends back, the person's own time.
+	const localText = (iso) => {
+		if (!iso) return "";
+		const d = new Date(iso);
+		if (Number.isNaN(d.getTime()) || !/[zZ]|[+-]\d\d:?\d\d$/.test(String(iso))) return String(iso);
+		const p2 = (n) => String(n).padStart(2, "0");
+		return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+	};
 
 	const C = () => window.rsa_content;
 	const R = () => window.rsa_content_rules;
@@ -46,7 +55,7 @@
 			if (this.dirty && wanted === this.name && !Object.keys(opts).length) return Promise.resolve(); // keep what the person typed
 			if (!wanted) {
 				this.reset();
-				this.planned = opts.planned_date ? opts.planned_date + " 09:00:00" : "";
+				this.planned = opts.planned_date && opts.planned_date >= new Date().toISOString().slice(0, 10) ? opts.planned_date + " 09:00" : "";
 				this.idea = opts.idea || "";
 				if (opts.channel) this.pickChannel(opts.channel, true);
 				this.fromLibrary(opts);
@@ -87,7 +96,7 @@
 		apply(it) {
 			it = it || {};
 			this.item = it; this.name = it.name || this.name; this.title = it.title || ""; this.notes = it.notes || "";
-			this.language = it.language || "English"; this.planned = it.planned_at || "";
+			this.language = it.language || "English"; this.planned = localText(it.planned_at);
 			this.channels = []; this.drafts = {};
 			(it.variants || []).forEach((v) => {
 				if (this.channels.indexOf(v.channel) < 0) this.channels.push(v.channel);
@@ -461,7 +470,7 @@
 			const $b = $(d.fields_dict.list.wrapper);
 			$b.html(C().loading());
 			C().api("library", { kind: "", q: "", page: 1 }).then((r) => {
-				const rows = ((Array.isArray(r) ? r : (r && (r.rows || r.items)) || [])).filter((x) => x.asset && (x.kind === "image" || x.kind === "video" || x.kind === "carousel"));
+				const rows = ((Array.isArray(r) ? r : (r && (r.rows || r.items)) || [])).map((x) => (x.kind === "media" && x.media ? { asset: x.media.asset, revision: x.media.revision, kind: x.media.asset_type, title: x.title } : x)).filter((x) => x.asset && (x.kind === "image" || x.kind === "video" || x.kind === "carousel"));
 				$b.html(rows.length ? `<div class="rsa-ct-grid">${rows.map((x, i) => `<button class="rsa-ct-tilecard" data-pick="${i}" aria-label="${e(x.title || __("Picture"))}"><div class="pic">${C().thumb({ asset: x.asset, revision: x.revision, kind: x.kind === "video" ? "video" : "image" }, x.title)}</div><div class="meta">${e(x.title || "")}</div></button>`).join("")}</div>`
 					: C().empty(__("Your library has no approved pictures or videos yet. Make one in Media Studio first.")));
 				$b.off("click").on("click", "[data-pick]", (ev) => {
