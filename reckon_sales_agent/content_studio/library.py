@@ -12,7 +12,8 @@ from reckon_sales_agent.content_studio.ports import Deps
 from reckon_sales_agent.content_studio.templates import hashtag_entry, template_entry
 from reckon_sales_agent.content_studio.workflow import ContentError, not_found
 
-KINDS = ("all", "media", "caption", "template", "hashtag_set")
+MEDIA_KINDS = ("image", "video", "carousel")
+KINDS = ("all", "media", "caption", "template", "hashtag_set") + MEDIA_KINDS
 
 
 class MediaRepoCatalog:
@@ -66,9 +67,10 @@ def library(deps: Deps, company: str, user: str, kind: str = "all", q: str = "",
     q = (q or "").strip()[:100]
     page, size = max(1, int(page or 1)), max(1, min(int(page_size or 25), 100))
     entries: list[dict] = []
-    if kind in ("all", "media"):
-        entries += [media_entry(r) for r in deps.catalog.approved_assets(company)
-                    if _match(q, r.get("filename", ""), r.get("campaign", ""))]
+    if kind in ("all", "media") + MEDIA_KINDS:
+        entries += [m for m in (media_entry(r) for r in deps.catalog.approved_assets(company)
+                                if _match(q, r.get("filename", ""), r.get("campaign", "")))
+                    if kind not in MEDIA_KINDS or (m.get("media") or {}).get("asset_type") == kind]
     if kind in ("all", "caption", "template"):
         rows, _ = deps.repo.find("template", company, {}, q, 0, 500, "modified desc")
         for r in rows:

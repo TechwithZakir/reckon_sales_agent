@@ -40,7 +40,7 @@ Channel,চ্যানেল
 Channels,চ্যানেল
 Channels side by side,চ্যানেলের পাশাপাশি তুলনা
 Check tone and facts,সুর ও তথ্য যাচাই করুন
-"Choose a CSV file with one row per post per day. The first row names the columns: post, date, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm.","প্রতি পোস্টের প্রতি দিনের জন্য একটি সারি আছে এমন একটি সিএসভি ফাইল বেছে নিন। প্রথম সারিতে কলামের নাম থাকবে: post, date, impressions, reach, likes, comments, shares, clicks, saves, video_views। একই ফাইল দুইবার যোগ করলে কোনো ক্ষতি হয় না।"
+"Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm.","প্রতি পোস্টের প্রতি দিনের জন্য একটি সারি আছে এমন একটি সিএসভি ফাইল বেছে নিন। প্রথম সারিতে কলামের নাম থাকবে: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views। একই ফাইল দুইবার যোগ করলে কোনো ক্ষতি হয় না।"
 Choose a channel.,একটি চ্যানেল বেছে নিন।
 Choose a day and a time.,একটি দিন ও সময় বেছে নিন।
 Choose a day.,একটি দিন বেছে নিন।
@@ -48,12 +48,10 @@ Choose a file first.,আগে একটি ফাইল বেছে নিন�
 Choose a time,সময় বেছে নিন
 Choose a time and schedule,সময় বেছে ঠিক করুন
 Choose at least one channel above to start writing.,লেখা শুরু করতে ওপর থেকে অন্তত একটি চ্যানেল বেছে নিন।
-Clicks,ক্লিক
 Close,বন্ধ করুন
 Close to the limit: {0} left.,সীমার কাছাকাছি: আর {0}টি অক্ষর বাকি।
 "Close, not exact: each network changes how it looks from time to time.","প্রায় এমনই দেখাবে, হুবহু নয়: প্রতিটি নেটওয়ার্ক সময়ে সময়ে চেহারা বদলায়।"
 Comment (optional),মন্তব্য (ঐচ্ছিক)
-Comments,মন্তব্য
 Connect a channel,চ্যানেল যুক্ত করুন
 Connected,যুক্ত আছে
 Content Calendar,কনটেন্ট ক্যালেন্ডার
@@ -103,7 +101,6 @@ Last 90 days,গত ৯০ দিন
 Last week’s best post,গত সপ্তাহের সেরা পোস্ট
 Later,পরে
 Library,লাইব্রেরি
-Likes,লাইক
 Link (optional),লিংক (ঐচ্ছিক)
 List,তালিকা
 Loading…,লোড হচ্ছে…
@@ -187,7 +184,6 @@ Search,খুঁজুন
 See more,আরও দেখুন
 Send for approval,অনুমোদনের জন্য পাঠান
 Sent for approval.,অনুমোদনের জন্য পাঠানো হয়েছে।
-Shares,শেয়ার
 Show more,আরও দেখান
 Slides,স্লাইড
 Start from a web page or text,ওয়েব পেজ বা লেখা থেকে শুরু করুন
@@ -281,7 +277,6 @@ Your words appear here as you type.,আপনি যা লিখবেন ত�
 {0} of {1} characters,{1}টির মধ্যে {0}টি অক্ষর
 {0} post,{0} পোস্ট
 {0} posts,{0}টি পোস্ট
-"{0} rows added, {1} skipped.","{0}টি সারি যোগ হয়েছে, {1}টি বাদ গেছে।"
 {0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা
 I have read it and checked it,আমি এটি পড়েছি এবং যাচাই করেছি
 "Year-month-day hour:minute, for example 2026-12-20 09:00","বছর-মাস-দিন ঘণ্টা:মিনিট, যেমন 2026-12-20 09:00"
@@ -298,5 +293,11 @@ Add your own idea,আপনার নিজের আইডিয়া যো�
 The idea in a few words,আইডিয়াটি কয়েক কথায়
 More detail (optional),আরও বিস্তারিত (ঐচ্ছিক)
 Save idea,আইডিয়া সংরক্ষণ করুন
-Idea saved.,আইডিয়া সংরক্ষণ করা হয়েছে।
+Idea saved. You will find it under Saved.,আইডিয়া সংরক্ষণ করা হয়েছে। এটি সংরক্ষিত ট্যাবে পাবেন।
 Delete,মুছুন
+"Likes, comments and shares","লাইক, মন্তব্য ও শেয়ার"
+Video views,ভিডিও দেখা
+"{0} times seen, {1} likes, comments and shares","{0} বার দেখা হয়েছে, {1} লাইক, মন্তব্য ও শেয়ার"
+{0} new rows and {1} updated rows saved.,{0}টি নতুন সারি ও {1}টি হালনাগাদ সারি সংরক্ষণ করা হয়েছে।
+Nothing was added,কিছুই যোগ হয়নি
+Nothing was added. Fix these problems and try again.,কিছুই যোগ হয়নি। এই সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।

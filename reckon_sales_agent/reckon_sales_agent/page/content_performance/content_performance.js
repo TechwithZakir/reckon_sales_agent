@@ -1,7 +1,7 @@
 // Performance: top posts, best times, channel comparison, plain-language advice, and a file import for channels that cannot be read directly.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214f";
+	const V = "?v=20261214g";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-performance"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Performance"), single_column: true });
@@ -55,18 +55,18 @@
 		}
 
 		draw(p, rec, best) {
-			const t = p.totals || {};
-			const by = p.by_channel || [];
+			const t = p.summary || p.totals || {};
+			const by = p.channels || p.by_channel || [];
 			const top = p.top_posts || [];
 			const maxImp = Math.max.apply(null, [1].concat(by.map((x) => Number(x.impressions) || 0)));
 			const recs = rec.__error ? [] : (rec.items || rec.recommendations || []);
-			const slots = best.__error ? [] : (best.slots || []);
+			const slots = best.__error ? [] : (best.channels || []);
 			this.$root.html(this.bar() + (!top.length && !by.length
 				? C().empty(__("No results yet. Once your posts are out, their results show here. For channels we cannot read directly, add the results from a file."), C().isManager() ? __("Add results from a file") : "", 'data-import="1"')
-				: `<div class="rsa-ct-tiles">${[["impressions", __("Times seen")], ["reach", __("People reached")], ["likes", __("Likes")], ["comments", __("Comments")], ["shares", __("Shares")], ["clicks", __("Clicks")]]
+				: `<div class="rsa-ct-tiles">${[["impressions", __("Times seen")], ["reach", __("People reached")], ["engagement", __("Likes, comments and shares")], ["video_views", __("Video views")]]
 					.map(([k, l]) => Vw().tile(l, num(t[k]), 'tabindex="-1"')).join("")}</div>
 				<h3>${e(__("Your best posts"))}</h3>
-				${top.length ? `<ul class="rsa-ct-list">${top.map((x) => `<li><div><b>${e(x.title || __("Untitled post"))}</b><div class="rsa-ct-muted">${e(C().channelLabel(x.channel))} · ${e(x.summary || "")}</div></div>
+				${top.length ? `<ul class="rsa-ct-list">${top.map((x) => `<li><div><b>${e(x.title || __("Untitled post"))}</b><div class="rsa-ct-muted">${e(C().channelLabel(x.channel))} · ${e(__("{0} times seen, {1} likes, comments and shares", [num(x.impressions), num(x.engagement)]))}</div></div>
 					${x.item ? `<button class="btn btn-xs btn-default" data-open="${e(x.item)}">${e(__("Open"))}</button>` : ""}</li>`).join("")}</ul>` : C().empty(__("No post has results yet."))}
 				<h3>${e(__("Channels side by side"))}</h3>
 				${by.map((x) => Vw().bar(C().channelLabel(x.channel) + " · " + __("{0} posts", [num(x.posts)]), x.impressions, maxImp, num(x.impressions))).join("")}`)
@@ -74,11 +74,12 @@
 				<h3>${e(__("What to do next"))}</h3>${this.recHtml(rec, recs)}`);
 		}
 
-		bestHtml(best, slots) {
+		bestHtml(best, list) {
 			if (best.__error) return C().failure(best.__error);
-			const general = best.based_on !== "your_data";
-			return `${slots.length ? `<ul class="rsa-ct-list">${slots.map((s) => `<li><span>${e(C().channelLabel(s.channel))}</span><span>${e(s.day != null ? DAYNAMES[s.day] || "" : "")} ${e(String(s.hour != null ? C().pad(s.hour) + ":00" : ""))}</span></li>`).join("")}</ul>` : C().empty(__("No suggestion yet."))}
-				${slots.length ? `<div class="rsa-ct-note ${general ? "warn" : "ok"}">${e(general ? __("Based on general patterns, not your own results. It gets better once you have posted for a few weeks.") : __("Based on your own posts."))}</div>` : ""}`;
+			if (!list.length) return C().empty(__("No suggestion yet."));
+			return list.map((c) => `<div class="rsa-ct-card"><b>${e(C().channelLabel(c.channel))}</b>
+				<ul class="rsa-ct-list">${(c.slots || []).map((s) => `<li><span>${e(s.day || "")}</span><span>${e(s.time || "")}</span></li>`).join("")}</ul>
+				<div class="rsa-ct-note ${c.basis === "own" ? "ok" : "warn"}">${e(c.basis === "own" ? __("Based on your own posts.") : __("Based on general patterns, not your own results. It gets better once you have posted for a few weeks."))}</div></div>`).join("");
 		}
 
 		recHtml(rec, recs) {
@@ -93,7 +94,7 @@
 			const d = new frappe.ui.Dialog({
 				title: __("Add results from a file"),
 				fields: [
-					{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("Choose a CSV file with one row per post per day. The first row names the columns: post, date, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm."))}</p><input type="file" accept=".csv,text/csv" data-file="1" aria-label="${e(__("Results file"))}"><div class="rsa-ct-muted" data-msg="1"></div>` },
+					{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm."))}</p><input type="file" accept=".csv,text/csv" data-file="1" aria-label="${e(__("Results file"))}"><div class="rsa-ct-muted" data-msg="1"></div>` },
 				],
 				primary_action_label: __("Add the results"),
 				primary_action: () => {
@@ -106,7 +107,10 @@
 					rd.onload = () => C().api("import_metrics", { csv_text: String(rd.result || "") }).then((r) => {
 						d.hide();
 						const bad = (r && r.errors) || [];
-						frappe.msgprint({ title: __("Results added"), message: e(__("{0} rows added, {1} skipped.", [num(r && r.imported), num((r && r.skipped) || bad.length)])) + (bad.length ? "<br>" + bad.slice(0, 5).map((x) => e(__("Row {0}: {1}", [x.row, x.message]))).join("<br>") : "") });
+						const ok = r && r.imported;
+						frappe.msgprint({ title: ok ? __("Results added") : __("Nothing was added"), indicator: ok ? "green" : "orange",
+							message: (ok ? e(__("{0} new rows and {1} updated rows saved.", [num(r.created), num(r.updated)]))
+								: e(__("Nothing was added. Fix these problems and try again.")) + "<br>" + bad.slice(0, 8).map((x) => e(__("Row {0}: {1}", [x.line, x.message]))).join("<br>")) });
 						this.load();
 					}).catch(() => d.enable_primary_action());
 					rd.onerror = () => { $m.text(__("That file could not be read.")); d.enable_primary_action(); };
