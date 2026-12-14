@@ -2,6 +2,20 @@
 // state at a glance; opening it slides in a panel with its setup (sign-in, keys, webhook addresses, options).
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
+	// Extension registry: other apps add tiles and panels here (docs/integrations-extensions.md). Safe in any script
+	// load order: whoever runs first creates it, and the Hub reads it at render time.
+	const registry = (frappe.rsa_integrations = frappe.rsa_integrations || { extensions: [], register(ext) { this.extensions.push(ext); } });
+	if (!registry.extensions) registry.extensions = [];
+	if (!registry._watched) {
+		registry._watched = true;
+		const plain = registry.register;
+		registry.register = function (ext) {
+			const out = plain ? plain.call(this, ext) : this.extensions.push(ext);
+			if (typeof this.on_change === "function") { try { this.on_change(); } catch (err) { console.error(err); } }
+			return out;
+		};
+	}
+
 	frappe.pages["sales-channels"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Integrations"), single_column: true });
 		page.add_inner_button(__("Conversations"), () => frappe.set_route("sales-inbox"));
@@ -198,6 +212,31 @@ const PLATFORM_TILES = [
         state: (d) => d.platform.maps_browser_enabled || d.platform.search_browser_enabled ? ["warn", __("On")] : ["off", __("Off")] },
 ];
 
+// Extension tiles carry a back-reference to their extension so Hub.open can use its body and bind.
+function ext_tiles() {
+	const out = [];
+	(registry.extensions || []).forEach((x) => {
+		if (!x || !Array.isArray(x.tiles)) return;
+		x.tiles.forEach((t) => { if (t && t.key) out.push(Object.assign({}, t, { _ext: x, glyph: t.glyph || "spark", color: t.color || "#475569", name: t.name || t.key, desc: t.desc || "" })); });
+	});
+	return out;
+}
+function ext_categories() {
+	const out = [], seen = new Set(CATEGORIES.map((c) => c[0]));
+	(registry.extensions || []).forEach((x) => (x && Array.isArray(x.categories) ? x.categories : []).forEach((c) => {
+		if (Array.isArray(c) && c[0] && !seen.has(c[0])) { seen.add(c[0]); out.push([c[0], c[1] || c[0]]); }
+	}));
+	return out;
+}
+// A failing extension shows as an "Unavailable" tile; it never breaks the page.
+function tile_state(i, d) {
+	try {
+		const r = i.state(d);
+		if (Array.isArray(r) && STATE_LABEL[r[0]]) return [r[0], r[1] == null ? "" : String(r[1])];
+	} catch (err) { console.error("Integration extension state failed", i.key, err); }
+	return ["na", __("Unavailable")];
+}
+
 function social(d, platforms, onText) {
 		const rows = d.accounts.filter((a) => platforms.includes(a.platform));
 		if (rows.some((a) => a.enabled && a.last_error)) return ["warn", __("Reconnect needed")];
@@ -212,6 +251,8 @@ function social(d, platforms, onText) {
 			this.cat = "all";
 			this.q = "";
 			this.$root = $('<div class="sch"></div>').appendTo(page.main);
+			// An extension that registers after the page is shown appears at once.
+			registry.on_change = () => { if (this.data) this.render(this.data); };
 			$(document).off("keydown.schhub").on("keydown.schhub", (ev) => { if (ev.key === "Escape") this.close(); });
 		}
 
@@ -234,9 +275,10 @@ function social(d, platforms, onText) {
 		}
 
 		render(d) {
+			d.ext = d.ext || {};
 			this.data = d;
-			const shown = INTEGRATIONS.filter((i) => !i.platform);
-			const states = shown.map((i) => i.state(d)[0]);
+			const shown = [...INTEGRATIONS.filter((i) => !i.platform), ...ext_tiles()];
+			const states = shown.map((i) => tile_state(i, d)[0]);
 			const connected = states.filter((s) => s === "on").length, attention = states.filter((s) => s === "warn").length;
 			this.$root.html(`
 				<div class="sch-hero">
@@ -251,7 +293,7 @@ function social(d, platforms, onText) {
 					${d.vendor ? this.vendor_strip(d.vendor) : ""}
 				${d.outbound_enabled ? "" : `<div class="sch-note">${icon("shield", 16)}<span>${__("Dry run is on: approved replies are recorded but not delivered. Switch it off in Sales Agent Settings when you are ready.")}</span></div>`}
 				<div class="sch-toolbar">
-					<div class="sch-cats" role="tablist">${(d.is_vendor ? [...CATEGORIES, ["platform", __("System provider")]] : CATEGORIES).map(([k, l]) => `<button role="tab" data-cat="${k}" class="${this.cat === k ? "on" : ""}">${e(l)}</button>`).join("")}</div>
+					<div class="sch-cats" role="tablist">${(d.is_vendor ? [...CATEGORIES, ...ext_categories(), ["platform", __("System provider")]] : [...CATEGORIES, ...ext_categories()]).map(([k, l]) => `<button role="tab" data-cat="${k}" class="${this.cat === k ? "on" : ""}">${e(l)}</button>`).join("")}</div>
 					<div class="sch-status" role="group" aria-label="${__("Connection status")}"></div>
 					<label class="sch-search">${icon("search", 15)}<input placeholder="${__("Search integrations")}" value="${e(this.q)}"></label>
 				</div>
@@ -270,18 +312,18 @@ function social(d, platforms, onText) {
 
 		render_tiles() {
 			const d = this.data;
-			const base = [...INTEGRATIONS, ...(d.is_vendor ? PLATFORM_TILES : [])].filter((i) => (this.cat === "all" || i.cat === this.cat)
+			const base = [...INTEGRATIONS, ...ext_tiles(), ...(d.is_vendor ? PLATFORM_TILES : [])].filter((i) => (this.cat === "all" || i.cat === this.cat)
 				&& (!this.q || `${i.name} ${i.desc}`.toLowerCase().includes(this.q)));
 			// Connected, not connected, needs attention, unavailable: counted over what the category and search show.
 			const status = this.status || "all";
-			const count = (s) => base.filter((i) => i.state(d)[0] === s).length;
+			const count = (s) => base.filter((i) => tile_state(i, d)[0] === s).length;
 			this.$root.find(".sch-status").html([["all", __("All status"), base.length], ["on", STATE_LABEL.on, count("on")], ["off", STATE_LABEL.off, count("off")],
 				["warn", STATE_LABEL.warn, count("warn")], ["na", STATE_LABEL.na, count("na")]]
 				.filter(([key, , n]) => key === "all" || key === status || n > 0)
 				.map(([key, label, n]) => `<button type="button" data-status="${key}" class="${status === key ? "on" : ""} ${key}" aria-pressed="${status === key}">${e(label)} <b>${n}</b></button>`).join(""));
-			const rows = status === "all" ? base : base.filter((i) => i.state(d)[0] === status);
+			const rows = status === "all" ? base : base.filter((i) => tile_state(i, d)[0] === status);
 			this.$root.find(".sch-tiles").html(rows.map((i) => {
-				const [state, text] = i.state(d);
+				const [state, text] = tile_state(i, d);
 				return `<button class="sch-tile ${state}" data-key="${i.key}">
 					<span class="sch-logo" style="--c:${i.color}">${i.mark ? `<b>${e(i.mark)}</b>` : icon(i.glyph, 22)}</span>
 					<span class="sch-tile-body"><b>${e(i.name)}</b><span class="sch-desc">${e(i.desc)}</span></span>
@@ -382,17 +424,17 @@ function social(d, platforms, onText) {
 		open(key) {
 			const d = this.data;
 			const item = key === "vendor" ? { key, name: __("System provider setup"), glyph: "shield", color: "#334155",
-				desc: __("Once for every Company"), state: () => ["on", ""] } : [...INTEGRATIONS, ...PLATFORM_TILES].find((i) => i.key === key);
+				desc: __("Once for every Company"), state: () => ["on", ""] } : [...INTEGRATIONS, ...ext_tiles(), ...PLATFORM_TILES].find((i) => i.key === key);
 			if (!item || (item.platform && !this.data.is_vendor)) return;
 			this.openKey = key;
-			const [state] = item.state(d);
+			const [state] = tile_state(item, d);
 			const panel = this.$root.find(".sch-panel").html(`
 				<header><span class="sch-logo" style="--c:${item.color}">${item.mark ? `<b>${e(item.mark)}</b>` : icon(item.glyph, 22)}</span>
 					<div class="grow"><h3>${e(item.name)}</h3><div class="sch-desc">${e(item.desc)}</div></div>
 					${key === "vendor" ? "" : `<span class="sch-state ${state}"><i></i>${e(STATE_LABEL[state])}</span>`}
 					${key === "vendor" ? "" : `<button class="btn btn-default btn-xs sch-help" title="${__("AI guide")}" aria-label="${__("AI guide")}">?</button>`}
 					<button class="btn btn-default btn-xs sch-close" aria-label="${__("Close")}">${icon("close", 14)}</button></header>
-				<div class="sch-help-box"></div><div class="sch-panel-body">${it_block(item, d)}${this.body(key, d)}${this.guides(key)}</div>`);
+				<div class="sch-help-box"></div><div class="sch-panel-body">${it_block(item, d)}${this.panel_body(item, key, d)}${this.guides(key)}</div>`);
 			this.$root.find(".sch-drawer").addClass("open").attr("aria-hidden", "false");
 			panel.find(".sch-close").on("click", () => this.close());
 			panel.find(".sch-help").on("click", () => this.help(panel, key));
@@ -401,6 +443,18 @@ function social(d, platforms, onText) {
 				frappe.show_alert({ message: __("Message copied. Paste it into an email or chat."), indicator: "green" });
 			});
 			this.bind(panel, key, d);
+			if (item._ext && typeof item._ext.bind === "function") {
+				try { item._ext.bind(this, panel, key, d); } catch (err) { console.error("Integration extension bind failed", key, err); }
+			}
+		}
+
+		// The built-in panels use this.body; an extension's tile uses the extension's own body.
+		panel_body(item, key, d) {
+			if (!item._ext) return this.body(key, d);
+			try {
+				if (typeof item._ext.body === "function") return item._ext.body(this, key, d) || "";
+			} catch (err) { console.error("Integration extension body failed", key, err); }
+			return `<div class="sch-note small">${__("This integration is not available right now.")}</div>`;
 		}
 
 		close() {

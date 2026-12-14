@@ -16,7 +16,7 @@ class StatusFilterTests(unittest.TestCase):
 
     def test_it_filters_by_every_state_and_shows_counts(self):
         for needle in ('STATE_LABEL.on', 'STATE_LABEL.off', 'STATE_LABEL.warn', 'STATE_LABEL.na', "All status",
-                       'base.filter((i) => i.state(d)[0] === status)', "data-status"):
+                       'base.filter((i) => tile_state(i, d)[0] === status)', "data-status"):
             self.assertIn(needle, SCRIPT)
 
 

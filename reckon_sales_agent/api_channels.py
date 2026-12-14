@@ -13,6 +13,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from werkzeug.wrappers import Response
 
+from reckon_sales_agent.integration_ext import merge_extension_data
 from reckon_sales_agent.tenant import current_company, get_tenant_doc
 from reckon_sales_agent.usage import get_settings, platform_settings
 
@@ -213,6 +214,13 @@ def _redirect(location: str) -> Response:
 # --------------------------------------------------------------------------- the Channels page
 
 
+def _extension_data(company: str) -> dict:
+    """Data from other apps' ``sales_agent_integration_data`` hook functions; a bad one is logged and skipped."""
+    return merge_extension_data(
+        frappe.get_hooks("sales_agent_integration_data"), company, frappe.get_attr,
+        lambda path, exc: frappe.log_error(title="Integrations extension failed", message=f"{path}: {exc!r}"))
+
+
 @frappe.whitelist()
 def overview() -> dict:
     from reckon_sales_agent.api_studio import _can_manage
@@ -280,6 +288,8 @@ def overview() -> dict:
                  "comment_to_chat": bool(settings.get("comment_to_chat")),
                  "assignee": settings.get("task_assignee") or ""},
         "outbound_enabled": bool(settings.outbound_enabled),
+        # Tiles and panels contributed by other installed apps (see docs/integrations-extensions.md).
+        "ext": _extension_data(company),
     }
 
 
