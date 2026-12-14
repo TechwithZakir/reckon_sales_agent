@@ -1,9 +1,13 @@
-"""Telegram (stub: raises ChannelNotAvailable) channel adapter (implements channels.base.ChannelAdapter). Owner: CA3 (stub from Step 0: bodies raise NotImplementedError until the sprint fills them)."""
+"""Telegram channel: a documented stub (decision D8). Every operation that would talk to Telegram raises
+``ChannelNotAvailable``; the settings page lists the channel as "coming soon". Setup notes for the later build are in
+``docs/conversation-agent/channels-telegram.md``. Owner: CA3.
+"""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
+from reckon_sales_agent.conversations.errors import ChannelNotAvailable
 from reckon_sales_agent.conversations.types import (
     ChannelCapabilities,
     ChannelHealth,
@@ -17,6 +21,8 @@ from reckon_sales_agent.conversations.types import (
     SendResult,
 )
 
+COMING_SOON = "Telegram is coming soon. It is not available yet."
+
 
 class TelegramAdapter:
     channel_type: ChannelType = "Telegram"
@@ -24,16 +30,16 @@ class TelegramAdapter:
                                        read_receipts=False)
 
     def verify_inbound(self, request: RawInbound, inbox: InboxRef) -> bool:
-        raise NotImplementedError
+        raise ChannelNotAvailable(COMING_SOON)
 
     def parse_inbound(self, request: RawInbound, inbox: InboxRef) -> list[InboundMessage]:
-        raise NotImplementedError
+        raise ChannelNotAvailable(COMING_SOON)
 
     def send(self, inbox: InboxRef, message: OutboundMessage) -> SendResult:
-        raise NotImplementedError
+        raise ChannelNotAvailable(COMING_SOON)
 
     def health(self, inbox: InboxRef) -> ChannelHealth:
-        raise NotImplementedError
+        return ChannelHealth(False, COMING_SOON, datetime.now(timezone.utc))
 
     def can_reply(self, conversation: ConversationRef, now: datetime) -> ReplyWindow:
-        raise NotImplementedError
+        raise ChannelNotAvailable(COMING_SOON)

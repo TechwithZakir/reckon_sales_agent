@@ -1,1 +1,22 @@
-<!-- Placeholder from Step 0. The page controller answers "not found" until its sprint fills this in. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="/assets/reckon_sales_agent/css/rsa_widget.css">
+</head>
+<body class="rsa-rate">
+<main id="rsa-rate" data-boot="{{ boot | e }}">
+  <h1 id="r-title">How did we do?</h1>
+  <p id="r-sub">Please choose a score from 1 (not good) to 5 (very good).</p>
+  <div id="r-stars" role="radiogroup" aria-labelledby="r-title"></div>
+  <label for="r-note" id="r-notel">Anything to add? (optional)</label>
+  <textarea id="r-note" maxlength="1000" rows="3"></textarea>
+  <button id="r-send" type="button" disabled>Send</button>
+  <p id="r-msg" role="status" aria-live="polite"></p>
+</main>
+<script src="/assets/reckon_sales_agent/js/rsa_rate.js"></script>
+</body>
+</html>

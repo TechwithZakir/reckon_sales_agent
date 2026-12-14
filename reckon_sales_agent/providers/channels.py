@@ -162,6 +162,36 @@ def _whatsapp(message, settings) -> SendResult:
     return SendResult(doc.get("message_id") or doc.name)
 
 
+def meta_send(company: str, social_account: str | None, channel: str, recipient: str, text: str) -> str:
+    """One Messenger or Instagram text reply through the Graph Send API (Conversations adapter). Returns the message id.
+
+    The account must belong to ``company`` and be the one the customer wrote to; the token is read here and never
+    returned or logged. Raises ``ChannelUnavailable`` with a plain reason.
+    """
+    import requests
+
+    from reckon_sales_agent.agents.chat import ACCOUNT_PLATFORM, MAX_TEXT, send_params
+    from reckon_sales_agent.providers.llm import http_reason
+
+    platform = ACCOUNT_PLATFORM.get(channel)
+    if not platform or not social_account:
+        raise ChannelUnavailable(f"Connect your {channel} account first.")
+    row = frappe.db.get_value("Sales Social Account", social_account, ["company", "enabled", "platform"], as_dict=True)
+    if not row or row.company != company or not row.enabled or row.platform != platform:
+        raise ChannelUnavailable(f"The {channel} account is no longer connected.")
+    account = frappe.get_doc("Sales Social Account", social_account)
+    token = account.get_password("access_token", raise_exception=False)
+    page_id = account.get("linked_page_id") or account.account_id if channel == "Instagram" else account.account_id
+    try:
+        response = requests.post(f"https://graph.facebook.com/v23.0/{page_id}/messages",
+                                 json=send_params(recipient, text[:MAX_TEXT]), params={"access_token": token}, timeout=30)
+    except requests.RequestException as exc:
+        raise ChannelUnavailable(f"{channel} could not be reached.") from exc
+    if response.status_code >= 400:
+        raise ChannelUnavailable(f"{channel} refused the reply: {http_reason(response)}")
+    return str((response.json() or {}).get("message_id") or "")
+
+
 def create_task(prospect_name: str, title: str, description: str, settings, priority: str = "Medium") -> SendResult:
     """A CRM Task on the prospect's lead, assigned to the lead owner.
 

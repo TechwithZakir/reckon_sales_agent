@@ -1,0 +1,67 @@
+# CA3 notes: channels and the website widget
+
+Owner: sprint CA3. Setup per channel, the files, config keys and what is not verified yet.
+
+## Setup per channel
+
+**Website chat.** Chat and channels → Add a channel → Website chat. Open its settings, add the websites that may show
+the chat (one address per line, `https://…`), choose colours and texts, Save, then copy the one-line embed code. With no
+website listed the chat is off (the page answers "not found"). "Make a new key" replaces the key; the old code stops working.
+
+**Email.** Needs the Company's email account (Email settings). Add channel → Email → pick the account. Incoming mail is
+filed through the existing `Communication` hook (`agents/email_threads._file` calls `channels.email.route_inbound` first).
+Threads join by In-Reply-To, then References, then the subject, then the message's own id. Attachments go to Drive and the
+Frappe `File` rows are removed. Mail from a robot (auto-reply, bulk) never opens a conversation.
+
+**WhatsApp.** Uses the frappe_whatsapp number already connected. 24-hour reply window; after it only a template.
+
+**Messenger / Instagram.** Connect the Page or account in Integrations first, then pick it. Webhook signatures are checked
+by `agents.chat.verify_meta_signature`. Sending goes through `providers.channels.meta_send`.
+
+**Your own app (API).** Add channel → API. "Make a key" shows `rsk_…` once; only a SHA-256 is stored (in `__Auth`, field
+`api_key_hash` of the inbox; the last characters in `api_key_hint`). The app posts to
+`/api/method/reckon_sales_agent.api_v1_conversations_public.api_channel_post` with `Authorization: Bearer rsk_…` and a JSON
+body `{external_id, sender: {id, name, email, phone}, text, thread_id?}`; an optional `X-Reckon-Timestamp` must be fresh
+(5 minutes). Replies go to the https web address on the inbox, signed (HMAC over timestamp and body, header from
+`webhooks/verify.header_value`) with an `Idempotency-Key`. The address is checked by `research.url_safety.validate_url`
+and redirects are not followed.
+
+**Telegram.** A stub: every operation raises `ChannelNotAvailable("Telegram is coming soon…")`. Guide: `channels-telegram.md`.
+
+## Files
+
+`conversations/channels/*`, `conversations/widget/*`, `api_v1_conversations_public.py`, `api_v1_conversations_inboxes.py`,
+`www/chat/*`, `www/rate/*`, `public/js/rsa_widget.js`, `rsa_widget_frame.js`, `rsa_rate.js`, `public/css/rsa_widget.css`,
+`page/conversation_inboxes/*`, `translations/conv_ca3_bn.csv`, tests `test_conv_channels|widget_session|widget_abuse|widget_api|email_channel|api_channel|widget_front`.
+
+## How the widget stays safe
+
+- The widget is an iframe on our own site, so no CORS is needed. `Content-Security-Policy: frame-ancestors` is set from the
+  allowed websites; the browser refuses any other site. An empty list means off.
+- The Company is found from the public key (24 letters and digits, publishable) and then from the signed session; never from a
+  browser field. Token = `v1.<payload>.<HMAC>`, key from HKDF(site `encryption_key`, inbox). Lives in the body and in the
+  frame's localStorage only; no cookie, no URL, no header. One uniform "This chat has ended" for every bad token.
+- Guest POSTs take `text/plain` JSON (no CORS pre-flight); GETs are not used.
+- Limits per IP hash, session and Company; spam score with honeypot and typing time; spam is dropped silently.
+- Uploads are off by default; when on: 5 MB, jpg/png/webp/pdf/txt, magic-byte check, Drive only (via a ticket, the browser
+  never sees a Drive id).
+- All text reaches the page with `textContent`; links get `rel="noopener noreferrer nofollow ugc"`.
+
+## Config keys
+
+None new in `site_config`. Uses the existing `encryption_key`. Scheduler: `widget.abuse.purge_old_sessions` (daily).
+Server must pass the real client address in `X-Forwarded-For` (nginx `proxy_set_header X-Forwarded-For $remote_addr`).
+
+## Not verified (no bench on the build machine)
+
+`frappe.cache.get_value/set_value/delete_value/incrby/expire` signatures; whether `context.headers` or
+`frappe.local.response_headers` sets the CSP header from a www page on this Frappe v16 build (the frame sets both: check with
+`curl -I https://<site>/chat/<key>/frame`); `Communication.after_insert` behaviour; `get_decrypted_password` for the
+`api_key_hash` pseudo field; `make()` threading args for the email reply; `storage.service.upload_inbound_attachment`
+(Drive owner; until it exists uploads and email attachments answer "Drive is not connected").
+
+## Requests to the lead
+
+See the sprint report. Short list: `OutboundMessage.recipient_ref`; unique index on `Conv Widget Config.public_key`;
+Company-qualified `external_id` in intake; route WhatsApp and Meta webhooks through the adapters and `intake`; a Spam filter
+in CA1; Drive `upload_inbound_attachment` / `open_attachment`.

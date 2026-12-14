@@ -53,8 +53,11 @@ def _file(doc) -> None:
     import frappe
 
     from reckon_sales_agent.agents.chat import receive_chat
+    from reckon_sales_agent.conversations.channels.email import route_inbound
     from reckon_sales_agent.providers.channels import html_to_text
 
+    if route_inbound(doc):  # the Company has an Email inbox for this mailbox: Conversations owns the mail
+        return
     prospect = _lead(doc)
     if not prospect:
         return

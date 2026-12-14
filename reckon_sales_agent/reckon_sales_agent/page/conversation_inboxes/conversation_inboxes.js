@@ -1,8 +1,224 @@
-// Chat and channels: placeholder from Step 0. CA3 replaces this file with the real screen.
+// Chat and channels: where a manager adds a channel (website chat, email, WhatsApp, Messenger, Instagram, API),
+// sets how the chat bubble looks, and copies the one-line embed code. Server text is only ever inserted as text.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
+	const API = "reckon_sales_agent.api_v1_conversations_inboxes.";
+	const COLOURS = ["blue", "indigo", "purple", "pink", "red", "orange", "amber", "green", "teal", "grey"];
+	const HEX = { grey: "#4b5563", red: "#c62828", orange: "#d9480f", amber: "#b7791f", green: "#2f855a", teal: "#0f766e", blue: "#1f6feb", indigo: "#4f46e5", purple: "#7e3ff2", pink: "#be185d" };
+
+	function call(method, args, type) {
+		return frappe.call({ method: API + method, args: args || {}, type: type || "GET" }).then((r) => r.message);
+	}
+	const post = (m, a) => call(m, a, "POST");
+	function text(tag, value, cls) { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = value == null ? "" : String(value); return n; }
+
+	class Screen {
+		constructor(wrapper) {
+			this.page = frappe.ui.make_app_page({ parent: wrapper, title: __("Chat and channels"), single_column: true });
+			this.body = $("<div class='rsa-conv-inboxes'></div>").appendTo(this.page.main);
+			this.page.set_primary_action(__("Add a channel"), () => this.add(), "add");
+			this.options = null;
+			this.refresh();
+		}
+
+		refresh() {
+			this.body.empty().append($("<p class='text-muted'></p>").text(__("Loading…")));
+			return Promise.all([call("list_inboxes"), call("channel_options")]).then(([rows, options]) => {
+				this.options = options;
+				this.body.empty();
+				if (!rows.length) {
+					this.body.append($("<div class='text-muted' style='padding:24px 0'></div>")
+						.text(__("You have no channels yet. Choose “Add a channel” to start. Website chat is the quickest.")));
+				}
+				rows.forEach((row) => this.card(row));
+			});
+		}
+
+		card(row) {
+			const box = $("<div class='frappe-card' style='padding:14px;margin-bottom:12px'></div>").appendTo(this.body);
+			const top = $("<div style='display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap'></div>").appendTo(box);
+			const label = (this.options.channels.find((c) => c.type === row.channel_type) || {}).label || row.channel_type;
+			const who = $("<div></div>").appendTo(top);
+			who.append($("<strong></strong>").text(row.title || row.name)).append($("<span class='text-muted' style='margin-left:8px'></span>").text(label));
+			const status = $("<span class='indicator-pill'></span>").text(row.enabled ? __("On") : __("Off"))
+				.addClass(row.enabled ? "green" : "gray").appendTo(who.append(" "));
+			const actions = $("<div></div>").appendTo(top);
+			$("<button class='btn btn-default btn-sm'></button>").text(__("Settings")).appendTo(actions).on("click", () => this.settings(row));
+			$("<button class='btn btn-default btn-sm' style='margin-left:6px'></button>").text(__("Send a test")).appendTo(actions).on("click", () => {
+				post("test_channel", { inbox: row.name }).then((r) => frappe.msgprint({ title: r.ok ? __("It works") : __("Not working yet"), message: frappe.utils.escape_html(r.detail || ""), indicator: r.ok ? "green" : "orange" }));
+			});
+			void status;
+		}
+
+		add() {
+			const channels = this.options.channels;
+			const dialog = new frappe.ui.Dialog({
+				title: __("Add a channel"),
+				fields: [
+					{ fieldtype: "Select", fieldname: "channel_type", label: __("What do you want to connect?"), reqd: 1,
+						options: channels.filter((c) => c.ready).map((c) => ({ value: c.type, label: c.label })) },
+					{ fieldtype: "HTML", fieldname: "hint" },
+					{ fieldtype: "Data", fieldname: "title", label: __("A name for this channel"), reqd: 1, description: __("Only your team sees this name.") },
+					{ fieldtype: "Select", fieldname: "social_account", label: __("Which account?"), options: [] },
+					{ fieldtype: "Select", fieldname: "email_account", label: __("Which email account?"), options: [] },
+					{ fieldtype: "Select", fieldname: "whatsapp_account", label: __("Which WhatsApp number?"), options: [] },
+					{ fieldtype: "HTML", fieldname: "soon" },
+				],
+				primary_action_label: __("Add"),
+				primary_action: (values) => {
+					post("save_inbox", { data: JSON.stringify(values) }).then((row) => { dialog.hide(); this.refresh().then(() => this.settings(row)); });
+				},
+			});
+			const sync = () => {
+				const type = dialog.get_value("channel_type");
+				const pick = (field, list, show) => {
+					dialog.set_df_property(field, "options", list);
+					dialog.set_df_property(field, "hidden", show ? 0 : 1);
+					dialog.set_df_property(field, "reqd", show ? 1 : 0);
+				};
+				const o = this.options;
+				pick("social_account", (type === "Messenger" ? o.facebook_pages : o.instagram_accounts).map((a) => ({ value: a.name, label: a.label })), type === "Messenger" || type === "Instagram");
+				pick("email_account", o.email_accounts.map((a) => ({ value: a.name, label: a.email || a.name })), type === "Email");
+				pick("whatsapp_account", o.whatsapp_accounts.map((a) => ({ value: a.name, label: a.label })), type === "WhatsApp");
+				const info = (channels.find((c) => c.type === type) || {}).help || "";
+				dialog.fields_dict.hint.$wrapper.empty().append($("<p class='text-muted'></p>").text(info));
+				dialog.fields_dict.soon.$wrapper.empty().append($("<p class='text-muted'></p>").text(__("Telegram is coming soon. It is not available yet.")));
+			};
+			dialog.show();
+			dialog.fields_dict.channel_type.df.onchange = sync;
+			dialog.set_value("channel_type", "Website");
+			sync();
+		}
+
+		settings(row) {
+			call("get_inbox", { inbox: row.name }).then((inbox) => {
+				if (inbox.channel_type === "Website") return this.websiteSettings(inbox);
+				if (inbox.channel_type === "API") return this.apiSettings(inbox);
+				return this.simpleSettings(inbox);
+			});
+		}
+
+		simpleSettings(inbox) {
+			const dialog = new frappe.ui.Dialog({
+				title: inbox.title || inbox.name,
+				fields: [
+					{ fieldtype: "Data", fieldname: "title", label: __("Name"), default: inbox.title },
+					{ fieldtype: "Check", fieldname: "enabled", label: __("Receive messages on this channel"), default: inbox.enabled ? 1 : 0 },
+					{ fieldtype: "HTML", fieldname: "danger" },
+				],
+				primary_action_label: __("Save"),
+				primary_action: (v) => post("save_inbox", { data: JSON.stringify({ name: inbox.name, title: v.title, enabled: v.enabled }) }).then(() => { dialog.hide(); this.refresh(); }),
+			});
+			dialog.show();
+			this.removeButton(dialog, inbox);
+		}
+
+		removeButton(dialog, inbox) {
+			const link = $("<a href='#'></a>").text(__("Remove this channel")).css({ color: "#c62828" });
+			link.on("click", (e) => {
+				e.preventDefault();
+				frappe.confirm(__("Remove this channel? Its past conversations stay in Conversations."), () => post("delete_inbox", { inbox: inbox.name }).then(() => { dialog.hide(); this.refresh(); }));
+			});
+			const holder = dialog.fields_dict.danger ? dialog.fields_dict.danger.$wrapper : dialog.$body;
+			holder.append($("<div style='margin-top:8px'></div>").append(link));
+		}
+
+		websiteSettings(inbox) {
+			const w = inbox.widget || {};
+			const dialog = new frappe.ui.Dialog({
+				title: __("Website chat: {0}", [inbox.title || inbox.name]),
+				size: "large",
+				fields: [
+					{ fieldtype: "Check", fieldname: "enabled", label: __("The chat is on"), default: inbox.enabled ? 1 : 0 },
+					{ fieldtype: "Small Text", fieldname: "allowed_origins", label: __("Websites that may show the chat"), default: w.allowed_origins || "",
+						description: __("One address per line, like https://www.example.com. The chat stays off until you add at least one.") },
+					{ fieldtype: "Section Break", label: __("How it looks") },
+					{ fieldtype: "Data", fieldname: "title", label: __("Chat title"), default: w.title },
+					{ fieldtype: "Data", fieldname: "tagline", label: __("Short line under the title"), default: w.tagline },
+					{ fieldtype: "Small Text", fieldname: "welcome_text", label: __("Welcome message"), default: w.welcome_text },
+					{ fieldtype: "Select", fieldname: "colour", label: __("Colour"), options: COLOURS, default: w.colour || "blue" },
+					{ fieldtype: "Select", fieldname: "position", label: __("Side of the page"), options: ["Right", "Left"], default: w.position || "Right" },
+					{ fieldtype: "Data", fieldname: "launcher_label", label: __("Words on the chat button (optional)"), default: w.launcher_label },
+					{ fieldtype: "Select", fieldname: "locale_default", label: __("Language"), options: [{ value: "en", label: "English" }, { value: "bn", label: "বাংলা" }], default: w.locale_default || "en" },
+					{ fieldtype: "Column Break" },
+					{ fieldtype: "Section Break", label: __("What visitors are asked") },
+					{ fieldtype: "Check", fieldname: "prechat_enabled", label: __("Ask for name and phone first"), default: w.prechat_enabled ? 1 : 0 },
+					{ fieldtype: "Select", fieldname: "collect_email_mode", label: __("Email address"), options: [{ value: "Off", label: __("Do not ask") }, { value: "Ask", label: __("Ask, but not required") }, { value: "Required", label: __("Required") }], default: w.collect_email_mode || "Off" },
+					{ fieldtype: "Small Text", fieldname: "consent_text", label: __("Privacy note visitors must accept (optional)"), default: w.consent_text },
+					{ fieldtype: "Data", fieldname: "consent_link", label: __("Link to your privacy policy (optional)"), default: w.consent_link },
+					{ fieldtype: "Check", fieldname: "allow_visitor_attachments", label: __("Let visitors send a file"), default: w.allow_visitor_attachments ? 1 : 0 },
+					{ fieldtype: "Select", fieldname: "offhours_mode", label: __("When nobody is available"), options: ["Show away message", "Collect email", "Hide"], default: w.offhours_mode || "Show away message" },
+					{ fieldtype: "Section Break", label: __("Preview and embed code") },
+					{ fieldtype: "HTML", fieldname: "preview" },
+					{ fieldtype: "HTML", fieldname: "embed" },
+					{ fieldtype: "HTML", fieldname: "danger" },
+				],
+				primary_action_label: __("Save"),
+				primary_action: (v) => {
+					const widget = { ...v }; delete widget.enabled;
+					post("save_inbox", { data: JSON.stringify({ name: inbox.name, enabled: v.enabled }) })
+						.then(() => post("save_widget_config", { inbox: inbox.name, data: JSON.stringify(widget) }))
+						.then(() => { dialog.hide(); this.refresh(); });
+				},
+			});
+			dialog.show();
+			const paint = () => {
+				const colour = HEX[dialog.get_value("colour")] || HEX.blue;
+				const p = dialog.fields_dict.preview.$wrapper.empty();
+				const frame = $("<div style='max-width:280px;border:1px solid #e1e4e8;border-radius:12px;overflow:hidden'></div>").appendTo(p);
+				$("<div style='padding:10px 12px;color:#fff'></div>").css("background", colour).append($("<strong></strong>").text(dialog.get_value("title") || __("Chat"))).append($("<div style='font-size:12px'></div>").text(dialog.get_value("tagline") || "")).appendTo(frame);
+				$("<div style='padding:10px;background:#f6f8fa;font-size:13px'></div>").text(dialog.get_value("welcome_text") || __("Hello! How can we help?")).appendTo(frame);
+			};
+			["title", "tagline", "welcome_text", "colour"].forEach((f) => { dialog.fields_dict[f].df.onchange = paint; });
+			paint();
+			const holder = dialog.fields_dict.embed.$wrapper;
+			call("embed_snippet", { inbox: inbox.name }).then((r) => {
+				holder.empty();
+				if (!r || !r.snippet) { holder.append($("<p class='text-muted'></p>").text(__("Save the chat settings first."))); return; }
+				holder.append($("<p class='text-muted'></p>").text(__("Paste this line just before the closing </body> tag of your website.")));
+				const code = $("<textarea class='form-control' rows='3' readonly></textarea>").val(r.snippet).appendTo(holder);
+				$("<button class='btn btn-default btn-sm' style='margin-top:6px'></button>").text(__("Copy")).appendTo(holder).on("click", () => { frappe.utils.copy_to_clipboard(code.val()); });
+				$("<button class='btn btn-default btn-sm' style='margin:6px 0 0 6px'></button>").text(__("Make a new key")).appendTo(holder).on("click", () => {
+					frappe.confirm(__("The old embed code will stop working. Continue?"), () => post("rotate_widget_key", { inbox: inbox.name }).then((n) => { code.val(n.snippet || ""); }));
+				});
+			});
+			this.removeButton(dialog, inbox);
+		}
+
+		apiSettings(inbox) {
+			const api = inbox.api || {};
+			const dialog = new frappe.ui.Dialog({
+				title: __("Your own app (API): {0}", [inbox.title || inbox.name]),
+				fields: [
+					{ fieldtype: "Check", fieldname: "enabled", label: __("This channel is on"), default: inbox.enabled ? 1 : 0 },
+					{ fieldtype: "HTML", fieldname: "key" },
+					{ fieldtype: "Data", fieldname: "webhook_url", label: __("Where we send your replies (https address)"), default: api.webhook_url },
+					{ fieldtype: "HTML", fieldname: "secret" },
+					{ fieldtype: "HTML", fieldname: "danger" },
+				],
+				primary_action_label: __("Save"),
+				primary_action: (v) => {
+					post("save_inbox", { data: JSON.stringify({ name: inbox.name, enabled: v.enabled }) })
+						.then(() => (v.webhook_url ? post("save_api_webhook", { inbox: inbox.name, url: v.webhook_url }) : null))
+						.then((r) => {
+							if (r && r.secret) frappe.msgprint({ title: __("Copy this signing secret now"), message: frappe.utils.escape_html(r.secret) + "<br><br>" + __("For your safety it is not shown again.") });
+							dialog.hide(); this.refresh();
+						});
+				},
+			});
+			dialog.show();
+			const holder = dialog.fields_dict.key.$wrapper.empty();
+			holder.append($("<p></p>").text(api.key_set ? __("Your key ends with {0}.", [api.key_hint]) : __("No key yet.")));
+			$("<button class='btn btn-default btn-sm'></button>").text(api.key_set ? __("Make a new key") : __("Make a key")).appendTo(holder).on("click", () => {
+				post(api.key_set ? "rotate_api_key" : "create_api_key", { inbox: inbox.name }).then((r) => {
+					frappe.msgprint({ title: __("Copy this key now"), message: "<code>" + frappe.utils.escape_html(r.key) + "</code><br><br>" + frappe.utils.escape_html(r.note || ""), indicator: "orange" });
+				});
+			});
+			this.removeButton(dialog, inbox);
+		}
+	}
+
 	frappe.pages["conversation-inboxes"].on_page_load = function (wrapper) {
-		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Chat and channels"), single_column: true });
-		$("<p></p>").text(__("This screen is being built. Please check back soon.")).appendTo(page.main);
+		new Screen(wrapper);
 	};
 })();

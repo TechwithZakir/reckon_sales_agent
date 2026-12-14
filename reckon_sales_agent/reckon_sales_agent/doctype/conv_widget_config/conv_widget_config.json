@@ -64,7 +64,8 @@
    "label": "Public key",
    "reqd": 1,
    "search_index": 1,
-   "read_only": 1
+   "read_only": 1,
+   "unique": 1
   },
   {
    "fieldname": "allowed_origins",

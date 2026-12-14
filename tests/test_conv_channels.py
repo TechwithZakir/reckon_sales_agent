@@ -1,0 +1,320 @@
+"""Channel adapter contract tests (CA3): the registry, every adapter's shape, Telegram stub, Meta and WhatsApp wrappers."""
+import json
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+sys.path.insert(0, str(Path(__file__).parent))
+
+from conv_fakes import FakeChannelAdapter  # noqa: E402
+
+from reckon_sales_agent.conversations.channels import base  # noqa: E402
+from reckon_sales_agent.conversations.channels.meta import MetaAdapter  # noqa: E402
+from reckon_sales_agent.conversations.channels.telegram import TelegramAdapter  # noqa: E402
+from reckon_sales_agent.conversations.channels.web import WebAdapter  # noqa: E402
+from reckon_sales_agent.conversations.channels.whatsapp import WhatsAppAdapter, inbound_from_doc  # noqa: E402
+from reckon_sales_agent.conversations.errors import ChannelError, ChannelNotAvailable, InvalidToken  # noqa: E402
+from reckon_sales_agent.conversations.types import (  # noqa: E402
+    ChannelCapabilities,
+    ConversationRef,
+    InboxRef,
+    OutboundMessage,
+    RawInbound,
+    SendResult,
+)
+
+NOW = datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
+SECRET = "app-secret"
+
+
+def out(text="Thanks for writing", **kw):
+    base_args = dict(message="MSG-1", conversation="CONV-1", text=text, attachments=(), reply_to_external_id=None)
+    base_args.update(kw)
+    return OutboundMessage(**base_args)
+
+
+def ref(channel, **settings):
+    return InboxRef(company="Company A", name="INBOX-1", channel_type=channel, settings=settings)
+
+
+def conversation(channel, last_inbound=None):
+    return ConversationRef(company="Company A", name="CONV-1", inbox="INBOX-1", channel=channel, thread_ref="t1",
+                           last_inbound_at=last_inbound)
+
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        base.reset_registry()
+        self.addCleanup(base.reset_registry)
+
+    def test_every_channel_type_has_an_adapter_of_the_right_type(self):
+        for channel in ("Website", "Email", "WhatsApp", "Messenger", "Instagram", "Telegram", "API"):
+            adapter = base.get_adapter(channel)
+            self.assertEqual(adapter.channel_type, channel)
+            self.assertIsInstance(adapter.capabilities, ChannelCapabilities)
+            for method in ("verify_inbound", "parse_inbound", "send", "health", "can_reply"):
+                self.assertTrue(callable(getattr(adapter, method)), f"{channel}.{method}")
+
+    def test_unknown_channel_is_a_plain_error(self):
+        with self.assertRaises(ChannelError) as ctx:
+            base.get_adapter("Carrier Pigeon")
+        self.assertEqual(ctx.exception.message_for_user, "This channel is not set up.")
+
+    def test_register_replaces_and_rejects_non_adapters(self):
+        fake = FakeChannelAdapter("Website")
+        base.register_adapter(fake)
+        self.assertIs(base.get_adapter("Website"), fake)
+        with self.assertRaises(ChannelError):
+            base.register_adapter(object())
+
+    def test_reply_windows_are_24_hours_for_whatsapp_and_meta_only(self):
+        self.assertEqual(base.get_adapter("WhatsApp").capabilities.reply_window_hours, 24)
+        self.assertEqual(base.get_adapter("Messenger").capabilities.reply_window_hours, 24)
+        self.assertEqual(base.get_adapter("Instagram").capabilities.reply_window_hours, 24)
+        for channel in ("Website", "Email", "API"):
+            self.assertIsNone(base.get_adapter(channel).capabilities.reply_window_hours)
+
+
+class DeliveryRuleTests(unittest.TestCase):
+    def test_retry_schedule_backs_off_then_gives_up(self):
+        delays = [base.retry_delay(n) for n in range(1, 8)]
+        self.assertEqual(delays[:5], list(base.RETRY_DELAYS))
+        self.assertIsNone(delays[5])
+        self.assertTrue(all(a < b for a, b in zip(base.RETRY_DELAYS, base.RETRY_DELAYS[1:], strict=False)))
+
+    def test_idempotency_key_is_stable_per_message(self):
+        self.assertEqual(base.idempotency_key("MSG-9"), base.idempotency_key("MSG-9"))
+        self.assertNotEqual(base.idempotency_key("MSG-9"), base.idempotency_key("MSG-8"))
+
+    def test_http_classification(self):
+        self.assertEqual(base.classify_http(200), (True, False))
+        self.assertEqual(base.classify_http(204), (True, False))
+        for status in (408, 425, 429, 500, 503):
+            self.assertEqual(base.classify_http(status), (False, True))
+        for status in (400, 401, 403, 404):
+            self.assertEqual(base.classify_http(status), (False, False))
+
+    def test_send_through_never_leaks_errors(self):
+        class Boom:
+            channel_type = "Website"
+
+            def send(self, inbox, message):
+                raise RuntimeError("secret token abc123 in the traceback")
+
+        result = base.send_through(Boom(), ref("Website"), out())
+        self.assertFalse(result.ok)
+        self.assertTrue(result.retryable)
+        self.assertNotIn("abc123", result.error)
+
+        class Down:
+            def send(self, inbox, message):
+                raise ChannelNotAvailable("Telegram is coming soon.")
+
+        result = base.send_through(Down(), ref("Telegram"), out())
+        self.assertEqual((result.ok, result.retryable), (False, False))
+
+        class Odd:
+            def send(self, inbox, message):
+                return "ok"
+
+        self.assertFalse(base.send_through(Odd(), ref("API"), out()).ok)
+
+    def test_window_rule(self):
+        self.assertTrue(base.window_reply(NOW - timedelta(hours=23), NOW, 24, "WhatsApp").open)
+        closed = base.window_reply(NOW - timedelta(hours=25), NOW, 24, "WhatsApp")
+        self.assertFalse(closed.open)
+        self.assertTrue(closed.needs_template)
+        self.assertIn("template", closed.reason)
+        self.assertTrue(base.window_reply(None, NOW, 24, "WhatsApp").open)
+
+
+class TelegramStubTests(unittest.TestCase):
+    def test_every_operation_says_coming_soon(self):
+        adapter = TelegramAdapter()
+        raw = RawInbound(headers={}, body=b"{}")
+        for call in (lambda: adapter.verify_inbound(raw, ref("Telegram")), lambda: adapter.parse_inbound(raw, ref("Telegram")),
+                     lambda: adapter.send(ref("Telegram"), out()), lambda: adapter.can_reply(conversation("Telegram"), NOW)):
+            with self.assertRaises(ChannelNotAvailable) as ctx:
+                call()
+            self.assertIn("coming soon", ctx.exception.message_for_user)
+        health = adapter.health(ref("Telegram"))
+        self.assertFalse(health.ok)
+        self.assertIn("coming soon", health.detail.lower())
+
+
+class WebAdapterTests(unittest.TestCase):
+    def test_send_confirms_and_rejects_empty(self):
+        adapter = WebAdapter()
+        self.assertTrue(adapter.send(ref("Website"), out()).ok)
+        self.assertFalse(adapter.send(ref("Website"), out(text="")).ok)
+
+    def test_health_needs_an_allowed_website(self):
+        adapter = WebAdapter()
+        self.assertFalse(adapter.health(ref("Website", allowed_origins="")).ok)
+        self.assertTrue(adapter.health(ref("Website", allowed_origins="https://a.com")).ok)
+        self.assertFalse(adapter.health(ref("Website", allowed_origins="https://a.com", enabled=0)).ok)
+
+    def test_parse_requires_a_token_for_this_inbox(self):
+        from conv_widget_fakes import site_key
+
+        from reckon_sales_agent.conversations.widget import session as sessions
+        sessions.set_key_provider(site_key)
+        self.addCleanup(sessions.set_key_provider, None)
+        adapter = WebAdapter()
+        token = sessions.issue_token("INBOX-1", "s" * 32, NOW)
+        body = json.dumps({"token": token, "text": " hi ", "client_id": "client-0001"}).encode()
+        parsed = adapter.parse_inbound(RawInbound(headers={}, body=body, received_at=NOW), ref("Website"))
+        self.assertEqual((parsed[0].text, parsed[0].thread_ref, parsed[0].channel), ("hi", "s" * 32, "Website"))
+        self.assertTrue(adapter.verify_inbound(RawInbound(headers={}, body=body, received_at=NOW), ref("Website")))
+        other = InboxRef(company="Company A", name="INBOX-2", channel_type="Website")
+        self.assertFalse(adapter.verify_inbound(RawInbound(headers={}, body=body, received_at=NOW), other))
+        for bad in (b"not json", b"[]", json.dumps({"token": "x", "text": "hi"}).encode()):
+            with self.assertRaises((ChannelError, InvalidToken)):
+                adapter.parse_inbound(RawInbound(headers={}, body=bad, received_at=NOW), ref("Website"))
+
+
+def meta_body(text="Price for 100 units?", object_="page", mid="m_1", account="PAGE1", sender="PSID9"):
+    return json.dumps({"object": object_, "entry": [{"id": account, "messaging": [{
+        "sender": {"id": sender}, "recipient": {"id": account}, "timestamp": 1792000000000,
+        "message": {"mid": mid, "text": text}}]}]}).encode()
+
+
+def meta_signature(body, secret=SECRET):
+    import hashlib
+    import hmac
+    return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+class MetaAdapterTests(unittest.TestCase):
+    def adapter(self, channel="Messenger", sender=None):
+        self.sent = []
+
+        def fake_sender(company, account, ch, recipient, text):
+            self.sent.append((company, account, ch, recipient, text))
+            return "mid.out.1"
+        return MetaAdapter(channel, secret_provider=lambda: SECRET, sender=sender or fake_sender,
+                           context=lambda m: {"thread_ref": "PSID9"})
+
+    def test_signature_is_the_same_as_the_live_webhook(self):
+        adapter, body = self.adapter(), meta_body()
+        good = RawInbound(headers={"X-Hub-Signature-256": meta_signature(body)}, body=body)
+        self.assertTrue(adapter.verify_inbound(good, ref("Messenger")))
+        for headers in ({}, {"X-Hub-Signature-256": meta_signature(body, "wrong")}, {"x-hub-signature-256": "sha256=00"}):
+            self.assertFalse(adapter.verify_inbound(RawInbound(headers=headers, body=body), ref("Messenger")))
+        self.assertTrue(adapter.verify_inbound(RawInbound(headers={"x-hub-signature-256": meta_signature(body)}, body=body), ref("Messenger")))
+        no_secret = MetaAdapter("Messenger", secret_provider=lambda: "", sender=lambda *a: "")
+        self.assertFalse(no_secret.verify_inbound(good, ref("Messenger")))  # no app secret set: refuse everything
+
+    def test_parse_gives_typed_messages_for_this_channel_and_page_only(self):
+        adapter = self.adapter()
+        parsed = adapter.parse_inbound(RawInbound(headers={}, body=meta_body(), received_at=NOW), ref("Messenger", external_ref="PAGE1"))
+        self.assertEqual((parsed[0].channel, parsed[0].thread_ref, parsed[0].external_id, parsed[0].verified_identity),
+                         ("Messenger", "PSID9", "meta:m_1", True))
+        self.assertEqual(adapter.parse_inbound(RawInbound(headers={}, body=meta_body(), received_at=NOW),
+                                               ref("Messenger", external_ref="OTHERPAGE")), [])
+        insta = self.adapter("Instagram")
+        self.assertEqual(insta.parse_inbound(RawInbound(headers={}, body=meta_body(), received_at=NOW), ref("Instagram")), [])
+        got = insta.parse_inbound(RawInbound(headers={}, body=meta_body(object_="instagram"), received_at=NOW), ref("Instagram"))
+        self.assertEqual(got[0].channel, "Instagram")
+
+    def test_echoes_and_bad_bodies(self):
+        adapter = self.adapter()
+        echo = json.dumps({"object": "page", "entry": [{"id": "PAGE1", "messaging": [{
+            "sender": {"id": "PAGE1"}, "recipient": {"id": "U"}, "message": {"mid": "m", "text": "x", "is_echo": True}}]}]}).encode()
+        self.assertEqual(adapter.parse_inbound(RawInbound(headers={}, body=echo), ref("Messenger")), [])
+        for bad in (b"nope", b"[]"):
+            with self.assertRaises(ChannelError):
+                adapter.parse_inbound(RawInbound(headers={}, body=bad), ref("Messenger"))
+
+    def test_send_uses_the_companys_own_account(self):
+        adapter = self.adapter()
+        result = adapter.send(ref("Messenger", social_account="ACC-1"), out())
+        self.assertTrue(result.ok)
+        self.assertEqual(self.sent[0][:4], ("Company A", "ACC-1", "Messenger", "PSID9"))
+
+    def test_send_failures_are_plain_and_retryable(self):
+        def failing(*args):
+            raise ChannelError("Messenger refused the reply: token expired.")
+        result = self.adapter(sender=failing).send(ref("Messenger"), out())
+        self.assertFalse(result.ok)
+        self.assertTrue(result.retryable)
+        self.assertNotIn("Traceback", result.error)
+
+    def test_window_and_health(self):
+        adapter = self.adapter()
+        self.assertTrue(adapter.can_reply(conversation("Messenger", NOW - timedelta(hours=2)), NOW).open)
+        closed = adapter.can_reply(conversation("Messenger", NOW - timedelta(hours=30)), NOW)
+        self.assertFalse(closed.open)
+        self.assertIn("template", closed.reason)
+        self.assertFalse(adapter.health(ref("Messenger")).ok)
+        self.assertTrue(adapter.health(ref("Messenger", social_account="A")).ok)
+        with self.assertRaises(ChannelError):
+            MetaAdapter("WhatsApp")
+
+
+class WhatsAppAdapterTests(unittest.TestCase):
+    class Doc(dict):
+        name = "WAM-1"
+
+        def get(self, key, default=None):
+            return dict.get(self, key, default)
+
+    def adapter(self, sender=None):
+        self.sent = []
+
+        def fake(company, recipient, text, template):
+            self.sent.append((company, recipient, text, template))
+            return "wamid.1"
+        return WhatsAppAdapter(sender=sender or fake, context=lambda m: {"thread_ref": "8801700000000"})
+
+    def test_inbound_from_the_provider_app_record(self):
+        doc = self.Doc({"from": "+880 1700-000000", "message": "দাম কত?", "profile_name": "Karim", "message_id": "wamid.X"})
+        raw = inbound_from_doc(doc, "INBOX-1")
+        adapter = self.adapter()
+        self.assertTrue(adapter.verify_inbound(raw, ref("WhatsApp")))
+        parsed = adapter.parse_inbound(raw, ref("WhatsApp"))[0]
+        self.assertEqual((parsed.thread_ref, parsed.sender_phone, parsed.external_id, parsed.verified_identity),
+                         ("8801700000000", "+8801700000000", "whatsapp:wamid.X", True))
+        self.assertEqual(parsed.text, "দাম কত?")
+
+    def test_anything_else_is_not_trusted(self):
+        adapter = self.adapter()
+        raw = RawInbound(headers={}, body=json.dumps({"from": "1", "message": "hi"}).encode())
+        self.assertFalse(adapter.verify_inbound(raw, ref("WhatsApp")))
+        with self.assertRaises(ChannelError):
+            adapter.parse_inbound(raw, ref("WhatsApp"))
+        self.assertFalse(adapter.verify_inbound(RawInbound(headers={}, body=b"junk"), ref("WhatsApp")))
+
+    def test_send_text_and_template(self):
+        adapter = self.adapter()
+        self.assertTrue(adapter.send(ref("WhatsApp"), out(template="order_update")).ok)
+        self.assertEqual(self.sent[0], ("Company A", "8801700000000", "Thanks for writing", "order_update"))
+
+    def test_provider_refusal_is_plain_and_final(self):
+        def refuse(*args):
+            raise ChannelError("Install the frappe_whatsapp app to send WhatsApp messages.")
+        result = self.adapter(sender=refuse).send(ref("WhatsApp"), out())
+        self.assertEqual((result.ok, result.retryable), (False, False))
+        self.assertIn("frappe_whatsapp", result.error)
+
+    def test_window(self):
+        adapter = self.adapter()
+        self.assertTrue(adapter.can_reply(conversation("WhatsApp", NOW - timedelta(hours=1)), NOW).open)
+        closed = adapter.can_reply(conversation("WhatsApp", NOW - timedelta(hours=26)), NOW)
+        self.assertTrue(closed.needs_template)
+
+
+class FakeContractTests(unittest.TestCase):
+    """The shared fake follows the same contract the real adapters do, so tests built on it are honest."""
+
+    def test_fake_matches_adapter_shape(self):
+        fake = FakeChannelAdapter("WhatsApp", window_hours=24)
+        self.assertTrue(fake.send(ref("WhatsApp"), out()).ok)
+        fake.fail_next = SendResult(ok=False, external_id=None, error="down", retryable=True)
+        self.assertTrue(fake.send(ref("WhatsApp"), out()).retryable)
+
+
+if __name__ == "__main__":
+    unittest.main()
