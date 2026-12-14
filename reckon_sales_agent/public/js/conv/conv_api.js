@@ -81,6 +81,24 @@
 	}
 	let transport = frappeTransport;
 
+	// The server answers with `id`, `number`, `type`, `sender`, `delivery` and `at`; the screens read `name`, `display_id`, `message_type`,
+	// `sender_type`, `delivery_status` and `sent_at`. This maps one to the other in one place (found on the sandbox 2026-12-14).
+	function adapt(value, depth) {
+		if (depth > 4 || value === null || typeof value !== "object") return value;
+		if (Array.isArray(value)) { for (const v of value) adapt(v, depth + 1); return value; }
+		if (value.id !== undefined && value.name === undefined) value.name = value.id;
+		if (value.number !== undefined && value.display_id === undefined) value.display_id = value.number;
+		if ("text" in value || "html" in value) {
+			if (value.type !== undefined && value.message_type === undefined) value.message_type = value.type;
+			if (value.sender !== undefined && value.sender_type === undefined) value.sender_type = value.sender;
+			if (value.delivery !== undefined && value.delivery_status === undefined) value.delivery_status = value.delivery;
+			if (value.at !== undefined && value.sent_at === undefined) value.sent_at = value.at;
+			if (value.sender_user && value.sender_name === undefined) value.sender_name = value.sender_user;
+		}
+		for (const k of ["rows", "messages", "conversation", "contact", "items"]) if (value[k] && typeof value[k] === "object") adapt(value[k], depth + 1);
+		return value;
+	}
+
 	function call(key, args) {
 		const row = ENDPOINTS[key];
 		if (!row) return Promise.reject(new ConvError(__("Something went wrong. Please try again.")));
@@ -89,9 +107,9 @@
 		return Promise.resolve(transport(`reckon_sales_agent.${row[0]}.${row[1]}`, clean, row[2])).then((msg) => {
 			if (msg && typeof msg === "object" && "ok" in msg) {
 				if (!msg.ok) throw new ConvError(String(msg.error || __("Something went wrong. Please try again.")));
-				return msg.data;
+				return adapt(msg.data, 0);
 			}
-			return msg;
+			return adapt(msg, 0);
 		}, (err) => {
 			if (err && err.network && row[3] === "soon" && (err.status === 404 || err.status === 500 || err.status === 403)) {
 				throw new ConvError(__("This part is not ready yet. It will work after the next update."), { soon: true });
@@ -100,6 +118,6 @@
 		});
 	}
 
-	rc.api = { ENDPOINTS, call, ConvError, plainError, setTransport: (fn) => { transport = fn || frappeTransport; } };
+	rc.api = { ENDPOINTS, call, adapt, ConvError, plainError, setTransport: (fn) => { transport = fn || frappeTransport; } };
 	if (typeof module === "object" && module.exports) module.exports = rc.api;
 })();

@@ -20,5 +20,30 @@ class Findings(unittest.TestCase):
         self.assertIn('SimpleNamespace(doctype="Conv Inbox", name=inbox)', src)
 
 
+
+class ServerShapeAdapter(unittest.TestCase):
+    """The server answers `id`, `number`, `type`, `sender`, `delivery`, `at`; the screens read `name`, `display_id`, ..."""
+
+    def test_the_api_layer_maps_the_server_names_to_the_screen_names(self):
+        import json
+        import shutil
+        import subprocess
+
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        script = (
+            "global.window={};global.frappe={};global.__=(x)=>x;"
+            f"const m=require({json.dumps(str(ROOT / 'public' / 'js' / 'conv' / 'conv_api.js'))});"
+            "const d={rows:[{id:'A',number:3}],messages:[{id:'M',type:'Incoming',sender:'Contact',text:'hi',at:'t',"
+            "delivery:'Sent'}]};m.adapt(d,0);console.log(JSON.stringify(d));"
+        )
+        out = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual((out["rows"][0]["name"], out["rows"][0]["display_id"]), ("A", 3))
+        msg = out["messages"][0]
+        self.assertEqual((msg["name"], msg["message_type"], msg["sender_type"], msg["delivery_status"], msg["sent_at"]),
+                         ("M", "Incoming", "Contact", "Sent", "t"))
+
+
 if __name__ == "__main__":
     unittest.main()

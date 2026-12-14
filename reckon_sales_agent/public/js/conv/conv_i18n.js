@@ -7,7 +7,7 @@
 (function () {
 	"use strict";
 	const rc = (window.rsa_conv = window.rsa_conv || {});
-	rc.V = "?v=20261214b";
+	rc.V = "?v=20261214c";
 	rc.ASSET = "/assets/reckon_sales_agent/";
 	rc.EVENT = "rsa_conv"; // constants.CONV_REALTIME_EVENT
 

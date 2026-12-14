@@ -1,7 +1,7 @@
 // Conversation reports: volume, answer times, rating, and the AI assistant, in plain words. Built from public/js/conv/conv_reports.js.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope. The ?v= number changes with every release.
 (() => {
-	const V = "?v=20261214b";
+	const V = "?v=20261214c";
 	const A = "/assets/reckon_sales_agent/";
 	const FILES = [A + "js/rsa_ui.js" + V + ".js", A + "css/rsa_ui.css" + V + ".css", A + "css/conv.css" + V + ".css", A + "js/conv/conv_i18n.js" + V + ".js", A + "js/conv/conv_api.js" + V + ".js", A + "js/conv/conv_reports.js" + V + ".js"];
 	frappe.pages["conversation-reports"].on_page_load = function (wrapper) {
