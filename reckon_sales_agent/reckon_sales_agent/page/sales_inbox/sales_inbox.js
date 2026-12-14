@@ -6,10 +6,10 @@
 	const V = "?v=20261214a";
 	const A = "/assets/reckon_sales_agent/";
 	const FILES = [
-		A + "js/rsa_ui.js" + V, A + "css/rsa_ui.css" + V, A + "css/conv.css" + V,
-		A + "js/conv/conv_i18n.js" + V, A + "js/conv/conv_api.js" + V, A + "js/conv/conv_live.js" + V,
-		A + "js/conv/conv_list.js" + V, A + "js/conv/conv_thread.js" + V, A + "js/conv/conv_composer.js" + V,
-		A + "js/conv/conv_contact.js" + V, A + "js/conv/conv_app.js" + V,
+		A + "js/rsa_ui.js" + V + ".js", A + "css/rsa_ui.css" + V + ".css", A + "css/conv.css" + V + ".css",
+		A + "js/conv/conv_i18n.js" + V + ".js", A + "js/conv/conv_api.js" + V + ".js", A + "js/conv/conv_live.js" + V + ".js",
+		A + "js/conv/conv_list.js" + V + ".js", A + "js/conv/conv_thread.js" + V + ".js", A + "js/conv/conv_composer.js" + V + ".js",
+		A + "js/conv/conv_contact.js" + V + ".js", A + "js/conv/conv_app.js" + V + ".js",
 	];
 
 	frappe.pages["sales-inbox"].on_page_load = function (wrapper) {

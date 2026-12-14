@@ -144,6 +144,17 @@ class TestLabels(unittest.TestCase):
             self.assertEqual(sorted(re.findall(r"\{[^}]*\}", en)), sorted(re.findall(r"\{[^}]*\}", bn)), en)
 
 
+class TestRequireFileType(unittest.TestCase):
+    def test_every_required_url_ends_with_its_extension(self):
+        """Frappe v16 frappe.require reads the file type from the END of the URL: "x.js?v=1" leaves the page blank (seen on
+        erpdev). The version must come before the extension."""
+        pages = (APP / "reckon_sales_agent" / "page")
+        for name in ("sales_inbox", "conversation_reports", "conversation_settings"):
+            text = (pages / name / f"{name}.js").read_text(encoding="utf-8")
+            for match in re.finditer(r'"((?:js|css)/[^"]+\.(js|css))"\s*\+\s*V\b(?!\s*\+\s*"\.(?:js|css)")', text):
+                self.fail(f"{name}: {match.group(1)} needs + V + \".{match.group(2)}\"")
+
+
 class TestWiring(unittest.TestCase):
     def test_loaders_use_one_version_and_existing_files(self):
         versions = set()

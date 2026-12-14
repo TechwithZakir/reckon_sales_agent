@@ -3,7 +3,7 @@
 (() => {
 	const V = "?v=20261214a";
 	const A = "/assets/reckon_sales_agent/";
-	const FILES = [A + "js/rsa_ui.js" + V, A + "css/rsa_ui.css" + V, A + "css/conv.css" + V, A + "js/conv/conv_i18n.js" + V, A + "js/conv/conv_api.js" + V, A + "js/conv/conv_reports.js" + V];
+	const FILES = [A + "js/rsa_ui.js" + V + ".js", A + "css/rsa_ui.css" + V + ".css", A + "css/conv.css" + V + ".css", A + "js/conv/conv_i18n.js" + V + ".js", A + "js/conv/conv_api.js" + V + ".js", A + "js/conv/conv_reports.js" + V + ".js"];
 	frappe.pages["conversation-reports"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Conversation reports"), single_column: true });
 		page.add_inner_button(__("Conversations"), () => frappe.set_route("sales-inbox"));
