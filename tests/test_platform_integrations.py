@@ -58,7 +58,7 @@ class PlatformPageTests(unittest.TestCase):
     def test_platform_tiles_and_category_only_for_vendors(self):
         js = PAGE.read_text(encoding="utf-8")
         self.assertIn("...(d.is_vendor ? PLATFORM_TILES : [])", js)
-        self.assertIn('(d.is_vendor ? [...CATEGORIES, ["platform", __("System provider")]] : CATEGORIES)', js)
+        self.assertIn('(d.is_vendor ? [...CATEGORIES, ...ext_categories(), ["platform", __("System provider")]] : [...CATEGORIES, ...ext_categories()])', js)
         self.assertIn("if (!item || (item.platform && !this.data.is_vendor)) return;", js)
 
     def test_platform_panels_save_to_the_vendor_endpoint(self):
