@@ -5,7 +5,7 @@
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
-		frappe.require([B + "js/content/content_rules.js" + V, B + "js/content/content_core.js" + V, B + "js/content/content_cal.js" + V, B + "js/content/content_views.js" + V, B + "css/content.css" + V], () => {
+		frappe.require([B + "js/content/content_rules.js" + V + ".js", B + "js/content/content_core.js" + V + ".js", B + "js/content/content_cal.js" + V + ".js", B + "js/content/content_views.js" + V + ".js", B + "css/content.css" + V + ".css"], () => {
 			window.rsa_content.addNav(page, "content-studio");
 			wrapper.screen = new Composer(page);
 			wrapper.screen.load();

@@ -6,7 +6,7 @@
 	frappe.pages["agent-runs"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Agent Runs"), single_column: true });
 		page.add_inner_button(__("Approval Inbox"), () => frappe.set_route("approval-inbox"));
-		frappe.require([ASSETS + "js/rsa_ui.js" + V, ASSETS + "css/rsa_ui.css" + V], () => {
+		frappe.require([ASSETS + "js/rsa_ui.js" + V + ".js", ASSETS + "css/rsa_ui.css" + V + ".css"], () => {
 			wrapper.runs = new AgentRuns(page);
 			wrapper.runs.load();
 		});

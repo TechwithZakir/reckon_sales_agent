@@ -6,7 +6,7 @@
 	frappe.pages["usage-overview"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Costs and Usage"), single_column: true });
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
-		frappe.require([ASSETS + "js/rsa_ui.js" + V, ASSETS + "css/rsa_ui.css" + V], () => {
+		frappe.require([ASSETS + "js/rsa_ui.js" + V + ".js", ASSETS + "css/rsa_ui.css" + V + ".css"], () => {
 			wrapper.usage = new UsageOverview(page);
 			wrapper.usage.load();
 		});

@@ -8,7 +8,7 @@
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
 		page.add_inner_button(__("Approval Inbox"), () => frappe.set_route("approval-inbox"));
 		// RSA-805 (Canva): the Canva helper and its styles load with the rest.
-		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + V, "/assets/reckon_sales_agent/js/rsa_canva.js" + V, "/assets/reckon_sales_agent/js/rsa_publish.js" + V, "/assets/reckon_sales_agent/js/rsa_brand.js" + V, "/assets/reckon_sales_agent/css/rsa_canva.css" + V, "/assets/reckon_sales_agent/css/rsa_media.css" + V], () => {
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_canva.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_publish.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_brand.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + V + ".css"], () => {
 			if (window.rsa_canva) window.rsa_canva.handleReturn(); // RSA-805: ?canva=connected / ?canva_error=...
 			wrapper.studio = new MediaStudio(page);
 			wrapper.studio.load();

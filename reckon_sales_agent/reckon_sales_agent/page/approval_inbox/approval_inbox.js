@@ -7,7 +7,7 @@
 	frappe.pages["approval-inbox"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Approval Inbox"), single_column: true });
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
-		frappe.require([ASSETS + "js/rsa_media.js" + V, ASSETS + "js/rsa_video.js" + V, ASSETS + "js/rsa_publish.js" + V, ASSETS + "css/rsa_media.css" + V], () => {
+		frappe.require([ASSETS + "js/rsa_media.js" + V + ".js", ASSETS + "js/rsa_video.js" + V + ".js", ASSETS + "js/rsa_publish.js" + V + ".js", ASSETS + "css/rsa_media.css" + V + ".css"], () => {
 			wrapper.inbox = new ApprovalInbox(page);
 			wrapper.inbox.load();
 		});
