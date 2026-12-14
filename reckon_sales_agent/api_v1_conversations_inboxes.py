@@ -486,10 +486,12 @@ def test_channel(inbox: str) -> dict:
 
 
 def _audit(company: str, action: str, inbox: str) -> None:
+    from types import SimpleNamespace
+
     from reckon_sales_agent.usage import log_activity
 
     try:
-        log_activity(company, action, inbox, f"{action.replace('_', ' ')}", actor_type="user", agent="Conversations")
+        log_activity(company, action, SimpleNamespace(doctype="Conv Inbox", name=inbox), f"{action.replace('_', ' ')}", actor_type="user", agent="Conversations")
     except Exception:  # noqa: BLE001 - the audit line must never block a settings change
         frappe.log_error(title="Conversations audit line failed")
 
