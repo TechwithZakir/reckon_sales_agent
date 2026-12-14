@@ -104,7 +104,12 @@ Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint 
 - [x] CA2: Inbox UI, settings and reports pages; built 2026-12-14, not seen in a browser
 - [x] CA3: Channels and website widget; built 2026-12-14, no real channel account tried
 - [x] CA4: Help Center and Support assistant; built 2026-12-14, scripted fake model only
-- [ ] CA5: QA, security, operations, sandbox acceptance
+- [x] CA5: QA and security test suites, runbook, acceptance checklist; sandbox deploy done 2026-12-14 (erpdev) and browser run found 4 real defects, fixed
+- [x] CA6: responsive desktop and mobile UI built; phone/tablet check on the sandbox in progress
+- [x] CA7: Support assistant knowledge base and RAG built (fake model; embedding key is the owner's to add)
+- [x] CA8: Support assistant data skills built; Desk screen in progress
+- [ ] Sandbox acceptance as a real user: Help Center site, assistant answering, WhatsApp/Facebook (needs owner's Meta credentials), wildcard DNS suffix (owner), captcha, spam review queue
+- Production: distribution.reckon.tech migrated to ec31a16 on 2026-12-14 with a database backup first; not used in a browser yet
 - Gate: `test_conv_*` suites green, tenant matrix and sources guard pass, sandbox acceptance signed off
 
 ## Social Content Agent (side-menu group "Social Content Agent")
