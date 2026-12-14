@@ -34,8 +34,14 @@
 					<div class="cv-live" data-role="live" role="status"></div>
 					<div data-role="thead"></div><div class="cv-thread-body" data-role="tbody"></div><div class="cv-composer" data-role="comp"></div></main>
 				<aside class="cv-details" data-role="details" aria-label="${e(__("Customer details"))}"></aside>
+				<nav class="cv-bottombar" aria-label="${e(__("Conversation menu"))}">
+					<button type="button" class="cv-bb" data-act="show-rail" data-bb="rail" aria-label="${e(__("Show the menu"))}">${icon("panel-left")}</button>
+					<button type="button" class="cv-bb" data-act="back-list" data-bb="list">${icon("inbox")}<span>${e(__("Conversations"))}</span></button>
+					<button type="button" class="cv-bb" data-act="show-details" data-bb="details">${icon("user")}<span>${e(__("Customer details"))}</span></button>
+				</nav>
 			</div>`).appendTo($mount);
 			this.$live = this.$root.find('[data-role="live"]');
+			this.keepAboveKeyboard();
 			this.bind();
 			this.applyLayout();
 			this.renderRail(); this.renderListHead(); this.renderListBody(); this.renderEmptyThread(); this.renderDetails();
@@ -236,7 +242,12 @@
 		applyLayout() {
 			this.$root.toggleClass("no-list", !!this.ui.listHidden).toggleClass("no-details", !!this.ui.detailsHidden).toggleClass("rail-folded", !!this.ui.railFolded);
 		}
-		setPane(p) { this.pane = p; this.$root.attr("data-pane", p); }
+		keepAboveKeyboard() {
+			const vv = window.visualViewport; if (!vv) return;
+			const fit = () => { const small = window.matchMedia && matchMedia("(max-width: 767px)").matches; this.$root[0].style.setProperty("--cv-vvh", small ? `${Math.round(vv.height)}px` : ""); };
+			vv.addEventListener("resize", fit); fit();
+		}
+		setPane(p) { this.pane = p; this.$root.attr("data-pane", p); this.$root.find(".cv-bb").each(function () { const on = this.getAttribute("data-bb") === p; if (on) this.setAttribute("aria-current", "true"); else this.removeAttribute("aria-current"); }); }
 		attachmentsAllowed() { const c = this.conv || {}; const i = this.info || {}; return !!(i.allow_attachments || (rc.list.inboxMap(this.model)[c.inbox] || {}).allow_attachments); }
 		get canReply() { return this.perm.reply && (this.conv ? this.conv.can_reply !== false : true); }
 		variables() { return { "contact.name": (this.conv && this.conv.contact_name) || "", "agent.name": (this.model.me && this.model.me.name) || "", "conversation.id": this.conv ? this.conv.display_id : "" }; }
@@ -303,7 +314,7 @@
 				case "collapse-list": this.ui.listHidden = true; this.savePrefs(); return this.applyLayout();
 				case "show-list": this.ui.listHidden = false; this.savePrefs(); return this.applyLayout();
 				case "toggle-details": if (window.matchMedia && matchMedia("(max-width: 1099px)").matches) return this.setPane(this.pane === "details" ? "thread" : "details"); this.ui.detailsHidden = !this.ui.detailsHidden; this.savePrefs(); return this.applyLayout();
-				case "back": return this.setPane("list");
+				case "back": case "back-list": return this.setPane("list");
 				case "show-details": return this.setPane("details");
 				case "back-thread": return this.setPane("thread");
 				case "reopen-view": return this.select(id);

@@ -37,3 +37,16 @@ Each loader holds one `V = "?v=YYYYMMDDx"`; bump it, `rc.V` in `conv_i18n.js` an
 - A state-change guard that compares the new state with itself never fires: keep "what was shown" separate from "what is true"
   (found in `conv_live.js`: offline was never reported).
 - Close menus with a capture-phase document click, or the click that opens one also closes it.
+
+## Layout and responsive rules (CA2 follow-up)
+- Desktop >= 1100px: rail | list | thread | details. Tablet 768-1099px: a 56px icon rail (text hidden by CSS), list, thread;
+  the details panel slides over. Phone <= 767px: one pane at a time (`data-pane` = rail | list | thread | details), a bottom
+  bar (`.cv-bottombar`: menu, conversations, customer details) except while a thread is open, Back buttons in each pane.
+- Phone details: 44px touch targets (48px bottom bar), 16px input text (no zoom jump), `env(safe-area-inset-*)`,
+  `100dvh` plus `--cv-vvh` from `visualViewport` so the composer stays above the keyboard, no horizontal scroll.
+- Bangla needs taller lines: keep `line-height` >= 1.45 on names, previews and headings; never use fixed heights on text.
+- Widget frame (`rsa_widget.css`): under 520px the panel is a full-screen sheet (`100dvh`). Help Center: dark mode via
+  `prefers-color-scheme`, 44px links in the top bar, 16px search text.
+- Not viewable without a signed-in site: these rules are checked by `tests/test_ui_conv_responsive.py` (media queries, target
+  sizes, no fixed wide widths) and by reading, not yet by eye on a phone. Check at 360, 390, 768, 1024, 1440 on the sandbox.
+- Bump `V` in the three page loaders and `rc.V` in `conv_i18n.js` together when CSS or JS changes, or the old files stay cached.

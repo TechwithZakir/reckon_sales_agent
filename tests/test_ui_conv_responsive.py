@@ -1,0 +1,120 @@
+"""Static responsive and accessibility checks for the Conversations CSS, widget frame and Help Center (no browser)."""
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parent.parent / "reckon_sales_agent"
+CSS = APP / "public" / "css"
+CONV = (CSS / "conv.css").read_text(encoding="utf-8")
+WIDGET = (CSS / "rsa_widget.css").read_text(encoding="utf-8")
+HELP = (CSS / "help.css").read_text(encoding="utf-8")
+APPJS = (APP / "public" / "js" / "conv" / "conv_app.js").read_text(encoding="utf-8")
+
+
+def media_blocks(css: str, needle: str) -> str:
+    """Text of every @media block whose condition contains needle (balanced braces)."""
+    out = []
+    for m in re.finditer(r"@media([^{]*)\{", css):
+        if needle not in m.group(1):
+            continue
+        depth, i = 1, m.end()
+        while depth and i < len(css):
+            depth += {"{": 1, "}": -1}.get(css[i], 0)
+            i += 1
+        out.append(css[m.end():i])
+    return "\n".join(out)
+
+
+class TestBreakpoints(unittest.TestCase):
+    def test_conv_has_phone_tablet_and_desktop_breakpoints(self):
+        for needle in ("max-width: 767px", "max-width: 1099px", "min-width: 768px", "max-width: 400px"):
+            self.assertTrue(media_blocks(CONV, needle), needle)
+
+    def test_phone_is_one_pane_with_bottom_bar_and_safe_areas(self):
+        phone = media_blocks(CONV, "max-width: 767px")
+        self.assertIn('data-pane="thread"', phone)
+        self.assertIn(".cv-bottombar", phone)
+        self.assertIn("safe-area-inset-bottom", phone)
+        self.assertIn("100dvh", phone)
+        self.assertIn("--cv-vvh", phone)
+
+    def test_tablet_rail_collapses_to_icons(self):
+        tablet = media_blocks(CONV, "min-width: 768px")
+        self.assertIn("grid-template-columns: 56px", tablet)
+        self.assertIn(".cv-nav-t", tablet)
+
+    def test_bottom_bar_is_in_the_page_and_back_navigation_exists(self):
+        self.assertIn("cv-bottombar", APPJS)
+        self.assertIn('case "back-list"', APPJS)
+        self.assertIn("visualViewport", APPJS)
+
+    def test_reduced_motion_and_contrast_hooks(self):
+        for css in (CONV, WIDGET, HELP):
+            self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("forced-colors", CONV)
+        self.assertIn("prefers-color-scheme: dark", HELP)
+
+
+class TestTouchTargets(unittest.TestCase):
+    def test_phone_touch_targets_are_44px(self):
+        phone = media_blocks(CONV, "max-width: 767px")
+        self.assertRegex(phone, r"\.cv-ibtn[^{]*\{[^}]*min-height: 44px|min-height: 44px[^}]*\}", "buttons")
+        self.assertIn(".cv-ibtn { min-width: 44px; }", phone)
+        self.assertIn("min-height: 48px", phone)  # bottom bar
+        self.assertIn("min-height: 44px", media_blocks(CONV, "max-width: 767px"))
+
+    def test_phone_inputs_do_not_trigger_zoom(self):
+        self.assertIn("font-size: 16px", media_blocks(CONV, "max-width: 767px"))
+        self.assertIn("font-size: 16px", media_blocks(WIDGET, "max-width: 519px"))
+        self.assertIn("font-size: 16px", media_blocks(HELP, "max-width: 560px"))
+
+    def test_widget_targets(self):
+        self.assertRegex(WIDGET, r"\.rsa-x \{ min-width: 44px; min-height: 44px; \}")
+        self.assertIn("min-width: 44px; min-height: 44px", media_blocks(WIDGET, "max-width: 519px"))
+        self.assertIn("100dvh", WIDGET)
+        self.assertIn("safe-area-inset-bottom", WIDGET)
+
+    def test_help_targets(self):
+        self.assertIn("min-height: 44px", HELP)
+
+
+class TestNoOverflow(unittest.TestCase):
+    def test_no_fixed_wide_widths_outside_media_queries(self):
+        """A plain `width: NNNpx` of 321px or more can overflow a 360px phone; use max-width/min()."""
+        for name, css in (("conv.css", CONV), ("help.css", HELP), ("rsa_widget.css", WIDGET)):
+            bare = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", css)
+            for m in re.finditer(r"(?<![-\w])width:\s*(\d+)px", bare):
+                self.assertLess(int(m.group(1)), 321, f"{name}: width {m.group(0)}")
+            for m in re.finditer(r"(?<![-\w])min-width:\s*(\d+)px", bare):
+                self.assertLess(int(m.group(1)), 321, f"{name}: {m.group(0)}")
+
+    def test_wide_panes_can_shrink(self):
+        for sel in (".cv-thread", ".cv-list", ".cvs-main"):
+            self.assertRegex(CONV, re.escape(sel) + r"[^{]*\{[^}]*min-width: 0|min-width: 0[^}]*\}", sel)
+        self.assertIn("overflow-wrap", CONV)
+        self.assertIn("overflow-wrap", HELP)
+        self.assertIn("overflow-wrap", WIDGET)
+
+    def test_wide_tables_scroll_inside_their_wrapper(self):
+        self.assertIn(".cvs-tablewrap { overflow-x: auto; }", CONV)
+        self.assertIn("overflow-x: auto", HELP)
+
+
+class TestPagesAndTemplates(unittest.TestCase):
+    def test_every_public_page_sets_a_viewport(self):
+        for rel in ("www/help/index.html", "www/chat/frame.html", "www/chat/index.html"):
+            self.assertIn("width=device-width", (APP / rel).read_text(encoding="utf-8"), rel)
+
+    def test_no_forbidden_names_in_shipped_css_or_ui(self):
+        banned = re.compile(r"chatwoot|captain", re.I)
+        files = list(CSS.glob("*.css")) + list((APP / "public" / "js" / "conv").glob("*.js"))
+        for p in files:
+            if p.name in ("rsa_canva.css",):
+                continue
+            self.assertIsNone(banned.search(p.read_text(encoding="utf-8")), p.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

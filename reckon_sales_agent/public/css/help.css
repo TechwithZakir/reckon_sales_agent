@@ -53,3 +53,37 @@
 #hc-fb-status { margin-top: 10px; font-weight: 400; color: #374151; }
 @media (max-width: 560px) { .hc-hero h1 { font-size: 26px; } .hc-search { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .hc * { transition: none !important; animation: none !important; } }
+
+/* phones and tablets: comfortable targets, no sideways scroll, notch aware, dark mode */
+.hc-main, .hc-hero, .hc-top { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.hc-top-links a, .hc-lang { display: inline-flex; align-items: center; min-height: 44px; }
+.hc-cards a, .hc-list li a { overflow-wrap: anywhere; }
+.hc-main h1, .hc-hero h1, .hc-crumb { overflow-wrap: anywhere; line-height: 1.35; }
+.hc-suggest li a { min-height: 44px; display: flex; align-items: center; }
+@media (max-width: 768px) { .hc-wrap { padding: 0 16px; } .hc-hero { padding: 28px 0 32px; } .hc-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+@media (max-width: 560px) {
+	.hc-search button, .hc-button, .hc-fb-buttons button, .hc-fb-more button { min-height: 44px; }
+	.hc-search input { min-height: 44px; font-size: 16px; }
+	.hc-fb-more textarea { font-size: 16px; }
+	.hc-fb-buttons { flex-wrap: wrap; }
+	.hc-fb-buttons button { flex: 1 1 140px; }
+	.hc-main h1 { font-size: 24px; }
+	.hc-cards { grid-template-columns: 1fr; }
+	.hc-top-row { gap: 4px 12px; }
+}
+@media (max-width: 360px) { .hc-wrap { padding: 0 12px; } .hc-hero h1 { font-size: 22px; } }
+@media (prefers-color-scheme: dark) {
+	.hc { background: #111827; color: #e5e7eb; --accent: #7aa8ff; }
+	.hc-top { background: #111827; border-color: #374151; }
+	.hc-brand, .hc-lang.is-current { color: #f9fafb !important; }
+	.hc-cards a { color: #f3f4f6; border-color: #374151; }
+	.hc-cards span, .hc-cards em, .hc-meta, .hc-list p, .hc-empty, .hc-body blockquote, #hc-fb-status, .hc-main .hc-tagline { color: #b0b7c3; }
+	.hc-list li { border-color: #1f2937; }
+	.hc-list mark { background: #5b4300; color: #fff; }
+	.hc-body pre, .hc-body code { background: #1f2937; }
+	.hc-body th, .hc-body td, .hc-feedback, .hc-body blockquote { border-color: #374151; }
+	.hc-fb-more textarea { background: #1f2937; color: #e5e7eb; border-color: #4b5563; }
+	.hc-fb-buttons button, .hc-fb-more button, .hc-button { background: #3b82f6; }
+	.hc-hero { background: linear-gradient(135deg, #1e3a8a, #0b1220); }
+}
+[dir="rtl"] .hc-skip { left: auto; right: -999px; } [dir="rtl"] .hc-skip:focus { right: 8px; left: auto; }

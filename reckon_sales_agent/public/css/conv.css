@@ -367,3 +367,85 @@
 .cvs-range { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 @media (max-width: 860px) { .cvs-grid { grid-template-columns: 1fr; } .cvs-nav { position: static; display: flex; overflow-x: auto; } .cvs-nav button { white-space: nowrap; } }
 @media (max-width: 767px) { .cvs .cv-btn, .cvs-nav button, .cvs .cv-tab { min-height: 44px; } .cvs-main { padding: 12px; } }
+
+/* ---- responsive polish (CA2 follow-up) ------------------------------------------------------------------------------
+ * Desktop >=1100: rail | list | thread | details. Tablet 768-1099: icon rail | list | thread, details slide over.
+ * Phone <=767: one pane at a time, back buttons, bottom bar, composer above the keyboard, safe-area insets.
+ */
+.cv-bottombar { display: none; }
+.cv-thread-body, .cv-list-body, .cv-rail-scroll, .cv-det-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.cv-menu-pop { max-width: calc(100vw - 16px); }
+.cv-thead-id h2, .cv-contact h3 { overflow-wrap: anywhere; line-height: 1.5; } /* Bangla lines are taller: never clip them */
+.cv-card-name, .cv-card-prev-t { line-height: 1.5; }
+.cv-bub-t { line-height: 1.55; }
+.cv-bub-t img, .cv-bub-t pre, .cv-bub-t table { max-width: 100%; }
+.cv-bub-t pre { overflow-x: auto; }
+.cv-comp-box, .cv-thread, .cv-list, .cv-details { min-width: 0; }
+@media (min-width: 768px) and (max-width: 1099px) {
+	.cv, .cv.no-details, .cv.rail-folded { grid-template-columns: 56px var(--cv-listw) minmax(0, 1fr); }
+	.cv.no-list, .cv.no-list.rail-folded { grid-template-columns: 56px 0 minmax(0, 1fr); }
+	.cv-rail { position: static; width: auto; transform: none; box-shadow: none; overflow: hidden; align-items: center; }
+	.cv.rail-folded .cv-rail { display: flex !important; }
+	.cv-rail .cv-nav-t, .cv-rail .cv-company-n, .cv-rail .cv-rg-h span, .cv-rail .cv-rg-empty, .cv-rail .cv-me-t, .cv-rail .cv-rail-search, .cv-rail .cv-rail-fold, .cv-rail .cv-count, .cv-rail .cv-me-btn > .cv-i:last-child { display: none; }
+	.cv-rail .cv-rg-h { justify-content: center; padding: 6px 0 2px; }
+	.cv-rail .cv-nav { justify-content: center; padding: 10px 0; min-height: 44px; position: relative; }
+	.cv-rail .cv-unread { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; margin: 0; }
+	.cv-rail-top, .cv-me { justify-content: center; padding-left: 4px; padding-right: 4px; }
+	.cv-rail-scroll { width: 100%; padding: 4px; }
+	.cv-only-mid[data-act="show-rail"] { display: none !important; }
+	.cv-ibtn, .cv-tab, .cv-nav { min-height: 40px; }
+	.cv-ibtn { min-width: 40px; }
+	.cv-details { width: min(360px, 92%); }
+}
+@media (max-width: 1099px) {
+	.cv-live { bottom: auto; top: 6px; }
+}
+@media (max-width: 767px) {
+	.cv-bottombar { display: grid; grid-template-columns: 56px 1fr 1fr; position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--cv-bg); border-top: 1px solid var(--cv-line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+	.cv-bb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; min-width: 44px; border: 0; background: transparent; cursor: pointer; color: var(--cv-muted); font-weight: 600; font-size: 12px; padding: 0 6px; }
+	.cv-bb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cv-bb[aria-current="true"] { color: var(--cv-accent); box-shadow: inset 0 2px 0 var(--cv-accent); }
+	/* the pane sits above the bottom bar, and the page follows the visible viewport (keyboard, browser bars) */
+	.cv { height: calc(100dvh - 120px); height: min(calc(100dvh - 120px), calc(var(--cv-vvh, 100dvh) - 60px)); min-height: 0; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow: hidden; }
+	.cv-rail, .cv-list, .cv-thread, .cv-details { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+	.cv[data-pane="thread"] .cv-thread { bottom: 0; }
+	.cv[data-pane="thread"] .cv-bottombar { display: none; } /* writing a reply needs the room; Back is in the thread header */
+	.cv-thead { position: sticky; top: 0; z-index: 2; background: var(--cv-bg); flex-wrap: nowrap; overflow-x: auto; }
+	.cv-thead-id { min-width: 0; }
+	.cv-composer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+	.cv-comp-bar { flex-wrap: nowrap; overflow-x: auto; }
+	.cv-comp-tools { flex-wrap: nowrap; }
+	.cv-comp-send .cv-btn { min-height: 44px; }
+	.cv-chip button, .cv-fchip button { min-width: 24px; min-height: 24px; justify-content: center; align-items: center; }
+	.cv-menu-pop { left: 8px !important; right: 8px !important; width: auto !important; max-height: 60vh; }
+	.cv-pop { left: 0; right: 0; }
+	.cv-emoji { grid-template-columns: repeat(7, 1fr); }
+	.cv-card { padding: 12px; }
+	.cv-copyrow, .cv-kv { flex-wrap: wrap; }
+	.cv-live { top: 4px; right: 6px; }
+}
+@media (max-width: 400px) {
+	.cv-card-foot { gap: 4px; }
+	.cv-tab { padding: 8px 2px; font-size: 12px; }
+	.cv-bb span { font-size: 11px; }
+}
+:root[data-theme="dark"] .cv, [data-theme="dark"] .cv { --cv-muted: #b4b1d2; }
+@media (forced-colors: active) { .cv-card.on, .cv-nav.on, .cv-tab.on { outline: 2px solid Highlight; } }
+@media (prefers-reduced-motion: reduce) { .cv *, .cvs * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+[dir="rtl"] .cv-card.on { box-shadow: inset -3px 0 0 var(--cv-accent); }
+[dir="rtl"] .cv-rail, [dir="rtl"] .cv-list { border-right: 0; border-left: 1px solid var(--cv-line); }
+[dir="rtl"] .cv-details { border-left: 0; border-right: 1px solid var(--cv-line); }
+[dir="rtl"] .cv-nav, [dir="rtl"] .cv-opt, [dir="rtl"] .cv-menu button, [dir="rtl"] .cv-card, [dir="rtl"] .cvs-nav button { text-align: right; }
+/* settings, reports and the channels page */
+@media (max-width: 1099px) { .cvs { padding-left: 0; padding-right: 0; } }
+@media (max-width: 767px) {
+	.cvs-tiles { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+	.cvs-item > .cvs-t { min-width: 0; flex-basis: 100%; }
+	.cvs-form { max-width: none; }
+	.cvs-table { min-width: 480px; }
+	.cvs input[type="text"], .cvs input[type="number"], .cvs input[type="time"], .cvs input[type="date"], .cvs select, .cvs textarea { min-height: 44px; font-size: 16px; }
+	.cvs-colors label, .cvs .cv-check { min-height: 44px; }
+	.cvs-row > button { min-height: 44px; min-width: 44px; }
+	.cvs-bars { height: 100px; }
+}
+@media (max-width: 400px) { .cvs-main { padding: 10px; } .cvs h2 { font-size: 16px; } }
