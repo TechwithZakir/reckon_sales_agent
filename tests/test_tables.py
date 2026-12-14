@@ -28,10 +28,12 @@ class TableHelperTests(unittest.TestCase):
 
 
 class PagesUseTheHelperTests(unittest.TestCase):
-    def test_prospect_review_pages_its_table_and_selects_only_visible_rows(self):
+    def test_prospect_review_pages_on_the_server_and_selects_only_the_page_shown(self):
+        # LA6: the queue pages 50 at a time on the server (api_v1_leadqueue.get_queue), so it no longer uses rsa_tables.
         script = read("reckon_sales_agent", "page", "sales_review", "sales_review.js")
-        self.assertIn("rsa_tables.enhance(this.$body.find(\"table\")", script)
-        self.assertIn(".review-select:visible", script)
+        self.assertIn('this.call("get_queue"', script)
+        self.assertIn("RSA_MAX_SELECTED", script)
+        self.assertIn('data-act="all"', script)
 
     def test_campaign_studio_lists_are_paged(self):
         script = read("reckon_sales_agent", "page", "campaign_studio", "campaign_studio.js")

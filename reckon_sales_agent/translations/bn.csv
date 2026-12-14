@@ -3999,3 +3999,133 @@ Video views,ভিডিও দেখা
 Nothing was added,কিছুই যোগ হয়নি
 Nothing was added. Fix these problems and try again.,কিছুই যোগ হয়নি। এই সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।
 Post from,যে অ্যাকাউন্ট থেকে পোস্ট হবে
+Best chance first,সেরা সম্ভাবনা আগে
+Oldest first,পুরনো আগে
+Highest fit,সবচেয়ে মানানসই
+Strongest buying signal,সবচেয়ে জোরালো কেনার সংকেত
+Most evidence,সবচেয়ে বেশি প্রমাণ
+Surest identity,পরিচয় সবচেয়ে নিশ্চিত
+Name A to Z,নাম (ক থেকে ৎ)
+City A to Z,শহর (ক থেকে ৎ)
+To review,যাচাই বাকি
+Put aside,পরে দেখার জন্য রাখা
+Rejected,বাতিল করা
+Approved but not in the CRM,অনুমোদিত কিন্তু CRM-এ নেই
+Skipped records,বাদ পড়া রেকর্ড
+Search by name,নাম দিয়ে খুঁজুন
+Needs review,যাচাই দরকার
+Not qualified,যোগ্য নয়
+Not scored,স্কোর হয়নি
+Where it came from,কোথা থেকে এসেছে
+Has an email,ইমেইল আছে
+Has a phone,ফোন আছে
+Phone check,ফোন যাচাই
+Possible duplicate,সম্ভাব্য পুনরাবৃত্তি
+Fit from,মানানসই (কমপক্ষে)
+Fit up to,মানানসই (সর্বোচ্চ)
+Identity at least %,পরিচয় কমপক্ষে %
+Clear filters,ফিল্টার মুছুন
+Saved views,সংরক্ষিত ভিউ
+Save this view,এই ভিউ সংরক্ষণ করুন
+Delete view,ভিউ মুছুন
+Choose a view,একটি ভিউ বাছুন
+Compare,তুলনা করুন
+Why this score,এই স্কোর কেন
+Select this page,এই পাতা বাছুন
+Phone and email check,ফোন ও ইমেইল যাচাই
+Try the CRM sync again,CRM-এ আবার পাঠান
+"These are approved, but no CRM lead has been made. Some sources only let us keep a business name for a short time until the website confirms it.","এগুলো অনুমোদিত, কিন্তু CRM-এ লিড তৈরি হয়নি। কিছু উৎস ওয়েবসাইট নিশ্চিত না করা পর্যন্ত ব্যবসার নাম অল্প সময়ের জন্য রাখতে দেয়।"
+Why it is not in the CRM,CRM-এ নেই কেন
+What to do,কী করবেন
+Everything approved is in the CRM.,অনুমোদিত সবকিছু CRM-এ আছে।
+{0}–{1} of {2},{2}টির মধ্যে {0}–{1}
+Showing the first {0} that match the check.,যাচাইয়ের সঙ্গে মেলে এমন প্রথম {0}টি দেখানো হচ্ছে।
+Previous,আগের
+Page {0} of {1},পাতা {0} / {1}
+Tick prospects to act on several at once (up to {0}).,একসঙ্গে কয়েকটির কাজ করতে প্রসপেক্ট টিক দিন (সর্বোচ্চ {0}টি)।
+{0} selected,{0}টি বাছা হয়েছে
+Add tag,ট্যাগ যোগ করুন
+Assign owner,দায়িত্বপ্রাপ্ত ঠিক করুন
+Add to campaign,ক্যাম্পেইনে যোগ করুন
+Add to list,তালিকায় যোগ করুন
+Clear selection,বাছাই মুছুন
+You can select up to {0} at a time.,একবারে সর্বোচ্চ {0}টি বাছতে পারবেন।
+Add a tag,ট্যাগ যোগ করুন
+Tags (separate with commas),ট্যাগ (কমা দিয়ে আলাদা করুন)
+Assign an owner,দায়িত্বপ্রাপ্ত ঠিক করুন
+No campaign that is not approved yet. Make a campaign first.,অনুমোদনের আগের কোনো ক্যাম্পেইন নেই। আগে একটি ক্যাম্পেইন বানান।
+Add to a campaign,ক্যাম্পেইনে যোগ করুন
+No list of specific people yet. Make one in Audiences first.,নির্দিষ্ট মানুষের কোনো তালিকা এখনও নেই। আগে অডিয়েন্সে একটি বানান।
+Add to a list,তালিকায় যোগ করুন
+Approve {0} prospects? Approved leads are copied to the CRM.,{0}টি প্রসপেক্ট অনুমোদন করবেন? অনুমোদিত লিড CRM-এ কপি হয়।
+Reject {0} prospects?,{0}টি প্রসপেক্ট বাতিল করবেন?
+{0} done,{0}টি হয়েছে
+{0} not done,{0}টি হয়নি
+Not done,হয়নি
+changed by a person,একজন মানুষ বদলেছেন
+Chance of a deal,ডিল হওয়ার সম্ভাবনা
+How reachable,যোগাযোগ কতটা সহজ
+Why it scored this way,এই স্কোর কেন হলো
+Not scored yet. Research it first.,এখনও স্কোর হয়নি। আগে গবেষণা করুন।
+What we do not know yet,যা এখনও জানা নেই
+The AI's view,এআই-এর মত
+Identity {0}%,পরিচয় {0}%
+Open the evidence,প্রমাণ খুলুন
+Review status,যাচাইয়ের অবস্থা
+This one,এটি
+Possible match,সম্ভাব্য মিল
+Preview the merge into the match,মিলের সঙ্গে একত্র করার পূর্বরূপ দেখুন
+Preview the merge into this one,এটির সঙ্গে একত্র করার পূর্বরূপ দেখুন
+One of these was already merged.,এর একটি আগেই একত্র করা হয়েছে।
+Undo the last merge into this one,এটিতে শেষ একত্রীকরণ ফিরিয়ে নিন
+Undo the last merge into the match,মিলটিতে শেষ একত্রীকরণ ফিরিয়ে নিন
+Merge {0} into {1},{0}-কে {1}-এর সঙ্গে একত্র করুন
+Match {0}%,মিল {0}%
+Fields filled in: {0},যে ঘর পূরণ হবে: {0}
+Records moved: {0},যে রেকর্ড সরবে: {0}
+Nothing is deleted. You can undo the last merge.,কিছু মুছে যায় না। শেষ একত্রীকরণ ফিরিয়ে নিতে পারবেন।
+Undo the last merge into {0}?,{0}-এ শেষ একত্রীকরণ ফিরিয়ে নেবেন?
+Merge undone,একত্রীকরণ ফিরিয়ে নেওয়া হয়েছে
+View saved,ভিউ সংরক্ষিত হয়েছে
+Choose a view first.,আগে একটি ভিউ বাছুন।
+You do not have access to the review queue.,আপনার যাচাই তালিকায় প্রবেশের অনুমতি নেই।
+You are not allowed to change this record.,আপনি এই রেকর্ড বদলাতে পারবেন না।
+Not found.,পাওয়া যায়নি।
+This record was merged into another lead.,এই রেকর্ড অন্য একটি লিডের সঙ্গে একত্র করা হয়েছে।
+Approved and added to the CRM.,অনুমোদিত এবং CRM-এ যোগ হয়েছে।
+"Approved. It is not in the CRM yet; see the tab ""Approved but not in the CRM"".","অনুমোদিত। এখনও CRM-এ নেই; ""অনুমোদিত কিন্তু CRM-এ নেই"" ট্যাব দেখুন।"
+Rejected.,বাতিল করা হয়েছে।
+Put aside for later.,পরে দেখার জন্য রাখা হয়েছে।
+Approve the prospect first.,আগে প্রসপেক্ট অনুমোদন করুন।
+Tag added.,ট্যাগ যোগ হয়েছে।
+Already had the tag.,ট্যাগ আগেই ছিল।
+Owner set; {0} open task(s) moved.,দায়িত্বপ্রাপ্ত ঠিক হয়েছে; {0}টি খোলা কাজ সরেছে।
+Owner set.,দায়িত্বপ্রাপ্ত ঠিক হয়েছে।
+Already in this campaign.,এই ক্যাম্পেইনে আগেই আছে।
+Added to the campaign.,ক্যাম্পেইনে যোগ হয়েছে।
+"Added, but it cannot be contacted: {0}","যোগ হয়েছে, কিন্তু যোগাযোগ করা যাবে না: {0}"
+Already on the list.,তালিকায় আগেই আছে।
+Added to the list.,তালিকায় যোগ হয়েছে।
+Choose a person from your own team.,নিজের দলের একজনকে বাছুন।
+Campaign not found.,ক্যাম্পেইন পাওয়া যায়নি।
+Only a campaign that is not approved yet can take people from here.,এখান থেকে শুধু অনুমোদনের আগের ক্যাম্পেইনে মানুষ যোগ করা যায়।
+This campaign runs as a pilot. Add people through its audience instead.,এই ক্যাম্পেইন পাইলট হিসেবে চলে। এর অডিয়েন্সের মাধ্যমে মানুষ যোগ করুন।
+List not found.,তালিকা পাওয়া যায়নি।
+Choose a list of specific people.,নির্দিষ্ট মানুষের একটি তালিকা বাছুন।
+This record could not be changed.,এই রেকর্ড বদলানো যায়নি।
+Something went wrong with this record. Nothing was changed for it.,এই রেকর্ডে কিছু সমস্যা হয়েছে। এটির কিছুই বদলায়নি।
+Select between 1 and {0} prospects.,১ থেকে {0}টি প্রসপেক্ট বাছুন।
+Research queued.,গবেষণা সারিতে রাখা হয়েছে।
+Prospect not found.,প্রসপেক্ট পাওয়া যায়নি।
+This prospect has no possible duplicate.,এই প্রসপেক্টের কোনো সম্ভাব্য পুনরাবৃত্তি নেই।
+Give the view a name.,ভিউয়ের একটি নাম দিন।
+You can keep {0} views. Delete one first.,আপনি {0}টি ভিউ রাখতে পারেন। আগে একটি মুছুন।
+"The source only allows the business name to be kept for a short time. Research the website; once it confirms the name, the lead can go to the CRM.",উৎসটি ব্যবসার নাম শুধু অল্প সময় রাখতে দেয়। ওয়েবসাইট গবেষণা করুন; নাম নিশ্চিত হলে লিড CRM-এ যেতে পারবে।
+Some contact details come from a source that does not allow keeping them. Try the CRM sync; it copies only what is allowed.,কিছু যোগাযোগের তথ্য এমন উৎস থেকে যা রাখতে দেয় না। CRM-এ পাঠানোর চেষ্টা করুন; এটি শুধু অনুমোদিত তথ্য কপি করে।
+"Approved, but the CRM copy has not been made yet. Try again.","অনুমোদিত, কিন্তু CRM-এ কপি এখনও হয়নি। আবার চেষ্টা করুন।"
+"Records that a search skipped because they were outside your market or matched a word you excluded are not kept yet, so they cannot be listed. Ask your administrator to turn on the skipped-records log.","যেসব রেকর্ড আপনার বাজারের বাইরে বা বাদ দেওয়া শব্দের সঙ্গে মিলে যাওয়ায় অনুসন্ধানে বাদ পড়েছে, সেগুলো এখনও রাখা হয় না, তাই দেখানো যায় না। বাদ পড়া রেকর্ডের লগ চালু করতে আপনার অ্যাডমিনকে বলুন।"
+Industry match,শিল্পের মিল
+How complex the business is,ব্যবসা কতটা জটিল
+Signs of a need,প্রয়োজনের লক্ষণ
+Size of the business,ব্যবসার আকার
+Quality of the evidence,প্রমাণের মান
