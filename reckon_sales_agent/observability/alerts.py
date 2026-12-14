@@ -225,6 +225,7 @@ def check(now: float | None = None) -> list[dict]:
         for company in _companies_with_drive():
             alerts += evaluate(collect(company, stamp), thresholds)
         alerts += _lead_alerts(thresholds, stamp)
+        alerts += __import__("reckon_sales_agent.observability.conversations", fromlist=["check_alerts"]).check_alerts(stamp)  # Conversations (CA5)
         written = deliver(alerts, stamp)
         frappe.db.commit()
         return [{"code": a.code, "scope": a.scope, "severity": a.severity} for a in written]
