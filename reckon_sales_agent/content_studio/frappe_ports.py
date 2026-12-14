@@ -255,7 +255,14 @@ class FrappeAudit:
     def record(self, company, user, action, item, summary):
         from reckon_sales_agent.usage import log_activity
 
-        log_activity(company, f"content_{action}", SimpleNamespace(doctype=ITEM, name=item), summary, agent="Social",
+        # The reference must be a record that exists: ideas and templates are not Content Items, and a deleted entry is
+        # named in the summary instead.
+        doctype = {"ideas_saved": DOCTYPES["idea"], "template_saved": DOCTYPES["template"]}.get(action, ITEM)
+        if action == "library_deleted":
+            ref, summary = None, f"{summary} {item}"
+        else:
+            ref = SimpleNamespace(doctype=doctype, name=item)
+        log_activity(company, f"content_{action}", ref, summary, agent="Social",
                      policy_outcome="approved by a person" if action in ("approved", "scheduled", "published_now") else None)
 
 

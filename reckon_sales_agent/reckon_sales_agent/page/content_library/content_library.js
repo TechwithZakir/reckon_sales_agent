@@ -1,7 +1,7 @@
 // Content Library: approved pictures and videos, saved captions, templates and hashtag sets. Search, reuse, copy.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214e";
+	const V = "?v=20261214f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-library"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Library"), single_column: true });
@@ -63,6 +63,12 @@
 		// Use: start a post with this in it. Copy: put the words on the clipboard.
 		act(a, r) {
 			if (!r) return;
+			if (a === "delete") {
+				frappe.confirm(__("Delete “{0}” from your library? This cannot be undone.", [r.title]), () => {
+					C().api("delete_library_entry", { kind: r.kind === "hashtag_set" ? "hashtag_set" : "template", id: r.id }).then(() => { C().toast(__("Deleted.")); this.load(); }).catch(() => {});
+				});
+				return;
+			}
 			if (a === "copy") {
 				const text = r.text || (r.tags || []).join(" ");
 				if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => C().toast(__("Copied.")), () => C().toast(__("Could not copy. Select the text and copy it by hand."), "orange"));

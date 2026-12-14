@@ -1,7 +1,7 @@
 // Content Ideas: an idea board. Ask for ideas, save the good ones, dismiss the rest, turn one into a post.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214e";
+	const V = "?v=20261214f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-ideas"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Ideas"), single_column: true });
@@ -28,6 +28,7 @@
 			const $r = this.$root;
 			$r.on("click", "[data-tab]", (ev) => { this.tab = ev.currentTarget.dataset.tab; this.load(); });
 			$r.on("click", "[data-ask]", () => this.ask());
+			$r.on("click", "[data-own]", () => this.own());
 			$r.on("click", "[data-retry]", () => this.load());
 			$r.on("click", "[data-act]", (ev) => this.act(ev.currentTarget.dataset.act, $(ev.currentTarget).closest("[data-idea]").data("idea")));
 		}
@@ -39,6 +40,7 @@
 
 		top() {
 			return `<div class="rsa-ct-bar"><h3 class="grow" style="margin:0" data-focus tabindex="-1">${e(__("Ideas for your posts"))}</h3>
+				<button class="btn btn-default btn-sm" data-own="1">${e(__("Add my own idea"))}</button>
 				<button class="btn btn-primary btn-sm" data-ask="1" ${this.aiOff ? "disabled" : ""}>${e(__("Give me new ideas"))}</button></div>
 				${this.aiOff ? C().aiLimitHtml() : ""}
 				<div class="rsa-ct-tabs" role="tablist">${TABS.map(([k, l]) => `<button class="rsa-ct-tab ${k === this.tab ? "on" : ""}" role="tab" aria-selected="${k === this.tab}" data-tab="${e(k)}">${e(l)}</button>`).join("")}</div>`;
@@ -47,6 +49,23 @@
 		draw() {
 			this.$root.html(this.top() + (this.list.length ? this.list.map(Vw().idea).join("")
 				: C().empty(this.tab === "New" ? __("No new ideas. Ask for some, and they appear here.") : __("Nothing here yet."), this.tab === "New" && !this.aiOff ? __("Give me new ideas") : "", 'data-ask="1"')));
+		}
+
+		// An idea written by a person. It needs no AI.
+		own() {
+			const d = new frappe.ui.Dialog({
+				title: __("Add your own idea"),
+				fields: [
+					{ fieldtype: "Data", fieldname: "title", label: __("The idea in a few words"), reqd: 1 },
+					{ fieldtype: "Small Text", fieldname: "angle", label: __("More detail (optional)") },
+				],
+				primary_action_label: __("Save idea"),
+				primary_action: (v) => {
+					d.hide();
+					C().api("create_idea", { title: v.title, angle: v.angle || "" }).then(() => { C().toast(__("Idea saved.")); this.tab = "New"; this.load(); }).catch(() => {});
+				},
+			});
+			d.show();
 		}
 
 		ask() {

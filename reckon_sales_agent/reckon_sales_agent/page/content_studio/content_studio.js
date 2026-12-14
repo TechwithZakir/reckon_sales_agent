@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214e";
+	const V = "?v=20261214f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -263,6 +263,8 @@
 				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved) : ""}
 				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved) : ""}
 				${!this.isNew() ? b("duplicate", __("Make a copy"), "") : ""}
+				${this.active && this.input(this.active).caption.trim() ? b("savecaption", __("Save this caption to your library"), "") : ""}
+				${this.active && R().tagList(this.input(this.active).hashtags).length ? b("savetags", __("Save these hashtags to your library"), "") : ""}
 				${!this.isNew() && ["Draft", "Pending Approval", "Approved", "Scheduled", "Failed"].indexOf(st) >= 0 ? b("cancel", __("Cancel this post"), "") : ""}
 				</div>
 				${!saved && !this.isNew() ? `<div class="rsa-ct-muted">${e(__("Save your changes first."))}</div>` : this.isNew() ? `<div class="rsa-ct-muted">${e(__("Save once to keep this post. Then you can check it and send it for approval."))}</div>` : ""}
@@ -361,9 +363,19 @@
 				schedule: () => this.schedule(),
 				publish: () => this.confirm(__("Post it now?"), __("It goes out right away on every channel you chose."), __("Post it now"), () => C().api("publish_now", { item: this.name }).then((it) => { C().toast(__("Going out now.")); this.apply(it); this.render(); })),
 				cancel: () => this.confirm(__("Cancel this post?"), __("It will not go out. You can make a copy of it later."), __("Cancel this post"), () => C().api("cancel_item", { item: this.name }).then((it) => { C().toast(__("Cancelled.")); this.apply(it); this.render(); })),
+				savecaption: () => this.saveToLibrary(__("Save this caption"), (name) => C().api("save_template", { name, kind: "caption", body: this.input(this.active).caption.trim(), channels: [this.active], language: this.language })),
+				savetags: () => this.saveToLibrary(__("Save these hashtags"), (name) => C().api("save_hashtag_set", { name, tags: R().tagList(this.input(this.active).hashtags), channel: this.active, language: this.language })),
 				duplicate: () => C().api("duplicate_item", { item: this.name }).then((it) => { C().toast(__("A copy was made.")); frappe.set_route("content-studio", it.name); }),
 			}[a];
 			if (run) Promise.resolve(run()).catch((err) => { if (err && err.message !== "title") { /* the server explained it */ } });
+		}
+
+		// Ask for a name, then save a caption or hashtag set into the library (the Library page lists it).
+		saveToLibrary(title, send) {
+			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "Data", fieldname: "name", label: __("Give it a name"), reqd: 1, default: (this.title || "").slice(0, 60) }],
+				primary_action_label: __("Save"),
+				primary_action: (v) => { d.hide(); Promise.resolve(send(v.name)).then(() => C().toast(__("Saved to your library."))).catch(() => {}); } });
+			d.show();
 		}
 
 		confirm(title, message, label, done) {

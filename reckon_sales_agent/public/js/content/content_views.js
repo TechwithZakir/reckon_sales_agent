@@ -78,7 +78,7 @@
 			<div><b>${e(r.title || "")}</b></div>
 			${text ? `<div class="rsa-ct-muted">${e(String(text).slice(0, 140))}${String(text).length > 140 ? "…" : ""}</div>` : ""}
 			<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-act="use">${e(__("Use in a post"))}</button>
-			${r.kind === "template" || r.kind === "caption" ? `<button class="btn btn-xs btn-default" data-act="copy">${e(__("Copy"))}</button>` : ""}</div></div></div>`;
+			${r.kind === "template" || r.kind === "caption" || r.kind === "hashtag_set" ? `<button class="btn btn-xs btn-default" data-act="copy">${e(__("Copy"))}</button><button class="btn btn-xs btn-default" data-act="delete">${e(__("Delete"))}</button>` : ""}</div></div></div>`;
 	}
 
 	// A simple bar for comparing channels. The width is a whole percentage, never text from the server.
