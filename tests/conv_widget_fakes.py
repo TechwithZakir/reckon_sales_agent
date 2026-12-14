@@ -75,6 +75,10 @@ class MemoryStore:
         has = any(m["company"] == company and m["session_id"] == session_id for m in self.messages)
         return f"CONV-{session_id[:6]}" if has else None
 
+    def link_conversation(self, company, session_id, conversation):
+        self.links = getattr(self, "links", {})
+        self.links[(company, session_id)] = conversation
+
     def recent_incoming(self, company, session_id, limit):
         rows = [(m["text"], m["at"], m.get("external_id", "")) for m in reversed(self.messages) if m["company"] == company
                 and m["session_id"] == session_id and m["type"] == "Incoming"]

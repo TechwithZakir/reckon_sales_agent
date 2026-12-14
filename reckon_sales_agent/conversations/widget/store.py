@@ -84,6 +84,17 @@ class FrappeStore:
         return frappe.db.get_value("Sales Conversation", {"company": company, "visitor_session": name}, "name",
                                    order_by="modified desc")
 
+    def link_conversation(self, company, session_id, conversation):
+        """Tie a conversation to this visitor's session (once), so the visitor's thread can be found again."""
+        name = self._session_name(company, session_id)
+        if not name or not conversation:
+            return
+        row = frappe.db.get_value("Sales Conversation", {"name": conversation, "company": company}, "visitor_session")
+        if row is None and not frappe.db.exists("Sales Conversation", {"name": conversation, "company": company}):
+            return
+        if not row:
+            frappe.db.set_value("Sales Conversation", conversation, "visitor_session", name, update_modified=False)
+
     def recent_incoming(self, company, session_id, limit):
         convs = self._conversations(company, session_id)
         if not convs:

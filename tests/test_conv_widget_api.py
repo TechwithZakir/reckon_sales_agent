@@ -108,6 +108,12 @@ class SendTests(unittest.TestCase):
         sid = sessions.verify_token(self.token, self.w.clock.now).session_id
         self.assertEqual((inbound.thread_ref, inbound.external_id), (sid, f"web:{sid}:msg-00001"))
 
+    def test_the_conversation_is_tied_to_the_visitor_session_so_the_thread_can_be_found_again(self):
+        self.w.send(self.token, "Hello", "msg-00003")
+        sid = sessions.verify_token(self.token, self.w.clock.now).session_id
+        links = getattr(self.w.svc.store, "links", {})
+        self.assertEqual(list(links), [("Company A", sid)])
+
     def test_same_message_twice_is_one_message(self):
         self.w.send(self.token, "Hello", "msg-00002")
         again = self.w.send(self.token, "Hello", "msg-00002")
