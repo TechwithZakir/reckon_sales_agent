@@ -171,6 +171,9 @@ def open_session(svc: Services, public_key: str, token: str | None, ip_hash: str
     """Config plus a session token. A good token resumes the session (and slides it); anything else starts a new one."""
     found = svc.store.config_by_key(public_key)
     if not found:
+        # A guess counts against the same per-address "open" limit as a real key, so guessing is throttled and, once
+        # limited, a made-up key gets the same 429 as a real one.
+        _limit(svc, "-", "-", None, ip_hash, "open", None)
         raise WidgetError(404, NOT_AVAILABLE)  # one answer for unknown, malformed, switched-off and no-origin keys
     cfg, inbox = found
     company, inbox_name = inbox["company"], inbox["name"]

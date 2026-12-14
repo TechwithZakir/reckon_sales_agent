@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import conv_widget_fakes as WF  # noqa: E402
-from conv_world import GuestHttp, known_finding  # noqa: E402
+from conv_world import GuestHttp  # noqa: E402
 
 from reckon_sales_agent.conversations.widget import abuse, service  # noqa: E402
 
@@ -260,7 +260,6 @@ class Uniform(unittest.TestCase):
         self.assertIsNotNone(limited, "30000 forged tokens in an hour from one address were all answered")
         self.assertEqual(limited["error"], service.TOO_FAST)
 
-    @known_finding("F-CA5-06", "A made-up widget key is answered 404 before any layered limit counts it")
     def test_a_limited_visitor_does_not_learn_whether_the_key_or_token_was_real(self):
         """``service.open_session`` looks the key up before ``abuse.allow_request``, so key guessing is limited only by Frappe's
         decorator (240 a minute per address) and, once a visitor is limited, a real key answers 429 while a made-up one
