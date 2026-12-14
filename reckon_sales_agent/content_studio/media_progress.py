@@ -33,14 +33,15 @@ def clean_notes(notes, limit: int = 5) -> list[str]:
     return out
 
 
-def view(job_id: str, kind: str, job: dict, slides: list[dict] | None = None) -> dict:
+def view(job_id: str, kind: str, job: dict, slides: list[dict] | None = None, approvals: dict | None = None) -> dict:
     """What the composer shows for one request. ``job`` is the Media Studio job view; ``slides`` the carousel's slide views."""
     state = state_of(job.get("status") or "")
     pictures: list[dict] = []
     if state == "ready":
         for one in (slides or [job]):
             if one.get("asset") and one.get("revision"):
-                pictures.append({"asset": one["asset"], "revision": int(one["revision"]), "kind": "image"})
+                pictures.append({"asset": one["asset"], "revision": int(one["revision"]), "kind": "image",
+                                 "approved": (approvals or {}).get(one["asset"]) == "approved"})
     if state == "ready" and not pictures:
         state = "working"
     error = ""
@@ -48,5 +49,6 @@ def view(job_id: str, kind: str, job: dict, slides: list[dict] | None = None) ->
         message = " ".join(str(job.get("error") or "").split())[:200]
         error = message if message and "http" not in message.lower() and "token" not in message.lower() else GENERIC_PROBLEM
     return {"job_id": job_id, "kind": kind, "state": state, "pictures": pictures,
+            "needs_approval": any(not p["approved"] for p in pictures),
             "notes": clean_notes(job.get("quality_notes")), "error": error,
             "quality": str(job.get("quality_status") or "")[:40]}

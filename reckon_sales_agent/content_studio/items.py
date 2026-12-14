@@ -382,7 +382,8 @@ class ContentService:
         if job_id not in mine:
             raise not_found()
         found = self.d.media_requests.status(company, user, job_id)
-        return media_progress.view(job_id, mine[job_id].get("kind") or "image", found.get("job") or {}, found.get("slides") or None)
+        return media_progress.view(job_id, mine[job_id].get("kind") or "image", found.get("job") or {}, found.get("slides") or None,
+                                   found.get("approvals") or {})
 
     # ------------------------------------------------------------------ approval
     def _blocking(self, variants: list[dict]) -> str | None:

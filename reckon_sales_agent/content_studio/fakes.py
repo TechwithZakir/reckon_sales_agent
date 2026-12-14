@@ -277,7 +277,8 @@ class MemMediaRequests:
         return f"JOB-{len(self.jobs)}"
 
     def status(self, company, user, job_id):
-        return {"job": dict(self.outcome), "slides": list(self.outcome.get("slides") or [])}
+        return {"job": dict(self.outcome), "slides": list(self.outcome.get("slides") or []),
+                "approvals": dict(self.outcome.get("approvals") or {})}
 
 
 class MemLegacy:

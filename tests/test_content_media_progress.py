@@ -23,7 +23,10 @@ class PureTests(unittest.TestCase):
         out = mp.view("J", "image", {"status": "needs_review", "asset": "A1", "revision": 2,
                                      "quality_notes": ["Text is easy to read.", "see https://x.example/y?token=1", "Logo is clear."]})
         self.assertEqual(out["state"], "ready")
-        self.assertEqual(out["pictures"], [{"asset": "A1", "revision": 2, "kind": "image"}])
+        self.assertEqual(out["pictures"], [{"asset": "A1", "revision": 2, "kind": "image", "approved": False}])
+        self.assertTrue(out["needs_approval"])
+        done = mp.view("J", "image", {"status": "needs_review", "asset": "A1", "revision": 2}, None, {"A1": "approved"})
+        self.assertFalse(done["needs_approval"])
         self.assertEqual(out["notes"], ["Text is easy to read.", "Logo is clear."])
 
     def test_carousel_lists_every_slide(self):

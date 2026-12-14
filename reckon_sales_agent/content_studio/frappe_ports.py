@@ -324,7 +324,14 @@ class FrappeMediaRequests:
         for one in job.get("slides") or []:
             if one.get("job_id"):
                 slides.append(service.get_job(company, user, one["job_id"]))
-        return {"job": job, "slides": slides}
+        approvals = {}
+        for one in slides or [job]:
+            if one.get("asset"):
+                try:
+                    approvals[one["asset"]] = service.get_asset(company, user, one["asset"]).approval_status
+                except Exception:  # noqa: BLE001 - the picture shows as not approved; the page stays usable
+                    approvals[one["asset"]] = ""
+        return {"job": job, "slides": slides, "approvals": approvals}
 
 
 # --------------------------------------------------------------------------- text-only posts (existing social post path)

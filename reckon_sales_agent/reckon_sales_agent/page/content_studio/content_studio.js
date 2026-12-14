@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214m";
+	const V = "?v=20261214n";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -319,6 +319,8 @@
 			$r.on("click", "[data-retry]", () => this.load());
 			$r.on("click", "[data-media]", (ev) => this.media(ev.currentTarget.dataset.media));
 			$r.on("click", "[data-usepic]", (ev) => this.usePictures(ev.currentTarget.dataset.usepic));
+			$r.on("click", "[data-openapprovals]", () => C().go("approval-inbox"));
+			$r.on("click", "[data-checkpic]", (ev) => this.recheckPic(ev.currentTarget.dataset.checkpic));
 			$r.on("click", "[data-droppic]", (ev) => { this.picJobs = (this.picJobs || []).filter((j) => j.job_id !== ev.currentTarget.dataset.droppic); this.paintPicJobs(); });
 			$r.on("click", "[data-ai]", (ev) => this.ai(ev.currentTarget.dataset.ai));
 			$r.on("click", "[data-act]", (ev) => this.act(ev.currentTarget.dataset.act));
@@ -506,6 +508,10 @@
 			return (this.picJobs || []).map((j) => {
 				const notes = (j.notes || []).length ? `<ul class="rsa-ct-muted">${j.notes.map((n) => `<li>${e(n)}</li>`).join("")}</ul>` : "";
 				const pics = (j.pictures || []).map((m) => `<div class="m"><div class="pic">${C().thumb(m, __("New picture"))}</div></div>`).join("");
+				if (j.state === "ready" && j.needs_approval) return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(__("Your picture is ready. It needs to be approved before it can go on a post."))}</div><div class="rsa-ct-mediarow">${pics}</div>${notes}
+					<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-openapprovals="1">${e(__("Open approvals"))}</button>
+					<button class="btn btn-xs btn-default" data-checkpic="${e(j.job_id)}">${e(__("I approved it, check again"))}</button>
+					<button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Not this one"))}</button></div></div>`;
 				if (j.state === "ready") return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(__("Your picture is ready. Look at it, then decide."))}</div><div class="rsa-ct-mediarow">${pics}</div>${notes}
 					<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-usepic="${e(j.job_id)}">${e(j.pictures.length > 1 ? __("Use these pictures") : __("Use this picture"))}</button>
 					<button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Not this one"))}</button></div></div>`;
@@ -527,6 +533,12 @@
 					.then(() => { this.paintPicJobs(); if ((this.picJobs || []).some((j) => j.state === "working" && j.tries < 60)) this.picTimer = setTimeout(tick, 4000); });
 			};
 			this.picTimer = setTimeout(tick, 3000);
+		}
+
+		recheckPic(id) {
+			const j = (this.picJobs || []).find((x) => x.job_id === id);
+			if (!j) return;
+			C().api("get_media_request", { item: this.name, job_id: id }).then((r) => { if (r) Object.assign(j, r, { tries: j.tries }); this.paintPicJobs(); if (j.needs_approval) C().toast(__("It is still waiting for approval.")); }).catch((err) => this.aiError(err));
 		}
 
 		usePictures(id) {
