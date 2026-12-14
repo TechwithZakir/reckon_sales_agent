@@ -389,7 +389,7 @@ class Realtime(Base):
             self.conv("IN-T", assigned="ag2@x.com", team="Ops")
             self.conv("IN-O", assigned="ag@x.com")
         for user in ("adm@x.com", "ag@x.com", "ag2@x.com", "view@x.com"):
-            events, _cursor = self.realtime.changes_since(CO, self.ctx(user), "")
+            events, _cursor = self.realtime.changes_since(CO, self.ctx(user), "2026-12-14T00:00:00+00:00|")  # a fixed start: the default is "the last hour" of the real clock
             self.assertEqual({e.conversation for e in events}, self.names(user), user)
 
     def test_changes_since_refuses_another_company(self):
