@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214d";
+	const V = "?v=20261214e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -18,7 +18,27 @@
 	const Vw = () => window.rsa_content_views;
 	const R = () => window.rsa_content_rules;
 	const e = (v) => C().e(v);
-	const rows = (r) => (Array.isArray(r) ? r : (r && (r.items || r.rows)) || []);
+	// The server sends one entry per post per channel ({item, when in UTC, when_kind, can_reschedule}). The page works with one
+	// entry per post, with the time in the person's own clock.
+	const rows = (r) => {
+		if (Array.isArray(r)) return r;
+		if (!r) return [];
+		if (!r.entries) return r.items || r.rows || [];
+		const by = {}, out = [];
+		r.entries.forEach((x) => {
+			const key = x.kind + ":" + x.item;
+			let it = by[key];
+			if (!it) {
+				const d = x.when ? new Date(x.when) : null;
+				const local = d && !isNaN(d.getTime()) ? C().stamp(d) : "";
+				it = by[key] = { name: x.item, title: x.title, status: x.status, channels: [], legacy: x.kind === "legacy", campaign: x.campaign,
+					planned_at: x.when_kind === "planned" ? local : "", scheduled_for: x.when_kind === "planned" ? "" : local, last_error: x.last_error || "" };
+				out.push(it);
+			}
+			if (x.channel && !it.channels.includes(x.channel)) it.channels.push(x.channel);
+		});
+		return out;
+	};
 	const DAYS = [__("Sun"), __("Mon"), __("Tue"), __("Wed"), __("Thu"), __("Fri"), __("Sat")];
 
 	class Calendar {

@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214d";
+	const V = "?v=20261214e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -200,7 +200,7 @@
 				<div class="rsa-ct-bar"><button class="btn btn-xs btn-default" data-media="library">${e(__("Add from your library"))}</button>
 					<button class="btn btn-xs btn-default" data-media="image">${e(__("Ask for a new picture"))}</button>
 					<button class="btn btn-xs btn-default" data-media="video">${e(__("Ask for a new video"))}</button></div>
-				${r.media === "required" ? `<div class="rsa-ct-muted">${e(__("{0} needs a picture or video.", [r.label]))}</div>` : ""}
+				${r.media === "required" && !(d.media || []).length ? `<div class="rsa-ct-muted">${e(__("{0} needs a picture or video.", [r.label]))}</div>` : ""}
 			</div>${sug}`;
 		}
 
