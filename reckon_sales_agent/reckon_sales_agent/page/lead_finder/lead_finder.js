@@ -428,9 +428,11 @@
 					${this.chip_field("locations", __("Locations"), __("Type Area, City and press Enter"), null)}
 					${this.chip_field("exclude_keywords", __("Exclude businesses mentioning"), __("e.g. hospital"), p.exclude_keywords)}
 				</div>
+				<div class="lfs-terr"></div>
 				<datalist id="lfs-cities">${BD_CITIES.map((c) => `<option value="${e(c)}">`).join("")}</datalist>
 				<div class="lfs-ai"></div></div>`).appendTo(body);
 			this.bind_chips(panel);
+			this.render_territory(panel);
 			if (this.state.profile && !this.state.locations_loaded) {
 				this.call("profile_locations", { profile: this.state.profile }).then((rows) => {
 					this.state.locations_loaded = true;
@@ -471,6 +473,89 @@
 				next: () => this.save_profile(panel).then(() => this.go(4)),
 				nextLabel: __("Save & continue"),
 			});
+		}
+
+		// Location and business-type pickers. Choosing adds chips to the same Locations and Search keywords boxes.
+		render_territory(panel) {
+			const $t = panel.find(".lfs-terr");
+			const form = this.state.form;
+			const addTo = (key, values) => {
+				const list = this.state.chips[key] || (this.state.chips[key] = []);
+				values.forEach((v) => !list.some((x) => x.toLowerCase() === v.toLowerCase()) && list.push(v));
+				this.draw_chips(panel.find(`.lfs-chips[data-chip="${key}"]`));
+			};
+			const opt = (value, text, sel) => `<option value="${e(value)}" ${sel ? "selected" : ""}>${e(text)}</option>`;
+			const bn = (x) => (x.bn ? `${x.name} (${x.bn})` : x.name);
+			const draw = () => {
+				const T = this.state.territory;
+				if (!T) return $t.html(`<div class="hint">${__("Loading places and business types...")}</div>`);
+				const code = form.country || "BD";
+				const pick = (this.state.pick = this.state.pick || { division: "", district: "" });
+				const div = T.bangladesh.find((d) => d.name === pick.division);
+				const dist = div && div.districts.find((d) => d.name === pick.district);
+				const country = T.countries.find((c) => c.code === code) || T.countries[0];
+				const wide = code === "BD"
+					? `<select class="form-control lfs-pick-div"><option value="">${__("Division (all Bangladesh)")}</option>
+						${T.bangladesh.map((d) => opt(d.name, bn(d), d.name === pick.division)).join("")}</select>
+					   <select class="form-control lfs-pick-dist" ${div ? "" : "disabled"}><option value="">${__("District")}</option>
+						${(div ? div.districts : []).map((d) => opt(d.name, bn(d), d.name === pick.district)).join("")}</select>
+					   <select class="form-control lfs-pick-area" ${dist && dist.areas.length ? "" : "disabled"}><option value="">${__("Area")}</option>
+						${(dist ? dist.areas : []).map((a) => opt(a.label, bn(a))).join("")}</select>`
+					: `<select class="form-control lfs-pick-city"><option value="">${__("City")}</option>
+						${country.cities.map((c) => opt(c, c)).join("")}</select>`;
+				$t.html(`<div class="lfs-grid2">
+					<div class="lfs-field"><label>${__("Country to search in")}</label>
+						<select class="form-control lfs-pick-country">${T.countries.map((c) => opt(c.code, bn(c), c.code === code)).join("")}</select>
+						<div class="hint">${__("Phone numbers and local-business checks follow this country.")}</div></div>
+					<div class="lfs-field"><label>${__("Add a place")}</label>
+						<div class="lfs-pickrow">${wide}<button type="button" class="btn btn-default btn-sm lfs-pick-add">${__("Add")}</button></div>
+						<div class="hint">${code === "BD"
+							? __("Pick a division, district or area. Add a whole district to search each of its areas.")
+							: __("Pick a major city, or add the whole country.")}
+							${__("Big places are split into smaller areas automatically when you ask for more than {0} leads from one search.", [T.result_cap])}</div></div>
+					<div class="lfs-field" style="grid-column:1/-1"><label>${__("Business types (adds English and Bangla search words)")}</label>
+						<div class="lfs-cats">${T.categories.map((c) => `<button type="button" class="lfs-cat ${(form.cats || []).includes(c.id) ? "on" : ""}"
+							data-id="${e(c.id)}" title="${e(c.keywords.concat(c.keywords_bn).join(", "))}">${e(c.label)} <span class="bn">${e(c.label_bn)}</span></button>`).join("")}</div></div>
+				</div>`);
+				$t.find(".lfs-pick-country").on("change", (ev) => {
+					form.country = ev.target.value;
+					this.state.pick = { division: "", district: "" };
+					draw();
+				});
+				$t.find(".lfs-pick-div").on("change", (ev) => { pick.division = ev.target.value; pick.district = ""; draw(); });
+				$t.find(".lfs-pick-dist").on("change", (ev) => { pick.district = ev.target.value; draw(); });
+				$t.find(".lfs-pick-add").on("click", () => {
+					const area = $t.find(".lfs-pick-area").val();
+					const city = $t.find(".lfs-pick-city").val();
+					if (code !== "BD") return addTo("locations", [city || country.name]);
+					if (area) addTo("locations", [area]);
+					else if (pick.district) addTo("locations", [pick.district]);
+					else if (pick.division) addTo("locations", [`${pick.division} Division`]);
+					else addTo("locations", ["Bangladesh"]);
+				});
+				$t.find(".lfs-cat").on("click", (ev) => {
+					const cat = T.categories.find((c) => c.id === ev.currentTarget.dataset.id);
+					const words = cat.keywords.slice(0, 3).concat(cat.keywords_bn.slice(0, 2));
+					const cats = (form.cats = form.cats || []);
+					const list = this.state.chips.keywords || (this.state.chips.keywords = []);
+					if (cats.includes(cat.id)) {
+						form.cats = cats.filter((x) => x !== cat.id);
+						this.state.chips.keywords = list.filter((k) => !words.some((w) => w.toLowerCase() === k.toLowerCase()));
+						this.draw_chips(panel.find('.lfs-chips[data-chip="keywords"]'));
+					} else {
+						cats.push(cat.id);
+						addTo("keywords", words);
+					}
+					$(ev.currentTarget).toggleClass("on");
+				});
+			};
+			if (!this.state.territory) {
+				frappe.xcall("reckon_sales_agent.api_territory.territory_catalog").then((r) => {
+					this.state.territory = r;
+					draw();
+				});
+			}
+			draw();
 		}
 
 		chip_field(key, label, placeholder, stored) {
@@ -521,7 +606,9 @@
 				market: (this.state.form || {}).market || "B2B",
 				locations: (this.state.chips.locations || []).map((label) => {
 					const parts = label.split(",").map((s) => s.trim()).filter(Boolean);
-					return parts.length > 1 ? { area: parts.slice(0, -1).join(", "), city: parts[parts.length - 1] } : { city: parts[0] };
+					const country = ((this.state.territory || {}).countries || []).find((c) => c.code === (this.state.form || {}).country);
+					const row = parts.length > 1 ? { area: parts.slice(0, -1).join(", "), city: parts[parts.length - 1] } : { city: parts[0] };
+					return country ? { ...row, country: country.name } : row;
 				}),
 			};
 			["keywords", "b2b_segments", "industries", "interests", "exclude_keywords"].forEach((k) => (data[k] = (this.state.chips[k] || []).join("\n")));

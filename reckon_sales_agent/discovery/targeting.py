@@ -11,6 +11,13 @@ from __future__ import annotations
 
 import re
 
+from reckon_sales_agent.discovery.gazetteer import (
+    DEFAULT_COUNTRY,
+    category_terms,
+    country_code,
+    country_name,
+    country_of_label,
+)
 from reckon_sales_agent.discovery.planner import PlannedQuery, split_lines, spread_plan
 
 AI_PLAN_SCHEMA = {
@@ -42,6 +49,8 @@ def location_labels(rows) -> list[str]:
 def search_terms(profile: dict) -> list[str]:
     """Keywords first, then B2B segments qualified by industry, de-duplicated."""
     terms = split_lines(profile.get("keywords"))
+    picked = profile.get("categories") or ""
+    terms.extend(category_terms(list(picked) if isinstance(picked, (list, tuple)) else split_lines(picked)))
     industries = split_lines(profile.get("industries"))
     for segment in split_lines(profile.get("b2b_segments")):
         if industries:
@@ -88,6 +97,34 @@ def market_country(profile: dict | None) -> str:
     countries = {str(row.get("country") or "").strip().lower() for row in (profile or {}).get("locations") or []}
     countries.discard("")
     return countries.pop() if len(countries) == 1 else "bangladesh"
+
+
+def market_country_code(targeting: dict | None) -> str:
+    """ISO alpha-2 code (``BD``, ``IN``...) of the country a targeting profile searches in.
+
+    Uses the locations' ``country`` when they all agree, else the country of the places they
+    name (``Mirpur, Dhaka`` is Bangladesh), else ``BD``. A country the gazetteer does not know
+    gives ``""`` so callers fall back to their own default instead of assuming a wrong region.
+    Phone and region handling should use this rather than guessing from the number.
+    """
+    rows = (targeting or {}).get("locations") or []
+    stated = {str(row.get("country") or "").strip().lower() for row in rows} - {""}
+    if len(stated) == 1:
+        return country_code(next(iter(stated)))
+    if len(stated) > 1:
+        return ""
+    found = set()
+    for row in rows:
+        label = ", ".join(p for p in (row.get("area"), row.get("city")) if p and str(p).strip())
+        code = country_of_label(label) or country_of_label(row.get("city"))
+        if code:
+            found.add(code)
+    return next(iter(found)) if len(found) == 1 else DEFAULT_COUNTRY
+
+
+def market_country_label(targeting: dict | None) -> str:
+    """The market country's English name for prompts and screens (Bangladesh when unknown)."""
+    return country_name(market_country_code(targeting)) or "Bangladesh"
 
 
 def foreign_business(fields: dict, country: str = "bangladesh") -> str | None:

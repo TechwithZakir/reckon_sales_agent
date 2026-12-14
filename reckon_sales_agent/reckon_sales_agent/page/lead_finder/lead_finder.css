@@ -145,3 +145,14 @@
 .lfs-inc-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .lfs-inc { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--lfs-line); border-radius: 999px; padding: 5px 12px 5px 6px; background: var(--lfs-card); font-size: 13px; font-weight: 600; }
 .lfs-inc .icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--lfs-soft, color-mix(in srgb, var(--lfs-accent, #6d4cff) 12%, transparent)); color: var(--lfs-accent, #6d4cff); }
+
+/* Territory pickers (Who to find) */
+.lfs-terr { margin-top: 14px; }
+.lfs-pickrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.lfs-pickrow select { flex: 1 1 130px; min-width: 120px; }
+.lfs-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.lfs-cat { border: 1px solid var(--lfs-line); background: transparent; color: var(--lfs-text); border-radius: 999px;
+	padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.lfs-cat .bn { color: var(--lfs-muted); margin-left: 4px; }
+.lfs-cat.on { background: var(--lfs-accent); border-color: var(--lfs-accent); color: #fff; }
+.lfs-cat.on .bn { color: inherit; opacity: .85; }

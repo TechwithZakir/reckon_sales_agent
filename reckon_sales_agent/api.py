@@ -47,6 +47,14 @@ def check_app_permission() -> bool:
 # Discovery -----------------------------------------------------------------
 
 
+def _place_info(location: str | None) -> dict:
+    """Bangla name and kind of a planned search's area, so the preview can show it in plain language."""
+    from reckon_sales_agent.discovery.gazetteer import describe_place
+
+    info = describe_place(location)
+    return {"location_bn": info["bn"], "location_kind": info["kind"]}
+
+
 @frappe.whitelist()
 def preview_plan(campaign: str) -> list[dict]:
     from reckon_sales_agent.discovery.runner import build_plan
@@ -57,7 +65,7 @@ def preview_plan(campaign: str) -> list[dict]:
     build_plan(doc)
     doc.save()
     doc.db_set("status", "Planned")  # status is server-managed; save() keeps the stored value
-    return [row.as_dict() for row in doc.planned_queries]
+    return [{**row.as_dict(), **_place_info(row.location)} for row in doc.planned_queries]
 
 
 @frappe.whitelist()
@@ -459,7 +467,8 @@ def preview_targeting(profile: str, target_count: int = 100, per_query_limit: in
     doc = get_tenant_doc("Sales Targeting Profile", profile, "read")
     plan = plan_from_profile(doc.as_dict(), int(target_count), int(per_query_limit),
                              get_settings(doc.company).max_results_per_job or 100)
-    return [{"query_text": p.query_text, "max_results": p.max_results} for p in plan]
+    return [{"query_text": p.query_text, "max_results": p.max_results, "keyword": p.keyword,
+             "location": p.location, "split_from": p.split_from, **_place_info(p.location)} for p in plan]
 
 
 @frappe.whitelist()
