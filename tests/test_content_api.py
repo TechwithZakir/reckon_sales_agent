@@ -13,7 +13,7 @@ from canva_fakes import MANAGER, NOBODY, USER, FrappeThrow, frappe_stub
 from content_world import ContentWorld
 
 SRC = Path(__file__).parents[1] / "reckon_sales_agent" / "api_v1_content.py"
-GETS = ("hub_summary", "channel_rules", "list_ideas", "list_items", "get_item", "calendar", "library")
+GETS = ("hub_summary", "channel_rules", "list_ideas", "list_items", "get_item", "calendar", "library", "get_media_request")
 POSTS = ("create_item", "update_item", "attach_media", "request_media", "submit_for_approval", "reject_item", "approve_item",
          "schedule_item", "publish_now", "reschedule", "cancel_item", "duplicate_item", "mark_posted", "save_template",
          "save_hashtag_set", "delete_library_entry", "create_idea", "set_idea_status", "update_idea")

@@ -1,7 +1,7 @@
 // Content Ideas: an idea board. Ask for ideas, save the good ones, dismiss the rest, turn one into a post.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214k";
+	const V = "?v=20261214m";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-ideas"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Ideas"), single_column: true });

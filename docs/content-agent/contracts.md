@@ -158,6 +158,7 @@ Items with no time at all are not on the calendar (they are in `list_items`).
 | `update_item` | `item, title?, language?, campaign?, objective?, notes?, planned_at?, variants?` (full desired set; a channel left out is removed) | ItemView | writer |
 | `attach_media` | `item, asset, revision, channel?` (no channel = all channels) | ItemView | writer |
 | `request_media` | `item, kind` (`image`\|`carousel`\|`video`), `confirm=0` | `{ needs_confirm, estimate:{available, estimated_cost, currency, reason}, job_id?, open_page? }` | writer |
+| `get_media_request` | `item, job_id` (a request made from this post) | `{ job_id, kind, state:"working"\|"ready"\|"failed", pictures:[{asset, revision, kind}], notes:[text], error, quality }` | reader |
 | `submit_for_approval` | `item` | ItemView | writer |
 | `reject_item` *(added)* | `item, comment` | ItemView (back to Draft) | manager |
 | `approve_item` | `item, revision, comment?, reviewed=0` | ItemView | manager |
@@ -251,6 +252,7 @@ roles have read-only permission on the DocType screens. Times are stored as naiv
 * `approve_item` answers `content_needs_review` for an AI draft nobody edited: show "Read it, then confirm you have checked it" and
   resend with `reviewed: 1`.
 * `request_media` first call (no `confirm`) is a cost question. Show `estimate`, then call again with `confirm: 1`. A video returns
+* After `request_media` returns a `job_id`, poll `get_media_request` every few seconds until `state` is `ready` or `failed`. A `ready` request lists the pictures and the quality checks in plain words; `attach_media` adds them only when the person presses Use this picture. Only requests made from the same post can be looked up.
   `open_page: "video-studio"`: open that page instead.
 * Times: send ISO with `Z` or an offset; show them in `timezone` from `hub_summary`/`calendar`.
 * Pictures: `reckon_sales_agent.api_v1_media.asset_file?asset=<asset>&revision=<revision>` (GET, streamed from Drive, permission checked).

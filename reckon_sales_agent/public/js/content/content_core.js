@@ -21,6 +21,7 @@
 		update_item: ["content", "POST"],
 		attach_media: ["content", "POST"],
 		request_media: ["content", "POST"],
+		get_media_request: ["content", "GET"],
 		submit_for_approval: ["content", "POST"],
 		approve_item: ["content", "POST"],
 		schedule_item: ["content", "POST"],

@@ -266,6 +266,7 @@ class MemMediaRequests:
     def __init__(self):
         self.available = True
         self.jobs: list[tuple[str, str, str]] = []
+        self.outcome: dict = {"status": "generating"}
 
     def estimate(self, company, user, kind, brief, campaign):
         return {"available": self.available, "estimated_cost": 0.04 if self.available else 0.0, "currency": "USD",
@@ -274,6 +275,9 @@ class MemMediaRequests:
     def create(self, company, user, kind, brief, campaign):
         self.jobs.append((company, kind, brief))
         return f"JOB-{len(self.jobs)}"
+
+    def status(self, company, user, job_id):
+        return {"job": dict(self.outcome), "slides": list(self.outcome.get("slides") or [])}
 
 
 class MemLegacy:

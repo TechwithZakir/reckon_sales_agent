@@ -237,6 +237,13 @@ def request_media(item: str, kind: str, confirm: int = 0) -> dict:
                          _flag(confirm)))
 
 
+@frappe.whitelist(methods=["GET"])
+def get_media_request(item: str, job_id: str) -> dict:
+    """How a picture asked for from this post is doing: working, ready (with the pictures and quality notes) or failed."""
+    _require_user()
+    return _call(default_content_service().get_media_request, _company(), _user(), _text(item, 140), _text(job_id, 140))
+
+
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=120, seconds=3600)
 def submit_for_approval(item: str) -> dict:

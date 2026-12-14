@@ -14,6 +14,7 @@ from collections.abc import Callable, Sequence
 
 from reckon_sales_agent.content_studio import calendar as cal
 from reckon_sales_agent.content_studio import channel_rules as cr
+from reckon_sales_agent.content_studio import media_progress
 from reckon_sales_agent.content_studio import workflow as wf
 from reckon_sales_agent.content_studio.ports import Deps, VariantDraft
 from reckon_sales_agent.content_studio.publishing_bridge import PublishBridge, variant_text
@@ -372,6 +373,16 @@ class ContentService:
             self._audit(company, user, "media_requested", item, kind)
             self._commit()
         return {"needs_confirm": False, "estimate": estimate, "job_id": job}
+
+    def get_media_request(self, company: str, user: str, item: str, job_id: str) -> dict:
+        """How a picture asked for from this post is doing. Only requests made from this post can be looked up."""
+        wf.guard(self.d.checks, company, user, "view")
+        row, _ = self._load(company, item)
+        mine = {m.get("job_id"): m for m in row.get("media_requests") or []}
+        if job_id not in mine:
+            raise not_found()
+        found = self.d.media_requests.status(company, user, job_id)
+        return media_progress.view(job_id, mine[job_id].get("kind") or "image", found.get("job") or {}, found.get("slides") or None)
 
     # ------------------------------------------------------------------ approval
     def _blocking(self, variants: list[dict]) -> str | None:

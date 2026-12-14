@@ -269,6 +269,8 @@ class MediaRequestPort(Protocol):
     def estimate(self, company: str, user: str, kind: str, brief: str, campaign: str) -> dict: ...
     def create(self, company: str, user: str, kind: str, brief: str, campaign: str) -> str:
         """Start a Media Studio job. Returns its id."""
+    def status(self, company: str, user: str, job_id: str) -> dict:
+        """The job as ``media_progress.view`` expects: ``{"job": {...}, "slides": [...]}``."""
 
 
 class MediaPublisher(Protocol):

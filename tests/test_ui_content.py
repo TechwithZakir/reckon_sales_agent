@@ -76,7 +76,7 @@ class CallTests(unittest.TestCase):
         for name in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "performance", "recommendations", "best_times"):
             self.assertEqual(table[name][1], "GET", name)
         for name, (_, verb) in table.items():
-            if name not in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "performance", "recommendations", "best_times"):
+            if name not in ("hub_summary", "list_ideas", "list_items", "get_item", "calendar", "library", "get_media_request", "performance", "recommendations", "best_times"):
                 self.assertEqual(verb, "POST", name)
 
     def test_the_plan_endpoints_are_all_there(self):

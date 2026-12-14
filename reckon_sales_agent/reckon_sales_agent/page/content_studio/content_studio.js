@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214k";
+	const V = "?v=20261214m";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -56,7 +56,8 @@
 		}
 
 		reset() {
-			this.name = ""; this.item = null; this.title = ""; this.notes = ""; this.language = "English";
+			clearTimeout(this.picTimer); this.picTimer = null;
+			this.name = ""; this.item = null; this.picJobs = []; this.title = ""; this.notes = ""; this.language = "English";
 			this.planned = ""; this.idea = ""; this.channels = []; this.drafts = {}; this.active = "";
 			this.dirty = false; this.findings = null; this.ack = false; this.suggest = {}; this.aiOff = false; this.busy = false;
 		}
@@ -218,6 +219,7 @@
 				<div class="rsa-ct-bar"><button class="btn btn-xs btn-default" data-media="library">${e(__("Add from your library"))}</button>
 					<button class="btn btn-xs btn-default" data-media="image">${e(__("Ask for a new picture"))}</button>
 					<button class="btn btn-xs btn-default" data-media="video">${e(__("Ask for a new video"))}</button></div>
+				<div class="rsa-ct-picjobs" data-slot="picjobs" aria-live="polite">${this.picJobsHtml()}</div>
 				${r.media === "required" && !(d.media || []).length ? `<div class="rsa-ct-muted">${e(__("{0} needs a picture or video.", [r.label]))}</div>` : ""}
 			</div>${sug}`;
 		}
@@ -316,6 +318,8 @@
 			$r.on("change", "[data-ack]", (ev) => { this.ack = ev.currentTarget.checked; this.paintActions(); });
 			$r.on("click", "[data-retry]", () => this.load());
 			$r.on("click", "[data-media]", (ev) => this.media(ev.currentTarget.dataset.media));
+			$r.on("click", "[data-usepic]", (ev) => this.usePictures(ev.currentTarget.dataset.usepic));
+			$r.on("click", "[data-droppic]", (ev) => { this.picJobs = (this.picJobs || []).filter((j) => j.job_id !== ev.currentTarget.dataset.droppic); this.paintPicJobs(); });
 			$r.on("click", "[data-ai]", (ev) => this.ai(ev.currentTarget.dataset.ai));
 			$r.on("click", "[data-act]", (ev) => this.act(ev.currentTarget.dataset.act));
 		}
@@ -491,8 +495,50 @@
 			const label = kind === "video" ? __("Ask for a new video") : __("Ask for a new picture");
 			this.confirm(label, kind === "video" ? __("This asks Video Studio to make a video for this post. It uses your AI allowance and the result waits for your approval.") : __("This asks Media Studio to make a picture for this post. It uses your AI allowance and the result waits for your approval."), __("Yes, ask for it"),
 				() => this.saved(() => C().api("request_media", { item: this.name, kind, confirm: 1 })).then((r) => {
-					C().toast((r && r.message) || __("Asked. It will show in your library when it is ready."));
+					const id = r && r.job_id;
+					if (id && kind !== "video") { this.picJobs = (this.picJobs || []).concat([{ job_id: id, kind, state: "working", pictures: [], notes: [], error: "", tries: 0 }]); this.paintPicJobs(); this.pollPics(); }
+					else C().toast((r && r.message) || __("Asked. It will show in your library when it is ready."));
 				}).catch((err) => this.aiError(err)));
+		}
+
+		// ---------------------------------------------------------------- a picture being made for this post
+		picJobsHtml() {
+			return (this.picJobs || []).map((j) => {
+				const notes = (j.notes || []).length ? `<ul class="rsa-ct-muted">${j.notes.map((n) => `<li>${e(n)}</li>`).join("")}</ul>` : "";
+				const pics = (j.pictures || []).map((m) => `<div class="m"><div class="pic">${C().thumb(m, __("New picture"))}</div></div>`).join("");
+				if (j.state === "ready") return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(__("Your picture is ready. Look at it, then decide."))}</div><div class="rsa-ct-mediarow">${pics}</div>${notes}
+					<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-usepic="${e(j.job_id)}">${e(j.pictures.length > 1 ? __("Use these pictures") : __("Use this picture"))}</button>
+					<button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Not this one"))}</button></div></div>`;
+				if (j.state === "failed") return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(j.error || __("The picture could not be made."))}</div>
+					<div class="rsa-ct-bar"><button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Dismiss"))}</button></div></div>`;
+				return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(j.kind === "carousel" ? __("Making your pictures. This can take a minute.") : __("Making your picture. This can take a minute."))}</div></div>`;
+			}).join("");
+		}
+
+		paintPicJobs() { this.slot("picjobs").html(this.picJobsHtml()); }
+
+		pollPics() {
+			if (this.picTimer) return;
+			const tick = () => {
+				this.picTimer = null;
+				const open = (this.picJobs || []).filter((j) => j.state === "working" && j.tries < 60);
+				if (!open.length || !this.$root.closest("body").length) return;
+				Promise.all(open.map((j) => { j.tries += 1; return C().api("get_media_request", { item: this.name, job_id: j.job_id }).then((r) => { if (r) Object.assign(j, r, { tries: j.tries }); }).catch(() => {}); }))
+					.then(() => { this.paintPicJobs(); if ((this.picJobs || []).some((j) => j.state === "working" && j.tries < 60)) this.picTimer = setTimeout(tick, 4000); });
+			};
+			this.picTimer = setTimeout(tick, 3000);
+		}
+
+		usePictures(id) {
+			const j = (this.picJobs || []).find((x) => x.job_id === id);
+			if (!j || !j.pictures.length || !this.active) return;
+			const run = (list) => list.reduce((p, m) => p.then(() => C().api("attach_media", { item: this.name, asset: m.asset, revision: m.revision, channel: this.active })), Promise.resolve());
+			this.saved(() => run(j.pictures)).then((it) => {
+				this.picJobs = this.picJobs.filter((x) => x.job_id !== id);
+				if (it && it.variants) { const a = this.active; this.apply(it); this.active = a; }
+				this.render();
+				C().toast(__("Added. If the post was approved, it needs approving again."));
+			}).catch((err) => this.aiError(err));
 		}
 
 		libraryDialog() {

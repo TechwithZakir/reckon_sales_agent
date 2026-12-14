@@ -317,6 +317,15 @@ class FrappeMediaRequests:
             else service.create_generation(company, user, request)
         return ref.job_id
 
+    def status(self, company, user, job_id):
+        service = self._service()
+        job = service.get_job(company, user, job_id)
+        slides = []
+        for one in job.get("slides") or []:
+            if one.get("job_id"):
+                slides.append(service.get_job(company, user, one["job_id"]))
+        return {"job": job, "slides": slides}
+
 
 # --------------------------------------------------------------------------- text-only posts (existing social post path)
 
