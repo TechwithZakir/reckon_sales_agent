@@ -22,18 +22,7 @@ REVIEW_ACTIONS = {"approve": "Approved", "reject": "Rejected", "defer": "Deferre
 
 def review(prospect, action: str, notes: str | None = None, merge_into: str | None = None) -> None:
     if action == "merge":
-        if not merge_into or merge_into == prospect.name:
-            frappe.throw(_("Choose the prospect to merge into."))
-        target = frappe.get_doc("Sales Prospect", merge_into)
-        target.check_permission("write")
-        if target.company != prospect.company:
-            frappe.throw(_("Prospects belong to different Companies."), frappe.PermissionError)
-        for field in ("website", "email", "phone", "address", "industry", "city"):
-            if not target.get(field) and prospect.get(field):
-                target.set(field, prospect.get(field))
-        target.save()
-        prospect.db_set({"review_status": "Merged", "merged_into": target.name, "review_notes": notes})
-        log_activity(prospect.company, "prospect_merged", prospect, f"into {target.name}")
+        merge_prospects(prospect, merge_into, notes)
         return
     if action not in REVIEW_ACTIONS:
         frappe.throw(_("Unknown review action."))
@@ -41,6 +30,176 @@ def review(prospect, action: str, notes: str | None = None, merge_into: str | No
     log_activity(prospect.company, f"prospect_{REVIEW_ACTIONS[action].lower()}", prospect, notes or "")
     if action == "approve":
         sync_to_crm(prospect)
+
+
+# --------------------------------------------------------------------------- merge and undo
+#
+# A merge folds one duplicate (the "loser") into the record a person keeps (the "survivor"). Both must belong to the
+# same Company and the user must be allowed to write both. Nothing is deleted: the loser stays, marked Merged, and a
+# merge log (a "RSA-MERGE-LOG" Comment on the survivor) records exactly what moved, so the last merge can be undone.
+# Swap ``_write_log`` / ``_read_logs`` for a Sales Prospect Merge DocType when the lead adds one (see
+# docs/lead-agent/entity-resolution.md).
+
+LOG_MARKER = "RSA-MERGE-LOG:"
+# (DocType, link field to the prospect). Rows pointing at the loser are re-pointed to the survivor.
+MOVED_LINKS = (
+    ("Sales Research Report", "prospect"), ("Sales Qualification", "prospect"), ("Sales Outreach Message", "prospect"),
+    ("Sales Conversation", "prospect"), ("Sales Chat Message", "prospect"), ("Sales Meeting", "prospect"),
+    ("Sales CRM Action", "prospect"), ("Sales Automation Run", "prospect"), ("Sales Tracked Link", "prospect"),
+    ("Sales Campaign Member", "prospect"), ("Conv Contact Note", "prospect"), ("Conv Contact Profile", "prospect"),
+    ("Conv CSAT", "prospect"),
+)
+MAX_MOVED = 5000
+
+
+def _entity_row(prospect) -> dict:
+    return {f: prospect.get(f) for f in (
+        "name", "business_name", "city", "address", "website", "domain", "phone", "normalized_phone", "email", "industry",
+        "country", "contact_name", "social_profiles", "rating", "review_count", "sources_seen", "tags", "provenance_json",
+        "review_notes", "identity_notes", "crm_organization", "crm_lead", "latest_research", "latest_qualification",
+        "sales_owner", "do_not_contact", "first_seen", "source_connector", "external_id")}
+
+
+def _load_pair(prospect_name: str, merge_into: str, ptype: str = "write"):
+    if not merge_into or merge_into == prospect_name:
+        frappe.throw(_("Choose the prospect to merge into."))
+    loser = frappe.get_doc("Sales Prospect", prospect_name)
+    survivor = frappe.get_doc("Sales Prospect", merge_into)
+    loser.check_permission(ptype)
+    survivor.check_permission(ptype)
+    if survivor.company != loser.company:
+        frappe.throw(_("Prospects belong to different Companies."), frappe.PermissionError)
+    if loser.review_status == "Merged" or survivor.review_status == "Merged":
+        frappe.throw(_("A prospect that is already merged cannot be merged again."))
+    return loser, survivor
+
+
+def merge_preview(prospect_name: str, merge_into: str) -> dict:
+    """What a merge would do, changing nothing: fields filled, rows moved, and why the pair looks alike."""
+    from reckon_sales_agent.discovery.entity import plan_merge, score_pair
+
+    loser, survivor = _load_pair(prospect_name, merge_into, "read")
+    plan = plan_merge(_entity_row(survivor), _entity_row(loser))
+    moves = {dt: len(_linked_rows(dt, field, loser.name)) for dt, field in MOVED_LINKS if frappe.db.table_exists(dt)}
+    return {"survivor": survivor.name, "duplicate": loser.name, "match": score_pair(_entity_row(survivor), _entity_row(loser)).as_dict(),
+            "fields_changed": sorted(plan["set"]), "records_moved": {k: v for k, v in moves.items() if v},
+            "extra_crm_lead": loser.crm_lead if loser.crm_lead and survivor.crm_lead and loser.crm_lead != survivor.crm_lead else None}
+
+
+def _linked_rows(doctype: str, field: str, prospect: str) -> list[str]:
+    return frappe.get_all(doctype, filters={field: prospect}, pluck="name", limit=MAX_MOVED)
+
+
+def merge_prospects(prospect, merge_into: str | None, notes: str | None = None) -> dict:
+    """Merge ``prospect`` (the duplicate) into ``merge_into``. Returns the merge log."""
+    from reckon_sales_agent.discovery.entity import plan_merge, score_pair
+
+    loser, survivor = _load_pair(prospect.name, merge_into)
+    plan = plan_merge(_entity_row(survivor), _entity_row(loser))
+    match = score_pair(_entity_row(survivor), _entity_row(loser)).as_dict()
+    loser_before = {"review_status": loser.review_status, "review_notes": loser.review_notes,
+                    "possible_duplicate_of": loser.possible_duplicate_of}
+    moved: dict[str, list[str]] = {}
+    for doctype, field in MOVED_LINKS:
+        if not frappe.db.table_exists(doctype):
+            continue
+        names = _linked_rows(doctype, field, loser.name)
+        if doctype == "Sales Campaign Member" and names:   # never enrol the survivor twice in one campaign
+            have = set(frappe.get_all(doctype, filters={field: survivor.name}, pluck="campaign", limit=MAX_MOVED))
+            names = [n for n in names if frappe.db.get_value(doctype, n, "campaign") not in have]
+        if names:
+            moved[doctype] = names
+    for doctype, names in moved.items():
+        for name in names:
+            frappe.db.set_value(doctype, name, MOVED_FIELD[doctype], survivor.name, update_modified=False)
+    if plan["set"]:
+        survivor.db_set(plan["set"], update_modified=True)
+    new_lead = plan["set"].get("crm_lead")
+    if new_lead and frappe.db.has_column("CRM Lead", "rsa_prospect"):
+        frappe.db.set_value("CRM Lead", new_lead, "rsa_prospect", survivor.name, update_modified=False)
+    loser.db_set({"review_status": "Merged", "merged_into": survivor.name, "review_notes": notes or loser.review_notes,
+                  "possible_duplicate_of": None})
+    log = {"survivor": survivor.name, "duplicate": loser.name, "company": loser.company, "by": frappe.session.user,
+           "at": str(frappe.utils.now_datetime()), "match": match, "set": sorted(plan["set"]), "before": _jsonable(plan["before"]),
+           "after": _jsonable(plan["set"]), "moved": moved, "loser_before": loser_before, "undone": False}
+    _write_log(survivor, log)
+    log_activity(loser.company, "prospect_merged", loser, f"into {survivor.name} ({match['confidence']:.0%})")
+    return log
+
+
+MOVED_FIELD = dict(MOVED_LINKS)
+
+
+def _jsonable(values: dict) -> dict:
+    return {k: (None if v is None else v if isinstance(v, (int, float, str)) else str(v)) for k, v in values.items()}
+
+
+def _write_log(survivor, log: dict) -> None:
+    frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": "Sales Prospect",
+                    "reference_name": survivor.name, "content": LOG_MARKER + json.dumps(log, sort_keys=True)}
+                   ).insert(ignore_permissions=True)
+
+
+def _read_logs(survivor_name: str) -> list[tuple[str, dict]]:
+    rows = frappe.get_all("Comment", filters={"reference_doctype": "Sales Prospect", "reference_name": survivor_name,
+                                              "comment_type": "Info", "content": ["like", LOG_MARKER + "%"]},
+                          fields=["name", "content"], order_by="creation desc, name desc", limit=50)
+    out = []
+    for row in rows:
+        try:
+            out.append((row["name"], json.loads(row["content"][len(LOG_MARKER):])))
+        except ValueError:
+            continue
+    return out
+
+
+def last_merge(survivor_name: str) -> dict | None:
+    """The latest merge into this prospect that has not been undone, or None."""
+    for _name, log in _read_logs(survivor_name):
+        if not log.get("undone"):
+            return log
+    return None
+
+
+def undo_last_merge(survivor_name: str) -> dict:
+    """Reverse the latest merge into ``survivor_name``: the duplicate is back in the review queue with its records."""
+    from reckon_sales_agent.discovery.entity import plan_undo
+
+    survivor = frappe.get_doc("Sales Prospect", survivor_name)
+    survivor.check_permission("write")
+    entry = next(((n, lg) for n, lg in _read_logs(survivor.name) if not lg.get("undone")), None)
+    if not entry:
+        frappe.throw(_("There is no merge to undo for this prospect."))
+    comment, log = entry
+    if log.get("company") != survivor.company:
+        frappe.throw(_("Prospects belong to different Companies."), frappe.PermissionError)
+    if survivor.review_status == "Merged":
+        frappe.throw(_("This prospect was itself merged into another one; undo that merge first."))
+    loser = frappe.get_doc("Sales Prospect", log["duplicate"])
+    loser.check_permission("write")
+    if loser.company != survivor.company or loser.review_status != "Merged" or loser.merged_into != survivor.name:
+        frappe.throw(_("The duplicate has changed since the merge, so it cannot be undone safely."))
+    undo = plan_undo(log, _entity_row(survivor))
+    for doctype, names in (log.get("moved") or {}).items():
+        field = MOVED_FIELD.get(doctype)
+        if not field:
+            continue
+        for name in names:   # only rows still on the survivor go back
+            if frappe.db.get_value(doctype, name, field) == survivor.name:
+                frappe.db.set_value(doctype, name, field, loser.name, update_modified=False)
+    if undo["restore"]:
+        survivor.db_set(undo["restore"], update_modified=True)
+    lead = (log.get("after") or {}).get("crm_lead")
+    if lead and "crm_lead" in undo["restore"] and frappe.db.has_column("CRM Lead", "rsa_prospect"):
+        frappe.db.set_value("CRM Lead", lead, "rsa_prospect", loser.name, update_modified=False)
+    back = log.get("loser_before") or {}
+    loser.db_set({"review_status": back.get("review_status") or "Pending", "merged_into": None,
+                  "review_notes": back.get("review_notes"), "possible_duplicate_of": survivor.name})
+    log["undone"] = True
+    log["undone_by"], log["undone_at"] = frappe.session.user, str(frappe.utils.now_datetime())
+    frappe.db.set_value("Comment", comment, "content", LOG_MARKER + json.dumps(log, sort_keys=True), update_modified=False)
+    log_activity(survivor.company, "prospect_merge_undone", loser, f"from {survivor.name}")
+    return {"survivor": survivor.name, "duplicate": loser.name, "kept_edits": undo["kept"]}
 
 
 def _syncable(prospect) -> dict:

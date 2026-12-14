@@ -3,7 +3,7 @@
 Each run (inside the autopilot, or "Run agents now"):
 
 - normalises Bangladeshi phone numbers to +880… so duplicates and calls match;
-- marks likely duplicates (same phone, email or website domain) with ``possible_duplicate_of`` so they
+- marks likely duplicates (same phone, email or website domain, or a name that is the same business spelled differently) with ``possible_duplicate_of`` so they
   are never auto-approved twice and a person can merge them in Prospect Review;
 - drops an email the provider reported as a hard bounce, so campaigns stop trying it.
 
@@ -13,6 +13,7 @@ Only leads the agents own are touched (Sales Prospects); fields a person typed i
 
 from __future__ import annotations
 
+from reckon_sales_agent.discovery.entity import find_duplicate_pairs
 from reckon_sales_agent.discovery.normalize import (
     normalize_domain,
     normalize_email,
@@ -50,6 +51,15 @@ def plan_fixes(rows: list[dict], bounced: set[str] = frozenset()) -> dict:
             first_by.setdefault((kind, value), row["name"])
         if original and not row.get("possible_duplicate_of"):
             duplicates.append((row["name"], original[0], f"same {original[1]}"))
+    # Fuzzy pass (v2): same business spelled differently (Bangla/English, Ltd, word order), found through blocking
+    # buckets. Only a flag for a person: possible_duplicate_of never merges anything.
+    marked = {name for name, _o, _r in duplicates}
+    live = [r for r in rows if r.get("review_status") not in ("Merged", "Rejected") and r.get("business_name")]
+    by_name = {r["name"]: r for r in live}
+    for later, earlier, score in find_duplicate_pairs(live):
+        if later not in marked and not by_name[later].get("possible_duplicate_of"):
+            duplicates.append((later, earlier, f"likely same business ({score.confidence:.0%}): {score.reasons[0]}"))
+            marked.add(later)
     return {"phones": phones, "duplicates": duplicates, "bounced": dropped}
 
 
@@ -60,7 +70,8 @@ def scan(company: str) -> dict:
     import frappe
 
     rows = frappe.get_all("Sales Prospect", filters={"company": company},
-                          fields=["name", "phone", "email", "website", "possible_duplicate_of", "review_status"],
+                          fields=["name", "phone", "email", "website", "possible_duplicate_of", "review_status", "business_name", "city",
+                                  "address", "normalized_phone", "domain"],
                           order_by="creation asc", limit=BATCH * 10)
     bounced = {normalize_email(v) for v in frappe.get_all("Sales Suppression Entry", filters={
         "company": company, "active": 1, "reason": "Bounced", "entry_type": "Email"}, pluck="value", limit=50000) if v}
