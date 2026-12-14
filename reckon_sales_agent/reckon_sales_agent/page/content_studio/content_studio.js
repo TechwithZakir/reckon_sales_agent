@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214j";
+	const V = "?v=20261214k";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -276,7 +276,7 @@
 			this.slot("actions").html(`<div class="rsa-ct-card"><div class="rsa-ct-bar">
 				${b("save", __("Save"), "btn-primary", false)}
 				${b("check", __("Check tone and facts"), "", this.aiOff || this.busy || !this.channels.length)}
-				${st === "Draft" || st === "Failed" ? b("submit", __("Send for approval"), "btn-default", !saved || issues.length > 0) : ""}
+				${st === "Draft" ? b("submit", __("Send for approval"), "btn-default", !saved || issues.length > 0) : ""}
 				${mgr && st === "Pending Approval" ? b("approve", __("Approve this version"), "btn-primary", !saved) : ""}
 				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved) : ""}
 				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved) : ""}
@@ -287,7 +287,7 @@
 				${!this.isNew() && ["Draft", "Pending Approval", "Approved", "Scheduled", "Failed"].indexOf(st) >= 0 ? b("cancel", __("Cancel this post"), "") : ""}
 				</div>
 				${!saved && !this.isNew() ? `<div class="rsa-ct-muted">${e(__("Save your changes first."))}</div>` : this.isNew() ? `<div class="rsa-ct-muted">${e(__("Save once to keep this post. Then you can check it and send it for approval."))}</div>` : ""}
-				${(st === "Draft" || st === "Failed") && saved && issues.length ? `<ul class="rsa-ct-muted">${issues.map((i) => `<li>${e(i)}</li>`).join("")}</ul>` : ""}
+				${st === "Draft" && saved && issues.length ? `<ul class="rsa-ct-muted">${issues.map((i) => `<li>${e(i)}</li>`).join("")}</ul>` : ""}
 				${!mgr ? `<div class="rsa-ct-muted">${e(__("A manager approves posts and chooses when they go out."))}</div>` : ""}</div>`);
 		}
 
