@@ -1,0 +1,39 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Action",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "action",
+  "params_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "action",
+   "fieldtype": "Select",
+   "label": "Action",
+   "options": "assign_agent\nassign_team\nadd_label\nremove_label\nset_priority\nsnooze\nresolve\nsend_template_message\nadd_private_note\nnotify_team\nsend_webhook\nset_attribute\nmark_pending\nrun_assistant",
+   "default": "assign_agent",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "params_json",
+   "fieldtype": "Long Text",
+   "label": "Params json"
+  }
+ ],
+ "permissions": []
+}

@@ -135,6 +135,7 @@
   "limits_col",
   "monthly_ai_limit",
   "monthly_message_limit",
+  "monthly_support_ai_limit",
   "meetings_section",
   "meeting_days",
   "meeting_hours",
@@ -907,6 +908,11 @@
    "fieldname": "monthly_message_limit",
    "fieldtype": "Int",
    "label": "Monthly Message Limit"
+  },
+  {
+   "fieldname": "monthly_support_ai_limit",
+   "fieldtype": "Int",
+   "label": "Monthly Support AI Limit"
   },
   {
    "fieldname": "meetings_section",

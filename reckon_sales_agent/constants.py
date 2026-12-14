@@ -19,6 +19,17 @@ CHANNELS_PAGE = "sales-channels"
 CAMPAIGN_STUDIO_PAGE = "campaign-studio"
 CAPTURE_STUDIO_PAGE = "capture-studio"
 AUTOMATION_STUDIO_PAGE = "automation-studio"
+# Conversations (support desk, help center, support assistant). The Conversations page itself stays INBOX_PAGE.
+CONVERSATION_SETTINGS_PAGE = "conversation-settings"
+CONVERSATION_REPORTS_PAGE = "conversation-reports"
+CONVERSATION_INBOXES_PAGE = "conversation-inboxes"
+HELP_CENTER_PAGE = "help-center"
+HELP_ARTICLE_PAGE = "help-article"
+SUPPORT_ASSISTANT_PAGE = "support-assistant"
+CONVERSATION_PAGES = (CONVERSATION_SETTINGS_PAGE, CONVERSATION_REPORTS_PAGE, CONVERSATION_INBOXES_PAGE,
+                      HELP_CENTER_PAGE, HELP_ARTICLE_PAGE, SUPPORT_ASSISTANT_PAGE)
+# Realtime hint (ids only) for the Conversations page; the older rsa_inbox event keeps being published until CA2 ships.
+CONV_REALTIME_EVENT = "rsa_conv"
 # Sales Analytics is where people land; the first path segment picks the Sales Agent sidebar.
 HOME_ROUTE = f"/desk/{HOME_PAGE}/{ANALYTICS_PAGE}"
 WORKSPACE_SIDEBAR = "Sales Agent"
@@ -26,7 +37,8 @@ WORKSPACE_SIDEBAR = "Sales Agent"
 ADMIN_ROLE = "Reckon Sales Agent Admin"
 MANAGER_ROLE = "Reckon Sales Agent Manager"
 USER_ROLE = "Reckon Sales Agent User"
-SAAS_ROLES = (ADMIN_ROLE, MANAGER_ROLE, USER_ROLE)
+VIEWER_ROLE = "Reckon Sales Agent Viewer"  # read-only on conversations and reports (design 13, owner decision D2)
+SAAS_ROLES = (ADMIN_ROLE, MANAGER_ROLE, USER_ROLE, VIEWER_ROLE)
 VENDOR_ROLES = ("System Manager", "Reckon Vendor Superuser")
 
 # Frappe CRM's own roles carry the CRM document permissions; tenant isolation
@@ -37,9 +49,23 @@ PROFILE_ROLES: dict[str, tuple[str, ...]] = {
     "Company Admin": (ADMIN_ROLE, "Sales Manager", "Sales User"),
     "Company Manager": (MANAGER_ROLE, "Sales Manager", "Sales User"),
     "Sales User": (USER_ROLE, "Sales User"),
+    # Read-only: no CRM write role. Only the platform's team page can give this profile.
+    "Viewer": (VIEWER_ROLE,),
 }
 MANAGED_ROLES = frozenset(role for roles in PROFILE_ROLES.values() for role in roles)
 APPROVER_ROLES = frozenset({ADMIN_ROLE, MANAGER_ROLE, *VENDOR_ROLES})
+
+# Conversations DocTypes (docs/conversation-agent/design.md 4.2). Every one has a required, non-unique ``company``.
+CONV_DOCTYPES = (
+    "Conv Inbox", "Conv Contact Profile", "Conv Contact Note", "Conv Label", "Conv Conversation Label", "Conv Team",
+    "Conv Agent Status", "Conv Canned Response", "Conv Macro", "Conv Rule", "Conv Business Hours", "Conv SLA Policy",
+    "Conv CSAT", "Conv Attribute Definition", "Conv Saved View", "Conv Read State", "Conv Notification Pref",
+    "Conv Audit Event", "Conv Visitor Session", "Conv Widget Config", "Help Portal", "Help Category", "Help Article",
+    "Help Article Feedback", "Conv Knowledge Source", "Conv Knowledge Chunk", "Conv Assistant Settings",
+    "Conv AI Answer",
+)
+CONV_CHILD_DOCTYPES = ("Conv Inbox Member", "Conv Team Member", "Conv Action", "Conv Condition", "Conv Hours Day",
+                       "Help Portal Locale")
 
 # Company-owned Sales Agent DocTypes (all have a ``company`` field).
 COMPANY_DOCTYPES = (
@@ -94,10 +120,10 @@ COMPANY_DOCTYPES = (
     "Sales Automation",
     "Sales Automation Run",
     "Sales Webhook Subscription",
-)
+) + CONV_DOCTYPES
 CHILD_DOCTYPES = ("Sales Planned Query", "Sales Research Fact", "Sales Campaign Step", "Sales Target Location",
                   "Sales Market Segment", "Sales Provider Budget", "Sales Social Post Target",
-                  "Sales Audience Member")
+                  "Sales Audience Member") + CONV_CHILD_DOCTYPES
 # Vendor-only records (no company): provider request counts for budgets.
 VENDOR_DOCTYPES = ("Sales Provider Usage", "Model Registry")
 CHANNELS = ("Email", "SMS", "WhatsApp", "Messenger", "Instagram", "Web Chat", "Call Task", "LinkedIn Task")
@@ -134,7 +160,8 @@ LOOKUP_ONLY_DOCTYPES = frozenset(
 ALLOWED_PAGES = frozenset({HOME_PAGE, REVIEW_PAGE, ANALYTICS_PAGE, STUDIO_PAGE, SETUP_PAGE, INBOX_PAGE, MEETINGS_PAGE,
                            TEMPLATES_PAGE, CHANNELS_PAGE, CAMPAIGN_STUDIO_PAGE, CAPTURE_STUDIO_PAGE,
                            AUTOMATION_STUDIO_PAGE, "media-studio", "video-studio", "drive-connection",
-                           "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "print", "user-profile", "home"})
+                           "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "print", "user-profile", "home",
+                           *CONVERSATION_PAGES})
 
 LEAD_SOURCE = "Sales Agent"
 
@@ -143,17 +170,20 @@ USAGE_DISCOVERY = "Discovery Result"
 USAGE_RESEARCH = "Research Page"
 USAGE_AI = "AI Call"
 USAGE_MESSAGE = "Message Sent"
+USAGE_SUPPORT_AI = "Support AI Call"  # the support assistant's own quota (owner decision D3)
 USAGE_LIMIT_FIELDS = {
     USAGE_DISCOVERY: "monthly_discovery_limit",
     USAGE_RESEARCH: "monthly_research_limit",
     USAGE_AI: "monthly_ai_limit",
     USAGE_MESSAGE: "monthly_message_limit",
+    USAGE_SUPPORT_AI: "monthly_support_ai_limit",
 }
 DEFAULT_LIMITS = {
     "monthly_discovery_limit": 1000,
     "monthly_research_limit": 1500,
     "monthly_ai_limit": 500,
     "monthly_message_limit": 1000,
+    "monthly_support_ai_limit": 300,  # placeholder until the owner sets plan limits (D11)
 }
 
 DEFAULT_AI_MODEL = "claude-opus-5-5"

@@ -1,0 +1,119 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Agent Status",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "user",
+  "status",
+  "auto_offline",
+  "last_seen",
+  "capacity_override"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Online\nBusy\nOffline",
+   "default": "Offline",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "auto_offline",
+   "fieldtype": "Check",
+   "label": "Auto offline"
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Last seen"
+  },
+  {
+   "fieldname": "capacity_override",
+   "fieldtype": "Int",
+   "label": "Capacity override"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "create": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "create": 1,
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "user",
+ "show_title_field_in_link": 1
+}

@@ -1,0 +1,161 @@
+{
+ "doctype": "DocType",
+ "name": "Help Portal",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "title",
+  "slug",
+  "default_locale",
+  "locales",
+  "custom_domain",
+  "logo_drive_file",
+  "colour",
+  "hide_from_search_engines",
+  "published",
+  "contact_url",
+  "show_chat_widget_inbox"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "label": "Slug",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "default_locale",
+   "fieldtype": "Select",
+   "label": "Default locale",
+   "options": "en\nbn",
+   "default": "en"
+  },
+  {
+   "fieldname": "locales",
+   "fieldtype": "Table",
+   "label": "Locales",
+   "options": "Help Portal Locale"
+  },
+  {
+   "fieldname": "custom_domain",
+   "fieldtype": "Data",
+   "label": "Custom domain"
+  },
+  {
+   "fieldname": "logo_drive_file",
+   "fieldtype": "Data",
+   "label": "Logo drive file"
+  },
+  {
+   "fieldname": "colour",
+   "fieldtype": "Select",
+   "label": "Colour",
+   "options": "grey\nred\norange\namber\ngreen\nteal\nblue\nindigo\npurple\npink",
+   "default": "blue"
+  },
+  {
+   "fieldname": "hide_from_search_engines",
+   "fieldtype": "Check",
+   "label": "Hide from search engines"
+  },
+  {
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "label": "Published"
+  },
+  {
+   "fieldname": "contact_url",
+   "fieldtype": "Data",
+   "label": "Contact url"
+  },
+  {
+   "fieldname": "show_chat_widget_inbox",
+   "fieldtype": "Link",
+   "label": "Show chat widget inbox",
+   "options": "Conv Inbox"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

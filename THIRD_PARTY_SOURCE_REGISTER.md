@@ -47,5 +47,9 @@ Copy this block for each source and fill every field. Use "n/a" only with a reas
 
 ## Entries
 
-None yet (nothing is copied). The licence review of the candidates (SocialForge is AGPL-3.0 despite MIT claims in its README;
+| Source | Used for | Notes |
+| --- | --- | --- |
+| Chatwoot (MIT core only) | Logic and widget/portal behaviour for Conversations | Per-file register in docs/conversation-agent/SOURCES.md; `enterprise/` is never used; SLA, capacity, the AI assistant and semantic search are clean-room |
+
+No Chatwoot file is copied yet (Step 0 of Conversations only registers the notice). The licence review of the candidates (SocialForge is AGPL-3.0 despite MIT claims in its README;
 Canva Skills Apache-2.0; 37Studio MIT; all reference only) is in `skills/SOURCES.md`, reviewed 2026-12-13.

@@ -97,6 +97,16 @@ Lead
 - [ ] Production release approval
 - Gate: all release gates pass
 
+## Conversations (support desk, website chat, Help Center, Support assistant)
+Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint plan, `step0-report.md`). Owner approved D1 to D16 as recommended.
+- [x] Step 0 (lead): contracts frozen, `conversations/` stubs and types, `tests/conv_fakes.py`, 34 DocTypes, shared DocType fields, constants, hooks, sidebar, patch slot, third-party notice (2026-12-14; not yet committed)
+- [ ] CA1: Core desk (data, services, API, realtime, migration patch)
+- [ ] CA2: Inbox UI, settings and reports pages
+- [ ] CA3: Channels and website widget
+- [ ] CA4: Help Center and Support assistant
+- [ ] CA5: QA, security, operations, sandbox acceptance
+- Gate: `test_conv_*` suites green, tenant matrix and sources guard pass, sandbox acceptance signed off
+
 ## Log
 | Date | Phase | Note | Commit |
 |---|---|---|---|
@@ -107,3 +117,4 @@ Lead
 | 2026-12-09 | 3 | Media Studio MVP built by two parallel sessions and registered by lead; migrate on sandbox clean. Sandbox run with fake provider passed. Found: Media Processing Job and Media Drive Folder had company unique (fixed), pages used POST for a GET-only endpoint (42c5d27), routing prefers a real provider with no key so a Brand Profile provider list of fake is needed for smoke runs. Open: google-genai needs google-auth>=2.56 but Frappe pins ~=2.48 (kept Frappe's), cost estimate before submit not wired, sidebar entries not visible after migrate | f44cf95, 42c5d27 |
 | 2026-12-10 | 4 | Video and voice built by two parallel sessions, registered by lead. FFmpeg 6.1.1 installed on the shared bench server (owner approved). First real run failed because fakes were placeholder bytes; fixed with a real-media mode and a sanitised technical_detail on failures (ba8d23d). Open: video vendor choice, OpenAI key, Bangla TTS provider, scene clips not stored in Drive | 907a67f, ba8d23d |
 | 2026-12-10 | 5 | Canva gate written from official docs: conditional go, build against a fake client; real use depends on whether outside-company Connect integrations are allowed without Canva Enterprise (open item 6.1) | see git log |
+| 2026-12-14 | Conversations | Step 0 done by the lead: contracts frozen, stubs, fakes, 34 DocTypes, hooks, sidebar. CA1 to CA4 can start in parallel | see git log |

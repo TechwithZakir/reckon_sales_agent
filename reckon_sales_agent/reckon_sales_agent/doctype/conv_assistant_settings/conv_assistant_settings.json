@@ -1,0 +1,210 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Assistant Settings",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "enabled",
+  "name_shown",
+  "tone",
+  "guidelines",
+  "blocked_topics",
+  "handoff_message",
+  "auto_reply_enabled",
+  "auto_reply_inside_business_hours_only",
+  "auto_reply_min_citations",
+  "max_ai_turns_per_conversation",
+  "auto_resolve_enabled",
+  "auto_resolve_after_hours",
+  "copilot_enabled",
+  "languages",
+  "kill_switch_respects_company"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "name_shown",
+   "fieldtype": "Data",
+   "label": "Name shown",
+   "default": "Assistant"
+  },
+  {
+   "fieldname": "tone",
+   "fieldtype": "Data",
+   "label": "Tone"
+  },
+  {
+   "fieldname": "guidelines",
+   "fieldtype": "Long Text",
+   "label": "Guidelines"
+  },
+  {
+   "fieldname": "blocked_topics",
+   "fieldtype": "Long Text",
+   "label": "Blocked topics"
+  },
+  {
+   "fieldname": "handoff_message",
+   "fieldtype": "Small Text",
+   "label": "Handoff message"
+  },
+  {
+   "fieldname": "auto_reply_enabled",
+   "fieldtype": "Check",
+   "label": "Auto reply enabled",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "auto_reply_inside_business_hours_only",
+   "fieldtype": "Check",
+   "label": "Auto reply inside business hours only",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "auto_reply_min_citations",
+   "fieldtype": "Int",
+   "label": "Auto reply min citations",
+   "default": "1"
+  },
+  {
+   "fieldname": "max_ai_turns_per_conversation",
+   "fieldtype": "Int",
+   "label": "Max ai turns per conversation",
+   "default": "8"
+  },
+  {
+   "fieldname": "auto_resolve_enabled",
+   "fieldtype": "Check",
+   "label": "Auto resolve enabled"
+  },
+  {
+   "fieldname": "auto_resolve_after_hours",
+   "fieldtype": "Int",
+   "label": "Auto resolve after hours",
+   "default": "24"
+  },
+  {
+   "fieldname": "copilot_enabled",
+   "fieldtype": "Check",
+   "label": "Copilot enabled"
+  },
+  {
+   "fieldname": "languages",
+   "fieldtype": "Data",
+   "label": "Languages",
+   "default": "en,bn"
+  },
+  {
+   "fieldname": "kill_switch_respects_company",
+   "fieldtype": "Check",
+   "label": "Kill switch respects company",
+   "default": "1",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random"
+}

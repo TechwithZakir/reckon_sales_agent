@@ -1,0 +1,187 @@
+{
+ "doctype": "DocType",
+ "name": "Conv AI Answer",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "conversation",
+  "message",
+  "mode",
+  "question_text",
+  "answer_text",
+  "citations_json",
+  "retrieval_score",
+  "model_self_check",
+  "decision",
+  "decision_reason",
+  "tokens_in",
+  "tokens_out",
+  "cost_estimate",
+  "usage_ledger",
+  "trace_id",
+  "agent_review",
+  "review_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "Sales Conversation",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Link",
+   "label": "Message",
+   "options": "Sales Chat Message"
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "Copilot\nDraft\nAuto",
+   "default": "Copilot"
+  },
+  {
+   "fieldname": "question_text",
+   "fieldtype": "Long Text",
+   "label": "Question text"
+  },
+  {
+   "fieldname": "answer_text",
+   "fieldtype": "Long Text",
+   "label": "Answer text"
+  },
+  {
+   "fieldname": "citations_json",
+   "fieldtype": "Long Text",
+   "label": "Citations json"
+  },
+  {
+   "fieldname": "retrieval_score",
+   "fieldtype": "Float",
+   "label": "Retrieval score"
+  },
+  {
+   "fieldname": "model_self_check",
+   "fieldtype": "Select",
+   "label": "Model self check",
+   "options": "\nSupported\nPartly\nUnsupported"
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Select",
+   "label": "Decision",
+   "options": "Sent\nDrafted\nHanded off\nBlocked",
+   "default": "Sent",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "decision_reason",
+   "fieldtype": "Small Text",
+   "label": "Decision reason"
+  },
+  {
+   "fieldname": "tokens_in",
+   "fieldtype": "Int",
+   "label": "Tokens in"
+  },
+  {
+   "fieldname": "tokens_out",
+   "fieldtype": "Int",
+   "label": "Tokens out"
+  },
+  {
+   "fieldname": "cost_estimate",
+   "fieldtype": "Currency",
+   "label": "Cost estimate"
+  },
+  {
+   "fieldname": "usage_ledger",
+   "fieldtype": "Link",
+   "label": "Usage ledger",
+   "options": "Sales Usage Ledger"
+  },
+  {
+   "fieldname": "trace_id",
+   "fieldtype": "Data",
+   "label": "Trace id",
+   "search_index": 1
+  },
+  {
+   "fieldname": "agent_review",
+   "fieldtype": "Select",
+   "label": "Agent review",
+   "options": "None\nGood\nBad",
+   "default": "None"
+  },
+  {
+   "fieldname": "review_note",
+   "fieldtype": "Small Text",
+   "label": "Review note"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random"
+}

@@ -38,7 +38,7 @@
    "fieldname": "usage_type",
    "fieldtype": "Select",
    "label": "Usage Type",
-   "options": "Discovery Result\nResearch Page\nAI Call\nMessage Sent",
+   "options": "Discovery Result\nResearch Page\nAI Call\nMessage Sent\nSupport AI Call",
    "in_list_view": 1
   },
   {

@@ -4,7 +4,8 @@ from frappe.model.document import Document
 
 from reckon_sales_agent.tenant import is_system_actor
 
-PLAN_FIELDS = ("monthly_discovery_limit", "monthly_research_limit", "monthly_ai_limit", "monthly_message_limit")
+PLAN_FIELDS = ("monthly_discovery_limit", "monthly_research_limit", "monthly_ai_limit", "monthly_message_limit",
+               "monthly_support_ai_limit")
 # The AI a Company uses is the system provider's choice (also permlevel 1 in the form).
 AI_FIELDS = ("ai_provider_override", "ai_model_override", "ai_api_key_override", "ai_base_url_override")
 BOUNDS = {"daily_message_limit": (0, 1000), "max_results_per_job": (1, 1000), "max_concurrent_jobs": (1, 5),

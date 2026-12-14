@@ -64,6 +64,71 @@
   },
   {
    "type": "Section Break",
+   "label": "Conversations",
+   "icon": "message-circle",
+   "child": 0,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Help Center",
+   "link_to": "help-center",
+   "link_type": "Page",
+   "icon": "book-open",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Support assistant",
+   "link_to": "support-assistant",
+   "link_type": "Page",
+   "icon": "sparkles",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Chat and channels",
+   "link_to": "conversation-inboxes",
+   "link_type": "Page",
+   "icon": "message-square",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Conversation settings",
+   "link_to": "conversation-settings",
+   "link_type": "Page",
+   "icon": "settings",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Conversation reports",
+   "link_to": "conversation-reports",
+   "link_type": "Page",
+   "icon": "bar-chart",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Section Break",
    "label": "Find customers",
    "icon": "search",
    "child": 0,

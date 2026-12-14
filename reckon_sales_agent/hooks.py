@@ -109,15 +109,22 @@ override_doctype_class = {
 _TENANT = "reckon_saas_platform.tenant_security"
 _CRM = "reckon_sales_agent.crm_tenancy"
 
+# Conversations DocTypes use the generic tenant functions for now. When CA1 lands conversations.permissions
+# (per-conversation visibility), the lead changes these two lines to point at it; nothing else moves.
+_CONV_QUERY = f"{_TENANT}.get_tenant_owned_query"
+_CONV_PERMISSION = f"{_TENANT}.has_tenant_owned_permission"
+
 # Composed with CRM's and Frappe's own hooks: Frappe requires every hook to allow.
 permission_query_conditions = {
     **{doctype: f"{_CRM}.get_query_conditions" for doctype in _CRM_SCOPED},
     **{doctype: f"{_TENANT}.get_tenant_owned_query" for doctype in _c.COMPANY_DOCTYPES},
+    **{doctype: _CONV_QUERY for doctype in _c.CONV_DOCTYPES},
 }
 has_permission = {
     **{doctype: f"{_CRM}.has_permission" for doctype in _CRM_SCOPED},
     **{doctype: f"{_CRM}.has_config_permission" for doctype in _CRM_CONFIG},
     **{doctype: f"{_TENANT}.has_tenant_owned_permission" for doctype in _c.COMPANY_DOCTYPES},
+    **{doctype: _CONV_PERMISSION for doctype in _c.CONV_DOCTYPES},
     _c.PLATFORM_SETTINGS: f"{_CRM}.has_config_permission",
     **{doctype: f"{_CRM}.has_config_permission" for doctype in _c.SHARED_REFERENCE_DOCTYPES},
 }
@@ -141,6 +148,8 @@ doc_events["CRM Deal"]["on_update"] = "reckon_sales_agent.automation.engine.on_d
 # Leads synced from Meta lead forms (Frappe CRM Lead Syncing) start the speed-to-lead flow.
 doc_events["CRM Lead"]["after_insert"] = "reckon_sales_agent.leads_bridge.on_crm_lead_insert"
 # Inbound WhatsApp replies (only fires when the frappe_whatsapp app is installed).
+# A Help article that is saved or published is re-indexed for the support assistant (body filled by CA4).
+doc_events["Help Article"]["on_update"] = "reckon_sales_agent.conversations.events.on_help_article_update"
 doc_events["Email Queue"] = {"before_insert": "reckon_sales_agent.campaigns.mailheaders.add_to_queued_email"}
 doc_events["WhatsApp Message"] = {"after_insert": "reckon_sales_agent.campaigns.engine.handle_whatsapp",
                                   # Delivered / read receipts for campaign messages we sent.
@@ -149,7 +158,14 @@ doc_events["WhatsApp Message"] = {"after_insert": "reckon_sales_agent.campaigns.
 # The short link in a campaign message: /l/<code> records the click and redirects.
 website_route_rules = [{"from_route": "/l/<code>", "to_route": "l"},
                        # A hosted signup form: /f/<key> sends the visitor to the form page.
-                       {"from_route": "/f/<slug>", "to_route": "f"}]
+                       {"from_route": "/f/<slug>", "to_route": "f"},
+                       # Conversations: the website chat widget (frame and full page), the one-click rating page and
+                       # the public Help Center. Every one answers "not found" until its sprint fills the page.
+                       {"from_route": "/chat/<public_key>/frame", "to_route": "chat/frame"},
+                       {"from_route": "/chat/<public_key>", "to_route": "chat"},
+                       {"from_route": "/rate/<token>", "to_route": "rate"},
+                       {"from_route": "/help/<portal>", "to_route": "help"},
+                       {"from_route": "/help/<portal>/<path:rest>", "to_route": "help"}]
 
 scheduler_events = {
     "hourly": [
@@ -161,15 +177,25 @@ scheduler_events = {
         "reckon_sales_agent.agents.meetings.send_reminders",
         "reckon_sales_agent.leads_bridge.sync_linkedin_leads",  # LinkedIn Lead Gen form responses
         "reckon_sales_agent.storage.cleanup.run_cleanup",  # temporary media files and orphans
+        "reckon_sales_agent.conversations.helpcenter.search.warm_cache",  # Conversations (stub until CA4)
     ],
     "daily": [
         "reckon_sales_agent.jobs.purge_expired_source_data",
         "reckon_sales_agent.campaigns.verify_service.daily",  # address checks for new and old addresses
         "reckon_sales_agent.agents.social_connect.refresh_accounts",  # LinkedIn tokens, account health
         "reckon_sales_agent.runtime.ports.purge_old_checkpoints",  # finished agent runs' checkpoints
+        "reckon_sales_agent.conversations.retention.purge_expired_conversations",  # Conversations (stub until CA1)
+        "reckon_sales_agent.conversations.widget.abuse.purge_old_sessions",  # Conversations (stub until CA3)
     ],
     "cron": {
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long
+        "0-59/5 * * * *": [
+            # Conversations (same five-minute beat): every one is a stub that returns 0 until its sprint fills it.
+            "reckon_sales_agent.conversations.service.wake_snoozed",  # CA1
+            "reckon_sales_agent.conversations.sla.check_sla",  # CA1
+            "reckon_sales_agent.conversations.assignment.mark_stale_offline",  # CA1
+            "reckon_sales_agent.conversations.assistant.usage.auto_resolve_due",  # CA4
+        ],
         "2-59/5 * * * *": ["reckon_sales_agent.runtime.execution.sweep"],  # agent runs whose worker died (offset by two minutes)
         "4-59/10 * * * *": ["reckon_sales_agent.media.service.sweep"],  # media jobs whose worker died
         "8-59/10 * * * *": ["reckon_sales_agent.media.canva.service.sweep"],  # Canva exports that stalled

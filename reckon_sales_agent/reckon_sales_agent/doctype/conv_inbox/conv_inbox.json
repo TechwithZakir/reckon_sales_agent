@@ -1,0 +1,232 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Inbox",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "title",
+  "channel_type",
+  "enabled",
+  "social_account",
+  "email_account",
+  "whatsapp_account",
+  "external_ref",
+  "auto_assignment",
+  "max_open_per_agent",
+  "reopen_window_hours",
+  "business_hours",
+  "sla_policy",
+  "csat_enabled",
+  "csat_message",
+  "visibility_mode",
+  "default_team",
+  "language_default",
+  "assistant_mode",
+  "away_message",
+  "allow_attachments",
+  "members"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "channel_type",
+   "fieldtype": "Select",
+   "label": "Channel type",
+   "options": "Website\nEmail\nWhatsApp\nMessenger\nInstagram\nTelegram\nAPI",
+   "default": "Website",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "social_account",
+   "fieldtype": "Link",
+   "label": "Social account",
+   "options": "Sales Social Account"
+  },
+  {
+   "fieldname": "email_account",
+   "fieldtype": "Link",
+   "label": "Email account",
+   "options": "Email Account"
+  },
+  {
+   "fieldname": "whatsapp_account",
+   "fieldtype": "Data",
+   "label": "Whatsapp account"
+  },
+  {
+   "fieldname": "external_ref",
+   "fieldtype": "Data",
+   "label": "External ref"
+  },
+  {
+   "fieldname": "auto_assignment",
+   "fieldtype": "Select",
+   "label": "Auto assignment",
+   "options": "Off\nRound robin\nLeast busy",
+   "default": "Off"
+  },
+  {
+   "fieldname": "max_open_per_agent",
+   "fieldtype": "Int",
+   "label": "Max open per agent"
+  },
+  {
+   "fieldname": "reopen_window_hours",
+   "fieldtype": "Int",
+   "label": "Reopen window hours",
+   "default": "72"
+  },
+  {
+   "fieldname": "business_hours",
+   "fieldtype": "Link",
+   "label": "Business hours",
+   "options": "Conv Business Hours"
+  },
+  {
+   "fieldname": "sla_policy",
+   "fieldtype": "Link",
+   "label": "Sla policy",
+   "options": "Conv SLA Policy"
+  },
+  {
+   "fieldname": "csat_enabled",
+   "fieldtype": "Check",
+   "label": "Csat enabled"
+  },
+  {
+   "fieldname": "csat_message",
+   "fieldtype": "Small Text",
+   "label": "Csat message"
+  },
+  {
+   "fieldname": "visibility_mode",
+   "fieldtype": "Select",
+   "label": "Visibility mode",
+   "options": "All members\nAssigned and team\nAssigned only",
+   "default": "All members"
+  },
+  {
+   "fieldname": "default_team",
+   "fieldtype": "Link",
+   "label": "Default team",
+   "options": "Conv Team"
+  },
+  {
+   "fieldname": "language_default",
+   "fieldtype": "Data",
+   "label": "Language default"
+  },
+  {
+   "fieldname": "assistant_mode",
+   "fieldtype": "Select",
+   "label": "Assistant mode",
+   "options": "Off\nCopilot only\nDraft for approval\nAuto reply",
+   "default": "Off"
+  },
+  {
+   "fieldname": "away_message",
+   "fieldtype": "Small Text",
+   "label": "Away message"
+  },
+  {
+   "fieldname": "allow_attachments",
+   "fieldtype": "Check",
+   "label": "Allow attachments"
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Conv Inbox Member"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "title",
+ "show_title_field_in_link": 1
+}

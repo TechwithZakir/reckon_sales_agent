@@ -1,0 +1,51 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Hours Day",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "weekday",
+  "open_time",
+  "close_time",
+  "closed"
+ ],
+ "fields": [
+  {
+   "fieldname": "weekday",
+   "fieldtype": "Select",
+   "label": "Weekday",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+   "default": "Monday",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "open_time",
+   "fieldtype": "Time",
+   "label": "Open time"
+  },
+  {
+   "fieldname": "close_time",
+   "fieldtype": "Time",
+   "label": "Close time"
+  },
+  {
+   "fieldname": "closed",
+   "fieldtype": "Check",
+   "label": "Closed"
+  }
+ ],
+ "permissions": []
+}

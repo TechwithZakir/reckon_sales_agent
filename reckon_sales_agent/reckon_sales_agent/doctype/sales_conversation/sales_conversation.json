@@ -53,6 +53,11 @@
    "read": 1,
    "write": 1,
    "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1,
+   "report": 1
   }
  ],
  "autoname": "hash",
@@ -87,7 +92,7 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
-   "options": "Open\nResolved",
+   "options": "Open\nPending\nSnoozed\nResolved",
    "default": "Open",
    "label": "Status",
    "in_list_view": 1,
@@ -103,7 +108,8 @@
    "options": "User",
    "label": "Assigned to",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "ai_mode",
@@ -136,6 +142,137 @@
    "fieldtype": "Datetime",
    "label": "Resolved on",
    "read_only": 1
+  },
+  {
+   "fieldname": "display_id",
+   "fieldtype": "Int",
+   "label": "Display id",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "inbox",
+   "fieldtype": "Link",
+   "label": "Inbox",
+   "options": "Conv Inbox",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "team",
+   "fieldtype": "Link",
+   "label": "Team",
+   "options": "Conv Team",
+   "read_only": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "None\nLow\nMedium\nHigh\nUrgent",
+   "default": "None",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "snoozed_until",
+   "fieldtype": "Datetime",
+   "label": "Snoozed until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_activity_at",
+   "fieldtype": "Datetime",
+   "label": "Last activity at",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_message_preview",
+   "fieldtype": "Data",
+   "label": "Last message preview",
+   "read_only": 1
+  },
+  {
+   "fieldname": "first_reply_at",
+   "fieldtype": "Datetime",
+   "label": "First reply at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "waiting_since",
+   "fieldtype": "Datetime",
+   "label": "Waiting since",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sla_policy",
+   "fieldtype": "Link",
+   "label": "Sla policy",
+   "options": "Conv SLA Policy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sla_first_response_due",
+   "fieldtype": "Datetime",
+   "label": "Sla first response due",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sla_resolution_due",
+   "fieldtype": "Datetime",
+   "label": "Sla resolution due",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sla_state",
+   "fieldtype": "Select",
+   "label": "Sla state",
+   "options": "None\nOk\nAt risk\nBreached",
+   "default": "None",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "labels_text",
+   "fieldtype": "Small Text",
+   "label": "Labels text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unread_for_agent",
+   "fieldtype": "Int",
+   "label": "Unread for agent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_channel_ref",
+   "fieldtype": "Data",
+   "label": "Source channel ref",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "csat_state",
+   "fieldtype": "Select",
+   "label": "Csat state",
+   "options": "None\nRequested\nAnswered\nSkipped",
+   "default": "None",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolved_by",
+   "fieldtype": "Select",
+   "label": "Resolved by",
+   "options": "\nPerson\nAssistant\nRule\nTimeout",
+   "read_only": 1
+  },
+  {
+   "fieldname": "visitor_session",
+   "fieldtype": "Link",
+   "label": "Visitor session",
+   "options": "Conv Visitor Session",
+   "read_only": 1
   }
  ],
  "field_order": [
@@ -149,6 +286,25 @@
   "last_channel",
   "last_inbound_at",
   "handoff_reason",
-  "resolved_on"
+  "resolved_on",
+  "display_id",
+  "inbox",
+  "team",
+  "priority",
+  "snoozed_until",
+  "last_activity_at",
+  "last_message_preview",
+  "first_reply_at",
+  "waiting_since",
+  "sla_policy",
+  "sla_first_response_due",
+  "sla_resolution_due",
+  "sla_state",
+  "labels_text",
+  "unread_for_agent",
+  "source_channel_ref",
+  "csat_state",
+  "resolved_by",
+  "visitor_session"
  ]
 }

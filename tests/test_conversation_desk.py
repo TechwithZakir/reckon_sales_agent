@@ -232,7 +232,7 @@ class SchemaTests(unittest.TestCase):
         doc = json.loads(read("reckon_sales_agent", "doctype", "sales_conversation", "sales_conversation.json"))
         fields = {f["fieldname"]: f for f in doc["fields"]}
         self.assertEqual(fields["ai_mode"]["options"], "Company default\nAutopilot\nSuggest only\nHuman only")
-        self.assertEqual(fields["status"]["options"], "Open\nResolved")
+        self.assertEqual(fields["status"]["options"], "Open\nPending\nSnoozed\nResolved")  # Pending and Snoozed added in Conversations step 0
         self.assertIn("Sales Conversation", read("constants.py").split("COMPANY_DOCTYPES = (")[1].split(")")[0])
 
     def test_secrets_are_passwords(self):

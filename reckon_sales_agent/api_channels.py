@@ -523,7 +523,7 @@ PLATFORM_EDITABLE = {
     "social_enabled": "check", "meta_graph_version": "text", "linkedin_api_version": "text",
     "email_webhook_secret": "secret",
     "monthly_discovery_limit": "text", "monthly_research_limit": "text", "monthly_ai_limit": "text",
-    "monthly_message_limit": "text", "internal_companies": "text",
+    "monthly_message_limit": "text", "monthly_support_ai_limit": "text", "internal_companies": "text",
 }
 
 

@@ -50,6 +50,11 @@
    "role": "Reckon Sales Agent User",
    "read": 1,
    "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1,
+   "report": 1
   }
  ],
  "autoname": "hash",
@@ -159,6 +164,100 @@
    "fieldtype": "Small Text",
    "label": "Text",
    "read_only": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "Sales Conversation",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "message_type",
+   "fieldtype": "Select",
+   "label": "Message type",
+   "options": "\nIncoming\nOutgoing\nNote\nActivity",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "private",
+   "fieldtype": "Check",
+   "label": "Private",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sender_type",
+   "fieldtype": "Select",
+   "label": "Sender type",
+   "options": "\nContact\nAgent\nAssistant\nRule\nSystem",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sender_user",
+   "fieldtype": "Link",
+   "label": "Sender user",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "body_text",
+   "fieldtype": "Long Text",
+   "label": "Body text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "body_html",
+   "fieldtype": "Long Text",
+   "label": "Body html",
+   "read_only": 1
+  },
+  {
+   "fieldname": "content_language",
+   "fieldtype": "Data",
+   "label": "Content language",
+   "read_only": 1
+  },
+  {
+   "fieldname": "delivery_status",
+   "fieldtype": "Select",
+   "label": "Delivery status",
+   "options": "\nDraft\nPending approval\nQueued\nSent\nDelivered\nRead\nFailed\nCancelled",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "delivery_error",
+   "fieldtype": "Small Text",
+   "label": "Delivery error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reply_to_message",
+   "fieldtype": "Link",
+   "label": "Reply to message",
+   "options": "Sales Chat Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attachments_json",
+   "fieldtype": "Long Text",
+   "label": "Attachments json",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_answer",
+   "fieldtype": "Link",
+   "label": "Ai answer",
+   "options": "Conv AI Answer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mentions_json",
+   "fieldtype": "Long Text",
+   "label": "Mentions json",
+   "read_only": 1
   }
  ],
  "field_order": [
@@ -176,6 +275,20 @@
   "outreach_message",
   "body_section",
   "contact_name",
-  "text"
+  "text",
+  "conversation",
+  "message_type",
+  "private",
+  "sender_type",
+  "sender_user",
+  "body_text",
+  "body_html",
+  "content_language",
+  "delivery_status",
+  "delivery_error",
+  "reply_to_message",
+  "attachments_json",
+  "ai_answer",
+  "mentions_json"
  ]
 }

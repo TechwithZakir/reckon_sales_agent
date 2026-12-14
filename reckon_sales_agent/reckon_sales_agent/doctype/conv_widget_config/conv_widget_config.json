@@ -1,0 +1,232 @@
+{
+ "doctype": "DocType",
+ "name": "Conv Widget Config",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "inbox",
+  "public_key",
+  "allowed_origins",
+  "title",
+  "welcome_text",
+  "tagline",
+  "colour",
+  "position",
+  "launcher_label",
+  "locale_default",
+  "prechat_enabled",
+  "prechat_intro",
+  "collect_email_mode",
+  "consent_text",
+  "consent_link",
+  "offhours_mode",
+  "max_new_sessions_per_hour",
+  "max_messages_per_session_per_hour",
+  "captcha_mode",
+  "allow_visitor_attachments",
+  "show_assistant_label"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "inbox",
+   "fieldtype": "Link",
+   "label": "Inbox",
+   "options": "Conv Inbox",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "public_key",
+   "fieldtype": "Data",
+   "label": "Public key",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "allowed_origins",
+   "fieldtype": "Small Text",
+   "label": "Allowed origins"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title"
+  },
+  {
+   "fieldname": "welcome_text",
+   "fieldtype": "Small Text",
+   "label": "Welcome text"
+  },
+  {
+   "fieldname": "tagline",
+   "fieldtype": "Data",
+   "label": "Tagline"
+  },
+  {
+   "fieldname": "colour",
+   "fieldtype": "Select",
+   "label": "Colour",
+   "options": "grey\nred\norange\namber\ngreen\nteal\nblue\nindigo\npurple\npink",
+   "default": "blue"
+  },
+  {
+   "fieldname": "position",
+   "fieldtype": "Select",
+   "label": "Position",
+   "options": "Left\nRight",
+   "default": "Right"
+  },
+  {
+   "fieldname": "launcher_label",
+   "fieldtype": "Data",
+   "label": "Launcher label"
+  },
+  {
+   "fieldname": "locale_default",
+   "fieldtype": "Select",
+   "label": "Locale default",
+   "options": "en\nbn",
+   "default": "en"
+  },
+  {
+   "fieldname": "prechat_enabled",
+   "fieldtype": "Check",
+   "label": "Prechat enabled"
+  },
+  {
+   "fieldname": "prechat_intro",
+   "fieldtype": "Small Text",
+   "label": "Prechat intro"
+  },
+  {
+   "fieldname": "collect_email_mode",
+   "fieldtype": "Select",
+   "label": "Collect email mode",
+   "options": "Off\nAsk\nRequired",
+   "default": "Off"
+  },
+  {
+   "fieldname": "consent_text",
+   "fieldtype": "Small Text",
+   "label": "Consent text"
+  },
+  {
+   "fieldname": "consent_link",
+   "fieldtype": "Data",
+   "label": "Consent link"
+  },
+  {
+   "fieldname": "offhours_mode",
+   "fieldtype": "Select",
+   "label": "Offhours mode",
+   "options": "Show away message\nCollect email\nHide",
+   "default": "Show away message"
+  },
+  {
+   "fieldname": "max_new_sessions_per_hour",
+   "fieldtype": "Int",
+   "label": "Max new sessions per hour",
+   "default": "60"
+  },
+  {
+   "fieldname": "max_messages_per_session_per_hour",
+   "fieldtype": "Int",
+   "label": "Max messages per session per hour",
+   "default": "60"
+  },
+  {
+   "fieldname": "captcha_mode",
+   "fieldtype": "Select",
+   "label": "Captcha mode",
+   "options": "Off\nOn suspicion",
+   "default": "Off"
+  },
+  {
+   "fieldname": "allow_visitor_attachments",
+   "fieldtype": "Check",
+   "label": "Allow visitor attachments"
+  },
+  {
+   "fieldname": "show_assistant_label",
+   "fieldtype": "Check",
+   "label": "Show assistant label",
+   "default": "1",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Viewer",
+   "read": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "title_field": "inbox",
+ "show_title_field_in_link": 1
+}
