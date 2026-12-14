@@ -166,7 +166,7 @@ jobs:
         run: |
           cd ~/frappe-bench
           set -o pipefail
-          bench --site ci.local execute reckon_sales_agent.observability.metrics.collect 2>&1 | tee -a ~/ci.log
+          bench --site ci.local execute reckon_sales_agent.observability.metrics.collect_plain 2>&1 | tee -a ~/ci.log
       - name: Tenant scoping audit
         # Fails when this module opens a doctype to tenants without a company scope (or a declared read-only reference).
         run: |

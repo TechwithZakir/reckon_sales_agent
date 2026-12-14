@@ -250,3 +250,8 @@ def default_registry() -> Registry:
 
 def collect(company: str | None = None, now: float | None = None, registry: Registry | None = None) -> OpsSnapshot:
     return (registry or default_registry()).collect(company, now)
+
+
+def collect_plain(company: str | None = None) -> dict:
+    """The same snapshot as plain data (what `bench execute` can print as JSON)."""
+    return collect(company).to_dict()
