@@ -145,7 +145,9 @@ def search_query(question: str, history: list[tuple[str, str]]) -> str:
 
 
 def data_sensitive(state: State) -> bool:
-    return bool(state.data and state.data.passage is not None and state.data.sensitive)
+    """The answer rests on money or personal data and the Company has not allowed it to skip approval. A Company can allow it
+    per skill (``Conv Data Skill.auto_send``, default off); every other condition for an automatic reply still applies."""
+    return bool(state.data and state.data.passage is not None and state.data.sensitive and not state.data.auto_send)
 
 
 def has_price(passages: list[Passage]) -> bool:

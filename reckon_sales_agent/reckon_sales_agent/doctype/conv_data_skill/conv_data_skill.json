@@ -19,6 +19,7 @@
   "company",
   "skill",
   "enabled",
+  "auto_send",
   "max_rows",
   "daily_cap",
   "fields_section",
@@ -50,6 +51,14 @@
    "default": "0",
    "in_list_view": 1,
    "description": "Off until you switch it on. Changes are recorded."
+  },
+  {
+   "fieldname": "auto_send",
+   "fieldtype": "Check",
+   "label": "Send answers without approval",
+   "default": "0",
+   "depends_on": "enabled",
+   "description": "Off: answers that use money or order details are a draft for a person to approve. On: the assistant sends them itself, but only to a verified customer, in an inbox set to Auto reply, inside business hours. Changes are recorded."
   },
   {
    "fieldname": "max_rows",

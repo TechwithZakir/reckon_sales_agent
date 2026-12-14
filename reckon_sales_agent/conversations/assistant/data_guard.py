@@ -71,6 +71,7 @@ class SkillConfig:
     allowed_fields: tuple[str, ...] = ()         # empty = every field of the registry entry
     max_rows: int = 0                            # 0 = the registry's cap; never above it
     daily_cap: int = DEFAULT_DAILY_CAP
+    auto_send: bool = False                      # the Company lets answers from this skill go out without approval (default: a draft)
 
 
 @dataclass(frozen=True)

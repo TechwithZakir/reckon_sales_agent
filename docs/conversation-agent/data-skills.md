@@ -30,6 +30,10 @@ invoices and payment status). Code: `conversations/assistant/data_registry.py` (
    (plain team-facing texts in `policy.REASONS`).
 8. Money skills (`my_orders`, `my_invoices`) are `sensitive`: an Auto reply inbox still produces a **draft for approval**
    (`decide` marks the facts sensitive; `apply_data_policy` is a second guard that can only make a decision stricter).
+   A Company can switch this off per skill: **Send answers without approval** on the skill's `Conv Data Skill` row (`auto_send`,
+   default off). It only removes the sensitive-data draft; the inbox must still be Auto reply, `auto_reply_enabled` on, the contact
+   verified, the channel allowed and the time inside business hours (D5), and a message about price, discounts or contract terms
+   (the `pricing` topic) stays a draft. Every change of the box is audited (`data_skill_config`).
 
 ## Audit
 Every attempt (not "none") writes one `Conv Audit Event` named `data_skill:<skill>`: outcome, reason code, row count and

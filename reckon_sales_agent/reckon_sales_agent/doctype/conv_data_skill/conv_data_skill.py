@@ -25,7 +25,7 @@ class ConvDataSkill(Document):
     def on_update(self):
         # Every change of the switch is recorded (who, which lookup, on or off). No customer data is involved.
         service.audit(self.company, None, "data_skill_config", self.modified_by, "User",
-                      {"skill": self.skill, "enabled": int(bool(self.enabled)), "fields": len(self.get("allowed_fields") or [])})
+                      {"skill": self.skill, "enabled": int(bool(self.enabled)), "auto_send": int(bool(self.enabled and self.auto_send)), "fields": len(self.get("allowed_fields") or [])})
 
     def on_trash(self):
         service.audit(self.company, None, "data_skill_removed", self.modified_by, "User", {"skill": self.skill})

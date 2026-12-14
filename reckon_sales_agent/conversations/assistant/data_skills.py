@@ -67,6 +67,7 @@ class DataOutcome:
     reason: str = ""
     passage: Passage | None = None
     sensitive: bool = False
+    auto_send: bool = False        # this Company allowed this skill's answers to skip approval (``Conv Data Skill.auto_send``)
     calls: int = 0
     chars_in: int = 0
     chars_out: int = 0
@@ -127,6 +128,7 @@ def lookup(backend: DataBackend, runner: SupportSkillRunner, question: str, hist
     if spec is None or config is None or not config.enabled:
         return _end(backend, out, "denied", name[:40], guard.BAD_SKILL, 0, list(pick.args)[:8])
     out.sensitive = spec.sensitive
+    out.auto_send = bool(config.auto_send)
     try:
         args = guard.parse_args(spec, pick.args)
         query = guard.build_query(spec, config, identity, args, backend.now_iso())
@@ -177,13 +179,14 @@ class FrappeDataBackend:
         if not frappe.db.exists("DocType", "Conv Data Skill"):      # not installed yet: every lookup stays off
             return out
         for row in frappe.get_all("Conv Data Skill", filters={"company": self.company, "enabled": 1},
-                                  fields=["name", "skill", "max_rows", "daily_cap"], limit=50):
+                                  fields=["name", "skill", "max_rows", "daily_cap", "auto_send"], limit=50):
             if row["skill"] not in registry.SKILLS:
                 continue
             allowed = frappe.get_all("Conv Data Skill Field", filters={"parent": row["name"], "parenttype": "Conv Data Skill"},
                                      pluck="fieldname", limit=40)
             out[row["skill"]] = SkillConfig(row["skill"], True, tuple(a for a in allowed if not guard.forbidden_field(a)),
-                                            int(row["max_rows"] or 0), int(row["daily_cap"] or guard.DEFAULT_DAILY_CAP))
+                                            int(row["max_rows"] or 0), int(row["daily_cap"] or guard.DEFAULT_DAILY_CAP),
+                                            bool(row.get("auto_send")))
         return out
 
     def identity(self) -> Identity:

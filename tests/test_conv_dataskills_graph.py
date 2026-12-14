@@ -6,6 +6,7 @@ from conv_assistant_fakes import FakePorts
 from conv_dataskills_fakes import DataPorts, FakeData, answer, pick
 
 from reckon_sales_agent.conversations.assistant import graph
+from reckon_sales_agent.conversations.assistant.data_guard import SkillConfig
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 
 AUTO = {"inbox_mode": "Auto reply", "settings": {"auto_reply_enabled": 1}}
@@ -51,6 +52,37 @@ class Lookups(unittest.TestCase):
         self.assertTrue({"data_sensitive", "sensitive_topic"} & set(a.decision.reasons))
         self.assertEqual(ports.recorded[-1]["decision"], "Drafted")
         self.assertNotIn("9,999", a.text)
+
+    def test_a_company_can_let_money_answers_go_without_approval(self):
+        data = FakeData(configs={"my_invoices": SkillConfig("my_invoices", True, auto_send=True)})
+        a, ports, _ = run("What is the status of my invoice?", data,
+                          [pick("my_invoices", status="unpaid"), answer("Invoice INV-1 still has 1,500.00 to pay.")], **AUTO)
+        self.assertEqual(a.decision.outcome, "auto")
+        self.assertEqual(ports.recorded[-1]["decision"], "Sent")
+
+    def test_a_price_question_stays_a_draft_even_when_auto_send_is_on(self):
+        data = FakeData(configs={"my_invoices": SkillConfig("my_invoices", True, auto_send=True)})
+        a, _, _ = run("How much do I still owe on my invoice?", data,
+                      [pick("my_invoices", status="unpaid"), answer("Invoice INV-1 still has 1,500.00 to pay.")], **AUTO)
+        self.assertEqual(a.decision.outcome, "draft")
+        self.assertIn("sensitive_topic", a.decision.reasons)
+
+    def test_allowing_it_does_not_skip_the_other_conditions_for_an_automatic_reply(self):
+        data = FakeData(configs={"my_invoices": SkillConfig("my_invoices", True, auto_send=True)})
+        script = [pick("my_invoices", status="unpaid"), answer("Invoice INV-1 still has 1,500.00 to pay.")]
+        for ctx, why in (({"inbox_mode": "Draft for approval", "settings": {"auto_reply_enabled": 1}}, "draft_for_approval"),
+                         ({"inbox_mode": "Auto reply", "settings": {"auto_reply_enabled": 0}}, "auto_reply_not_enabled"),
+                         ({"inbox_mode": "Auto reply", "settings": {"auto_reply_enabled": 1}, "inside_business_hours": False},
+                          "outside_business_hours")):
+            a, _, _ = run("What is the status of my invoice?", data, list(script), **ctx)
+            self.assertEqual(a.decision.outcome, "draft", why)
+            self.assertIn(why, a.decision.reasons)
+
+    def test_an_unverified_visitor_is_still_refused_when_auto_send_is_on(self):
+        data = FakeData(verified=False, configs={"my_invoices": SkillConfig("my_invoices", True, auto_send=True)})
+        a, _, _ = run("What is the status of my invoice?", data, [pick("my_invoices", status="unpaid")], **AUTO)
+        self.assertEqual(a.decision.outcome, "handoff")
+        self.assertEqual(data.queries, [])
 
     def test_general_questions_do_not_use_data_skills(self):
         data = FakeData()
