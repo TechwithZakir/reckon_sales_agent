@@ -17,6 +17,7 @@ const state = {
   client: null,
   tab: null,
   candidates: [],
+  choiceMade: false,
   chosen: null, // a candidate object, or null for typing it in
   tags: [],
   tagSuggestions: [],
@@ -183,6 +184,7 @@ async function startSave(lists, company, offline) {
   state.done = false;
   state.candidates = [];
   state.chosen = null;
+  state.choiceMade = false;
   state.tags = [];
   state.dupSig = '';
   state.dupFound = false;
@@ -195,7 +197,7 @@ async function startSave(lists, company, offline) {
   if (!state.tab.supported) return blocked(t('msgNoPage'));
 
   fillLists(lists);
-  $('page-line').textContent = (company ? t('msgSavingTo', [company]) + '. ' : '') + t('pageLine', [state.tab.isMaps ? 'Google Maps' : state.tab.host]);
+  $('page-line').textContent = (company ? t('msgSavingTo', [company]) + t('sentenceEnd') : '') + t('pageLine', [state.tab.isMaps ? 'Google Maps' : state.tab.host]);
   for (const id of ['f-name', 'f-website', 'f-city', 'f-phone', 'f-email', 'f-address', 'f-note']) $(id).value = '';
   $('btn-save').disabled = false;
   show('save');
@@ -237,6 +239,7 @@ async function startSave(lists, company, offline) {
     $('f-phone').value = p.phone;
     $('f-email').value = p.email;
     $('f-address').value = p.address;
+    $('f-city').value = p.city || '';
   }
 }
 
@@ -282,6 +285,7 @@ function renderCandidates() {
 
 function chooseCandidate(c) {
   state.chosen = c;
+  state.choiceMade = true;
   state.dupSig = '';
   $('box-duplicate').hidden = true;
   if (c) {
@@ -343,6 +347,10 @@ async function onSave(ev) {
   if (state.saving || state.done) return;
   clearErrors();
   setStatus('');
+  if (state.candidates.length && !state.choiceMade) {
+    setStatus(t('msgPickOne'), 'error');
+    return;
+  }
   const draft = readDraft();
   const v = validateDraft(draft);
   if (!v.ok) {

@@ -287,5 +287,11 @@
         "content": "$1"
       }
     }
+  },
+  "msgPickOne": {
+    "message": "Please choose which business this is, or pick \"None of these, I will type it\"."
+  },
+  "sentenceEnd": {
+    "message": ". "
   }
 }

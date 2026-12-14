@@ -47,7 +47,13 @@ test('prefill falls back to the title and the site origin', () => {
   assert.equal(p.name, 'Acme Ltd');
   assert.equal(p.website, 'https://acme.example');
   assert.equal(p.email, 'a@b.co');
-  assert.deepEqual(prefillFromPage(null, null), { name: '', website: '', phone: '', email: '', address: '' });
+  assert.deepEqual(prefillFromPage(null, null), { name: '', website: '', phone: '', email: '', address: '', city: '' });
+});
+
+test('the town in a JSON-LD address also fills City', () => {
+  const ld = JSON.stringify({ '@type': 'LocalBusiness', name: 'Acme', address: { '@type': 'PostalAddress', streetAddress: '1 Road', addressLocality: 'Dhaka' } });
+  assert.equal(prefillFromPage({ jsonld: [ld] }, null).city, 'Dhaka');
+  assert.equal(prefillFromPage({ jsonld: [JSON.stringify({ '@type': 'LocalBusiness', name: 'A', address: '1 Road, Dhaka' })] }, null).city, '');
 });
 
 test('title guess', () => {

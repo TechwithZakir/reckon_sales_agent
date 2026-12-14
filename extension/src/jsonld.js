@@ -61,6 +61,7 @@ export function parseJsonLd(rawBlocks) {
       phone: normalizePhone(asText(node.telephone)),
       email: EMAIL_RE.test(email) ? email : '',
       address: addressText(node.address).slice(0, 300),
+      city: node.address && typeof node.address === 'object' ? asText(node.address.addressLocality).slice(0, 140) : '',
     };
   }
   return null;
@@ -114,6 +115,7 @@ export function prefillFromPage(read, tab) {
     phone: ld.phone || links.phone || '',
     email: ld.email || links.email || '',
     address: ld.address || '',
+    city: ld.city || '',
   };
 }
 
