@@ -74,7 +74,7 @@
 		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: (r.mediaType || r.kind) === "video" ? "video" : "image" }, r.title)}</div>` : "";
 		const text = r.text || (r.tags || []).join(" ");
 		return `<div class="rsa-ct-tilecard" data-key="${e(r.name || r.asset)}">${media}<div class="meta">
-			<div><span class="rsa-ct-badge info">${e(KINDS[r.kind] || r.kind || "")}</span></div>
+			<div><span class="rsa-ct-badge info">${e(KINDS[r.kind === "media" ? r.mediaType : r.kind] || KINDS[r.kind] || r.kind || "")}</span></div>
 			<div><b>${e(r.title || "")}</b></div>
 			${text ? `<div class="rsa-ct-muted">${e(String(text).slice(0, 140))}${String(text).length > 140 ? "…" : ""}</div>` : ""}
 			<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-act="use">${e(__("Use in a post"))}</button>
