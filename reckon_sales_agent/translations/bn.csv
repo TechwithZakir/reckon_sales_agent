@@ -4129,3 +4129,53 @@ How complex the business is,ব্যবসা কতটা জটিল
 Signs of a need,প্রয়োজনের লক্ষণ
 Size of the business,ব্যবসার আকার
 Quality of the evidence,প্রমাণের মান
+Allow,অনুমতি দিন
+Check a prospect before contacting,যোগাযোগের আগে প্রসপেক্ট যাচাই করুন
+Check before contacting,যোগাযোগের আগে যাচাই করুন
+Countries you may contact (one per line),যেসব দেশে যোগাযোগ করতে পারেন (প্রতি লাইনে একটি)
+Data Protection,তথ্য সুরক্ষা
+Do not allow,অনুমতি দেবেন না
+Do not allow contact outside these countries,এই দেশগুলোর বাইরে যোগাযোগের অনুমতি দেবেন না
+Do not contact,যোগাযোগ করবেন না
+Enter the prospect ID.,প্রসপেক্টের আইডি লিখুন।
+Erase a person's data,কারও তথ্য মুছে ফেলুন
+Erase data,তথ্য মুছুন
+Erase the data of {0}? This cannot be undone.,{0}-এর তথ্য মুছবেন? এটি ফেরানো যাবে না।
+Erasure log,মুছে ফেলার তালিকা
+First message notice (Bangla),প্রথম বার্তার নোটিশ (বাংলা)
+First message notice (English),প্রথম বার্তার নোটিশ (ইংরেজি)
+How long to keep a prospect (days) before their contact details are erased,প্রসপেক্টের যোগাযোগের তথ্য মুছে ফেলার আগে কত দিন রাখবেন
+Kept (scrambled),রাখা হয়েছে (গোপন চিহ্ন)
+Legitimate business interest,বৈধ ব্যবসায়িক স্বার্থ
+No erasures yet.,এখনও কিছু মোছা হয়নি।
+No website or email to tell a company from a person.,কোম্পানি ও ব্যক্তি আলাদা করার মতো ওয়েবসাইট বা ইমেল নেই।
+OK to contact,যোগাযোগ করা যাবে
+Only admins and managers can change these rules.,শুধু অ্যাডমিন ও ম্যানেজার এই নিয়ম বদলাতে পারেন।
+Only with their consent,শুধু তাদের সম্মতি নিয়ে
+Prospect ID,প্রসপেক্ট আইডি
+Reason for contacting,যোগাযোগের কারণ
+Remind me that the first message must say where we found their details and how to stop,মনে করিয়ে দিন: প্রথম বার্তায় বলতে হবে তথ্য কোথায় পেয়েছি এবং কীভাবে বন্ধ করা যায়
+Removes the contact details from a prospect and keeps only a scrambled fingerprint so they are not added again. This cannot be undone.,"প্রসপেক্টের যোগাযোগের তথ্য মুছে ফেলে এবং শুধু একটি গোপন চিহ্ন রাখে, যাতে তাকে আবার যোগ না করা হয়। এটি ফেরানো যাবে না।"
+Save rules,নিয়ম সংরক্ষণ করুন
+"The business is a person: also remove the name, website and address","ব্যবসাটি একজন ব্যক্তি: নাম, ওয়েবসাইট ও ঠিকানাও মুছুন"
+The business name is the same as a person's name.,ব্যবসার নাম একজন ব্যক্তির নামের মতো।
+The business name starts like a person's name.,ব্যবসার নাম একজন ব্যক্তির নামের মতো শুরু হয়েছে।
+The contact is on the do-not-contact list.,এই যোগাযোগ 'যোগাযোগ করবেন না' তালিকায় আছে।
+The country could not be worked out.,দেশ বোঝা যায়নি।
+The country is not known.,দেশ জানা নেই।
+The data was erased.,তথ্য মুছে ফেলা হয়েছে।
+"The email is on a personal mail service, not a company domain.","ইমেলটি ব্যক্তিগত মেইল সেবার, কোম্পানির ডোমেইনের নয়।"
+The first message must say where you found their details and how to opt out.,প্রথম বার্তায় বলতে হবে তাদের তথ্য কোথায় পেয়েছেন এবং কীভাবে বন্ধ করা যায়।
+These are your own rules for contacting businesses you found. They are not legal advice: ask your lawyer to confirm them.,আপনার পাওয়া ব্যবসাগুলোর সঙ্গে যোগাযোগের নিজস্ব নিয়ম এগুলো। এটি আইনি পরামর্শ নয়: আইনজীবীকে দিয়ে নিশ্চিত করে নিন।
+"This looks like a person, not a company, and your policy blocks that.","এটি কোম্পানি নয়, একজন ব্যক্তি মনে হচ্ছে, এবং আপনার নিয়মে তা বন্ধ।"
+"This looks like a person, not a company. Check the reason for contacting them.","এটি কোম্পানি নয়, একজন ব্যক্তি মনে হচ্ছে। যোগাযোগের কারণ যাচাই করুন।"
+This person or business asked not to be contacted.,এই ব্যক্তি বা ব্যবসা যোগাযোগ করতে নিষেধ করেছে।
+Type the prospect ID again to confirm,নিশ্চিত করতে প্রসপেক্ট আইডি আবার লিখুন
+Type the prospect ID to confirm the erasure.,মোছা নিশ্চিত করতে প্রসপেক্ট আইডি লিখুন।
+Warn me and ask for a check,আমাকে সতর্ক করুন ও যাচাই করতে বলুন
+"When the contact looks like a person, not a company","যোগাযোগটি কোম্পানি নয়, ব্যক্তি মনে হলে"
+Your rules,আপনার নিয়ম
+Your rules are saved.,আপনার নিয়ম সংরক্ষিত হয়েছে।
+You do not have access to data protection.,তথ্য সুরক্ষায় আপনার প্রবেশাধিকার নেই।
+The policy is not valid.,নিয়মটি সঠিক নয়।
+Requested by the person,ব্যক্তি নিজে অনুরোধ করেছেন

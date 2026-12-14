@@ -161,7 +161,8 @@
   "warmup_start",
   "warmup_growth",
   "first_send_on",
-  "conversation_retention_months"
+  "conversation_retention_months",
+  "data_protection_json"
  ],
  "fields": [
   {
@@ -1077,6 +1078,14 @@
    "label": "Keep conversations for (months)",
    "default": "24",
    "description": "0 keeps them for ever."
+  },
+  {
+   "fieldname": "data_protection_json",
+   "fieldtype": "Code",
+   "label": "Data protection policy",
+   "options": "JSON",
+   "hidden": 1,
+   "description": "Set on the Data protection page."
   }
  ],
  "permissions": [

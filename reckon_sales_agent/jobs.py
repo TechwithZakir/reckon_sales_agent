@@ -168,6 +168,10 @@ def purge_expired_source_data() -> None:
                 for linked in frappe.get_all(doctype, filters={"prospect": name}, pluck="name"):
                     frappe.delete_doc(doctype, linked, ignore_permissions=True, force=True)
             frappe.delete_doc("Sales Prospect", name, ignore_permissions=True, force=True)
+
+    from reckon_sales_agent.dataprotection.service import daily_retention_sweep
+
+    daily_retention_sweep()
     frappe.db.commit()
 
 
