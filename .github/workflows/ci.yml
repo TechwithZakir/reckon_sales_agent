@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install tooling and Frappe's HTTP/HTML dependencies
-        run: python -m pip install ruff beautifulsoup4 requests urllib3 certifi cryptography "anthropic>=1.0" "pydantic>=2.5" "langgraph>=0.2" google-api-python-client google-auth-oauthlib google-genai "openai>=1.50"
+        run: python -m pip install ruff beautifulsoup4 requests urllib3 certifi cryptography "anthropic>=1.0" "pydantic>=2.5" "langgraph>=0.2" google-api-python-client google-auth-oauthlib google-genai "openai>=1.50" "tomli; python_version < '3.11'"
       - name: Lint
         run: ruff check .
       - name: Validate JSON
@@ -79,7 +79,7 @@ jobs:
       - name: Licences against .github/license-allowlist.json
         run: pip-licenses --format=json | python scripts/license_check.py
       - name: Software bill of materials (CycloneDX)
-        run: cyclonedx-py environment --output-format JSON --outfile sbom.json
+        run: cyclonedx-py environment --output-format JSON -o sbom.json
       - uses: actions/upload-artifact@v4
         with:
           name: sbom
