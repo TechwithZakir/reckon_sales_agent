@@ -1,0 +1,64 @@
+Already in your CRM,আপনার সিআরএমে আগে থেকেই আছে
+Already in your prospects,আপনার প্রসপেক্ট তালিকায় আগে থেকেই আছে
+Businesses and people to review first,যেসব ব্যবসা ও মানুষকে আগে যাচাই করতে হবে
+CSV file,সিএসভি ফাইল
+Check the file,ফাইলটি যাচাই করুন
+Continue the import,ইম্পোর্ট চালিয়ে যান
+Country of the phone numbers,ফোন নম্বরগুলো কোন দেশের
+Download the rows that were left out,বাদ পড়া সারিগুলো ডাউনলোড করুন
+Google Sheet,গুগল শিট
+Import people and businesses,মানুষ ও ব্যবসা ইম্পোর্ট করুন
+Import {0} rows,{0}টি সারি ইম্পোর্ট করুন
+Nothing has been saved yet. People already known are never changed. Rows that are left out can be downloaded with the reason.,এখনও কিছু সংরক্ষণ করা হয়নি। যাদের আগে থেকেই চেনা আছে তাদের তথ্য বদলানো হয় না। বাদ পড়া সারিগুলো কারণসহ ডাউনলোড করা যাবে।
+On your do-not-contact list,আপনার যোগাযোগ-না-করার তালিকায় আছে
+Or a Google Sheet link,অথবা গুগল শিটের লিংক
+Paste the link of your Google Sheet first.,আগে আপনার গুগল শিটের লিংকটি পেস্ট করুন।
+Paste the sheet link here,শিটের লিংক এখানে পেস্ট করুন
+People who already agreed to hear from us (ready for campaigns),যারা আগেই আমাদের কাছ থেকে শুনতে রাজি হয়েছেন (ক্যাম্পেইনের জন্য প্রস্তুত)
+Read sheet,শিট পড়ুন
+Repeated in this file,এই ফাইলে বারবার আছে
+Rows left out,বাদ পড়া সারি
+Rows that cannot be used,যে সারি ব্যবহার করা যাবে না
+Say more about the source or how they agreed (required),উৎস বা তারা কীভাবে রাজি হয়েছেন তা লিখুন (আবশ্যক)
+Share the sheet as 'Anyone with the link' (Viewer) first. Only the link is used; nothing is changed in your sheet.,আগে শিটটি 'লিংক থাকলে যে কেউ' (শুধু দেখা) হিসেবে শেয়ার করুন। শুধু লিংক ব্যবহার করা হয়; আপনার শিটে কিছু বদলানো হয় না।
+"Use a CSV file or a Google Sheet. The first row holds the column names. You will see what would happen before anything is saved, and you say where these people came from; that is saved with each one.","একটি সিএসভি ফাইল বা গুগল শিট ব্যবহার করুন। প্রথম সারিতে কলামের নাম থাকবে। কিছু সংরক্ষণের আগে কী হবে তা দেখতে পাবেন, আর এই মানুষগুলো কোথা থেকে এসেছে তা আপনি লিখবেন; সেটি প্রত্যেকের সঙ্গে সংরক্ষিত থাকবে।"
+What are these?,এগুলো কী?
+What will happen,কী হবে
+Where do they come from?,এরা কোথা থেকে এসেছে?
+added,যোগ হয়েছে
+already in your CRM,সিআরএমে আগে থেকেই আছে
+already in your prospects,প্রসপেক্ট তালিকায় আগে থেকেই আছে
+cannot be used,ব্যবহার করা যাবে না
+"e.g. Customers who asked for our newsletter at checkout, or the 2026 trade fair exhibitor list","যেমন: চেকআউটে আমাদের নিউজলেটার চেয়েছেন এমন গ্রাহক, অথবা ২০২৬ সালের বাণিজ্য মেলার প্রদর্শকদের তালিকা"
+on your do-not-contact list,যোগাযোগ-না-করার তালিকায় আছে
+repeated in this file,এই ফাইলে বারবার আছে
+will be added,যোগ হবে
+{0} email addresses look wrong and will be left out,"{0}টি ইমেইল ঠিকানা ভুল মনে হচ্ছে, সেগুলো বাদ যাবে"
+{0} phone numbers look wrong and will be left out,"{0}টি ফোন নম্বর ভুল মনে হচ্ছে, সেগুলো বাদ যাবে"
+{0} websites look wrong and will be left out,"{0}টি ওয়েবসাইট ভুল মনে হচ্ছে, সেগুলো বাদ যাবে"
+These people agreed to hear from us,এই মানুষগুলো আমাদের কাছ থেকে শুনতে রাজি হয়েছেন
+They are our own customers or contacts,এরা আমাদের নিজেদের গ্রাহক বা পরিচিত
+"Public business information (directory, website, trade list)","সর্বজনীন ব্যবসায়িক তথ্য (ডিরেক্টরি, ওয়েবসাইট, বাণিজ্য তালিকা)"
+Another source,অন্য কোনো উৎস
+No company or person name,কোম্পানি বা ব্যক্তির নাম নেই
+"No email, phone or website","ইমেইল, ফোন বা ওয়েবসাইট নেই"
+Invalid email address,ইমেইল ঠিকানা সঠিক নয়
+Invalid phone number,ফোন নম্বর সঠিক নয়
+Invalid website,ওয়েবসাইট সঠিক নয়
+Choose which column holds the company or the person's name.,কোন কলামে কোম্পানি বা ব্যক্তির নাম আছে তা বেছে নিন।
+"Choose which column holds the email, the phone number or the website.","কোন কলামে ইমেইল, ফোন নম্বর বা ওয়েবসাইট আছে তা বেছে নিন।"
+That is not a Google Sheets link. Copy the address from the browser while the sheet is open.,এটি গুগল শিটের লিংক নয়। শিট খোলা অবস্থায় ব্রাউজার থেকে ঠিকানাটি কপি করুন।
+"The sheet could not be read. Open it, choose Share, and set General access to 'Anyone with the link' as Viewer, then try again.","শিটটি পড়া যায়নি। এটি খুলে শেয়ার বেছে নিন, সাধারণ অ্যাক্সেস 'লিংক থাকলে যে কেউ' (দর্শক) করুন, তারপর আবার চেষ্টা করুন।"
+"The sheet is too large. Split it into parts of 20,000 rows or fewer.","শিটটি অনেক বড়। এটিকে ২০,০০০ বা তার কম সারির অংশে ভাগ করুন।"
+"The file is too large. Split it into parts of 20,000 rows or fewer.","ফাইলটি অনেক বড়। এটিকে ২০,০০০ বা তার কম সারির অংশে ভাগ করুন।"
+The file needs a header row and at least one person.,ফাইলে একটি হেডার সারি এবং অন্তত একজন মানুষের তথ্য থাকতে হবে।
+"That is more than 20,000 rows. Split the file into parts.","এটি ২০,০০০ সারির বেশি। ফাইলটিকে অংশে ভাগ করুন।"
+"Say how these people were gathered or how they agreed (for example: customers who asked for our newsletter, or a public trade directory).","এই মানুষগুলোকে কীভাবে সংগ্রহ করা হয়েছে বা তারা কীভাবে রাজি হয়েছেন তা লিখুন (যেমন: আমাদের নিউজলেটার চেয়েছেন এমন গ্রাহক, বা একটি সর্বজনীন বাণিজ্য ডিরেক্টরি)।"
+That import is not available.,এই ইম্পোর্টটি পাওয়া যাচ্ছে না।
+Only an import that stopped can be continued.,শুধু থেমে যাওয়া ইম্পোর্ট চালিয়ে যাওয়া যায়।
+Wait for this import to stop first.,আগে এই ইম্পোর্টটি থামার জন্য অপেক্ষা করুন।
+The monthly limit for new prospects is used up. Continue after it renews or the plan is raised.,নতুন প্রসপেক্টের মাসিক সীমা শেষ। সীমা নবায়ন হলে বা প্ল্যান বাড়ালে চালিয়ে যান।
+The Company no longer exists.,কোম্পানিটি আর নেই।
+The person who started this import can no longer import people.,যিনি এই ইম্পোর্ট শুরু করেছিলেন তিনি আর মানুষ ইম্পোর্ট করতে পারবেন না।
+The import stopped because of a problem. It can be continued.,একটি সমস্যার কারণে ইম্পোর্ট থেমে গেছে। এটি চালিয়ে যাওয়া যাবে।
+Ask a Sales Agent admin or manager to do this.,এটি করতে সেলস এজেন্ট অ্যাডমিন বা ম্যানেজারকে বলুন।

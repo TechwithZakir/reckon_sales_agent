@@ -11,6 +11,7 @@
 
 	const F = "reckon_sales_agent.api_capture.";
 	const S = "reckon_sales_agent.api_segments.";
+	const F_IMPORT = "reckon_sales_agent.api_leadimport.";
 	const V = "reckon_sales_agent.api_verify.";
 	const D = "reckon_sales_agent.api_developer.";
 	const e = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
@@ -299,15 +300,22 @@
 		}
 
 		// Import --------------------------------------------------------------
+		// One path for a CSV file or a shared Google Sheet: choose columns, see what would happen, then import (api_leadimport).
 
 		tab_import() {
 			return frappe.xcall(S + "imports").then((jobs) => {
-				this.$body.html(`<div class="cap-card cap-form"><h3>${__("Import people from a CSV file")}</h3>
-					<div class="cap-muted">${__("The first row holds the column names. You say how these people agreed to hear from you; that statement is saved with each person. People who opted out before are left out.")}</div>
-					${can_manage() ? `<div style="margin-top:10px"><input type="file" class="cap-file" accept=".csv,.txt,text/csv"></div>` : `<div class="cap-muted">${__("Ask a manager to import people.")}</div>`}
+				this.imp = { text: "", file_name: "", p: null };
+				this.$body.html(`<div class="cap-card cap-form"><h3>${__("Import people and businesses")}</h3>
+					<div class="cap-muted">${__("Use a CSV file or a Google Sheet. The first row holds the column names. You will see what would happen before anything is saved, and you say where these people came from; that is saved with each one.")}</div>
+					${can_manage() ? `<div class="cap-two" style="margin-top:10px">
+						<div><label>${__("CSV file")}</label><input type="file" class="cap-file" accept=".csv,.tsv,.txt,text/csv"></div>
+						<div><label>${__("Or a Google Sheet link")}</label><div style="display:flex;gap:6px"><input class="form-control cap-sheet" placeholder="${__("Paste the sheet link here")}"><button class="btn btn-default btn-sm cap-sheet-go">${__("Read sheet")}</button></div>
+						<div class="cap-muted">${__("Share the sheet as 'Anyone with the link' (Viewer) first. Only the link is used; nothing is changed in your sheet.")}</div></div></div>` : `<div class="cap-muted">${__("Ask a manager to import people.")}</div>`}
 					<div class="cap-import"></div></div>
-					<div class="cap-card"><h3>${__("Recent imports")}</h3>${jobs.length ? `<table class="cap-table"><tr><th>${__("Name")}</th><th>${__("Status")}</th><th>${__("New")}</th><th>${__("Known")}</th><th>${__("Skipped")}</th><th>${__("Opted out")}</th></tr>${jobs.map((j) => `<tr><td>${e(j.label)}<div class="cap-muted">${when(j.started_on)}</div></td><td><span class="cap-badge ${e(j.status)}">${e(j.status)}</span></td><td>${num(j.created)}</td><td>${num(j.updated)}</td><td>${num(j.skipped)}</td><td>${num(j.suppressed)}</td></tr>`).join("")}</table>` : `<div class="cap-muted">${__("No imports yet.")}</div>`}</div>`);
+					<div class="cap-card"><h3>${__("Recent imports")}</h3>${jobs.length ? `<table class="cap-table"><tr><th>${__("Name")}</th><th>${__("Status")}</th><th>${__("New")}</th><th>${__("Known")}</th><th>${__("Skipped")}</th><th>${__("Opted out")}</th><th></th></tr>${jobs.map((j) => `<tr><td>${e(j.label)}<div class="cap-muted">${when(j.started_on)}</div></td><td><span class="cap-badge ${e(j.status)}">${e(j.status)}</span></td><td>${num(j.created)}</td><td>${num(j.updated)}</td><td>${num(j.skipped)}</td><td>${num(j.suppressed)}</td><td><a href="#" class="cap-job" data-job="${e(j.name)}">${__("Details")}</a></td></tr>`).join("")}</table>` : `<div class="cap-muted">${__("No imports yet.")}</div>`}<div class="cap-job-view" style="margin-top:12px"></div></div>`);
 				this.$body.find(".cap-file").on("change", (ev) => this.read_file(ev.target.files[0]));
+				this.$body.find(".cap-sheet-go").on("click", () => this.read_sheet(this.$body.find(".cap-sheet").val()));
+				this.$body.find(".cap-job").on("click", (ev) => { ev.preventDefault(); this.$body.find(".cap-job-view").html(`<div class="cap-result"></div>`); this.watch(ev.currentTarget.dataset.job); });
 			});
 		}
 
@@ -315,36 +323,88 @@
 			if (!file) return;
 			if (file.size > 6000000) { frappe.msgprint(__("That file is too large. Split it into parts of 20,000 rows or fewer.")); return; }
 			const reader = new FileReader();
-			reader.onload = () => frappe.xcall(S + "import_preview", { csv_text: reader.result }).then((p) => this.paint_mapping(p, reader.result, file.name));
+			reader.onload = () => { this.imp = { text: reader.result, file_name: file.name, sheet: "" }; this.run_preview(); };
 			reader.readAsText(file);
 		}
 
-		paint_mapping(p, text, file_name) {
-			const field_label = { email: __("Email"), phone: __("Phone"), contact_name: __("Full name"), first_name: __("First name"), last_name: __("Last name"), business_name: __("Company"), city: __("City"), industry: __("Industry"), tags: __("Tags") };
+		read_sheet(url) {
+			if (!String(url || "").trim()) { frappe.msgprint(__("Paste the link of your Google Sheet first.")); return; }
+			this.imp = { text: "", file_name: __("Google Sheet"), sheet: url };
+			this.run_preview();
+		}
+
+		options() {
+			const v = (sel) => this.$body.find(sel).val() || "";
+			return { mode: v(".cap-mode") || "leads", basis: v(".cap-basis") || "other", statement: v(".cap-consent"), label: v(".cap-label") || this.imp.file_name,
+				tags: v(".cap-tags"), country: v(".cap-country"), file_name: this.imp.file_name };
+		}
+
+		run_preview(mapping) {
+			const args = { csv_text: this.imp.text, sheet_url: this.imp.text ? "" : this.imp.sheet, options: this.options() };
+			if (mapping) args.mapping = mapping;
+			this.$body.find(".cap-import").css("opacity", 0.6);
+			return frappe.xcall(F_IMPORT + "preview", args).then((p) => {
+				if (p.csv_text) { this.imp.text = p.csv_text; }
+				this.imp.p = p;
+				this.paint_mapping();
+			}).finally(() => this.$body.find(".cap-import").css("opacity", 1));
+		}
+
+		paint_mapping() {
+			const p = this.imp.p, keep = this.options();
+			const field_label = { business_name: __("Company"), contact_name: __("Full name"), first_name: __("First name"), last_name: __("Last name"), email: __("Email"), phone: __("Phone"),
+				website: __("Website"), address: __("Address"), city: __("City"), country: __("Country"), industry: __("Industry"), tags: __("Tags") };
 			const opts = (cur) => `<option value="">${__("— leave out —")}</option>${p.fields.map((f) => `<option value="${f}" ${f === cur ? "selected" : ""}>${field_label[f] || f}</option>`).join("")}`;
 			const rows = p.headers.map((h, i) => `<div class="cap-map"><b>${e(h)}</b><select class="form-control cap-m" data-i="${i}">${opts(p.mapping[i])}</select><span class="cap-muted">${p.sample.slice(0, 3).map((r) => e(r[i] || "")).filter(Boolean).join(" · ")}</span></div>`).join("");
-			this.$body.find(".cap-import").html(`<h4>${__("{0} rows found in {1}", [num(p.total), e(file_name)])}</h4><div>${rows}</div>
-				<div class="cap-two" style="margin-top:12px"><label>${__("Name this import")}<input class="form-control cap-label" value="${e(file_name.replace(/\.\w+$/, ""))}"></label>
-				<label>${__("Where do these people come from?")}<input class="form-control cap-source" placeholder="${__("e.g. trade fair 2026")}"></label></div>
-				<label>${__("Tags to add to everyone")}<input class="form-control cap-tags" placeholder="newsletter, trade-fair"></label>
-				<label>${__("How did these people agree to hear from you? (required)")}<textarea class="form-control cap-consent" rows="2" placeholder="${__("e.g. Customers who asked for our newsletter at checkout")}"></textarea></label>
-				<button class="btn btn-primary btn-sm cap-go">${__("Import")}</button><div class="cap-result" style="margin-top:12px"></div>`);
+			const bases = Object.keys(p.bases).map((k) => `<option value="${k}" ${k === (keep.basis === "other" && !keep.statement ? "customers" : keep.basis) ? "selected" : ""}>${e(__(p.bases[k]))}</option>`).join("");
+			this.$body.find(".cap-import").html(`<h4>${__("{0} rows found in {1}", [num(p.total), e(this.imp.file_name)])}</h4><div>${rows}</div>
+				<div class="cap-two" style="margin-top:12px"><label>${__("Name this import")}<input class="form-control cap-label" value="${e(keep.label.replace(/\.\w+$/, ""))}"></label>
+				<label>${__("Country of the phone numbers")}<input class="form-control cap-country" value="${e(keep.country || "Bangladesh")}" placeholder="Bangladesh"></label></div>
+				<div class="cap-two"><label>${__("What are these?")}<select class="form-control cap-mode"><option value="leads" ${keep.mode !== "people" ? "selected" : ""}>${__("Businesses and people to review first")}</option><option value="people" ${keep.mode === "people" ? "selected" : ""}>${__("People who already agreed to hear from us (ready for campaigns)")}</option></select></label>
+				<label>${__("Where do they come from?")}<select class="form-control cap-basis">${bases}</select></label></div>
+				<label>${__("Say more about the source or how they agreed (required)")}<textarea class="form-control cap-consent" rows="2" placeholder="${__("e.g. Customers who asked for our newsletter at checkout, or the 2026 trade fair exhibitor list")}">${e(keep.statement)}</textarea></label>
+				<label>${__("Tags to add to everyone")}<input class="form-control cap-tags" value="${e(keep.tags)}" placeholder="newsletter, trade-fair"></label>
+				<div style="margin-top:10px"><button class="btn btn-default btn-sm cap-check">${__("Check the file")}</button></div>
+				<div class="cap-check-result" style="margin-top:12px"></div>`);
+			const mapping = () => this.$body.find(".cap-m").map((_, el) => el.value).get();
+			this.$body.find(".cap-check").on("click", () => this.run_preview(mapping()));
+			if (p.problem) this.$body.find(".cap-check-result").html(`<div class="cap-sample">${e(__(p.problem))}</div>`);
+			else if (p.summary) this.paint_summary(p.summary, mapping);
+		}
+
+		paint_summary(s, mapping) {
+			const line = (n, text) => (n ? `<div><b>${num(n)}</b><span>${text}</span></div>` : "");
+			const lab = { rejected: __("Rows that cannot be used"), repeat: __("Repeated in this file"), duplicate_prospect: __("Already in your prospects"), duplicate_crm: __("Already in your CRM"), suppressed: __("On your do-not-contact list") };
+			const examples = Object.keys(s.examples || {}).map((k) => `<div class="cap-sample"><b>${lab[k] || k}</b>: ${s.examples[k].map((x) => `${__("Row {0}", [x.row])} ${e(x.name)}`).join(" · ")}</div>`).join("");
+			const warn = [s.invalid_email ? __("{0} email addresses look wrong and will be left out", [num(s.invalid_email)]) : "", s.invalid_phone ? __("{0} phone numbers look wrong and will be left out", [num(s.invalid_phone)]) : "",
+				s.invalid_website ? __("{0} websites look wrong and will be left out", [num(s.invalid_website)]) : ""].filter(Boolean);
+			this.$body.find(".cap-check-result").html(`<h4>${__("What will happen")}</h4><div class="cap-num"><div><b>${num(s.importable)}</b><span>${__("will be added")}</span></div>
+				${line(s.duplicate_prospects, __("already in your prospects"))}${line(s.duplicate_crm, __("already in your CRM"))}${line(s.suppressed, __("on your do-not-contact list"))}${line(s.repeats, __("repeated in this file"))}${line(s.rejected, __("cannot be used"))}</div>
+				${warn.length ? `<div class="cap-sample">${warn.map(e).join(" · ")}</div>` : ""}${examples}
+				<div class="cap-muted" style="margin-top:6px">${__("Nothing has been saved yet. People already known are never changed. Rows that are left out can be downloaded with the reason.")}</div>
+				<button class="btn btn-primary btn-sm cap-go" ${s.importable ? "" : "disabled"} style="margin-top:8px">${__("Import {0} rows", [num(s.importable)])}</button><div class="cap-result" style="margin-top:12px"></div>`);
 			this.$body.find(".cap-go").on("click", (ev) => {
-				const mapping = this.$body.find(".cap-m").map((_, el) => el.value).get();
 				$(ev.currentTarget).prop("disabled", true);
-				frappe.xcall(S + "import_start", { csv_text: text, mapping, label: this.$body.find(".cap-label").val(), tags: this.$body.find(".cap-tags").val(), source_label: this.$body.find(".cap-source").val(),
-					consent_statement: this.$body.find(".cap-consent").val(), file_name }).then((job) => this.watch(job)).catch(() => $(ev.currentTarget).prop("disabled", false));
+				frappe.xcall(F_IMPORT + "start", { csv_text: this.imp.text, mapping: mapping(), options: this.options() })
+					.then((job) => this.watch(job)).catch(() => $(ev.currentTarget).prop("disabled", false));
 			});
 		}
 
 		watch(job) {
-			const tick = () => frappe.xcall(S + "import_status", { job }).then((s) => {
-				const pct = s.total ? Math.min(100, Math.round(100 * (s.processed + s.skipped + s.repeats) / s.total)) : 0;
+			clearTimeout(this.poll);
+			const tick = () => frappe.xcall(F_IMPORT + "status", { job }).then((s) => {
+				const pct = s.total ? Math.min(100, Math.round(100 * (s.processed || 0) / s.total)) : 0;
 				this.$body.find(".cap-result").html(`<div class="cap-bar-progress"><i style="width:${s.status === "Done" ? 100 : pct}%"></i></div>
-					<div class="cap-num"><div><b>${num(s.created)}</b><span>${__("new people")}</span></div><div><b>${num(s.updated)}</b><span>${__("already known")}</span></div><div><b>${num(s.skipped)}</b><span>${__("skipped")}</span></div>
+					<div class="cap-num"><div><b>${num(s.created)}</b><span>${__("added")}</span></div><div><b>${num(s.already_known)}</b><span>${__("already known")}</span></div><div><b>${num(s.skipped)}</b><span>${__("cannot be used")}</span></div>
 					<div><b>${num(s.repeats)}</b><span>${__("repeats in the file")}</span></div><div><b>${num(s.suppressed)}</b><span>${__("left out (opted out)")}</span></div></div>
-					<div><span class="cap-badge ${e(s.status)}">${e(s.status)}</span></div>
-					${s.problems.length ? `<h4>${__("Skipped rows")}</h4>${s.problems.slice(0, 12).map((p) => `<div class="cap-sample">${__("Row {0}", [p.row])}: ${e(p.reason)}</div>`).join("")}` : ""}`);
+					<div><span class="cap-badge ${e(s.status)}">${e(s.status)}</span> ${s.note ? `<span class="cap-muted">${e(__(s.note))}</span>` : ""}</div>
+					<div style="margin-top:8px">${s.can_resume ? `<button class="btn btn-primary btn-xs cap-resume">${__("Continue the import")}</button> ` : ""}${s.problem_count ? `<button class="btn btn-default btn-xs cap-errors">${__("Download the rows that were left out")} (${num(s.problem_count)})</button>` : ""}</div>
+					${s.problems.length ? `<h4>${__("Rows left out")}</h4>${s.problems.map((p) => `<div class="cap-sample">${__("Row {0}", [p.row])}: ${e(__(p.reason))}</div>`).join("")}` : ""}`);
+				this.$body.find(".cap-resume").on("click", () => frappe.xcall(F_IMPORT + "resume", { job }).then(() => this.watch(job)));
+				this.$body.find(".cap-errors").on("click", () => frappe.xcall(F_IMPORT + "error_file", { job }).then((f) => {
+					const url = URL.createObjectURL(new Blob(["﻿" + f.csv], { type: "text/csv;charset=utf-8" }));
+					const a = document.createElement("a"); a.href = url; a.download = f.file_name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+				}));
 				if (["Queued", "Running"].includes(s.status)) this.poll = setTimeout(tick, 2000);
 			});
 			tick();

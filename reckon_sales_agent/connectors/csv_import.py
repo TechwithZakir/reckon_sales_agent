@@ -7,8 +7,6 @@ address, city, country (extra columns are ignored).
 
 from __future__ import annotations
 
-import csv
-import io
 from collections.abc import Iterable
 from datetime import datetime, timezone
 
@@ -19,6 +17,7 @@ from reckon_sales_agent.connectors.base import (
     keep_all_policy,
 )
 from reckon_sales_agent.discovery.normalize import PROSPECT_FIELDS, normalize_space
+from reckon_sales_agent.leadimport import mapper
 
 MAX_ROWS = 5000
 
@@ -45,10 +44,22 @@ class CSVImportConnector:
         now = datetime.now(timezone.utc).isoformat()
         keyword, location = query.keyword.lower(), query.location.lower()
         returned = 0
-        for index, row in enumerate(csv.DictReader(io.StringIO(self.content))):
+        try:
+            headers, table = mapper.parse_table(self.content)
+        except ValueError:
+            return  # a header with no rows
+        columns = mapper.suggest_mapping(headers)
+        for index, row in enumerate(table):
             if index >= MAX_ROWS or returned >= query.max_results:
                 return
-            fields = {k: normalize_space(row.get(k)) for k in PROSPECT_FIELDS}
+            cells = mapper.values(row, columns)
+            for position, header in enumerate(headers):  # fields the mapper does not guess keep their own column name
+                key = header.strip().lower()
+                if key in PROSPECT_FIELDS and key not in cells and position < len(row):
+                    cells[key] = row[position]
+            if not cells.get("business_name") and cells.get("contact_name"):
+                cells["business_name"] = cells["contact_name"]
+            fields = {k: normalize_space(cells.get(k)) for k in PROSPECT_FIELDS}
             if not fields["business_name"]:
                 continue
             haystack = " ".join(fields.values()).lower()
