@@ -9,8 +9,10 @@ Message text never goes to a log.
 from __future__ import annotations
 
 import html as html_lib
+import inspect
 import json
 import re
+from datetime import timedelta
 from html.parser import HTMLParser
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
@@ -471,6 +473,22 @@ def retry_delivery(company: str, message: str, actor: str) -> SendOutcome:
     return SendOutcome(message=message, status="Queued")
 
 
+SENDING_STALE = timedelta(minutes=5)
+UNCONFIRMED = "We could not confirm this message was sent. Check the channel before sending it again."
+
+
+def _resolve_sending(message: str) -> SendResult:
+    """A row found "Sending": still fresh means another worker has it; older than 5 minutes means we cannot know."""
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    since = service.as_utc(frappe.db.get_value("Sales Chat Message", message, "modified"))
+    if since is not None and service.utcnow() - since < SENDING_STALE:
+        return SendResult(ok=False, external_id=None, error="This message is being sent.")
+    return _fail(message, UNCONFIRMED)
+
+
 def _fail(message: str, reason: str) -> SendResult:
     import frappe
 
@@ -488,6 +506,8 @@ def deliver(company: str, message: str) -> SendResult:
     msg = _message(company, message)
     if msg.delivery_status in ("Sent", "Delivered", "Read"):
         return SendResult(ok=True, external_id=msg.external_id, error=None)
+    if msg.delivery_status == "Sending":  # a worker started this and never wrote the outcome: do not send it again
+        return _resolve_sending(message)
     if msg.delivery_status != "Queued" or msg.message_type != "Outgoing" or msg.private:
         return SendResult(ok=False, external_id=None, error="This message is not waiting to be sent.")
     conv = _conv(company, msg.conversation)
@@ -508,14 +528,22 @@ def deliver(company: str, message: str) -> SendResult:
         reply_to = frappe.db.get_value("Sales Chat Message", msg.reply_to_message, "external_id")
     outbound = OutboundMessage(message=message, conversation=msg.conversation, text=text,
                                attachments=attachments_from(msg.attachments_json), reply_to_external_id=reply_to)
+    # Written before the channel is called (and committed), so a worker killed after the send can never send it twice.
+    frappe.db.set_value("Sales Chat Message", message, "delivery_status", "Sending")
+    frappe.db.commit()
+    adapter = _adapter(inbox.channel_type)
+    extra = {"idempotency_key": message} if "idempotency_key" in inspect.signature(adapter.send).parameters else {}
     try:
-        result = _adapter(inbox.channel_type).send(
-            InboxRef(company=company, name=inbox.name, channel_type=inbox.channel_type), outbound)
+        result = adapter.send(InboxRef(company=company, name=inbox.name, channel_type=inbox.channel_type), outbound,
+                              **extra)
     except ChannelError as exc:
         return _fail(message, exc.message_for_user)
     except Exception:  # never leak internals; the message stays so the person can retry
         frappe.log_error(title="Sending a conversation message failed", message=f"message {message}")
         return _fail(message, "The message could not be sent. Try again in a moment.")
+    except BaseException:  # the process is going away before the channel answered: nothing was confirmed sent
+        frappe.db.set_value("Sales Chat Message", message, "delivery_status", "Queued")
+        raise
     if not result.ok:
         return _fail(message, result.error or "The channel did not accept the message.")
     updates = {"delivery_status": "Sent", "delivery_error": None}

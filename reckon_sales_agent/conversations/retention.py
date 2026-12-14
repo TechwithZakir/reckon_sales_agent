@@ -40,6 +40,32 @@ def purge_expired_conversations(now: datetime | None = None) -> int:
     return removed
 
 
+def preview_expired(company: str | None = None, now: datetime | None = None) -> dict[str, int]:
+    """A dry run: how many records the next ``purge_expired_conversations`` would hide and delete. Changes nothing."""
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    now = service.as_utc(now) if now else service.utcnow()
+    out = {"to_hide": 0, "to_delete": 0, "ai_answers": 0, "surveys": 0}
+    if not service._supports_soft_delete():
+        return out
+    for name in [company] if company else frappe.get_all("Sales Agent Settings", pluck="name", limit=5000):
+        months = frappe.db.get_value("Sales Agent Settings", name, "conversation_retention_months")
+        line = cutoff(now, DEFAULT_MONTHS if months in (None, "") else int(months))
+        if line is not None:
+            out["to_hide"] += frappe.db.count("Sales Conversation", {
+                "company": name, "status": "Resolved", "deleted_on": ["is", "not set"],
+                "resolved_on": ["<", service.to_site(line)]})
+        out["to_delete"] += frappe.db.count("Sales Conversation", {
+            "company": name, "deleted_on": ["<", service.to_site(now - GRACE)]})
+        for key, doctype, days in (("ai_answers", "Conv AI Answer", AI_LOG_DAYS), ("surveys", "Conv CSAT", CSAT_DAYS)):
+            if frappe.db.exists("DocType", doctype):
+                out[key] += frappe.db.count(doctype, {"company": name,
+                                                      "creation": ["<", service.to_site(now - timedelta(days=days))]})
+    return out
+
+
 def _purge_company(company: str, now: datetime) -> int:
     import frappe
 

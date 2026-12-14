@@ -125,6 +125,7 @@ def receive_message(company: str, inbound: InboundMessage) -> ReceiveResult:
         company, conversation, "conversation_created" if created else ("conversation_reopened" if reopened
                                                                          else "message_received"),
         None, "System", {"channel": inbound.channel, "inbox": inbound.inbox}) if (created or reopened) else None)
+    _safe("consent", conversation, lambda: _consent(company, prospect, inbound, text))
     _safe("sla", conversation, lambda: _start_sla(company, conversation, created, first, inbound))
     _safe("legacy", conversation, lambda: _legacy_side_effects(company, prospect, message_channel, external, text, doc,
                                                                 inbound))
@@ -135,6 +136,16 @@ def receive_message(company: str, inbound: InboundMessage) -> ReceiveResult:
         company, conversation, inbound.inbox, "conversation_created" if created else "message_created"))
     _safe("assistant", conversation, lambda: _assistant(company, conversation, message, inbox.assistant_mode))
     return result
+
+
+def _consent(company: str, prospect: str, inbound: InboundMessage, text: str) -> None:
+    """A tick in the website chat is consent (with the wording version); a plain STOP or UNSUBSCRIBE withdraws it."""
+    from reckon_sales_agent.conversations import attributes
+
+    if attributes.is_stop_keyword(text):
+        attributes.record_consent(company, prospect, "Withdrawn", None, "system")
+    elif inbound.meta.get("consent_given"):
+        attributes.record_consent(company, prospect, "Given", inbound.meta.get("consent_text_version"), "system")
 
 
 def _start_sla(company: str, conversation: str, created: bool, first: bool, inbound: InboundMessage) -> None:

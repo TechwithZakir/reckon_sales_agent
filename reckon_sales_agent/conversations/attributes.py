@@ -101,6 +101,38 @@ def ensure_profile(company: str, prospect: str) -> str:
                            "attributes_json": "{}", "consent_state": "Unknown"}).insert(ignore_permissions=True).name
 
 
+CONSENT_STATES = ("Given", "Withdrawn")
+STOP_WORDS = frozenset({"stop", "unsubscribe", "stop all", "cancel subscription", "opt out", "optout"})
+
+
+def is_stop_keyword(text: str | None) -> bool:
+    """Pure: the whole message is a stop word (a sentence that merely contains one is not)."""
+    return " ".join(str(text or "").lower().replace(".", " ").replace("!", " ").split()) in STOP_WORDS
+
+
+def record_consent(company: str, prospect: str, state: str, version: str | None, actor: str | None) -> bool:
+    """Save a contact's consent with the time and the wording version, and audit it (no contact details in the audit).
+
+    ``Given`` never overwrites ``Withdrawn`` (only a person's explicit choice may, so ``actor`` must then be a person);
+    returns whether anything changed."""
+    import frappe
+
+    if state not in CONSENT_STATES:
+        raise ValidationFailed("Consent is either given or withdrawn.")
+    profile = ensure_profile(company, prospect)
+    current = frappe.db.get_value("Conv Contact Profile", profile, "consent_state")
+    if current == state or (state == "Given" and current == "Withdrawn" and not service._is_person(actor)):
+        return False
+    values = {"consent_state": "Withdrawn"} if state == "Withdrawn" else {"consent_state": "Given"}
+    values["consent_at"] = service.to_site(service.utcnow())
+    if version:
+        values["consent_text_version"] = str(version)[:64]
+    frappe.db.set_value("Conv Contact Profile", profile, values)
+    service.audit(company, None, "consent_given" if state == "Given" else "consent_withdrawn", actor,
+                  service.actor_type_of(actor), {"profile": profile, "version": values.get("consent_text_version")})
+    return True
+
+
 def get_attributes(company: str, prospect: str) -> dict:
     import frappe
 

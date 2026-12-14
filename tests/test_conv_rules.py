@@ -106,5 +106,14 @@ class CannedVariables(unittest.TestCase):
         self.assertEqual(canned.render_template(None, {}), "")
 
 
+class Stop(unittest.TestCase):
+    def test_stop_words(self):
+        from reckon_sales_agent.conversations import attributes
+        for yes in ("STOP", " stop. ", "Unsubscribe", "opt out!"):
+            self.assertTrue(attributes.is_stop_keyword(yes), yes)
+        for no in ("please don't stop", "stop the delivery of my order", "", None):
+            self.assertFalse(attributes.is_stop_keyword(no), no)
+
+
 if __name__ == "__main__":
     unittest.main()

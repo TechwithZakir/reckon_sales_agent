@@ -21,7 +21,6 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import conv_world as W  # noqa: E402
-from conv_world import known_finding  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -328,7 +327,6 @@ class WorkerKilled(Base):
         self.assertTrue(self.messages.deliver(W.A, name).ok)
         self.assertEqual(len(self.adapter.sent), 1)
 
-    @known_finding("F-CA5-05", "A worker killed between the channel send and the status write sends the message twice")
     def test_killed_after_the_send_the_rerun_does_not_send_again(self):
         """messages.deliver calls the adapter first and writes ``Sent`` afterwards. If the process dies in between, the row
         is still ``Queued`` and the next run sends it again (WhatsApp, Messenger, email: a duplicate for the customer). Fix:

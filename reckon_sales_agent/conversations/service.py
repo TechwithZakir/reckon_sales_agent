@@ -929,10 +929,25 @@ def export_contact(company: str, prospect: str, actor: str) -> dict:
     if profile:
         data["profile"] = {"attributes": profile.attributes_json, "consent": profile.consent_state,
                            "consent_at": iso(profile.consent_at), "language": profile.preferred_language}
+    data["notes"] = [{"note": r.note, "author": r.author, "at": iso(r.creation)} for r in frappe.get_all(
+        "Conv Contact Note", filters={"company": company, "prospect": prospect}, fields=["note", "author", "creation"],
+        order_by="creation asc", limit=5000)]
+    ids = [c.name for c in convs]
+    data["ai_answers"] = [{"question": r.question_text, "answer": r.answer_text, "at": iso(r.creation)} for r in frappe.get_all(
+        "Conv AI Answer", filters={"company": company, "conversation": ["in", ids or [""]]},
+        fields=["question_text", "answer_text", "creation"], order_by="creation asc", limit=5000)] if ids else []
+    sessions = [s for s in (frappe.db.get_value("Sales Conversation", i, "visitor_session") for i in ids) if s]
+    data["sessions"] = [{"created": iso(r.created_at), "page": r.page_url_first, "device": r.user_agent_class}
+                        for r in frappe.get_all("Conv Visitor Session", filters={"company": company, "name": ["in", sessions]},
+                                                fields=["created_at", "page_url_first", "user_agent_class"], limit=1000)
+                        ] if sessions and frappe.db.exists("DocType", "Conv Visitor Session") else []
+    data["excluded"] = ["IP address hashes, session tokens and survey tokens (security data, not the contact's own)"]
     data["surveys"] = [{"rating": r.rating, "answered_at": iso(r.answered_at)} for r in frappe.get_all(
         "Conv CSAT", filters={"company": company, "prospect": prospect, "rating": [">", 0]},
         fields=["rating", "answered_at"], limit=1000)]
-    audit(company, None, "contact_exported", actor, actor_type_of(actor), {"conversations": len(convs)})
+    audit(company, None, "contact_exported", actor, actor_type_of(actor), {
+        "conversations": len(convs), "notes": len(data["notes"]), "ai_answers": len(data["ai_answers"]),
+        "sessions": len(data["sessions"])})
     return data
 
 

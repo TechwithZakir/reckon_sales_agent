@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import conv_world as W  # noqa: E402
-from conv_world import captured_logs, known_finding  # noqa: E402
+from conv_world import captured_logs  # noqa: E402
 
 APP = Path(__file__).parents[1] / "reckon_sales_agent"
 
@@ -75,7 +75,6 @@ class Consent(Base):
     def profile(self):
         return self.w.row("Conv Contact Profile", f"CCP-{W.tag(W.A)}")
 
-    @known_finding("F-CA5-07", "The widget's consent tick is never saved on the contact (consent stays Unknown, no time or wording)")
     def test_a_consent_given_in_the_widget_is_saved_with_its_time_and_wording_version(self):
         """channels/web.build_inbound puts ``consent_given`` and ``consent_text_version`` in ``InboundMessage.meta`` but nothing
         in conversations/ reads them, so ``Conv Contact Profile.consent_state`` stays ``Unknown`` and ``consent_at`` and
@@ -87,13 +86,12 @@ class Consent(Base):
         self.profile()["consent_state"] = "Unknown"
         self.intake.receive_message(W.A, self.world.inbound("m-consent", "Please call me", meta={
             "consent_given": True, "consent_text_version": "abc123def456"}))
-        row = self.profile()
-        self.assertEqual(row["consent_state"], "Given")
+        row = next(r for r in self.w.rows("Conv Contact Profile") if r["prospect"] == f"P-{W.A}-v1")  # the visitor's own lead
+        self.assertEqual(row["consent_state"], "Given", self.w.errors)
         self.assertTrue(row.get("consent_at"))
         self.assertEqual(row.get("consent_text_version"), "abc123def456")
         self.assertIn("consent_given", {e["event"] for e in self.w.rows("Conv Audit Event")})
 
-    @known_finding("F-CA5-08", "Nothing in the code can set a contact's consent to Withdrawn or Given")
     def test_there_is_a_server_call_that_withdraws_consent_and_it_is_audited(self):
         """``consent_state`` is only read (``messages.policy_context``, ``assistant/frappe_ports``). The only way to withdraw is
         to edit the Select field by hand in Desk, with no audit row and no time. Fix: the ``record_consent`` call above, plus
@@ -247,7 +245,6 @@ class Export(Base):
         for needle in ("token_hash", "ip_hash", "hash-", "api_key", "secret"):
             self.assertNotIn(needle, blob)
 
-    @known_finding("F-CA5-09", "The export leaves out the contact notes, the AI answers and the visitor session (an access request is incomplete)")
     def test_an_access_request_returns_notes_ai_answers_and_the_visitor_session(self):
         """``service.export_contact`` always returns ``"notes": []`` and never reads Conv Contact Note, Conv AI Answer or Conv
         Visitor Session, although all three hold the contact's personal data and the erase removes all three. Fix: fill
@@ -381,7 +378,6 @@ class Retention(Base):
         self.assertTrue([r for r in self.w.rows("Sales Conversation") if r["company"] == W.B and r.get("deleted_on")])
         self.assertTrue(any("retention" in (t or "").lower() for t, _m in self.w.errors))
 
-    @known_finding("F-CA5-10", "The retention job has no dry run, so an admin cannot see what it will remove before the first real run")
     def test_there_is_a_preview_that_counts_what_the_next_run_would_remove_without_changing_anything(self):
         """``retention.purge_expired_conversations`` hides and deletes at once. Fix: add
         ``retention.preview_expired(company=None, now=None) -> {"to_hide": n, "to_delete": n, "ai_answers": n, "surveys": n}``

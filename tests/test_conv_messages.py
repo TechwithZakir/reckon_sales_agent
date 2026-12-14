@@ -193,6 +193,25 @@ class Delivery(Base):
         self.assertNotIn("abc123", str(result.error) + self.msg(name)["delivery_error"])
         self.assertTrue(all("abc123" not in str(e) for e in self.w.errors))
 
+    def test_a_row_found_sending_is_never_sent_again(self):
+        name = self.queued()
+        self.w.frappe.db.set_value("Sales Chat Message", name, "delivery_status", "Sending")
+        self.assertFalse(self.messages.deliver(CO, name).ok)  # fresh: another worker has it
+        self.assertEqual(self.msg(name)["delivery_status"], "Sending")
+        self.msg(name)["modified"] = self.service.to_site(self.service.utcnow() - timedelta(minutes=6))
+        self.assertFalse(self.messages.deliver(CO, name).ok)
+        self.assertEqual((self.msg(name)["delivery_status"], self.msg(name)["delivery_error"]),
+                         ("Failed", self.messages.UNCONFIRMED))
+        self.assertEqual(self.adapter.sent, [])
+
+    def test_the_idempotency_key_is_passed_when_the_adapter_takes_one(self):
+        name = self.queued()
+        seen = {}
+        real = self.adapter.send
+        self.adapter.send = lambda inbox, message, idempotency_key=None: (seen.update(key=idempotency_key), real(inbox, message))[1]
+        self.messages.deliver(CO, name)
+        self.assertEqual(seen["key"], name)
+
     def test_retry_only_for_failed(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
         with self.assertRaises(ValidationFailed):
