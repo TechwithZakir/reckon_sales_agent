@@ -4179,3 +4179,16 @@ Your rules are saved.,আপনার নিয়ম সংরক্ষিত �
 You do not have access to data protection.,তথ্য সুরক্ষায় আপনার প্রবেশাধিকার নেই।
 The policy is not valid.,নিয়মটি সঠিক নয়।
 Requested by the person,ব্যক্তি নিজে অনুরোধ করেছেন
+Coverage Map,কভারেজ ম্যাপ
+All prospects,সব প্রসপেক্ট
+Deferred,স্থগিত
+"No prospects yet. Run a search from Who to find, and they will appear here by city and business type.","এখনও কোনো প্রসপেক্ট নেই। ""কাদের খুঁজবেন"" থেকে অনুসন্ধান চালালে এখানে শহর ও ব্যবসার ধরন অনুযায়ী দেখা যাবে।"
+Open these prospects,এই প্রসপেক্টগুলো খুলুন
+Cities you search with few prospects,যেসব শহরে খোঁজেন কিন্তু প্রসপেক্ট কম
+{0} smaller cities are not shown.,{0}টি ছোট শহর দেখানো হয়নি।
+"Only the first 20,000 prospects were counted.","শুধু প্রথম ২০,০০০ প্রসপেক্ট গণনা করা হয়েছে।"
+Download as CSV,CSV হিসেবে নামান
+{0} prospects,{0}টি প্রসপেক্ট
+Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.,প্রতিটি সংখ্যা বলে ওই শহর ও ব্যবসার ধরনে আপনার কতগুলো প্রসপেক্ট আছে। গাঢ় রঙ মানে বেশি। খুলতে সংখ্যায় ক্লিক করুন।
+Prospects by city and business type,শহর ও ব্যবসার ধরন অনুযায়ী প্রসপেক্ট
+You do not have access to the coverage view.,কভারেজ ম্যাপে আপনার প্রবেশাধিকার নেই।

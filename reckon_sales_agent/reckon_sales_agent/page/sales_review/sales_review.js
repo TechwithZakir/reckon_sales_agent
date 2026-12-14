@@ -65,8 +65,20 @@ class ProspectReview {
 		});
 	}
 
+	applyRouteOptions() {
+		// Links from the coverage page open the queue already filtered (city, industry, review_status).
+		const ro = frappe.route_options;
+		if (!ro) return;
+		frappe.route_options = null;
+		this.filters = { review_status: ro.review_status || "Pending" };
+		for (const key of ["city", "industry"]) if (ro[key]) this.filters[key] = String(ro[key]);
+		this.tab = "queue";
+		this.pageNo = 1;
+	}
+
 	load() {
 		if (!this.options) return;
+		this.applyRouteOptions();
 		if (this.tab === "notcrm") return this.loadNotInCrm();
 		if (this.tab === "skipped") return this.loadSkipped();
 		this.call("get_queue", { filters: this.filters, sort: this.sort, page: this.pageNo }).then((d) => {
