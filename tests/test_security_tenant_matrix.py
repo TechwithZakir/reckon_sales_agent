@@ -29,6 +29,9 @@ REVIEWED_OLD_UNIQUE = {
     ("Sales Chat Message", "external_id"), ("Sales Communication Event", "idempotency_key"),
     ("Sales Discovery Job", "idempotency_key"), ("Sales Outreach Message", "idempotency_key"),
     ("Sales Tracked Link", "code"),
+    # The widget's public key is the visitor-facing lookup credential: random, site-wide unique by design, and it resolves
+    # the Company on the server (never a Company a browser sends).
+    ("Conv Widget Config", "public_key"),
 }
 
 

@@ -18,7 +18,8 @@ def read(*parts):
 class LiveUpdateTests(unittest.TestCase):
     def test_every_change_point_notifies_the_team(self):
         self.assertEqual(EVENT, "rsa_inbox")
-        self.assertIn("notify_inbox(company, prospect.name)", read("agents", "chat.py"))
+        # receive_chat goes through intake, whose legacy side effects keep the old live-inbox event
+        self.assertIn("notify_inbox(company, prospect)", read("conversations", "intake.py"))
         self.assertIn("notify_inbox(message.company, message.prospect)", read("campaigns", "engine.py"))
         self.assertIn('receive_chat(company, "WhatsApp"', read("campaigns", "engine.py"))  # notifies via the chat path
         omni = read("agents", "omni.py")
@@ -38,7 +39,7 @@ class LiveUpdateTests(unittest.TestCase):
         self.assertIn('"Tenant User Assignment", filters={"company": company, "active": 1}', source)
 
     def test_page_subscribes_and_keeps_a_fallback(self):
-        js = (PAGE / "sales_inbox.js").read_text(encoding="utf-8")
+        js = (PAGE / "sales_inbox_classic.js").read_text(encoding="utf-8")
         self.assertIn("frappe.realtime.on(EVENT, this.onRealtime)", js)
         self.assertIn("frappe.realtime.off(EVENT, this.onRealtime)", js)
         self.assertIn("setInterval", js)
@@ -47,36 +48,36 @@ class LiveUpdateTests(unittest.TestCase):
 
 class DockLayoutTests(unittest.TestCase):
     def test_three_docks_and_full_width(self):
-        js = (PAGE / "sales_inbox.js").read_text(encoding="utf-8")
+        js = (PAGE / "sales_inbox_classic.js").read_text(encoding="utf-8")
         for cls in ("sin-left", "sin-main", "sin-right", "sin-ctx"):
             self.assertIn(cls, js)
         self.assertIn('toggleClass("max", !!p.max)', js)
-        css = (PAGE / "sales_inbox.css").read_text(encoding="utf-8")
+        css = (PAGE / "sales_inbox_classic.css").read_text(encoding="utf-8")
         self.assertIn(".sin.max", css)
         self.assertIn(".sin.no-left .sin-left", css)
 
     def test_bottom_left_dock_is_the_default(self):
-        js = (PAGE / "sales_inbox.js").read_text(encoding="utf-8")
+        js = (PAGE / "sales_inbox_classic.js").read_text(encoding="utf-8")
         self.assertIn("bl: true, folded: false", js)
         self.assertIn('toggleClass("dock-bl", !!p.bl)', js)
-        css = (PAGE / "sales_inbox.css").read_text(encoding="utf-8")
+        css = (PAGE / "sales_inbox_classic.css").read_text(encoding="utf-8")
         self.assertIn("position: fixed; left: 236px; bottom: 16px;", css)  # right of the sidebar
 
     def test_layout_is_remembered_safely(self):
-        js = (PAGE / "sales_inbox.js").read_text(encoding="utf-8")
+        js = (PAGE / "sales_inbox_classic.js").read_text(encoding="utf-8")
         self.assertIn("localStorage.getItem(PREFS)", js)
         self.assertIn("try {", js)  # private browsing must not break the page
 
 
 class PhoneAndSurfaceTests(unittest.TestCase):
     def test_phone_layout_is_one_column_and_hides_desktop_tools(self):
-        css = (PAGE / "sales_inbox.css").read_text(encoding="utf-8")
+        css = (PAGE / "sales_inbox_classic.css").read_text(encoding="utf-8")
         mobile = css.split("@media (max-width: 768px)")[1]
         self.assertIn(".sin-tools { display: none; }", mobile)
         self.assertIn("grid-template-columns: minmax(0, 1fr) !important;", mobile)
 
     def test_surfaces_are_solid_not_translucent(self):
-        css = (PAGE / "sales_inbox.css").read_text(encoding="utf-8")
+        css = (PAGE / "sales_inbox_classic.css").read_text(encoding="utf-8")
         self.assertIn("--sin-surface: #ffffff;", css)
         self.assertIn('--sin-card: var(--sin-surface);', css)
         self.assertIn(':root[data-theme="dark"] .sin { --sin-surface: #15132b; }', css)
@@ -84,7 +85,7 @@ class PhoneAndSurfaceTests(unittest.TestCase):
 
 class ChannelLabelTests(unittest.TestCase):
     def test_conversations_show_meta_and_whatsapp(self):
-        js = (PAGE / "sales_inbox.js").read_text(encoding="utf-8")
+        js = (PAGE / "sales_inbox_classic.js").read_text(encoding="utf-8")
         for name in ('Messenger: "Messenger"', 'Instagram: "Instagram"', 'WhatsApp: "WhatsApp"'):
             self.assertIn(name, js)
         self.assertIn("c.last_channel", js)

@@ -1,10 +1,87 @@
-"""Retention purge for conversations (daily cron). Owner: CA1 (stub from Step 0: bodies raise NotImplementedError until the sprint fills them)."""
+"""Retention purge for conversations (daily cron). Owner: CA1.
+
+Design 16: conversations are kept ``conversation_retention_months`` (default 24, 0 keeps everything). A resolved
+conversation past that age is soft-deleted (hidden at once); 14 days later it is removed for good with its messages,
+surveys, read states and AI answers, and its Drive files are handed to the Drive module. Audit rows stay and hold no
+personal data. Old survey rows and AI answer logs follow their own periods.
+"""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
+
+DEFAULT_MONTHS = 24
+GRACE = timedelta(days=14)
+AI_LOG_DAYS = 365
+CSAT_DAYS = 730
+BATCH = 500
+
+
+def cutoff(now: datetime, months: int) -> datetime | None:
+    """Pure: resolved-before moment for ``months`` of retention (None keeps everything)."""
+    return None if not months or months <= 0 else now - timedelta(days=30 * months)
 
 
 def purge_expired_conversations(now: datetime | None = None) -> int:
-    """Scheduler entry: returns at once until CA1 implements it."""
-    return 0
+    """Cron (daily): returns how many conversations were removed for good."""
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    now = service.as_utc(now) if now else service.utcnow()
+    if not service._supports_soft_delete():
+        return 0
+    removed = 0
+    for company in frappe.get_all("Sales Agent Settings", pluck="name", limit=5000):
+        try:
+            removed += _purge_company(company, now)
+        except Exception:
+            frappe.log_error(title="Conversation retention failed", message=f"company {company}")
+    return removed
+
+
+def _purge_company(company: str, now: datetime) -> int:
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    months = frappe.db.get_value("Sales Agent Settings", company, "conversation_retention_months")
+    months = DEFAULT_MONTHS if months in (None, "") else int(months)
+    line = cutoff(now, months)
+    if line is not None:
+        for name in frappe.get_all("Sales Conversation", filters={
+                "company": company, "status": "Resolved", "deleted_on": ["is", "not set"],
+                "resolved_on": ["<", service.to_site(line)]}, pluck="name", limit=BATCH):
+            frappe.db.set_value("Sales Conversation", name, "deleted_on", service.to_site(now))
+            service.audit(company, name, "retention_soft_deleted", None, "System", {})
+    gone = 0
+    for name in frappe.get_all("Sales Conversation", filters={"company": company, "deleted_on": ["<", service.to_site(now - GRACE)]},
+                               pluck="name", limit=BATCH):
+        _hard_delete(company, name)
+        gone += 1
+    for doctype, days in (("Conv AI Answer", AI_LOG_DAYS), ("Conv CSAT", CSAT_DAYS)):
+        if frappe.db.exists("DocType", doctype):
+            for row in frappe.get_all(doctype, filters={"company": company, "creation": ["<", service.to_site(now - timedelta(days=days))]},
+                                      pluck="name", limit=BATCH):
+                frappe.delete_doc(doctype, row, force=True, ignore_permissions=True)
+    return gone
+
+
+def _hard_delete(company: str, conversation: str) -> None:
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    messages = frappe.get_all("Sales Chat Message", filters={"company": company, "conversation": conversation},
+                              fields=["name", "attachments_json"], limit=100000)
+    files = service._drive_ids(messages)
+    for doctype in ("Conv AI Answer", "Conv CSAT", "Conv Read State", "Conv Conversation Label"):
+        if frappe.db.exists("DocType", doctype):
+            for row in frappe.get_all(doctype, filters={"company": company, "conversation": conversation}, pluck="name",
+                                      limit=100000):
+                frappe.delete_doc(doctype, row, force=True, ignore_permissions=True)
+    for m in messages:
+        frappe.delete_doc("Sales Chat Message", m.name, force=True, ignore_permissions=True)
+    pending = len(files) - service._erase_drive_files(company, files)
+    frappe.delete_doc("Sales Conversation", conversation, force=True, ignore_permissions=True)
+    service.audit(company, None, "retention_deleted", None, "System", {"messages": len(messages), "drive_files_pending": pending})

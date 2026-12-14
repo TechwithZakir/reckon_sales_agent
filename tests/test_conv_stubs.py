@@ -90,33 +90,36 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(actual, expected, f"{modules}.{name}")
         self.assertEqual(missing, [])
 
-    def test_stubs_raise_not_implemented_and_cron_entries_return_at_once(self):
-        checked = 0
-        for modules, name, _params, is_method, _cls in contract_defs():
-            if is_method:
-                continue
-            mod = importlib.import_module(f"{PKG}.{modules[0]}")
-            func = getattr(mod, name, None)
-            if func is None:
-                continue
-            if f"{modules[0]}.{name}" in SCHEDULED:
-                self.assertEqual(func(), 0 if name != "on_help_article_update" else None)
-                continue
-            required = [p for p in inspect.signature(func).parameters.values()
-                        if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.POSITIONAL_ONLY)]
-            with self.assertRaises(NotImplementedError, msg=f"{modules[0]}.{name}"):
-                func(*[None] * len(required))
-            checked += 1
+    def test_no_contract_function_is_still_a_stub(self):
+        """Step 0 asserted every stub raised NotImplementedError. The sprints filled them: none may be left behind."""
+        checked, stubs = 0, []
+        for modules, name, _params, is_method, cls in contract_defs():
+            for module in modules:
+                mod = importlib.import_module(f"{PKG}.{module}")
+                target = getattr(mod, cls, None) if is_method and cls else mod
+                func = getattr(target, name, None) if target is not None else None
+                if func is None:
+                    continue
+                checked += 1
+                try:
+                    source = inspect.getsource(func)
+                except (OSError, TypeError):
+                    break
+                if "raise NotImplementedError" in source:
+                    stubs.append(f"{module}.{name}")
+                break
         self.assertGreater(checked, 60)
+        self.assertEqual(stubs, [])
 
-    def test_scheduler_and_event_stubs_exist_and_do_not_fail(self):
+    def test_scheduler_and_event_entries_exist_and_are_callable(self):
+        """They need Frappe to run (the bench smoke test and the unit tests with fakes cover that); here they must resolve."""
         for module, names in EXTRA.items():
             mod = importlib.import_module(f"{PKG}.{module}")
             for name in names:
                 self.assertTrue(callable(getattr(mod, name)), f"{module}.{name}")
-        for dotted in SCHEDULED - {"x"}:
+        for dotted in SCHEDULED:
             module, name = dotted.rsplit(".", 1)
-            self.assertEqual(getattr(importlib.import_module(f"{PKG}.{module}"), name)(), 0)
+            self.assertTrue(callable(getattr(importlib.import_module(f"{PKG}.{module}"), name)), dotted)
 
     def test_every_planned_module_exists_with_an_owner_line(self):
         planned = ("permissions service messages intake assignment rules canned macros labels teams views attributes sla hours "

@@ -157,7 +157,8 @@
   "warmup_enabled",
   "warmup_start",
   "warmup_growth",
-  "first_send_on"
+  "first_send_on",
+  "conversation_retention_months"
  ],
  "fields": [
   {
@@ -1047,6 +1048,13 @@
    "fieldtype": "Date",
    "label": "First real send",
    "read_only": 1
+  },
+  {
+   "fieldname": "conversation_retention_months",
+   "fieldtype": "Int",
+   "label": "Keep conversations for (months)",
+   "default": "24",
+   "description": "0 keeps them for ever."
   }
  ],
  "permissions": [

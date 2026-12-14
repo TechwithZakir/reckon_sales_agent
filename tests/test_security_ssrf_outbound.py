@@ -21,19 +21,21 @@ HTTP_CALLS = {"requests.get", "requests.post", "requests.put", "requests.delete"
 # Modules whose outbound URL is a fixed vendor host (or a vendor-configured base URL), never taken from a customer
 # or from page content. Reviewed 2026-12-13; docs/security/ssrf.md lists the reason for each.
 FIXED_HOST = {
-    "providers/tts_google.py",
+    "providers/tts_google.py", "providers/social/http.py",   # fixed vendor hosts only (social channel adapters)
     "agents/chat.py", "agents/deliverability.py", "agents/social.py", "agents/social_connect.py",
     "connectors/apify_maps.py", "connectors/google_places.py", "connectors/scrapingbee_maps.py",
     "connectors/scrapingdog_maps.py", "connectors/search_api.py", "connectors/serpapi_maps.py",
     "leads_bridge.py", "providers/brevo.py", "providers/llm.py", "providers/sms.py", "providers/twilio.py",
     "providers/whatchimp.py", "research/website_finder.py", "telephony.py", "storage/drive_client.py",
+    "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "agents/voice.py", "providers/routing.py",   # routing: a counting Session wrapper, no URL of its own
 }
 # Modules that fetch a URL a customer typed or a page contained: each must validate it with url_safety first.
 CUSTOMER_URL = {"api_channels.py": "validate_url", "automation/engine.py": "validate_url",
                 "campaigns/webhook_service.py": "validate_url", "agents/voice.py": "validate_url",
                 "campaigns/verify_service.py": None, "campaigns/tracking.py": None, "providers/canva.py": "check_download_url",
-                "research/url_safety.py": "validate_url"}
+                "research/url_safety.py": "validate_url",
+                "conversations/channels/api.py": "validate_url"}   # API channel: the customer's reply web address
 
 
 def outbound_modules():

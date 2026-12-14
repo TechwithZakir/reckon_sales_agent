@@ -100,10 +100,10 @@ Lead
 ## Conversations (support desk, website chat, Help Center, Support assistant)
 Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint plan, `step0-report.md`). Owner approved D1 to D16 as recommended.
 - [x] Step 0 (lead): contracts frozen, `conversations/` stubs and types, `tests/conv_fakes.py`, 34 DocTypes, shared DocType fields, constants, hooks, sidebar, patch slot, third-party notice (2026-12-14; not yet committed)
-- [ ] CA1: Core desk (data, services, API, realtime, migration patch)
-- [ ] CA2: Inbox UI, settings and reports pages
-- [ ] CA3: Channels and website widget
-- [ ] CA4: Help Center and Support assistant
+- [x] CA1: Core desk (data, services, API, realtime, migration patch); built 2026-12-14, nothing run on a bench
+- [x] CA2: Inbox UI, settings and reports pages; built 2026-12-14, not seen in a browser
+- [x] CA3: Channels and website widget; built 2026-12-14, no real channel account tried
+- [x] CA4: Help Center and Support assistant; built 2026-12-14, scripted fake model only
 - [ ] CA5: QA, security, operations, sandbox acceptance
 - Gate: `test_conv_*` suites green, tenant matrix and sources guard pass, sandbox acceptance signed off
 

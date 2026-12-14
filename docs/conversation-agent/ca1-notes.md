@@ -1,0 +1,110 @@
+# CA1 notes: the core desk (services, permissions, API)
+
+Owner: sprint CA1. What was built, what the lead must register, config keys, and what is not verified yet.
+Written for the lead. Date: 2026-12-14. Nothing is committed; nothing was run on a bench (see "Not verified").
+
+## What exists
+
+`conversations/`: `permissions` `service` `messages` `intake` `assignment` `rules` `canned` `macros` `labels` `teams`
+`views` `attributes` `sla` `hours` `csat` `notify` `realtime` `reports` `retention`.
+API: `api_v1_conversations.py`, `_messages.py`, `_config.py`, `_reports.py` (every endpoint takes no Company, declares its
+method, is rate limited and starts with `@_require_role("<action>")`).
+Controllers for the 23 Conv DocTypes plus Sales Conversation and Sales Chat Message. `patches/backfill_conversations.py`.
+`agents/chat.py:receive_chat` is now a thin wrapper over `intake.receive_message`.
+
+## Decisions worth knowing
+
+- **Visibility has one source**: `permissions.visibility_groups` returns disjoint AND-groups of Frappe filters. `service.list_rows`
+  runs one query per group and merges by `(last_activity_at, name)` (cursor `"<iso>|<name>"`); `groups_to_sql` turns the same
+  groups into escaped SQL for the hooks; `can_view` is the same rule on one row. `tests/test_conv_permissions.py` proves the
+  three agree for admin, manager, agent and viewer, including on a real SQLite table.
+- **Idempotency key** is `c1:` + sha256(company, channel, external id)[:40] in `Sales Chat Message.external_id` (a site-wide
+  unique column), so two Companies can never collide. A Meta comment keeps its raw id (needed for the private reply). A legacy
+  raw id is also looked up inside the same Company and channel. Later steps of `receive_message` each run in a savepoint; a
+  failure is logged (ids only) and the stored message stays.
+- **Uniqueness is kept in code under a Company lock** (a `for_update` read of the Company's `Sales Agent Settings` row), not by
+  unique indexes (lesson: no `unique=1` on company).
+- **Approval is a permission boundary**: a person's reply is its own approval; assistant and rule messages go through
+  `agents.policy.decide("answer_routine_question", ...)` (facts: suppression, consent, kill switch) and are Queued or wait as
+  "Pending approval". `deliver` re-checks suppression and the kill switch at send time.
+- **SLA** and **business hours** are pure functions (own design, nothing from `enterprise/` read). Pause = audit event
+  `sla_paused {at}`, resume shifts both due times.
+- No Chatwoot code was ported, so `SOURCES.md` needs no new rows.
+
+## Lead requests (exact text)
+
+1. **`hooks.py`**: point the two conversation hooks at `permissions` and add the two older DocTypes, which are not in
+   `CONV_DOCTYPES`:
+   ```python
+   _CONV_QUERY = "reckon_sales_agent.conversations.permissions.permission_query_conditions"
+   _CONV_PERMISSION = "reckon_sales_agent.conversations.permissions.has_permission"
+   # and in permission_query_conditions / has_permission add entries for "Sales Conversation" and "Sales Chat Message"
+   # that use _CONV_QUERY / _CONV_PERMISSION (today they use the plain tenant filter, which lets an agent list rows of
+   # an "Assigned only" inbox in Desk and in exports).
+   ```
+   Both functions fall back to the plain tenant filter (`reckon_saas_platform.tenant_security`) for every other DocType.
+2. **Sales Conversation JSON**: add `deleted_on` (Datetime, read-only, index). Soft delete, the retention job and the lists
+   check `frappe.get_meta(...).has_field("deleted_on")`, so until it exists "delete" answers "needs a system update first".
+3. **Sales Agent Settings JSON**: add `conversation_retention_months` (Int, default 24, 0 = keep for ever).
+4. **Sales Chat Message `channel` Select**: add `Telegram` and `API` (until then both are stored as "Web Chat"; see
+   `service.MESSAGE_CHANNEL`).
+5. **`tests/test_conv_stubs.py`**: it asserts that every contract function raises `NotImplementedError`; CA1's functions now
+   work, so restrict that test to the modules still stubbed (the parameter-name check still holds and passes).
+6. **Three old static tests assert the text of the replaced `receive_chat`** and now fail; the behaviour moved into
+   `intake.receive_message`. Replace the assertions:
+   - `tests/test_conversation_desk.py` `test_inbound_everywhere_opens_the_conversation`, first line: assert
+     `"intake.receive_message("` is in `read("agents", "chat.py").split("def receive_chat(")[1]` (old: `"touch_inbound("`).
+   - `tests/test_live_inbox.py` `test_every_change_point_notifies_the_team`: assert
+     `"notify_inbox(company, prospect)"` is in `read("conversations", "intake.py")` (old: in `agents/chat.py`).
+   - `tests/test_lead_details.py` `test_every_inbound_chat_message_runs_the_details_step`: the wrapper computes
+     `first = frappe.db.count("Sales Chat Message", {"company": company, "prospect": prospect.name}) == 1` after storing and
+     still calls `after_inbound(prospect.name, text, first)`; assert those two strings.
+7. Legacy `agents/conversations.py:get` returns an arbitrary conversation per lead once a lead has more than one (D13 allows
+   a new one after the reopen window). `touch_inbound` and the old `api_conversations.py` actions should move to the new API
+   when the old page goes.
+8. Optional: the static security tests (`test_security_api_surface`) now pass for CA1's four files; CA3's
+   `api_v1_conversations_public/_inboxes/_help` and CA4's endpoints fail them (guest allowed, secret in a return name,
+   no `_company`/role call). Not CA1's files.
+
+## Migrate
+
+Needed for requests 2 to 4 (JSON changes) and for `patches/backfill_conversations.py` (already in `patches.txt`). The patch
+is idempotent; rehearse it on a copy of production data first. Soft delete and retention do nothing until `deleted_on` exists.
+
+## Config keys
+
+`Sales Agent Settings`: `kill_switch`, `conversation_retention_months`, `auto_assign` and `chat_agents` (old; the backfill turns
+them into a "Least busy" inbox and Online agent rows). Per inbox: `reopen_window_hours` (default 72), `auto_assignment`
+(Off, Round robin, Least busy), `max_open_per_agent`, `visibility_mode`, `csat_enabled`, `csat_message`, `sla_policy`,
+`business_hours`, `default_team`, `allow_attachments`, `assistant_mode`.
+
+## Not verified (needs a bench or CI)
+
+- Everything database-side: the fake `frappe` in `tests/conv_ca1_support.py` proves the logic only. Real MariaDB behaviour
+  (locks, the unique `external_id` race, `between`/`like` filters, datetime precision, rollback to savepoint) is for CI's migrate
+  job and a bench run.
+- `permission_query_conditions` / `has_permission` against real Desk lists (they delegate to `reckon_saas_platform`, which is
+  not installed in the unit environment).
+- Cron entries (`sla.check_sla`, `service.wake_snoozed`, `assignment.mark_stale_offline`, `retention.purge_expired_conversations`)
+  are exercised only through their pure parts and `wake_snoozed`.
+- The time-zone tests are skipped on a machine without a time zone database (Windows without `tzdata`); they pass with it.
+
+## Known gaps and open questions
+
+- Reply attachments through Drive are not built: `send_reply` refuses a file ("not available yet"); inbound attachments are
+  stored by the channel adapters as references.
+- `Sales Outreach Message` is not mirrored for human replies (the old desk did); campaign reply statistics read
+  `Sales Communication Event`, which intake still writes.
+- `send_webhook` is an audit entry unless `webhooks.outbound.send_event` exists; Drive files of an erased contact are trashed only if
+  `storage.service.trash_file` exists (otherwise `drive_files_pending` is reported).
+- Viewers do not get an opt-in to private notes (design leaves it open); agents do not hold `view_reports` (design table).
+- Tag to label migration was not done (old tags stay on the lead).
+- Question: should "Assigned only" inboxes let a manager's team lead see the team's rows? Today only admin and manager see all.
+
+## Tests
+
+`test_conv_permissions` (matrix, SQL on SQLite), `test_conv_service`, `test_conv_intake` (idempotency, reopen window, fault
+injection per later step), `test_conv_messages`, `test_conv_assignment`, `test_conv_rules`, `test_conv_sla_hours`,
+`test_conv_csat`, `test_conv_reports`, `test_conv_api_v1`, `test_conv_migration`; helper `tests/conv_ca1_support.py`.
+Real bugs the tests found and that are fixed: list paging dropped the last row when rows shared a timestamp (list and
+`changes_since`), and the CSV export did not neutralise a leading tab or return.

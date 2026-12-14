@@ -63,6 +63,7 @@ class OutboundMessage:
     attachments: tuple[AttachmentRef, ...]
     reply_to_external_id: str | None
     template: str | None = None             # approved template name where the channel needs one
+    recipient_ref: str | None = None        # who to write to on channels that need an address (CA3 request)
 
 @dataclass(frozen=True)
 class SendResult:

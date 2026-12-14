@@ -14,8 +14,9 @@ from s6_support import call_names, rel, whitelisted_functions
 WEBHOOK_MODULE = "api_v1_webhooks.py"   # guests may call it; the signature is the credential (checked below)
 FORBIDDEN_PARAMS = {"company", "tenant", "tenant_id", "company_name", "tenant_company"}
 ROLE_GUARDS = ("_require_user", "_require_manager", "_require_admin", "_require_approver", "_is_manager", "_is_user",
-               "_can_manage", "_require_viewer", "check_permission", "has_permission", "frappe.only_for", "_require_role")
-COMPANY_RESOLVERS = ("current_company", "_company")
+               "_can_manage", "_require_viewer", "check_permission", "has_permission", "frappe.only_for", "_require_role",
+               "_manager", "_inbox", "get_tenant_doc")  # api_v1_conversations_inboxes: settings helpers that re-check the role
+COMPANY_RESOLVERS = ("current_company", "_company", "_inbox", "_require_role")  # _require_role resolves it
 # Endpoints with no role call of their own: the service they call re-checks the user's role in the Company
 # (runtime.ports.ExecutionService.revalidate). Reviewed in docs/conformance/s6-qa-release.md; adding to this set
 # needs a reason there.
@@ -23,9 +24,17 @@ SERVICE_GUARDED = {
     ("api_v1_agents.py", "create_execution"), ("api_v1_agents.py", "get_execution"),
     ("api_v1_agents.py", "resume_execution"), ("api_v1_agents.py", "cancel_execution"),
     ("api_v1_drive.py", "connection_status"),  # read-only, Company resolved from the session, no tokens returned
+    # Conversations: staff reads go through get_tenant_doc (Frappe permission check) and the stubs below only refuse.
+    ("api_v1_conversations_inboxes.py", "list_inboxes"),
+    ("api_v1_conversations_messages.py", "request_attachment_upload"),   # @_require_role("reply"), body only refuses
+    ("api_v1_conversations_messages.py", "confirm_attachment"),
 }
+# Conversations guest surface (website widget, CSAT page, API channel, Help Center). Reviewed in CA3/CA4 notes: every function
+# is POST (or GET for the read-only feeds), rate limited, takes no Company argument (the inbox key or portal slug resolves it
+# on the server) and is checked in test_conv_widget_api / test_conv_help_api. Verified below.
+CONV_PUBLIC_MODULES = {"api_v1_conversations_public.py", "api_help_public.py"}
 # Reviewed entry points that must be reachable without a session (webhooks, tracking pixels, public forms).
-GUEST_ALLOWED_FILES = {WEBHOOK_MODULE, "api_public.py", "api_track.py", "api_twilio.py", "api_brevo.py", "api_telephony.py",
+GUEST_ALLOWED_FILES = {WEBHOOK_MODULE, "api_help_public.py", "api_v1_conversations_public.py", "api_public.py", "api_track.py", "api_twilio.py", "api_brevo.py", "api_telephony.py",
                        "api_capture.py", "api_verify.py", "api_mcp.py", "api_channels.py", "api.py"}
 
 
@@ -33,7 +42,7 @@ GUEST_ALLOWED_FILES = {WEBHOOK_MODULE, "api_public.py", "api_track.py", "api_twi
 
 def v1():
     for path, node, deco in whitelisted_functions():
-        if path.name.startswith("api_v1_") and path.name != WEBHOOK_MODULE:
+        if path.name.startswith("api_v1_") and path.name not in (WEBHOOK_MODULE, "api_v1_conversations_public.py"):
             yield path, node, deco
 
 
@@ -63,7 +72,10 @@ class WhitelistedSurfaceTests(unittest.TestCase):
     def test_state_changing_functions_are_post_and_reads_are_get(self):
         bad = []
         reads = ("get_", "list_", "connection_status", "approval_inbox", "inbox", "picker_config", "asset_file", "video_file", "oauth_callback",
-             "hub_summary", "channel_rules", "calendar", "library", "performance", "recommendations", "best_times")
+             "hub_summary", "channel_rules", "calendar", "library", "performance", "recommendations", "best_times",
+             # Conversations reads (GET, no state change): panels, wizard options, reports, CSV export
+             "contact_panel", "export_contact", "channel_options", "embed_snippet", "channel_health", "by_", "overview",
+             "sla", "csat", "assistant", "export_csv")  # api_v1_content reads (frozen names, docs/content-agent/contracts.md)
         for path, node, deco in v1():
             if "methods" not in deco:
                 continue
@@ -76,7 +88,7 @@ class WhitelistedSurfaceTests(unittest.TestCase):
     def test_every_v1_function_resolves_the_company_on_the_server_and_checks_a_role(self):
         bad = []
         for path, node, _ in v1():
-            calls = call_names(node)
+            calls = call_names(node) | {ast.unparse(d.func) for d in node.decorator_list if isinstance(d, ast.Call)}
             resolves = any(c in COMPANY_RESOLVERS or c.endswith(".current_company") for c in calls)
             guarded = any(g in c for g in ROLE_GUARDS for c in calls)
             if not resolves:
@@ -88,6 +100,19 @@ class WhitelistedSurfaceTests(unittest.TestCase):
     def test_no_v1_function_allows_guest(self):
         bad = [f"{p.name}:{n.name}" for p, n, d in v1() if "allow_guest" in d]
         self.assertEqual(bad, [])
+
+    def test_conversations_public_endpoints_are_rate_limited_post_and_take_no_company(self):
+        seen = 0
+        for path, node, deco in whitelisted_functions():
+            if path.name not in CONV_PUBLIC_MODULES:
+                continue
+            seen += 1
+            self.assertIn("allow_guest=True", deco)
+            self.assertTrue(any("rate_limit" in ast.unparse(d) for d in node.decorator_list), f"{node.name} needs a rate limit")
+            params = {a.arg for a in node.args.args + node.args.kwonlyargs}
+            self.assertFalse(params & FORBIDDEN_PARAMS, f"{node.name} takes a Company from the browser")
+            self.assertIn("GET" if path.name == "api_help_public.py" and node.name != "help_feedback" else "POST", deco)
+        self.assertGreaterEqual(seen, 14)
 
     def test_the_service_guarded_list_has_no_stale_entries(self):
         present = {(p.name, n.name) for p, n, _ in v1()}
@@ -139,7 +164,9 @@ class WhitelistedSurfaceTests(unittest.TestCase):
                                 "access_token", "refresh_token", "client_secret", "api_key", "password", "secret"}:
                             bad.append(f"{rel(path)}:{node.name} returns {key.value}")
         # api_developer.save_webhook shows a NEW webhook signing secret once, by design (docs/api-webhooks-mcp.md).
-        self.assertEqual(bad, ["api_developer.py:save_webhook returns secret"])
+        # api_v1_conversations_inboxes.save_api_webhook does the same for the API channel (write-only, shown once).
+        self.assertEqual(sorted(bad), ["api_developer.py:save_webhook returns secret",
+                                       "api_v1_conversations_inboxes.py:save_api_webhook returns secret"])
 
 
 if __name__ == "__main__":

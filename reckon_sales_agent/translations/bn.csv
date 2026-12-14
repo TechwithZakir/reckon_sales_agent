@@ -3242,3 +3242,677 @@ Your words appear here as you type.,আপনি যা লিখবেন ত�
 {0} posts,{0}টি পোস্ট
 "{0} rows added, {1} skipped.","{0}টি সারি যোগ হয়েছে, {1}টি বাদ গেছে।"
 {0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা
+A conversation,একটি কথোপকথন
+A conversation changes,একটি কথোপকথন বদলায়
+A conversation is given to me,একটি কথোপকথন আমাকে দেওয়া হয়
+A conversation is reopened,একটি কথোপকথন আবার খোলা হয়
+A fixed message. It is never written by the AI.,একটি নির্দিষ্ট বার্তা। এটি কখনও এআই লেখে না।
+"A macro does several steps with one click, for example “add the Billing label, assign to Billing, and snooze”.","ম্যাক্রো এক ক্লিকে কয়েকটি কাজ করে, যেমন “বিলিং লেবেল যোগ করা, বিলিং-এ দেওয়া এবং স্নুজ করা”।"
+A message arrives,একটি বার্তা আসে
+A new conversation arrives in my inbox,আমার ইনবক্সে একটি নতুন কথোপকথন আসে
+A new conversation starts,একটি নতুন কথোপকথন শুরু হয়
+A note about this person,এই ব্যক্তি সম্পর্কে একটি নোট
+A person,একজন ব্যক্তি
+"A rule does something by itself when something happens, for example “when a message mentions a refund, add the Billing label”. Rules can only use the steps listed here.","রুল নিজে থেকেই কিছু করে যখন কিছু ঘটে, যেমন “কোনো বার্তায় রিফান্ডের কথা থাকলে বিলিং লেবেল যোগ করা”। রুল শুধু এখানকার ধাপগুলোই ব্যবহার করতে পারে।"
+"A team is a group of people, for example Support or Billing. Conversations can be given to a team.","টিম হলো একদল মানুষ, যেমন সাপোর্ট বা বিলিং। কথোপকথন একটি টিমকে দেওয়া যায়।"
+A teammate mentions me in a note,কোনো সহকর্মী নোটে আমাকে উল্লেখ করেন
+AI answer records: 12 months,এআই উত্তরের রেকর্ড: ১২ মাস
+AI assistant,এআই সহকারী
+AI help,এআই সাহায্য
+AI help is not available right now.,এআই সাহায্য এখন পাওয়া যাচ্ছে না।
+AI help is not available right now. You can keep writing yourself.,এআই সাহায্য এখন পাওয়া যাচ্ছে না। আপনি নিজেই লিখতে পারেন।
+AI helper,এআই সহায়ক
+About this person,এই ব্যক্তি সম্পর্কে
+Add,যোগ করুন
+Add a condition,একটি শর্ত যোগ করুন
+Add a day,একটি দিন যোগ করুন
+Add a label,একটি লেবেল যোগ করুন
+Add a label...,একটি লেবেল যোগ করুন...
+Add a link,লিংক যোগ করুন
+Add a private note,একটি ব্যক্তিগত নোট যোগ করুন
+Add as a private note,ব্যক্তিগত নোট হিসেবে যোগ করুন
+Add it to my replies,আমার উত্তরে এটি যোগ করুন
+Add note,নোট যোগ করুন
+"Added at the end of your replies, not notes.","আপনার উত্তরের শেষে যোগ হবে, নোটে নয়।"
+Administrator,অ্যাডমিনিস্ট্রেটর
+"After a conversation is resolved you can ask the customer to rate the help. Choose which inboxes do this. The message is fixed text, never written by the AI.","কথোপকথন সমাধান হওয়ার পর আপনি গ্রাহককে সাহায্যের মান জানাতে বলতে পারেন। কোন ইনবক্সে এটি হবে তা বেছে নিন। বার্তাটি নির্দিষ্ট লেখা, এআই কখনও লেখে না।"
+Agreed to be contacted,যোগাযোগে সম্মতি দিয়েছেন
+All,সব
+All conversations,সব কথোপকথন
+All of them must be true,সবগুলো সত্য হতে হবে
+All statuses,সব অবস্থা
+Allow files and voice notes,ফাইল ও ভয়েস নোটের অনুমতি দিন
+Always open,সবসময় খোলা
+Amber,অ্যাম্বার
+"An inbox is one place where customers reach you, such as your website chat or an email address. Here you choose how its conversations are shared out. To connect a new channel, use “Chat and channels”.","ইনবক্স হলো এমন একটি জায়গা যেখানে গ্রাহকরা আপনার কাছে পৌঁছান, যেমন আপনার ওয়েবসাইটের চ্যাট বা একটি ইমেইল ঠিকানা। এখানে আপনি ঠিক করেন এর কথোপকথন কীভাবে ভাগ হবে। নতুন চ্যানেল যুক্ত করতে “চ্যাট ও চ্যানেল” ব্যবহার করুন।"
+Answer time,উত্তরের সময়
+Answer time is running out,উত্তর দেওয়ার সময় শেষ হয়ে আসছে
+Answer time promise,উত্তরের সময়ের প্রতিশ্রুতি
+Answer within (minutes),কত মিনিটের মধ্যে উত্তর দেবেন
+Answered in time,সময়মতো উত্তর দেওয়া হয়েছে
+Any,যেকোনো
+Any one is enough,যেকোনো একটি হলেই চলবে
+Any priority,যেকোনো গুরুত্ব
+Anyone,যে কেউ
+Apply,প্রয়োগ করুন
+Ask customers to rate the help they got,গ্রাহক যে সাহায্য পেয়েছেন তার মান জানাতে বলুন
+Ask for it before a website chat starts,ওয়েবসাইট চ্যাট শুরুর আগে এটি জিজ্ঞেস করুন
+Asked us not to contact them,আমাদের যোগাযোগ না করতে বলেছেন
+Asks for a rating,মান জানতে চায়
+Assign to a person,একজন ব্যক্তিকে দিন
+Assign to a team,একটি টিমকে দিন
+Assign to me,আমাকে দিন
+Assigned person,নির্ধারিত ব্যক্তি
+Assigned to me,আমাকে দেওয়া হয়েছে
+At risk,ঝুঁকিতে
+Attach a file,ফাইল যুক্ত করুন
+Automatic rule,স্বয়ংক্রিয় রুল
+Automatic rules,স্বয়ংক্রিয় রুল
+Back to the conversation,কথোপকথনে ফিরে যান
+Back to the list,তালিকায় ফিরে যান
+Being checked,পরীক্ষা করা হচ্ছে
+Belongs to,নিরাপত্তা পরীক্ষায় আটকানো হয়েছে
+Block,ব্লক করুন
+Blocked,ব্লক করা হয়েছে
+Blocked by the safety check,নিরাপত্তা পরীক্ষায় আটকানো হয়েছে
+Blue,নীল
+Busy,ব্যস্ত
+By label,লেবেল অনুযায়ী
+By person,ব্যক্তি অনুযায়ী
+By team,টিম অনুযায়ী
+Can only read,শুধু পড়তে পারেন
+Change,পরিবর্তন করুন
+Change my availability,আমার উপলব্ধতা বদলান
+Changed. Press Ctrl + Z to undo.,বদলানো হয়েছে। ফিরিয়ে আনতে Ctrl + Z চাপুন।
+Chat and channels,চ্যাট ও চ্যানেল
+Checking for new messages every 30 seconds,প্রতি ৩০ সেকেন্ডে নতুন বার্তা দেখা হচ্ছে
+Choose a conversation from the list.,তালিকা থেকে একটি কথোপকথন বেছে নিন।
+Choose from a list,তালিকা থেকে বেছে নিন
+Choose when you want to be told. These choices are only for you.,কখন আপনাকে জানানো হবে তা বেছে নিন। এই পছন্দ শুধু আপনার জন্য।
+Choose which status to show,কোন অবস্থার কথোপকথন দেখাবেন তা বেছে নিন
+Choose...,বেছে নিন...
+Clear,মুছে ফেলুন
+"Close a menu, or go back","মেনু বন্ধ করুন, অথবা ফিরে যান"
+Closed,বন্ধ
+Closes,বন্ধ হয়
+Colour,রং
+Conditions,শর্তসমূহ
+Conversation actions,কথোপকথনের কাজ
+Conversation information,কথোপকথনের তথ্য
+Conversation menu,কথোপকথনের মেনু
+Conversation number,কথোপকথন নম্বর
+Conversation reports,কথোপকথনের রিপোর্ট
+Conversation settings,কথোপকথনের সেটিংস
+Conversations,কথোপকথন
+Conversations and messages: 24 months,কথোপকথন ও বার্তা: ২৪ মাস
+Conversations per day,প্রতিদিনের কথোপকথন
+Copy the link,লিংক কপি করুন
+Copy {0},{0} কপি করুন
+Cost,খরচ
+Could not copy. Please copy it by hand.,কপি করা যায়নি। অনুগ্রহ করে নিজে কপি করুন।
+Count only working hours,শুধু কাজের সময় গণনা করুন
+Ctrl + Enter to send,পাঠাতে Ctrl + Enter
+Customer dashboard,গ্রাহকের ড্যাশবোর্ড
+Customer details,গ্রাহকের বিবরণ
+Customer rating,গ্রাহকের মান
+Customer ratings: 24 months,গ্রাহকের মান: ২৪ মাস
+Customer record,গ্রাহকের রেকর্ড
+Data and privacy,ডেটা ও গোপনীয়তা
+Date,তারিখ
+Days,দিন
+"Days off (one date per line, like 2026-12-16)","ছুটির দিন (প্রতি লাইনে একটি তারিখ, যেমন 2026-12-16)"
+Default team,ডিফল্ট টিম
+Delete this conversation,এই কথোপকথন মুছুন
+Delete this conversation?,এই কথোপকথন মুছবেন?
+Delete this person's data?,এই ব্যক্তির তথ্য মুছবেন?
+Delete this?,এটি মুছবেন?
+Deleted,মুছে ফেলা হয়েছে
+Detail about the person,ব্যক্তির সম্পর্কে তথ্য
+Details about people,মানুষ সম্পর্কে তথ্য
+Details of the customer appear here.,গ্রাহকের বিবরণ এখানে দেখা যাবে।
+Discarded,বাতিল করা হয়েছে
+Dismiss,বন্ধ করুন
+Does not ask,জিজ্ঞেস করে না
+Download as a spreadsheet,স্প্রেডশিট হিসেবে নামান
+Drafts approved,অনুমোদিত খসড়া
+Each bar is one day.,প্রতিটি দণ্ড এক দিনের।
+Earlier conversations,আগের কথোপকথন
+Edit details,তথ্য সম্পাদনা করুন
+Edit first,আগে সম্পাদনা করুন
+Edit the reply,উত্তর সম্পাদনা করুন
+Emoji,ইমোজি
+Every inbox,প্রতিটি ইনবক্স
+Everyone in this inbox,এই ইনবক্সের সবাই
+Everyone on the team,টিমের সবাই
+"Everyone who can work in Conversations. Roles are set where you manage your team's access. Each person sets their own Online, Busy or Offline from the menu at the bottom left of the Conversations page.","যারা কথোপকথনে কাজ করতে পারেন তাদের সবাই। আপনার টিমের প্রবেশাধিকার যেখানে ঠিক করেন সেখানে ভূমিকা ঠিক হয়। প্রত্যেকে কথোপকথন পাতার নিচে বাঁ দিকের মেনু থেকে নিজের অনলাইন, ব্যস্ত বা অফলাইন অবস্থা ঠিক করেন।"
+"Extra details you want to keep about people or conversations, such as a customer number.","মানুষ বা কথোপকথন সম্পর্কে যেসব বাড়তি তথ্য রাখতে চান, যেমন গ্রাহক নম্বর।"
+Files,ফাইল
+Files are kept only in your Google Drive.,ফাইল শুধু আপনার গুগল ড্রাইভে রাখা হয়।
+Filter,ছাঁকনি
+"Filter the list, then choose “Save as folder” to keep it here.","তালিকা ছেঁকে নিন, তারপর এখানে রাখতে “ফোল্ডার হিসেবে সংরক্ষণ করুন” বেছে নিন।"
+Finish within (minutes),কত মিনিটের মধ্যে শেষ করবেন
+First answer in {0} min,{0} মিনিটে প্রথম উত্তর
+First message,প্রথম বার্তা
+First reply,প্রথম উত্তর
+Folder name,ফোল্ডারের নাম
+Folders,ফোল্ডার
+Formatting and extras,ফরম্যাট ও বাড়তি সুবিধা
+General,সাধারণ
+Give to the least busy person,সবচেয়ে কম ব্যস্ত ব্যক্তিকে দিন
+Go to Conversations,কথোপকথনে যান
+Green,সবুজ
+Grey,ধূসর
+Hide the list,তালিকা লুকান
+Hide the menu,মেনু লুকান
+High,উচ্চ
+Highest priority,সর্বোচ্চ গুরুত্ব
+Hours,ঘণ্টা
+"How long conversations are kept, and how to remove a person's data.","কথোপকথন কতদিন রাখা হয়, আর কীভাবে কারও তথ্য মুছবেন।"
+How long things are kept,কতদিন কী রাখা হয়
+Inboxes,ইনবক্স
+Include this team when conversations are shared out,কথোপকথন ভাগ করার সময় এই টিমকে ধরুন
+Indigo,ইন্ডিগো
+Inside working hours (yes or no),কাজের সময়ের মধ্যে (হ্যাঁ বা না)
+It is the person's first message (yes or no),এটি ব্যক্তির প্রথম বার্তা (হ্যাঁ বা না)
+Italic,ইটালিক
+Keyboard shortcuts,কিবোর্ড শর্টকাট
+Kind of detail,তথ্যের ধরন
+Label,লেবেল
+Label name,লেবেলের নাম
+Labels,লেবেল
+Labels are short tags such as Billing or Urgent. They help you sort and find conversations.,"লেবেল হলো ছোট ট্যাগ, যেমন বিলিং বা জরুরি। এগুলো কথোপকথন সাজাতে ও খুঁজতে সাহায্য করে।"
+Late,দেরি
+Latest activity,সাম্প্রতিক কাজ
+Leave empty for no limit.,সীমা না চাইলে ফাঁকা রাখুন।
+Let the AI assistant answer,এআই সহকারীকে উত্তর দিতে দিন
+"Letters, numbers, - and _ only. People type / and this word.","শুধু অক্ষর, সংখ্যা, - এবং _ চলবে। মানুষ / লিখে এই শব্দটি লেখেন।"
+Loading,লোড হচ্ছে
+Loading more...,আরও লোড হচ্ছে...
+Low,কম
+Macros,ম্যাক্রো
+Make it friendlier,আরও বন্ধুত্বপূর্ণ করুন
+Make it more formal,আরও আনুষ্ঠানিক করুন
+Manager,ম্যানেজার
+Managers always see everything.,ম্যানেজাররা সবসময় সবকিছু দেখতে পান।
+Mark as unread,না-পড়া হিসেবে চিহ্নিত করুন
+Marked as unread,না-পড়া হিসেবে চিহ্নিত হয়েছে
+Me,আমি
+Mentions,উল্লেখ
+Merge,একত্র করুন
+Merge with another person,অন্য একজনের সঙ্গে একত্র করুন
+Merged,একত্র করা হয়েছে
+Message for after hours,কাজের সময়ের পরের বার্তা
+Message sent,বার্তা পাঠানো হয়েছে
+Message text,বার্তার লেখা
+Messages,বার্তা
+Minutes waiting,অপেক্ষার মিনিট
+More actions,আরও কাজ
+More status choices,অবস্থার আরও পছন্দ
+Most open conversations per person,প্রতি ব্যক্তির সর্বোচ্চ খোলা কথোপকথন
+My alerts,আমার সতর্কতা
+My inbox,আমার ইনবক্স
+My signature,আমার স্বাক্ষর
+Name people see,মানুষ যে নাম দেখে
+New conversation,নতুন কথোপকথন
+New messages appear by themselves,নতুন বার্তা নিজে থেকেই আসে
+Newest first,নতুনগুলো আগে
+Next or previous conversation,পরের বা আগের কথোপকথন
+No channels connected yet.,এখনও কোনো চ্যানেল যুক্ত করা হয়নি।
+No conversations here.,এখানে কোনো কথোপকথন নেই।
+No conversations in this time.,এই সময়ে কোনো কথোপকথন নেই।
+No customer record is linked to this conversation yet.,এই কথোপকথনের সঙ্গে এখনও কোনো গ্রাহক রেকর্ড যুক্ত নেই।
+No extra details are set up for contacts.,পরিচিতদের জন্য কোনো বাড়তি তথ্য ঠিক করা নেই।
+No extra details yet.,এখনও কোনো বাড়তি তথ্য নেই।
+No inboxes yet. Connect one in “Chat and channels”.,এখনও কোনো ইনবক্স নেই। “চ্যাট ও চ্যানেল” থেকে একটি যুক্ত করুন।
+No labels,কোনো লেবেল নেই
+No labels yet.,এখনও কোনো লেবেল নেই।
+No labels yet. Add your first label.,এখনও কোনো লেবেল নেই। আপনার প্রথম লেবেল যোগ করুন।
+No macros yet.,এখনও কোনো ম্যাক্রো নেই।
+No macros yet. A manager can add them in the settings.,এখনও কোনো ম্যাক্রো নেই। ম্যানেজার সেটিংসে যোগ করতে পারেন।
+No messages yet,এখনও কোনো বার্তা নেই
+No notes about this person yet.,এই ব্যক্তি সম্পর্কে এখনও কোনো নোট নেই।
+No people to choose from yet.,বেছে নেওয়ার মতো কেউ এখনও নেই।
+No priority,কোনো গুরুত্ব নেই
+No promises yet.,এখনও কোনো প্রতিশ্রুতি নেই।
+No quick replies match.,কোনো দ্রুত উত্তর মেলেনি।
+No quick replies yet.,এখনও কোনো দ্রুত উত্তর নেই।
+No rules yet.,এখনও কোনো রুল নেই।
+No team,কোনো টিম নেই
+No teams yet.,এখনও কোনো টিম নেই।
+No teams yet. Add your first team.,এখনও কোনো টিম নেই। আপনার প্রথম টিম যোগ করুন।
+No working hours yet.,এখনও কাজের সময় ঠিক করা নেই।
+"No, people take them","না, মানুষ নিজেরা নেবেন"
+Nobody has joined yet.,এখনও কেউ যোগ দেননি।
+Nobody has written for a while,অনেকক্ষণ কেউ লেখেননি
+Nobody matches.,কেউ মেলেনি।
+Nobody yet.,এখনও কেউ নেই।
+Not assigned,কাউকে দেওয়া হয়নি
+Not sent,পাঠানো যায়নি
+Not set,ঠিক করা নেই
+Note added,নোট যোগ হয়েছে
+Notes about this person,এই ব্যক্তি সম্পর্কে নোট
+Nothing,কিছুই না
+Nothing is assigned to you right now.,এখন আপনাকে কিছু দেওয়া নেই।
+Nothing is sent until you approve it.,আপনি অনুমোদন না দেওয়া পর্যন্ত কিছু পাঠানো হবে না।
+Nothing matches your search.,আপনার খোঁজের সঙ্গে কিছু মেলেনি।
+Nothing to show for this time.,এই সময়ের জন্য দেখানোর কিছু নেই।
+Number,সংখ্যা
+Off,বন্ধ
+Offline,অফলাইন
+Offline. Trying again,অফলাইন। আবার চেষ্টা চলছে
+On time,সময়মতো
+Online,অনলাইন
+"Only an administrator can switch on replies by itself, in the assistant's own settings.",শুধু অ্যাডমিনিস্ট্রেটর সহকারীর নিজের সেটিংসে নিজে থেকে উত্তর চালু করতে পারেন।
+Only for this priority,শুধু এই গুরুত্বের জন্য
+"Only help my team, never write to customers","শুধু আমার টিমকে সাহায্য করবে, গ্রাহককে কখনও লিখবে না"
+Only in this inbox,শুধু এই ইনবক্সে
+Only me,শুধু আমি
+Only their own,শুধু নিজের কথোপকথন
+Only your team sees this,শুধু আপনার টিম এটি দেখতে পায়
+Only your team sees this. Type @ to ask a teammate.,শুধু আপনার টিম এটি দেখতে পায়। সহকর্মীকে ডাকতে @ লিখুন।
+"Open the conversation, then in the details on the right choose Delete. Their messages, notes and chat history are removed for good.","কথোপকথন খুলুন, তারপর ডান দিকের বিবরণে “মুছুন” বেছে নিন। তার বার্তা, নোট ও চ্যাটের ইতিহাস চিরতরে সরে যাবে।"
+Opens,খোলে
+Orange,কমলা
+Orders,অর্ডার
+Other systems,অন্যান্য সিস্টেম
+Page,পাতা
+Passed to a person,একজন ব্যক্তির কাছে পাঠানো হয়েছে
+Pending,অপেক্ষমাণ
+People in this conversation,এই কথোপকথনের মানুষ
+People in this team,এই টিমের মানুষ
+People who work in this inbox,যারা এই ইনবক্সে কাজ করেন
+Pink,গোলাপি
+Place,জায়গা
+Please choose a start date that is before the end date.,অনুগ্রহ করে শেষ তারিখের আগের একটি শুরুর তারিখ বেছে নিন।
+Please enter a web address that starts with https://,অনুগ্রহ করে https:// দিয়ে শুরু হওয়া একটি ওয়েব ঠিকানা দিন
+Please fill in “{0}”.,অনুগ্রহ করে “{0}” পূরণ করুন।
+Please pick a time in the future.,অনুগ্রহ করে ভবিষ্যতের একটি সময় বেছে নিন।
+Please write a message first.,আগে একটি বার্তা লিখুন।
+Priority,গুরুত্ব
+Private note,ব্যক্তিগত নোট
+Purple,বেগুনি
+Quick replies,দ্রুত উত্তর
+Recent activity,সাম্প্রতিক কাজ
+Record a voice note,ভয়েস নোট রেকর্ড করুন
+Recording. Press the microphone again to stop.,রেকর্ড হচ্ছে। থামাতে আবার মাইক্রোফোন চাপুন।
+Red,লাল
+Remove a label,একটি লেবেল সরান
+Remove a person's data,একজনের তথ্য সরান
+Remove this file,এই ফাইলটি সরান
+Remove this filter,এই ছাঁকনি সরান
+Remove this label,এই লেবেলটি সরান
+Remove this row,এই সারিটি সরান
+Reopened,আবার খোলা হয়েছে
+Reply,উত্তর
+Reply by itself,নিজে থেকে উত্তর
+Reply waiting for approval,অনুমোদনের অপেক্ষায় থাকা উত্তর
+Reply written by the assistant,সহকারীর লেখা উত্তর
+Reports,রিপোর্ট
+Resolve the conversation,কথোপকথন সমাধান করুন
+Resolved,সমাধান হয়েছে
+Resolved by itself,নিজে থেকে সমাধান হয়েছে
+Save and send,সংরক্ষণ করে পাঠান
+Save as folder,ফোল্ডার হিসেবে সংরক্ষণ করুন
+Save note,নোট সংরক্ষণ করুন
+"Saved answers you can drop into a reply by typing / and a short word. You can use {{contact.name}}, {{agent.name}} and {{conversation.id}}.","সংরক্ষিত উত্তর, যা / এবং একটি ছোট শব্দ লিখে উত্তরে বসানো যায়। আপনি {{contact.name}}, {{agent.name}} এবং {{conversation.id}} ব্যবহার করতে পারেন।"
+Search conversations,কথোপকথন খুঁজুন
+See how quickly your team answers and how happy customers are.,দেখুন আপনার টিম কত দ্রুত উত্তর দেয় এবং গ্রাহকরা কতটা খুশি।
+Send a saved reply,একটি সংরক্ষিত উত্তর পাঠান
+Send an approved message template instead.,এর বদলে একটি অনুমোদিত বার্তার টেমপ্লেট পাঠান।
+Send from,যেখান থেকে পাঠাবেন
+Send me a daily summary by email,আমাকে প্রতিদিন ইমেইলে সারাংশ পাঠান
+Sent,পাঠানো হয়েছে
+Sent as it is written here when nobody is working.,কেউ কাজ না করলে এখানে যেমন লেখা আছে ঠিক তেমনই পাঠানো হয়।
+Set a detail about the person,ব্যক্তির সম্পর্কে একটি তথ্য ঠিক করুন
+Set the priority,গুরুত্ব ঠিক করুন
+Set up how your team shares out and answers conversations.,আপনার টিম কীভাবে কথোপকথন ভাগ করে ও উত্তর দেয় তা ঠিক করুন।
+Settings sections,সেটিংসের বিভাগ
+Share new conversations out,নতুন কথোপকথন ভাগ করে দিন
+Sharing out,ভাগ করা
+Short name,ছোট নাম
+Short word,ছোট শব্দ
+Show,দেখান
+Show earlier messages,আগের বার্তা দেখান
+Show it in the menu on the left,বাঁ দিকের মেনুতে দেখান
+Show it to everyone on the team,টিমের সবাইকে দেখান
+Show or hide the details,বিবরণ দেখান বা লুকান
+Show or hide the side panels,পাশের প্যানেল দেখান বা লুকান
+Show the details,বিবরণ দেখান
+Show the list,তালিকা দেখান
+Show the menu,মেনু দেখান
+Show this list,এই তালিকা দেখান
+"Small letters, numbers and _ only.","শুধু ছোট হাতের অক্ষর, সংখ্যা এবং _ চলবে।"
+Snooze,স্নুজ
+Snooze for 1 hour,১ ঘণ্টার জন্য স্নুজ
+Snooze for 4 hours,৪ ঘণ্টার জন্য স্নুজ
+Snooze until,স্নুজ করুন যতক্ষণ না
+Snooze until a date...,একটি তারিখ পর্যন্ত স্নুজ করুন...
+Snooze until next week,আগামী সপ্তাহ পর্যন্ত স্নুজ করুন
+Snooze until tomorrow,আগামীকাল পর্যন্ত স্নুজ করুন
+Snoozed,স্নুজ করা
+Sort,সাজান
+Sources,সূত্র
+Start a new conversation,নতুন কথোপকথন শুরু করুন
+Starts with https://,https:// দিয়ে শুরু
+Stop recording,রেকর্ড থামান
+Suggest a reply,একটি উত্তর প্রস্তাব করুন
+Suggest labels,লেবেল প্রস্তাব করুন
+Suggested reply,প্রস্তাবিত উত্তর
+Summarise,সারাংশ করুন
+Summarise this conversation,এই কথোপকথনের সারাংশ করুন
+Support assistant,সাপোর্ট সহকারী
+System,সিস্টেম
+Take turns,পালাক্রমে
+Taking part,অংশ নিচ্ছেন
+Teal,টিল
+Team,টিম
+Team name,টিমের নাম
+Teammates,সহকর্মী
+Teams,টিম
+Tell a team,একটি টিমকে জানান
+Tell another system,অন্য একটি সিস্টেমকে জানান
+The AI assistant has not answered anything in this time.,এই সময়ে এআই সহকারী কোনো উত্তর দেয়নি।
+"The AI helper can suggest, shorten or translate. It never sends anything by itself.","এআই সহায়ক প্রস্তাব, সংক্ষেপ বা অনুবাদ করতে পারে। এটি নিজে থেকে কখনও কিছু পাঠায় না।"
+The answer is late,উত্তর দিতে দেরি হয়েছে
+The choices (one per line),পছন্দগুলো (প্রতি লাইনে একটি)
+The conditions,শর্তগুলো
+The conversation and its messages will be removed. This cannot be undone from here.,কথোপকথন ও এর বার্তাগুলো সরিয়ে ফেলা হবে। এখান থেকে এটি আর ফেরানো যাবে না।
+The microphone is not available. Please allow it in your browser.,মাইক্রোফোন পাওয়া যাচ্ছে না। অনুগ্রহ করে আপনার ব্রাউজারে অনুমতি দিন।
+The other person,অন্য ব্যক্তি
+The reply,উত্তর
+The reply window for this channel is closed.,এই চ্যানেলের উত্তর দেওয়ার সময় শেষ হয়ে গেছে।
+The time you promise to answer and to finish. The list shows a timer and turns red when you are late.,উত্তর দেওয়ার ও শেষ করার যে সময়ের প্রতিশ্রুতি আপনি দেন। দেরি হলে তালিকায় টাইমার লাল হয়ে যায়।
+Their conversations and details will be joined with this person's.,তাদের কথোপকথন ও তথ্য এই ব্যক্তির সঙ্গে জোড়া লাগবে।
+"Their messages, notes and chat history will be removed for good. We keep a short record that this was done.","তাদের বার্তা, নোট ও চ্যাটের ইতিহাস চিরতরে সরানো হবে। এটি যে করা হয়েছে তার একটি ছোট রেকর্ড আমরা রাখি।"
+"Their own, their team's and unassigned ones","নিজের, নিজের টিমের এবং কাউকে না দেওয়াগুলো"
+Then do,তাহলে করুন
+These are the usual times. An administrator can change them.,এগুলো সাধারণ সময়। অ্যাডমিনিস্ট্রেটর বদলাতে পারেন।
+Thinking...,ভাবছি...
+This inbox is on,এই ইনবক্স চালু আছে
+This is their first conversation.,এটি তাদের প্রথম কথোপকথন।
+This message could not be sent.,এই বার্তা পাঠানো যায়নি।
+This part is not ready yet. It will work after the next update.,এই অংশটি এখনও তৈরি নয়। পরের হালনাগাদের পর কাজ করবে।
+This rule is on,এই রুল চালু আছে
+Time left to answer,উত্তর দিতে বাকি সময়
+Time to answer,উত্তরের সময়
+Time to finish,শেষ করার সময়
+Time to first answer,প্রথম উত্তরের সময়
+Time zone,সময় অঞ্চল
+To,পর্যন্ত
+Translate my text to Bangla,আমার লেখা বাংলায় অনুবাদ করুন
+Translate my text to English,আমার লেখা ইংরেজিতে অনুবাদ করুন
+Trying again,আবার চেষ্টা চলছে
+Unblock,ব্লক খুলুন
+Unblocked,ব্লক খোলা হয়েছে
+Uploading,আপলোড হচ্ছে
+Urgent,জরুরি
+Use this reply,এই উত্তরটি ব্যবহার করুন
+Usual language,সাধারণ ভাষা
+Visitor,দর্শনার্থী
+Wait for the customer,গ্রাহকের জন্য অপেক্ষা করুন
+Waiting for a reply,উত্তরের অপেক্ষায়
+Waiting for our reply,আমাদের উত্তরের অপেক্ষায়
+Waiting for the customer,গ্রাহকের জন্য অপেক্ষা
+Waiting longest,সবচেয়ে বেশি অপেক্ষায়
+Waiting since,অপেক্ষা শুরু
+Warn when this much time has gone (%),এতটুকু সময় গেলে সতর্ক করুন (%)
+Web address,ওয়েব ঠিকানা
+Website visitors who never wrote: 90 days,যে দর্শনার্থীরা কিছু লেখেননি: ৯০ দিন
+What are you writing,আপনি কী লিখছেন
+What it means,এর অর্থ কী
+What the AI assistant may do,এআই সহকারী কী করতে পারবে
+What the team does,টিম কী কাজ করে
+What to say when asking,জিজ্ঞেস করার সময় কী বলবেন
+When your team is available. Answer times and the AI assistant's rules can follow these hours.,আপনার টিম কখন পাওয়া যায়। উত্তরের সময় ও এআই সহকারীর নিয়ম এই সময় মেনে চলতে পারে।
+Which conversations,কোন কথোপকথন
+Who and what,কারা ও কী
+Who can see its conversations,এর কথোপকথন কারা দেখতে পারেন
+Who can use it,কারা এটি ব্যবহার করতে পারেন
+Working hours,কাজের সময়
+Working hours and answer time,কাজের সময় ও উত্তরের সময়
+Write a note about this person,এই ব্যক্তি সম্পর্কে একটি নোট লিখুন
+Write a note for your team. Type @ to ask a teammate.,আপনার টিমের জন্য একটি নোট লিখুন। সহকর্মীকে ডাকতে @ লিখুন।
+Write a private note,একটি ব্যক্তিগত নোট লিখুন
+Write a reply,একটি উত্তর লিখুন
+Write a reply. Type / for quick replies.,একটি উত্তর লিখুন। দ্রুত উত্তরের জন্য / লিখুন।
+Write drafts that a person approves,যে খসড়া একজন ব্যক্তি অনুমোদন করবেন তা লিখবে
+"Write something first, then use the AI help on it.","আগে কিছু লিখুন, তারপর তাতে এআই সাহায্য ব্যবহার করুন।"
+Written by AI. Check it before you use it.,এআই লিখেছে। ব্যবহারের আগে দেখে নিন।
+Yes or no,হ্যাঁ বা না
+Yesterday,গতকাল
+You can add up to {0} files to one message.,একটি বার্তায় আপনি সর্বোচ্চ {0}টি ফাইল যোগ করতে পারেন।
+"You can read this conversation, but not reply to it.","আপনি এই কথোপকথন পড়তে পারেন, কিন্তু উত্তর দিতে পারেন না।"
+Your company,আপনার কোম্পানি
+Your message,আপনার বার্তা
+Your signature,আপনার স্বাক্ষর
+bold text,গাঢ় লেখা
+code,কোড
+contains,শব্দ আছে
+does not contain,শব্দ নেই
+finished,শেষ হয়েছে
+is,হলো
+is more than,এর চেয়ে বেশি
+is not,নয়
+italic text,ইটালিক লেখা
+link,লিংক
+now,এখনই
+of conversations,কথোপকথনের
+started in this time,এই সময়ে শুরু হয়েছে
+typical (middle) value,সাধারণ (মাঝামাঝি) মান
+until {0},{0} পর্যন্ত
+{0} conversations shown,{0}টি কথোপকথন দেখানো হচ্ছে
+{0} in the list,তালিকায় {0}টি
+{0} people,{0} জন
+{0} ratings,{0}টি মান
+{0} steps,{0}টি ধাপ
+{0} unread,{0}টি না-পড়া
+{0}d,{0}দিন
+{0}h,{0}ঘ
+{0}m,{0}মি
+“{0}” is too big. The limit is 10 MB.,“{0}” অনেক বড়। সীমা ১০ এমবি।
+“{0}” will be removed. This cannot be undone.,“{0}” সরিয়ে ফেলা হবে। এটি আর ফেরানো যাবে না।
+Add a channel,চ্যানেল যোগ করুন
+Send a test,পরীক্ষা পাঠান
+It works,কাজ করছে
+Not working yet,এখনো কাজ করছে না
+What do you want to connect?,কী সংযুক্ত করতে চান?
+A name for this channel,এই চ্যানেলের একটি নাম
+Only your team sees this name.,এই নাম শুধু আপনার টিম দেখবে।
+Which account?,কোন অ্যাকাউন্ট?
+Which email account?,কোন ইমেইল অ্যাকাউন্ট?
+Which WhatsApp number?,কোন হোয়াটসঅ্যাপ নম্বর?
+Telegram is coming soon. It is not available yet.,টেলিগ্রাম শীঘ্রই আসছে। এখনো পাওয়া যায় না।
+Your own app (API),আপনার নিজের অ্যাপ (API)
+Facebook Messenger,ফেসবুক মেসেঞ্জার
+Receive messages on this channel,এই চ্যানেলে বার্তা গ্রহণ করুন
+Remove this channel,এই চ্যানেল সরিয়ে দিন
+Remove this channel? Its past conversations stay in Conversations.,এই চ্যানেল সরাবেন? আগের কথোপকথন কথোপকথনে থেকে যাবে।
+The chat is on,চ্যাট চালু আছে
+Websites that may show the chat,যে ওয়েবসাইটে চ্যাট দেখানো যাবে
+"One address per line, like https://www.example.com. The chat stays off until you add at least one.","প্রতি লাইনে একটি ঠিকানা, যেমন https://www.example.com। অন্তত একটি না দিলে চ্যাট বন্ধ থাকবে।"
+How it looks,দেখতে কেমন
+Short line under the title,শিরোনামের নিচে ছোট লাইন
+Side of the page,পাতার কোন পাশে
+Words on the chat button (optional),চ্যাট বোতামের লেখা (ঐচ্ছিক)
+What visitors are asked,দর্শনার্থীকে কী জিজ্ঞাসা করা হবে
+Ask for name and phone first,আগে নাম ও ফোন চান
+Email address,ইমেইল ঠিকানা
+Do not ask,চাইবেন না
+"Ask, but not required","চান, কিন্তু বাধ্যতামূলক নয়"
+Privacy note visitors must accept (optional),গোপনীয়তা নোট যা দর্শনার্থীকে মানতে হবে (ঐচ্ছিক)
+Link to your privacy policy (optional),আপনার গোপনীয়তা নীতির লিংক (ঐচ্ছিক)
+Let visitors send a file,দর্শনার্থীকে ফাইল পাঠাতে দিন
+When nobody is available,যখন কেউ উপলব্ধ নেই
+Preview and embed code,প্রিভিউ ও এম্বেড কোড
+Paste this line just before the closing </body> tag of your website.,এই লাইনটি আপনার ওয়েবসাইটের </body> ট্যাগ বন্ধ হওয়ার ঠিক আগে বসান।
+Make a new key,নতুন কী তৈরি করুন
+Make a key,কী তৈরি করুন
+The old embed code will stop working. Continue?,পুরনো এম্বেড কোড কাজ করা বন্ধ করবে। চালিয়ে যাবেন?
+Save the chat settings first.,আগে চ্যাট সেটিংস সংরক্ষণ করুন।
+Copy this key now,এই কী এখনই কপি করুন
+Copy this signing secret now,এই সাইনিং সিক্রেট এখনই কপি করুন
+For your safety it is not shown again.,আপনার নিরাপত্তার জন্য এটি আর দেখানো হবে না।
+Where we send your replies (https address),আপনার উত্তর যেখানে পাঠাব (https ঠিকানা)
+No key yet.,এখনো কোনো কী নেই।
+Your key ends with {0}.,আপনার কী শেষ হয়েছে {0} দিয়ে।
+You have no channels yet. Choose “Add a channel” to start. Website chat is the quickest.,এখনো কোনো চ্যানেল নেই। শুরু করতে “চ্যানেল যোগ করুন” বেছে নিন। ওয়েবসাইট চ্যাট সবচেয়ে দ্রুত।
+The chat key cannot be edited by hand. Use “Make a new key” in Chat and channels.,চ্যাট কী হাতে বদলানো যায় না। চ্যাট ও চ্যানেল থেকে “নতুন কী তৈরি করুন” ব্যবহার করুন।
+The chat key is not valid. Make a new one from Chat and channels.,চ্যাট কী সঠিক নয়। চ্যাট ও চ্যানেল থেকে নতুন একটি তৈরি করুন।
+Another chat already uses this key. Make a new one.,অন্য একটি চ্যাট এই কী ব্যবহার করছে। নতুন একটি তৈরি করুন।
+A chat session id cannot be changed.,চ্যাট সেশনের আইডি বদলানো যায় না।
+This chat has ended. Please start a new one.,এই চ্যাট শেষ হয়েছে। অনুগ্রহ করে নতুন চ্যাট শুরু করুন।
+The request could not be read.,অনুরোধটি পড়া যায়নি।
+The API key is not valid.,API কী সঠিক নয়।
+This link is no longer valid.,এই লিংক আর বৈধ নেই।
+Choose a rating from 1 to 5.,১ থেকে ৫ এর মধ্যে একটি রেটিং বেছে নিন।
+Choose what kind of channel to add.,কোন ধরনের চ্যানেল যোগ করবেন তা বেছে নিন।
+Give this inbox a name.,এই ইনবক্সের একটি নাম দিন।
+Mail sent to one of your email accounts opens a conversation. Your replies go out from the same address.,আপনার ইমেইল অ্যাকাউন্টে আসা মেইল থেকে কথোপকথন খোলে। আপনার উত্তর একই ঠিকানা থেকে যায়।
+A chat bubble on your own website. Visitors write to you; you answer in Conversations.,আপনার নিজের ওয়েবসাইটে একটি চ্যাট বোতাম। দর্শনার্থী লেখেন; আপনি কথোপকথনে উত্তর দেন।
+Coming soon.,শীঘ্রই আসছে।
+A document,একটি নথি
+"A public page, starting with https://. We read the text; you review it before saving.",https:// দিয়ে শুরু হওয়া একটি পাবলিক পাতা। আমরা লেখাটি পড়ি; সেভ করার আগে আপনি দেখে নেবেন।
+A question and answer,একটি প্রশ্ন ও উত্তর
+A web page,একটি ওয়েব পাতা
+Add a source,উৎস যোগ করুন
+Add topic,বিষয় যোগ করুন
+Allow the assistant to reply to customers by itself,সহকারীকে নিজে থেকে গ্রাহকদের উত্তর দিতে দিন
+Also offer the other language,অন্য ভাষাও দিন
+Answer,উত্তর
+Any language,যেকোনো ভাষা
+Anything it should always keep in mind about your business.,আপনার ব্যবসা সম্পর্কে সহকারীর সবসময় যা মনে রাখা উচিত।
+Archive,আর্কাইভ করুন
+Archive this article? It will disappear from the help center.,এই লেখাটি আর্কাইভ করবেন? এটি হেল্প সেন্টার থেকে সরে যাবে।
+Archived,আর্কাইভ করা
+Ask,জিজ্ঞাসা করুন
+Ask a question as a customer would. Nothing is sent to anyone and nothing is saved.,গ্রাহকের মতো করে একটি প্রশ্ন করুন। কাউকে কিছু পাঠানো হবে না এবং কিছু সেভ হবে না।
+Automatic replies,স্বয়ংক্রিয় উত্তর
+Back to articles,লেখার তালিকায় ফিরুন
+Back to draft,খসড়ায় ফিরুন
+Changed,বদলানো হয়েছে
+Choose what the assistant does in each inbox.,প্রতিটি ইনবক্সে সহকারী কী করবে তা বেছে নিন।
+Close after this many quiet hours,এত ঘণ্টা নীরব থাকলে বন্ধ করুন
+Close conversations that look finished,শেষ হয়ে যাওয়া মনে হলে কথোপকথন বন্ধ করুন
+Contact link,যোগাযোগের লিংক
+Could not do that,এটি করা যায়নি
+Create a help center first.,আগে একটি হেল্প সেন্টার তৈরি করুন।
+Create your help center,আপনার হেল্প সেন্টার তৈরি করুন
+Daily limit of AI answers (0 = no extra limit),প্রতিদিন এআই উত্তরের সীমা (০ = বাড়তি সীমা নেই)
+Delete this topic?,এই বিষয়টি মুছবেন?
+Document,নথি
+Drafts,খসড়া
+Edit topic,বিষয় সম্পাদনা
+For example #2563eb,যেমন #2563eb
+For example: friendly and professional,যেমন: বন্ধুসুলভ ও পেশাদার
+Give the article a title.,লেখাটির একটি শিরোনাম দিন।
+Good answer,ভালো উত্তর
+Guidelines,নির্দেশনা
+Help Center,হেল্প সেন্টার
+Help article,হেল্প সেন্টারের লেখা
+Help center (address),হেল্প সেন্টার (ঠিকানা)
+Help center settings,হেল্প সেন্টারের সেটিংস
+Helpful,কাজের
+Helping your team,আপনার দলকে সাহায্য
+Hide from search engines such as Google,গুগলের মতো সার্চ ইঞ্জিন থেকে লুকান
+Hide this article from search engines,এই লেখাটি সার্চ ইঞ্জিন থেকে লুকান
+History,ইতিহাস
+How close a source must match (0 to 1),উৎসটি কতটা মিলতে হবে (০ থেকে ১)
+How it behaves,কেমন আচরণ করবে
+How it should sound,কেমন সুরে বলবে
+Import from a web page or text,ওয়েব পাতা বা লেখা থেকে আমদানি
+Imported. Please read it and edit before you publish.,আমদানি হয়েছে। প্রকাশের আগে পড়ে সম্পাদনা করুন।
+In review,পর্যালোচনায়
+Its answers,এর উত্তরগুলো
+Languages,ভাষা
+Languages it may use,যেসব ভাষা ব্যবহার করতে পারবে
+Leave empty for the safe default.,নিরাপদ ডিফল্টের জন্য ফাঁকা রাখুন।
+"Let my team ask for suggested replies, summaries and translations","আমার দলকে উত্তরের পরামর্শ, সারাংশ ও অনুবাদ চাইতে দিন"
+"Letters, numbers and dashes. Your help center will be at /help/<address>.","অক্ষর, সংখ্যা ও ড্যাশ। আপনার হেল্প সেন্টার হবে /help/<ঠিকানা> এ।"
+Main language,প্রধান ভাষা
+Make private,ব্যক্তিগত করুন
+Most answers in one conversation before a person joins,একজন মানুষ যোগ দেওয়ার আগে এক কথোপকথনে সর্বোচ্চ উত্তর
+My approved knowledge items,আমার অনুমোদিত জ্ঞান
+My help center articles,আমার হেল্প সেন্টারের লেখা
+Name your customers see,গ্রাহকরা যে নাম দেখবেন
+New article,নতুন লেখা
+New help center,নতুন হেল্প সেন্টার
+New topic,নতুন বিষয়
+No answers yet.,এখনো কোনো উত্তর নেই।
+No articles yet. Click New article to write the first one.,এখনো কোনো লেখা নেই। প্রথমটি লিখতে নতুন লেখায় চাপুন।
+No earlier versions yet.,এখনো আগের কোনো সংস্করণ নেই।
+Not good,ভালো নয়
+Not public yet,এখনো প্রকাশ্য নয়
+"One group per line, single words separated by commas. For example: refund, return, reimbursement","প্রতি লাইনে একটি দল, একক শব্দ কমা দিয়ে আলাদা। যেমন: refund, return, reimbursement"
+One per line. Links to any other website are removed from its answers.,প্রতি লাইনে একটি। অন্য যেকোনো ওয়েবসাইটের লিংক উত্তর থেকে সরানো হয়।
+One per line. Questions about these always go to a person.,প্রতি লাইনে একটি। এসব নিয়ে প্রশ্ন সবসময় একজন মানুষের কাছে যায়।
+"One website per line, for example images.mycompany.com. Pictures from other websites are not shown.","প্রতি লাইনে একটি ওয়েবসাইট, যেমন images.mycompany.com। অন্য ওয়েবসাইটের ছবি দেখানো হয় না।"
+Only helps my team,শুধু আমার দলকে সাহায্য করে
+Open to the public,সবার জন্য উন্মুক্ত
+Order,ক্রম
+"PDF, Word, text, Markdown or HTML, up to 10 MB. It is kept in your own Google Drive, not on our servers.","পিডিএফ, ওয়ার্ড, টেক্সট, মার্কডাউন বা এইচটিএমএল, ১০ এমবি পর্যন্ত। এটি আপনার নিজের গুগল ড্রাইভে থাকে, আমাদের সার্ভারে নয়।"
+Page address,পাতার ঠিকানা
+Passages,অংশ
+Publish,প্রকাশ করুন
+Publish this article? Your customers will be able to see it.,এই লেখাটি প্রকাশ করবেন? আপনার গ্রাহকরা এটি দেখতে পাবেন।
+Published,প্রকাশিত
+Question,প্রশ্ন
+Refreshing…,রিফ্রেশ হচ্ছে…
+Remove this source? The assistant will stop using it. Your original file stays in your Google Drive.,এই উৎসটি সরাবেন? সহকারী এটি আর ব্যবহার করবে না। আপনার মূল ফাইল আপনার গুগল ড্রাইভেই থাকবে।
+Replies by itself,নিজে থেকে উত্তর দেয়
+Resume,আবার চালু করুন
+Safety,নিরাপত্তা
+Search by title,শিরোনাম দিয়ে খুঁজুন
+Send for review,পর্যালোচনার জন্য পাঠান
+Short summary,সংক্ষিপ্ত সারাংশ
+Showing {0} of {1},{1} এর মধ্যে {0} দেখানো হচ্ছে
+Something went wrong.,কিছু একটা ভুল হয়েছে।
+Sources an answer must show,যত উৎস উত্তরে দেখাতে হবে
+Sources it used,যেসব উৎস ব্যবহার করেছে
+Starts with https://. Only websites you listed in the settings can be read.,https:// দিয়ে শুরু। শুধু সেটিংসে আপনার তালিকাভুক্ত ওয়েবসাইট পড়া যাবে।
+"The assistant answers only from the sources you add here and always names them. When it is not sure, it hands the conversation to a person. Nothing is sent to a customer unless you allow it.",সহকারী শুধু আপনার এখানে যোগ করা উৎস থেকে উত্তর দেয় এবং সবসময় উৎসের নাম বলে। নিশ্চিত না হলে কথোপকথন একজন মানুষের হাতে দেয়। আপনি অনুমতি না দিলে গ্রাহকের কাছে কিছু যায় না।
+The assistant is off,সহকারী বন্ধ আছে
+The assistant is on,সহকারী চালু আছে
+"The assistant knows nothing yet. Add your help center articles, a document, a web page or a question and answer.","সহকারী এখনো কিছুই জানে না। আপনার হেল্প সেন্টারের লেখা, নথি, ওয়েব পাতা বা প্রশ্ন-উত্তর যোগ করুন।"
+The assistant will reply to customers without a person reading the reply first. You can turn this off at any time.,সহকারী কোনো মানুষ আগে না পড়েই গ্রাহকদের উত্তর দেবে। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।
+"The name of the help center, as shown on the Help Center page.","হেল্প সেন্টারের নাম, যেভাবে হেল্প সেন্টার পাতায় দেখানো হয়।"
+Thinking…,ভাবছে…
+This article is a single question and answer,এই লেখাটি একটি মাত্র প্রশ্ন ও উত্তর
+This month: {0} of {1} AI answers used,এই মাসে: {1} এর মধ্যে {0}টি এআই উত্তর ব্যবহার হয়েছে
+Title for search engines (optional),সার্চ ইঞ্জিনের জন্য শিরোনাম (ঐচ্ছিক)
+Topics,বিষয়
+Topics group your articles on the help center home page.,বিষয়গুলো হেল্প সেন্টারের প্রথম পাতায় আপনার লেখাগুলোকে দল করে দেখায়।
+Topics it must never answer,যেসব বিষয়ে কখনো উত্তর দেবে না
+Translations,অনুবাদ
+Try it,চেষ্টা করুন
+Turn on,চালু করুন
+Turn on automatic replies?,স্বয়ংক্রিয় উত্তর চালু করবেন?
+Turn the assistant on,সহকারী চালু করুন
+Type a question,একটি প্রশ্ন লিখুন
+Type {0} to confirm,নিশ্চিত করতে {0} লিখুন
+Used by the Support assistant ({0} passages),সাপোর্ট সহকারী ব্যবহার করছে ({0}টি অংশ)
+View website,ওয়েবসাইট দেখুন
+Views,দেখা হয়েছে
+Web address (leave empty to make one from the title),ওয়েব ঠিকানা (শিরোনাম থেকে বানাতে ফাঁকা রাখুন)
+Websites it may read as a source,যেসব ওয়েবসাইট উৎস হিসেবে পড়তে পারবে
+Websites the assistant may link to,যেসব ওয়েবসাইটের লিংক সহকারী দিতে পারবে
+Websites your pictures come from,যেসব ওয়েবসাইট থেকে আপনার ছবি আসে
+What customers read when a person takes over,একজন মানুষ দায়িত্ব নিলে গ্রাহকরা যা পড়বেন
+What do you want to add?,আপনি কী যোগ করতে চান?
+What it found,যা খুঁজে পেয়েছে
+What it knows,যা জানে
+"When a customer writes Bangla in English letters, reply in",গ্রাহক ইংরেজি অক্ষরে বাংলা লিখলে উত্তর দিন
+Where it answers,কোথায় উত্তর দেয়
+Where visitors go when they cannot find an answer (https://… or mailto:…).,উত্তর খুঁজে না পেলে দর্শনার্থীরা যেখানে যাবেন (https://… বা mailto:…)।
+Words that mean the same,সমার্থক শব্দ
+Working hours for automatic replies are set in Conversation settings.,স্বয়ংক্রিয় উত্তরের কাজের সময় কথোপকথনের সেটিংসে ঠিক করা হয়।
+Write a translation,অনুবাদ লিখুন
+"Write with Markdown: # heading, **bold**, - list, [link](https://…)","মার্কডাউনে লিখুন: # শিরোনাম, **গাঢ়**, - তালিকা, [লিংক](https://…)"
+You do not have a help center yet. A help center is a public website where your customers find answers.,আপনার এখনো কোনো হেল্প সেন্টার নেই। হেল্প সেন্টার হলো একটি পাবলিক ওয়েবসাইট যেখানে গ্রাহকরা উত্তর খুঁজে পান।
+You have no inboxes yet.,আপনার এখনো কোনো ইনবক্স নেই।
+Your help center will no longer be visible to the public. Continue?,আপনার হেল্প সেন্টার আর সবার কাছে দেখা যাবে না। চালিয়ে যাবেন?
+Your own domain (optional),আপনার নিজের ডোমেইন (ঐচ্ছিক)
+articles,টি লেখা
+"en, bn","en, bn"
+your plan's limit,আপনার প্যাকেজের সীমা
+"Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to ""Replies by itself"", and only when its answer passes every safety check. Everything else waits for your team.","শুধু কোম্পানির অ্যাডমিন এটি চালু করতে পারেন। এটি শুধু আপনার কাজের সময়ের মধ্যে, আপনি যে ওয়েবসাইট, মেসেঞ্জার ও ইনস্টাগ্রাম ইনবক্সকে ""নিজে থেকে উত্তর দেয়"" করেছেন সেগুলোতে, এবং উত্তর সব নিরাপত্তা যাচাই পাস করলেই উত্তর দেয়। বাকি সব আপনার দলের জন্য অপেক্ষা করে।"
+Writes replies for my team to approve,আমার দলের অনুমোদনের জন্য উত্তর লেখে

@@ -327,7 +327,7 @@ def get_adapter(channel_type: ChannelType) -> ChannelAdapter                    
 def register_adapter(adapter: ChannelAdapter) -> None
 
 # widget/session.py
-def issue_token(inbox: str, session_id: str, now: datetime) -> str                 # signed; HKDF(site key, inbox)
+def issue_token(inbox: str, session_id: str, now: datetime, token_version: int = 1, issued_at: datetime | None = None) -> str  # signed; HKDF(site key, inbox); CA3 added the two defaulted arguments (revocation version, refresh keeps first issue time)
 def verify_token(token: str, now: datetime) -> "VisitorClaims"                     # constant-time; raises InvalidToken (uniform message)
 def revoke_session(company: str, session_id: str) -> None
 def origin_allowed(origin: str | None, allowed: str | None) -> bool               # pure; EMPTY allowed -> False
@@ -335,7 +335,7 @@ def frame_ancestors(allowed: str | None) -> str                                 
 
 # widget/abuse.py
 def spam_score(text: str, recent: list[str], signals: dict) -> float               # pure, 0..1
-def allow_request(company: str, inbox: str, session_id: str | None, ip_hash: str, kind: str, now: datetime) -> tuple[bool, int]  # ok, retry_after
+def allow_request(company: str, inbox: str, session_id: str | None, ip_hash: str, kind: str, now: datetime, limits: dict | None = None) -> tuple[bool, int]  # ok, retry_after
 def hash_ip(ip: str, day: str) -> str                                              # HMAC with daily salt
 
 # widget/config.py
@@ -354,7 +354,7 @@ protocol. Attachment helpers call the Drive module (`storage/`): `upload_inbound
 def save_article(company: str, actor: str, data: dict, name: str | None = None) -> str
 def publish(company: str, article: str, actor: str) -> None                        # renders body_html, triggers reindex
 def archive(company: str, article: str, actor: str) -> None
-def render_markdown(md: str) -> str                                                # pure; sanitised HTML via allowlist
+def render_markdown(md: str, image_hosts: tuple = (), link_base_hosts: tuple = ()) -> str                                                # pure; sanitised HTML via allowlist
 def slugify(title: str, taken: set[str]) -> str                                    # pure; Bangla-safe (keeps Bengali letters, transliteration NOT required)
 
 # helpcenter/portals.py
@@ -374,7 +374,7 @@ def record_feedback(portal: str, article: str, helpful: bool, comment: str | Non
 
 ```python
 # assistant/knowledge.py
-def index_source(company: str, source: str) -> int                                 # background job; returns chunks written
+def index_source(company: str, source: str, store: "DocumentStore | None" = None) -> int                                 # background job; returns chunks written
 def chunk_text(text: str, heading: str | None, max_words: int = 200, overlap: int = 20) -> list[str]   # pure
 def remove_source(company: str, source: str) -> None
 def on_article_published(company: str, article: str) -> None                       # hook from CA4 helpcenter

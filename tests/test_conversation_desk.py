@@ -92,7 +92,8 @@ class DeskTests(unittest.TestCase):
                          NEEDS_APPROVAL)
 
     def test_inbound_everywhere_opens_the_conversation(self):
-        self.assertIn("touch_inbound(", read("agents", "chat.py").split("def receive_chat(")[1])
+        # receive_chat hands every channel to intake.receive_message, which finds or opens the conversation and assigns it
+        self.assertIn("intake.receive_message(", read("agents", "chat.py").split("def receive_chat(")[1])
         engine = read("campaigns", "engine.py")
         self.assertIn("touch_inbound(message.company", engine.split("def receive_reply(")[1])
         self.assertIn('receive_chat(company, "WhatsApp"', engine.split("def _whatsapp_conversation(")[1])  # the shared chat path

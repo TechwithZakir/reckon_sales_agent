@@ -193,47 +193,38 @@ def account_company(channel: str, account_id: str) -> tuple[str, str] | None:
     return (row.company, row.name) if row else None
 
 
+INBOX_CHANNEL = {"Web Chat": "Website", "Messenger": "Messenger", "Instagram": "Instagram", "WhatsApp": "WhatsApp",
+                 "Email": "Email", "SMS": "API", "Voice": "API"}
+
+
 def receive_chat(company: str, channel: str, account_id: str, contact_id: str, text: str, external_id: str,
                  at=None, contact_name: str | None = None, email: str | None = None, phone: str | None = None,
                  kind: str = "Message", post_id: str | None = None) -> str | None:
-    """Store an inbound chat message on the lead's thread (creating the lead when it is new); returns its name."""
+    """Store an inbound chat message (creating the lead when it is new); returns its name, None for a repeat.
+
+    A thin wrapper: ``conversations.intake.receive_message`` is the one entry for every channel now (same arguments, same
+    return value as before). What is kept here is only what the old function did after storing."""
     import frappe
-    from frappe.utils import now_datetime
 
-    from reckon_sales_agent.usage import log_activity
+    from reckon_sales_agent.conversations import intake, service
+    from reckon_sales_agent.conversations.types import InboundMessage
 
-    if frappe.db.exists("Sales Chat Message", {"external_id": external_id}):
+    channel_type = INBOX_CHANNEL.get(channel, "Website")
+    moment = service.as_utc(at) if at else service.utcnow()
+    result = intake.receive_message(company, InboundMessage(
+        channel=channel_type, inbox=intake.default_inbox(company, channel_type, account_id), external_id=external_id,
+        thread_ref=contact_id, sender_ref=contact_id, sender_name=contact_name, sender_email=email, sender_phone=phone,
+        text=text, html=None, at=moment, verified_identity=channel != "Web Chat",
+        meta={"kind": kind, "post_id": post_id, "account_id": account_id}))
+    if result.duplicate or not result.message:
         return None  # Meta retries a webhook it thinks failed
-    prospect = _prospect_for(company, channel, contact_id, contact_name, email, phone)
-    first = not frappe.db.exists("Sales Chat Message", {"prospect": prospect.name})
-    doc = frappe.get_doc({
-        "doctype": "Sales Chat Message", "company": company, "prospect": prospect.name, "channel": channel,
-        "direction": "In", "sent_at": at or now_datetime(), "contact_id": contact_id, "account_id": account_id,
-        "external_id": external_id, "contact_name": contact_name or prospect.business_name, "text": text,
-        "kind": kind, "post_id": post_id,
-    }).insert(ignore_permissions=True)
-    from reckon_sales_agent.agents.omni import conversations_campaign, member_for
-
-    campaign = conversations_campaign(company)
-    frappe.get_doc({
-        "doctype": "Sales Communication Event", "company": company, "event_type": "received", "campaign": campaign,
-        "member": member_for(company, campaign, prospect), "channel": channel, "event_time": doc.sent_at,
-        "provider_message_id": external_id[:140], "idempotency_key": f"received:chat:{external_id}"[:140],
-        "detail": text[:500],
-    }).insert(ignore_permissions=True)
-    from reckon_sales_agent.agents.conversations import touch_inbound
-
-    touch_inbound(company, prospect.name, channel, doc.sent_at)
-    from reckon_sales_agent.agents.inbox_events import notify_inbox
-    notify_inbox(company, prospect.name)
-    log_activity(company, "comment_received" if kind == "Comment" else "chat_received", prospect,
-                 f"{channel}: {text[:200]}", actor_type="system",
-                 agent="Conversations")
+    prospect = frappe.get_doc("Sales Prospect", frappe.db.get_value("Sales Chat Message", result.message, "prospect"))
     from reckon_sales_agent.agents.lead_details import after_inbound
 
+    first = frappe.db.count("Sales Chat Message", {"company": company, "prospect": prospect.name}) == 1
     after_inbound(prospect.name, text, first)  # asks a new contact for their details; never raises
     _notify(company, prospect, channel, text)
-    return doc.name
+    return result.message
 
 
 def _prospect_for(company, channel, contact_id, contact_name, email, phone):

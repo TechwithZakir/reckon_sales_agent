@@ -109,22 +109,23 @@ override_doctype_class = {
 _TENANT = "reckon_saas_platform.tenant_security"
 _CRM = "reckon_sales_agent.crm_tenancy"
 
-# Conversations DocTypes use the generic tenant functions for now. When CA1 lands conversations.permissions
-# (per-conversation visibility), the lead changes these two lines to point at it; nothing else moves.
-_CONV_QUERY = f"{_TENANT}.get_tenant_owned_query"
-_CONV_PERMISSION = f"{_TENANT}.has_tenant_owned_permission"
+# Conversations: the platform's Company filter plus per-conversation visibility ("Assigned only" inboxes, teams).
+# conversations.permissions falls back to the plain tenant functions for every other DocType.
+_CONV_QUERY = "reckon_sales_agent.conversations.permissions.permission_query_conditions"
+_CONV_PERMISSION = "reckon_sales_agent.conversations.permissions.has_permission"
+_CONV_LEGACY = ("Sales Conversation", "Sales Chat Message")  # older DocTypes that hold the conversations and messages
 
 # Composed with CRM's and Frappe's own hooks: Frappe requires every hook to allow.
 permission_query_conditions = {
     **{doctype: f"{_CRM}.get_query_conditions" for doctype in _CRM_SCOPED},
     **{doctype: f"{_TENANT}.get_tenant_owned_query" for doctype in _c.COMPANY_DOCTYPES},
-    **{doctype: _CONV_QUERY for doctype in _c.CONV_DOCTYPES},
+    **{doctype: _CONV_QUERY for doctype in (*_c.CONV_DOCTYPES, *_CONV_LEGACY)},
 }
 has_permission = {
     **{doctype: f"{_CRM}.has_permission" for doctype in _CRM_SCOPED},
     **{doctype: f"{_CRM}.has_config_permission" for doctype in _CRM_CONFIG},
     **{doctype: f"{_TENANT}.has_tenant_owned_permission" for doctype in _c.COMPANY_DOCTYPES},
-    **{doctype: _CONV_PERMISSION for doctype in _c.CONV_DOCTYPES},
+    **{doctype: _CONV_PERMISSION for doctype in (*_c.CONV_DOCTYPES, *_CONV_LEGACY)},
     _c.PLATFORM_SETTINGS: f"{_CRM}.has_config_permission",
     **{doctype: f"{_CRM}.has_config_permission" for doctype in _c.SHARED_REFERENCE_DOCTYPES},
 }

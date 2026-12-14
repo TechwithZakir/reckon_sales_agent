@@ -273,6 +273,14 @@
    "label": "Visitor session",
    "options": "Conv Visitor Session",
    "read_only": 1
+  },
+  {
+   "fieldname": "deleted_on",
+   "fieldtype": "Datetime",
+   "label": "Deleted on",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "Set when someone deletes the conversation; it is removed for good after the retention time."
   }
  ],
  "field_order": [
@@ -305,6 +313,7 @@
   "source_channel_ref",
   "csat_state",
   "resolved_by",
-  "visitor_session"
+  "visitor_session",
+  "deleted_on"
  ]
 }

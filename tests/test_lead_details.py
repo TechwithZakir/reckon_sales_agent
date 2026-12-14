@@ -37,7 +37,7 @@ class WiringTests(unittest.TestCase):
     def test_every_inbound_chat_message_runs_the_details_step(self):
         chat = (APP / "agents" / "chat.py").read_text(encoding="utf-8")
         receive = chat.split("def receive_chat(")[1].split("\ndef ")[0]
-        self.assertIn('first = not frappe.db.exists("Sales Chat Message", {"prospect": prospect.name})', receive)
+        self.assertIn('first = frappe.db.count("Sales Chat Message", {"company": company, "prospect": prospect.name}) == 1', receive)
         self.assertIn("after_inbound(prospect.name, text, first)", receive)
 
     def test_details_are_never_sent_without_approval(self):
