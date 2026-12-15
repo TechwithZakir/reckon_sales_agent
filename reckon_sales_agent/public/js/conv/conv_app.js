@@ -315,7 +315,13 @@
 			switch (act) {
 				case "reload": return this.loadList();
 				case "more": return this.loadList(true);
-				case "fold-rail": this.ui.railFolded = !this.ui.railFolded; this.savePrefs(); return this.applyLayout();
+				case "fold-rail": case "unfold-rail": {
+					// The slim strip keeps a button in the same place, and the keyboard focus moves to it.
+					this.ui.railFolded = !this.ui.railFolded; this.savePrefs(); this.applyLayout();
+					const b = this.$root.find(this.ui.railFolded ? '[data-act="unfold-rail"]' : '[data-act="fold-rail"]')[0]; if (b) b.focus();
+					return;
+				}
+				case "reset-layout": return this.resetLayout();
 				case "show-rail": return this.setPane("rail");
 				case "collapse-list": this.ui.listHidden = true; this.savePrefs(); return this.applyLayout();
 				case "show-list": this.ui.listHidden = false; this.savePrefs(); return this.applyLayout();
@@ -568,8 +574,19 @@
 			});
 			dlg.show();
 		}
+		// A stored "hidden" choice can never leave a pane stuck: this puts every pane back and forgets the choice.
+		resetLayout() {
+			this.ui.listHidden = false; this.ui.detailsHidden = false; this.ui.railFolded = false;
+			this.savePrefs(); this.applyLayout(); this.setPane(this.pane === "details" ? "thread" : this.pane);
+			this.toast(__("The screen layout was reset."), "ok");
+		}
 		shortcuts() {
-			const dlg = new frappe.ui.Dialog({ title: __("Keyboard shortcuts"), fields: [{ fieldtype: "HTML", fieldname: "h", options: `<table class="cv-keys"><tbody>${rc.SHORTCUTS().map((s) => `<tr><th scope="row"><kbd>${e(s.keys)}</kbd></th><td>${e(s.label)}</td></tr>`).join("")}</tbody></table>` }] });
+			const dlg = new frappe.ui.Dialog({
+				title: __("Keyboard shortcuts"),
+				fields: [{ fieldtype: "HTML", fieldname: "h", options: `<table class="cv-keys"><tbody>${rc.SHORTCUTS().map((s) => `<tr><th scope="row"><kbd>${e(s.keys)}</kbd></th><td>${e(s.label)}</td></tr>`).join("")}</tbody></table>` }],
+				primary_action_label: __("Reset layout"),
+				primary_action: () => { dlg.hide(); this.resetLayout(); },
+			});
 			dlg.show();
 		}
 

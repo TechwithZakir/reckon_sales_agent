@@ -15,3 +15,13 @@ Every list and pane has a plain sentence for empty, a skeleton while loading, an
 
 ## Screenshot checklist (for the lead, in a real browser)
 1. Inbox light and dark, three panes. 2. Mobile list, thread, details. 3. A breached SLA card. 4. A private note and an assistant draft waiting for approval. 5. Composer with `/` picker and AI menu. 6. Each settings section and the inbox editor tabs. 7. Reports with data and empty. 8. Open a Conversation DocType list as a business role: it should land on the page.
+
+## Folded menu bug (2026-12-15)
+
+Owner report: after folding the left pane (menu, inboxes, channels) on a wide screen, it vanished and nothing brought it back.
+Cause: `.cv.rail-folded .cv-rail { display: none }` hid the pane that held the only fold button.
+Fix: from 1280px up a folded menu stays a 48px strip with one always-visible "Show the menu" button in the same top row
+(`data-act="unfold-rail"`); keyboard focus moves to the toggle now showing. Below 1280px the menu is an overlay or icon rail, so a stale
+folded value does nothing there. "Reset layout" is in the keyboard shortcuts dialog (`?`): it restores list, menu and details and
+clears the stored choice. State is in localStorage per browser. Cache version `?v=20261215b`.
+Tests: `test_folded_menu_can_always_be_opened_again`, `test_layout_can_be_reset_and_is_translated`. Not yet checked in a browser (needs a deploy).

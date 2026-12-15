@@ -198,6 +198,30 @@ class TestWiring(unittest.TestCase):
         missing = sorted(f"cv-{u}" for u in used if f"cv-{u}" not in have)
         self.assertEqual(missing, [])
 
+    def test_folded_menu_can_always_be_opened_again(self):
+        """Owner bug: the folded left pane vanished and nothing could bring it back."""
+        css = (APP / "public" / "css" / "conv.css").read_text(encoding="utf-8")
+        # No rule may hide the whole menu column outside the small-screen overlay.
+        self.assertNotRegex(css, r"\.cv\.rail-folded \.cv-rail\s*\{\s*display:\s*none")
+        wide_css = css.split("@media (min-width: 1280px)", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn(".cv.rail-folded { --cv-rail: 48px; }", wide_css)
+        self.assertIn(".cv.rail-folded .cv-rail-unfold { display: inline-flex; }", wide_css)
+        # The button that is always reachable keeps its place in the same top row, with a name for screen readers.
+        lst = (JS / "conv_list.js").read_text(encoding="utf-8")
+        self.assertIn('data-act="unfold-rail" aria-label="${e(__("Show the menu"))}"', lst)
+        self.assertIn('data-act="fold-rail" aria-label="${e(__("Hide the menu"))}"', lst)
+        app = (JS / "conv_app.js").read_text(encoding="utf-8")
+        self.assertIn('case "fold-rail": case "unfold-rail":', app)
+        self.assertIn(".focus()", app.split('case "unfold-rail"', 1)[1][:600])  # focus stays on the toggle
+
+    def test_layout_can_be_reset_and_is_translated(self):
+        app = (JS / "conv_app.js").read_text(encoding="utf-8")
+        self.assertIn("resetLayout()", app)
+        self.assertIn('primary_action_label: __("Reset layout")', app)
+        bn = (APP / "translations" / "conv_ca2_bn.csv").read_text(encoding="utf-8")
+        for label in ("Reset layout", "The screen layout was reset."):
+            self.assertIn(label + ",", bn)
+
 
 if __name__ == "__main__":
     unittest.main()

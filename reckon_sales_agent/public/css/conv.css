@@ -94,8 +94,15 @@
 .cv-host { position: relative; }
 .cv { --cv-rail: 232px; --cv-listw: 340px; --cv-detw: 310px; position: relative; display: grid; grid-template-columns: var(--cv-rail) var(--cv-listw) minmax(0, 1fr) var(--cv-detw);
 	height: calc(100vh - 150px); min-height: 520px; border: 1px solid var(--cv-line); border-radius: 14px; overflow: hidden; background: var(--cv-bg); }
-.cv.rail-folded { --cv-rail: 0px; }
-.cv.rail-folded .cv-rail { display: none; }
+.cv-rail-unfold { display: none; }
+/* wide screens: a folded menu stays a slim strip with one button, so it can always be opened again */
+@media (min-width: 1280px) {
+	.cv.rail-folded { --cv-rail: 48px; }
+	.cv.rail-folded .cv-rail > :not(.cv-rail-top) { display: none; }
+	.cv.rail-folded .cv-rail-top { justify-content: center; padding: 10px 4px; }
+	.cv.rail-folded .cv-company, .cv.rail-folded .cv-rail-fold { display: none; }
+	.cv.rail-folded .cv-rail-unfold { display: inline-flex; }
+}
 .cv.no-list { grid-template-columns: var(--cv-rail) 0 minmax(0, 1fr) var(--cv-detw); }
 .cv.no-list .cv-list { display: none; }
 .cv.no-details { grid-template-columns: var(--cv-rail) var(--cv-listw) minmax(0, 1fr) 0; }

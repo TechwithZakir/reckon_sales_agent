@@ -50,3 +50,7 @@ Each loader holds one `V = "?v=YYYYMMDDx"`; bump it, `rc.V` in `conv_i18n.js` an
 - Not viewable without a signed-in site: these rules are checked by `tests/test_ui_conv_responsive.py` (media queries, target
   sizes, no fixed wide widths) and by reading, not yet by eye on a phone. Check at 360, 390, 768, 1024, 1440 on the sandbox.
 - Bump `V` in the three page loaders and `rc.V` in `conv_i18n.js` together when CSS or JS changes, or the old files stay cached.
+
+## Rule: a hidden pane must keep a way back
+Never `display: none` a pane that holds the only control that shows it. Fold to a slim strip with its own button, move focus to
+that button, and give users a reset (Reset layout in the `?` dialog). Scope fold rules to the widths where the pane is a column.

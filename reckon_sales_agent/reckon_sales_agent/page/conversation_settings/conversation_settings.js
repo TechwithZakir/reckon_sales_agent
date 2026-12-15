@@ -2,7 +2,7 @@
 // macros, rules, working hours, answer time, ratings, details, alerts). Built from public/js/conv/conv_settings.js.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope. The ?v= number changes with every release.
 (() => {
-	const V = "?v=20261215a";
+	const V = "?v=20261215b";
 	const A = "/assets/reckon_sales_agent/";
 	const FILES = [A + "js/rsa_ui.js" + V + ".js", A + "css/rsa_ui.css" + V + ".css", A + "css/conv.css" + V + ".css", A + "js/conv/conv_i18n.js" + V + ".js", A + "js/conv/conv_api.js" + V + ".js", A + "js/conv/conv_settings.js" + V + ".js"];
 	frappe.pages["conversation-settings"].on_page_load = function (wrapper) {

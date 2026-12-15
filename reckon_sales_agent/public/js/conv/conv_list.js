@@ -96,6 +96,7 @@
 		return `<div class="cv-rail-top">
 			<div class="cv-company" title="${e(__("Your company"))}">${avatar(m.companyName || "·", "s")}<span class="cv-company-n">${e(m.companyName || __("Conversations"))}</span></div>
 			<button type="button" class="cv-ibtn cv-rail-fold cv-wide-only" data-act="fold-rail" aria-label="${e(__("Hide the menu"))}" title="${e(__("Hide the menu"))}">${icon("collapse")}</button>
+			<button type="button" class="cv-ibtn cv-rail-unfold" data-act="unfold-rail" aria-label="${e(__("Show the menu"))}" title="${e(__("Show the menu"))}">${icon("panel-left")}</button>
 		</div>
 		<div class="cv-rail-search">
 			<label class="cv-search"><span class="cv-sr">${e(__("Search conversations"))}</span>${icon("search")}<input type="search" data-role="search" placeholder="${e(__("Search conversations"))}" value="${e(m.text || "")}" autocomplete="off" maxlength="120"></label>
