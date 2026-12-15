@@ -178,7 +178,7 @@
 .cv-more { text-align: center; padding: 10px; color: var(--cv-muted); }
 
 /* thread */
-.cv-live { position: absolute; right: 10px; bottom: 8px; z-index: 3; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); border: 1px solid var(--cv-line); pointer-events: none; }
+.cv-live { position: absolute; left: 50%; transform: translateX(-50%); top: 3px; z-index: 3; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); border: 1px solid var(--cv-line); pointer-events: none; }
 .cv-live.on { color: var(--cv-ok); } .cv-live.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cv-ok); margin-right: 5px; }
 .cv-live.bad { color: var(--cv-bad); }
 .cv-thread { position: relative; }
@@ -362,7 +362,7 @@
 .cvs-tile { border: 1px solid var(--cv-line); border-radius: 12px; padding: 12px; background: var(--cv-bg); }
 .cvs-tile b { display: block; font-size: 24px; } .cvs-tile span { color: var(--cv-muted); }
 .cvs-bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding: 6px 0; border-bottom: 1px solid var(--cv-line); }
-.cvs-bars > div { flex: 1; min-width: 3px; background: var(--cv-accent); border-radius: 3px 3px 0 0; position: relative; }
+.cvs-bars > div { flex: 1; min-width: 3px; max-width: 44px; background: var(--cv-accent); border-radius: 3px 3px 0 0; position: relative; }
 .cvs-bars > div:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--cv-text); color: var(--cv-bg); font-size: 11px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .cvs-table { width: 100%; border-collapse: collapse; } .cvs-table th, .cvs-table td { padding: 8px 6px; border-bottom: 1px solid var(--cv-line); text-align: left; } .cvs-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--cv-muted); }
 .cvs-tablewrap { overflow-x: auto; }
@@ -400,7 +400,7 @@
 	.cv-details { width: min(360px, 92%); }
 }
 @media (max-width: 1279px) {
-	.cv-live { bottom: auto; top: 6px; }
+	.cv-live { left: auto; transform: none; right: 6px; top: 6px; }
 }
 @media (max-width: 767px) {
 	.cv-bottombar { display: grid; grid-template-columns: 56px 1fr 1fr; position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--cv-bg); border-top: 1px solid var(--cv-line); padding-bottom: env(safe-area-inset-bottom, 0px); }
