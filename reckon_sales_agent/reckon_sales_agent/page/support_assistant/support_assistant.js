@@ -68,8 +68,8 @@
 					<div class="small text-muted" style="margin-top: 4px">${__("Sources")}: ${sum.sources} · ${__("Passages")}: ${sum.passages} ·
 						${__("Last refreshed")}: ${e(sum.last_refresh ? frappe.datetime.str_to_user(sum.last_refresh) : __("never"))} ·
 						${__("Out of date")}: ${sum.stale} · ${__("Failed")}: ${sum.failed}</div>
-					<div class="small" style="margin-top: 4px"><span class="indicator-pill ${sum.claude_on ? "green" : "gray"}">${sum.claude_on ? __("Claude help: on") : __("Claude help: off")}</span>
-						<span class="text-muted">${e(__(sum.claude_text))}</span></div>
+					<div class="small" style="margin-top: 4px"><span class="indicator-pill ${sum.mode === "Keyword and Claude" ? "blue" : "green"}">${e(__(sum.mode_label))}</span>
+						<span class="text-muted">${e(__(sum.mode_text))}</span>${(sum.mode_notes || []).map((n) => `<div class="text-warning">${e(__(n))}</div>`).join("")}</div>
 					${(sum.attention || []).length ? `<ul class="small" style="margin: 6px 0 0 16px">${sum.attention.map((a) => `<li>${e(a.title)}: ${e(a.problem)}</li>`).join("")}</ul>` : ""}</div>` : "";
 				$p.html(`${card}<div style="margin-bottom: 10px"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
 					${rows.length ? `<table class="table table-sm"><thead><tr><th>${__("Source")}</th><th>${__("Kind")}</th><th>${__("Status")}</th><th>${__("Passages")}</th><th></th></tr></thead><tbody>
@@ -172,6 +172,11 @@
 					{ fieldname: "auto_reply_enabled", fieldtype: "Check", label: __("Allow the assistant to reply to customers by itself"), default: s.auto_reply_enabled,
 						description: __("Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to \"Replies by itself\", and only when its answer passes every safety check. Everything else waits for your team.") },
 					{ fieldname: "col4", fieldtype: "Section Break", label: __("Search") },
+					{ fieldname: "retrieval_mode", fieldtype: "Select", label: __("How the assistant finds articles"), default: s.retrieval_mode || "Keyword and Claude",
+						options: [{ value: "Keyword and Claude", label: __("Keyword search, with Claude's help (usual choice)") },
+							{ value: "All articles to Claude", label: __("Small help centre: Claude reads everything") },
+							{ value: "Vector search", label: __("Advanced: needs a separate embeddings provider") }],
+						description: __("Claude reads everything only works while all your articles fit in one request, and each question then uses one AI call from your monthly limit. Vector search only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.") },
 					{ fieldname: "synonyms", fieldtype: "Small Text", label: __("Words that mean the same"), default: s.synonyms, description: __("One group per line, single words separated by commas. For example: refund, return, reimbursement") },
 					{ fieldname: "retrieval_floor", fieldtype: "Float", label: __("How close a source must match (0 to 1)"), default: s.retrieval_floor, description: __("Leave empty for the safe default.") },
 				],

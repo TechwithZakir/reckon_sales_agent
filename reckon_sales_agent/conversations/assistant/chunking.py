@@ -65,6 +65,12 @@ def tag_language(text: str) -> str:
     return "banglish" if hits >= 3 and hits / max(len(words), 1) >= 0.15 else "en"
 
 
+def embedding_text(row: dict) -> str:
+    """What is embedded for a chunk: its title and heading give the passage its context."""
+    head = " › ".join(p for p in (row.get("title"), row.get("heading")) if p)
+    return f"{head}\n{row.get('text') or ''}".strip()
+
+
 def dedupe(rows: list[dict]) -> list[dict]:
     """Drop a chunk whose words are the same as, or almost all inside, an earlier chunk of the same language (repeated
     footers, copied paragraphs). The overlap between neighbouring chunks of one section is kept: it is deliberate."""

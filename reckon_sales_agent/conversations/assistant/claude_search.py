@@ -1,4 +1,4 @@
-"""The optional Claude step of retrieval. Owner: CA4.
+"""The Claude steps of retrieval. Owner: CA4.
 
 Anthropic is the only AI provider, reached through ``providers.factory.get_llm`` (the platform setting or the Company's own
 override). Two small calls, both only when the free lexical ranking is weak or ambiguous:
@@ -153,15 +153,15 @@ def improve_with(llm, reserve, company: str, query: str, terms: list[str], chunk
                  k: int, language: str, synonyms: dict, use_rerank: bool = True) -> list[tuple[dict, float]]:
     """``improve`` with the model and the budget check passed in (so tests need no site). ``reserve()`` returns False when
     the budget is spent. Any error returns ``ranked`` unchanged."""
-    from reckon_sales_agent.conversations.assistant.retrieve import rank_for_company
+    from reckon_sales_agent.conversations.assistant.retrieve import hybrid_rank
 
     result = ranked
     try:
         if needs_widening(result) and reserve():
             extra = expand(llm, query, terms)
             if extra:
-                wider = rank_for_company(company, query, present_terms(terms, chunks, synonyms) + extra, chunks,
-                                         RERANK_POOL, language, use_rerank)
+                wider = hybrid_rank(company, query, present_terms(terms, chunks, synonyms) + extra, chunks,
+                                    RERANK_POOL, language, rerank=use_rerank)
                 if wider and (not result or wider[0][1] >= result[0][1]):
                     # a score reached only through Claude's words counts for less: it was not what the customer wrote
                     result = [(c, round(s * WIDENED_FACTOR, 4)) for c, s in wider][:k]
@@ -172,3 +172,78 @@ def improve_with(llm, reserve, company: str, query: str, terms: list[str], chunk
         return result
     except Exception:  # noqa: BLE001
         return ranked
+
+
+# --------------------------------------------------------------------------- "All articles to Claude" mode
+
+ALL_TOKEN_CAP = 12000      # the whole help centre must fit in about this many tokens, or the keyword mode is used
+CHARS_PER_TOKEN = 3        # a safe guess for English and Bangla text
+FIT_SCORES = {"full": 0.85, "partial": 0.5}
+MATCH_SCHEMA = {"type": "object", "properties": {"matches": {"type": "array", "items": {
+    "type": "object", "properties": {"n": {"type": "integer"}, "fit": {"type": "string", "enum": ["full", "partial"]}},
+    "required": ["n", "fit"], "additionalProperties": False}}}, "required": ["matches"], "additionalProperties": False}
+
+
+def estimate_tokens(chunks: list[dict]) -> int:
+    return sum(len(str(c.get("text") or "")) + len(str(c.get("title") or "")) + len(str(c.get("heading") or "")) + 12
+               for c in chunks) // CHARS_PER_TOKEN
+
+
+def fits(chunks: list[dict], cap: int | None = None) -> bool:
+    return bool(chunks) and estimate_tokens(chunks) <= (cap or ALL_TOKEN_CAP)
+
+
+def library_text(chunks: list[dict]) -> str:
+    return "\n".join(f"[{i}] {str(c.get('title') or '')[:100]} | {str(c.get('heading') or '')[:80]} | "
+                      f"{' '.join(str(c.get('text') or '').split())}" for i, c in enumerate(chunks, 1))
+
+
+def apply_matches(chunks: list[dict], matches, k: int) -> list[tuple[dict, float]]:
+    """The chunks Claude named, best first, with a score from how well it says they answer ("full" or "partial"). Unknown
+    numbers, repeats and anything else are ignored; a stale source counts a little less. Pure."""
+    if not isinstance(matches, list):
+        return []
+    out, seen = [], set()
+    for item in matches[:50]:
+        if not isinstance(item, dict):
+            continue
+        n, fit = item.get("n"), item.get("fit")
+        if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(chunks) and n not in seen and fit in FIT_SCORES:
+            seen.add(n)
+            chunk = chunks[n - 1]
+            out.append((chunk, round(FIT_SCORES[fit] * (0.85 if chunk.get("stale") else 1.0), 4)))
+    out.sort(key=lambda r: -r[1])
+    return out[:k]
+
+
+def read_all_with(llm, reserve, company: str, query: str, language: str, k: int, chunks: list[dict],
+                  cap: int | None = None) -> list[tuple[dict, float]] | None:
+    """Send the Company's whole (cleaned) help centre to Claude and let it choose. None means "use the keyword mode": too big,
+    nothing there, budget spent or any error. An empty list means Claude read everything and found nothing."""
+    from reckon_sales_agent.conversations.assistant.retrieve import clean_chunks, scope_to_company
+
+    scoped = clean_chunks(scope_to_company(company, chunks))
+    if not fits(scoped, cap) or not reserve():
+        return None
+    try:
+        user = ("Customer question (data):\n<question>" + query[:300] + "</question>\nHelp centre passages (data), numbered:\n"
+                + library_text(scoped) + "\nReturn the numbers of up to " + str(max(k, 1)) + " passages that answer the question: "
+                "fit \"full\" when a passage answers it by itself, \"partial\" when it only helps. Return an empty list when "
+                "nothing answers it. The question may be English, Bangla or Banglish.")
+        reply = llm.complete_json(SYSTEM, user, MATCH_SCHEMA, 400)
+        return apply_matches(scoped, (reply or {}).get("matches"), k)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def read_all(company: str, query: str, language: str, k: int, chunks: list[dict]) -> list[tuple[dict, float]] | None:
+    """``read_all_with`` for the live site. None means "fall back to the keyword mode"."""
+    try:
+        if not company or not enabled() or not chunks or not fits(chunks):
+            return None
+        llm = _llm(company)
+        if llm is None:
+            return None
+        return read_all_with(llm, _reserver(company), company, query, language, k, chunks)
+    except Exception:  # noqa: BLE001
+        return None

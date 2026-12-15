@@ -1,6 +1,7 @@
-"""RAG for the Support assistant, source to answer: indexing, staleness, search, summary (CA4).
+"""RAG for the Support assistant, source to answer: indexing, staleness, embeddings job, search, summary (CA4).
 
-Runs on the in-memory fake site (``conv_ca1_support.World``) and a fake fetcher. No network, no bench, no model."""
+Runs on the in-memory fake site (``conv_ca1_support.World``), a fake fetcher and the fake embedding provider. No network,
+no bench, no model."""
 import io
 import json
 import sys
@@ -105,16 +106,26 @@ class Pipeline(unittest.TestCase):
         self.addCleanup(self.w.uninstall)
         S.Doc.flags = types.SimpleNamespace()       # the fake document has no ``flags``; the real one does
         self.addCleanup(delattr, S.Doc, "flags")
-        self.w.frappe.conf = {}
+        self.w.frappe.conf = {"rsa_fake_embeddings": 1}
         self.w.frappe.commit = lambda: None
         for company in ("Acme Ltd", "Other Ltd"):
             self.w.add("Conv Assistant Settings", f"CAS-{company[:2]}", company=company, enabled=1,
-                       web_allowed_domains="www.acme.com", synonyms="")
-        from reckon_sales_agent.conversations.assistant import knowledge, retrieve, usage
+                       web_allowed_domains="www.acme.com", synonyms="", retrieval_mode="Vector search")
+        from reckon_sales_agent.conversations.assistant import (
+            embeddings,
+            knowledge,
+            retrieve,
+            usage,
+        )
 
-        self.K, self.R, self.U = knowledge, retrieve, usage
+        self.K, self.E, self.R, self.U = knowledge, embeddings, retrieve, usage
         self.reserved = []
         usage.reserve_ai = lambda company, conversation, reference=None: self.reserved.append(company)
+
+    def mode(self, mode, company="Acme Ltd"):
+        for r in self.w.rows("Conv Assistant Settings"):
+            if r["company"] == company:
+                self.w.tables["Conv Assistant Settings"][r["name"]]["retrieval_mode"] = mode
 
     def source(self, company="Acme Ltd", kind="FAQ", **fields):
         name = f"SRC-{len(self.w.rows('Conv Knowledge Source')) + 1}"
@@ -125,12 +136,12 @@ class Pipeline(unittest.TestCase):
     def chunks(self, company=None):
         return [r for r in self.w.rows("Conv Knowledge Chunk") if company in (None, r["company"])]
 
-    def test_pasted_faq_is_indexed_per_pair(self):
+    def test_pasted_faq_is_indexed_per_pair_and_queues_the_embedding_job(self):
         src = self.source(faq_answer="Q: How long is delivery?\nA: Two days in Dhaka.\nQ: Can I get a refund?\nA: Yes, in 7 days.")
         self.assertEqual(self.K.index_source("Acme Ltd", src), 2)
         self.assertEqual({c["heading"] for c in self.chunks()}, {"How long is delivery?", "Can I get a refund?"})
         self.assertEqual(self.w.row("Conv Knowledge Source", src)["status"], "Active")
-        self.assertFalse(any("embed" in m for m, _kw in self.w.enqueued))      # nothing but the index is queued
+        self.assertTrue(any("embed_pending" in m for m, _kw in self.w.enqueued))
 
     def test_another_company_cannot_index_my_source(self):
         from reckon_sales_agent.contracts.errors import PermissionDenied
@@ -139,7 +150,67 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(PermissionDenied):
             self.K.index_source("Other Ltd", src)
 
+    def test_embeddings_are_computed_stored_and_used_and_never_cross_companies(self):
+        mine = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
+        theirs = self.source("Other Ltd", faq_answer="Q: Refund time?\nA: A refund takes 30 days at Other.")
+        self.K.index_source("Acme Ltd", mine)
+        self.K.index_source("Other Ltd", theirs)
+        report = self.E.embed_pending("Acme Ltd")
+        self.assertEqual(report["state"], "Done")
+        self.assertEqual(self.reserved, ["Acme Ltd"])                # one metered batch, only for this Company
+        self.assertTrue(all(c.get("embedding") for c in self.chunks("Acme Ltd")))
+        self.assertFalse(any(c.get("embedding") for c in self.chunks("Other Ltd")))
+        found = self.R.search("Acme Ltd", "refund time in days", "en", 5)
+        self.assertTrue(found)
+        self.assertNotIn("Other", " ".join(p.text for p in found))
+        self.assertEqual(self.w.row("Conv Knowledge Source", mine)["embedded_count"], 1)
+
+    def test_no_embedding_provider_means_silently_lexical(self):
+        self.w.frappe.conf = {}
+        src = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
+        self.K.index_source("Acme Ltd", src)
+        self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Not used")
+        self.assertEqual(self.reserved, [])
+        self.assertFalse(any(c.get("embedding") for c in self.chunks()))
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))
+        self.assertEqual(self.w.row("Conv Knowledge Source", src)["status"], "Active")
+
+    def test_an_exhausted_budget_stops_the_job_and_says_so(self):
+        from reckon_sales_agent.conversations.errors import QuotaExceeded
+
+        src = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
+        self.K.index_source("Acme Ltd", src)
+
+        def refuse(company, conversation, reference=None):
+            raise QuotaExceeded("used up")
+
+        self.U.reserve_ai = refuse
+        self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Budget reached")
+        self.assertFalse(any(c.get("embedding") for c in self.chunks()))
+        self.assertEqual(self.w.row("Conv Knowledge Source", src)["embedding_state"], "Budget reached")
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))        # still answers by words
+
+    def test_a_provider_failure_is_recorded_in_plain_words_and_search_goes_on(self):
+        from reckon_sales_agent.providers import embeddings as P
+
+        src = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
+        self.K.index_source("Acme Ltd", src)
+        P.get_embedder = lambda company: P.FakeEmbeddingProvider(fail=True)
+        self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Error")
+        note = self.w.row("Conv Knowledge Source", src)["embedding_note"]
+        self.assertIn("embedding service", note)
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))
+
+    def test_the_per_company_cap_leaves_the_rest_lexical(self):
+        self.E.MAX_EMBEDDED_PER_COMPANY = 1
+        self.assertEqual(self.E.plan(5, 0, 1), (1, "Cap reached"))
+        self.assertEqual(self.E.plan(5, 1, 1), (0, "Cap reached"))
+        self.assertEqual(self.E.plan(0, 1, 1), (0, "Done"))
+        self.assertEqual(self.E.plan(3, 0, 10), (3, "Pending"))
+
     def test_search_is_lexical_company_scoped_and_calls_no_model_without_ai(self):
+        self.mode("Keyword and Claude")
+        self.mode("Keyword and Claude", "Other Ltd")
         mine = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
         theirs = self.source("Other Ltd", faq_answer="Q: Refund time?\nA: A refund takes 30 days at Other.")
         self.K.index_source("Acme Ltd", mine)
@@ -152,6 +223,7 @@ class Pipeline(unittest.TestCase):
     def test_a_weak_question_asks_claude_once_through_the_budget_and_stays_in_the_company(self):
         from reckon_sales_agent.conversations.assistant import claude_search, frappe_ports
 
+        self.mode("Keyword and Claude")
         for company, text in (("Acme Ltd", "A refund takes 7 days after we receive the parcel."),
                               ("Other Ltd", "Other refund takes 30 days. Secret other text.")):
             self.K.index_source(company, self.source(company, faq_answer=f"Q: Refund time?\nA: {text}"))
@@ -178,6 +250,7 @@ class Pipeline(unittest.TestCase):
         from reckon_sales_agent.conversations.assistant import frappe_ports
         from reckon_sales_agent.conversations.errors import QuotaExceeded
 
+        self.mode("Keyword and Claude")
         self.K.index_source("Acme Ltd", self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel."))
 
         def refuse(company, conversation, reference=None):
@@ -193,6 +266,62 @@ class Pipeline(unittest.TestCase):
         frappe_ports.get_support_llm = lambda company: Claude()
         self.assertEqual(self.R.search("Acme Ltd", "ferot koto din", "en", 5), [])
         self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))
+
+    def test_all_articles_mode_sends_the_whole_help_centre_of_this_company_only_and_meters_one_call(self):
+        from reckon_sales_agent.conversations.assistant import frappe_ports
+
+        self.mode("All articles to Claude")
+        self.K.index_source("Acme Ltd", self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel."))
+        self.K.index_source("Other Ltd", self.source("Other Ltd", faq_answer="Q: Other secret?\nA: Other secret text nobody else may see."))
+        seen = []
+
+        class Claude:
+            def complete_json(self, system, user, schema, max_tokens=4000):
+                seen.append(user)
+                return {"matches": [{"n": 1, "fit": "full"}]}
+
+        self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
+        frappe_ports.get_support_llm = lambda company: Claude()
+        found = self.R.search("Acme Ltd", "ferot koto din lage", "en", 5)        # no shared word: only Claude can choose
+        self.assertEqual(len(found), 1)
+        self.assertIn("7 days", found[0].text)
+        self.assertGreaterEqual(found[0].score, self.R.DEFAULT_FLOOR)
+        self.assertEqual(self.reserved, ["Acme Ltd"])
+        self.assertNotIn("Other secret", " ".join(seen))
+
+    def test_all_articles_mode_falls_back_to_keywords_when_too_big_or_no_ai(self):
+        from reckon_sales_agent.conversations.assistant import claude_search, frappe_ports
+
+        self.mode("All articles to Claude")
+        self.K.index_source("Acme Ltd", self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel."))
+        self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
+        frappe_ports.get_support_llm = lambda company: None
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))          # no AI: keywords answer
+        self.assertEqual(self.reserved, [])
+        calls = []
+
+        class Claude:
+            def complete_json(self, *a, **k):
+                calls.append(1)
+                return {"matches": []}
+
+        frappe_ports.get_support_llm = lambda company: Claude()
+        self.addCleanup(setattr, claude_search, "ALL_TOKEN_CAP", claude_search.ALL_TOKEN_CAP)
+        claude_search.ALL_TOKEN_CAP = 5
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))          # too big: keywords, no AI call
+        self.assertEqual(calls, [])
+
+    def test_vector_mode_without_a_provider_falls_back_silently_and_other_modes_never_embed(self):
+        self.mode("Vector search")
+        self.w.conf = self.w.frappe.conf = {}
+        src = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
+        self.K.index_source("Acme Ltd", src)
+        self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Not used")
+        self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))
+        self.w.frappe.conf = {"rsa_fake_embeddings": 1}
+        self.mode("Keyword and Claude")
+        self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Not used")      # not chosen: no cost
+        self.assertEqual(self.reserved, [])
 
     def test_a_page_that_goes_away_becomes_stale_keeps_its_chunks_and_is_dropped_later(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
@@ -247,9 +376,10 @@ class Pipeline(unittest.TestCase):
         self.assertIn("7 days", joined)
         self.assertNotIn("system prompt", joined)
 
-    def test_deleting_a_source_deletes_its_chunks(self):
+    def test_deleting_a_source_deletes_its_chunks_and_vectors(self):
         src = self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel.")
         self.K.index_source("Acme Ltd", src)
+        self.E.embed_pending("Acme Ltd")
         self.K.remove_source("Acme Ltd", src)
         self.assertEqual(self.chunks(), [])
         self.assertEqual(self.w.rows("Conv Knowledge Source"), [])
@@ -259,13 +389,14 @@ class Pipeline(unittest.TestCase):
         self.source("Other Ltd", faq_answer="Q: x?\nA: yyyyyyyyyyyyyyyyyyyyyyyyyy")
         bad = self.source(kind="Web page", title="Broken", source_url="https://www.acme.com/y")
         self.K.index_source("Acme Ltd", good)
+        self.E.embed_pending("Acme Ltd")
         self.K.index_source("Acme Ltd", bad)
         summary = self.K.knowledge_summary("Acme Ltd")
         json.dumps(summary, default=str)
         self.assertEqual(summary["sources"]["total"], 2)
         self.assertEqual(summary["chunks"]["total"], 1)
-        self.assertFalse(summary["claude_step"])                  # no AI in the fake site
-        self.assertNotIn("embeddings", summary)
+        self.assertEqual(summary["chunks"]["embedded"], 1)
+        self.assertTrue(summary["embeddings"]["available"])
         self.assertEqual(summary["attention"][0]["source"], bad)
         self.assertEqual(self.K.knowledge_summary("Nobody")["sources"]["total"], 0)
 
@@ -280,6 +411,46 @@ class Pipeline(unittest.TestCase):
         self.w.tables["Conv Knowledge Source"][faq]["status"] = "Active"
         self.assertEqual(self.K.refresh_web_sources(), 1)
         self.assertEqual(self.w.enqueued[-1][1]["source"], due)
+
+
+class Providers(unittest.TestCase):
+    def test_openai_embedding_adapter_reads_vectors_and_never_leaks_the_key(self):
+        from reckon_sales_agent.providers import embeddings as P
+
+        calls = []
+
+        class Resp:
+            status_code = 200
+
+            def json(self):
+                return {"data": [{"index": 1, "embedding": [0.0, 1.0]}, {"index": 0, "embedding": [1.0, 0.0]}]}
+
+        class Session:
+            def post(self, url, json=None, headers=None, timeout=None):
+                calls.append((url, json, headers))
+                return Resp()
+
+        provider = P.OpenAIEmbeddingProvider("sk-secret-key-123456", session=Session())
+        vectors = provider.embed(["a", "b"])
+        self.assertEqual(vectors, [[1.0, 0.0], [0.0, 1.0]])
+        self.assertTrue(calls[0][0].endswith("/embeddings"))
+        self.assertEqual(calls[0][1]["dimensions"], P.DEFAULT_DIMENSIONS)
+
+    def test_errors_are_plain_words(self):
+        from reckon_sales_agent.providers import embeddings as P
+
+        for code, word in ((401, "key"), (429, "busy"), (500, "could not")):
+            class Resp:
+                status_code = code
+
+            class Session:
+                def post(self, *a, **k):
+                    return Resp()
+
+            with self.assertRaises(P.EmbeddingError) as ctx:
+                P.OpenAIEmbeddingProvider("sk-secret-key-123456", session=Session()).embed(["a"])
+            self.assertIn(word, str(ctx.exception))
+            self.assertNotIn("sk-secret", str(ctx.exception))
 
 
 if __name__ == "__main__":

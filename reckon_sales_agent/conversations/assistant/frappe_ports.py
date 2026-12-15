@@ -24,13 +24,13 @@ _registry: SkillRegistry | None = None
 SETTINGS_FIELDS = ["enabled", "name_shown", "tone", "guidelines", "blocked_topics", "handoff_message",
                    "auto_reply_enabled", "auto_reply_inside_business_hours_only", "auto_reply_min_citations",
                    "max_ai_turns_per_conversation", "auto_resolve_enabled", "auto_resolve_after_hours", "copilot_enabled",
-                   "languages", "banglish_reply", "retrieval_floor", "synonyms", "allowed_link_domains",
+                   "languages", "banglish_reply", "retrieval_floor", "retrieval_mode", "synonyms", "allowed_link_domains",
                    "web_allowed_domains", "daily_ai_cap"]
 DEFAULTS = {"enabled": 0, "name_shown": "Assistant", "tone": "", "guidelines": "", "blocked_topics": "",
             "handoff_message": "", "auto_reply_enabled": 0, "auto_reply_inside_business_hours_only": 1,
             "auto_reply_min_citations": 1, "max_ai_turns_per_conversation": 8, "auto_resolve_enabled": 0,
             "auto_resolve_after_hours": 24, "copilot_enabled": 0, "languages": "en,bn", "banglish_reply": "Bangla",
-            "retrieval_floor": 0, "synonyms": "", "allowed_link_domains": "", "web_allowed_domains": "",
+            "retrieval_floor": 0, "retrieval_mode": "Keyword and Claude", "synonyms": "", "allowed_link_domains": "", "web_allowed_domains": "",
             "daily_ai_cap": 0}
 
 

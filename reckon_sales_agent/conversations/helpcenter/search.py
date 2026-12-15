@@ -2,8 +2,8 @@
 
 Search is lexical (design 9.4, decisions D10 and D12): the database narrows the candidates with a plain ``LIKE`` on the
 words, and the ranking is pure Python so it is testable without a database. The public search box stays lexical on purpose:
-it is open to anyone and unmetered, so it must never call a paid AI service. The support assistant adds an optional, metered Claude
-step (``assistant/claude_search.py``) on top of the same lexical ranking in ``assistant/retrieve.py`` (see ``docs/conversation-agent/rag.md``); both share ``normalise`` and
+it is open to anyone and unmetered, so it must never call a paid embedding service. Meaning-based (hybrid) retrieval is for the
+support assistant and lives in ``assistant/retrieve.py`` (see ``docs/conversation-agent/rag.md``); both share ``normalise`` and
 ``query_terms`` here. The ``set_reranker`` hook stays for a metered, signed-in caller. Every function that reads articles takes the Company and refuses a portal that belongs to another Company.
 """
 
@@ -39,7 +39,7 @@ _reranker: Callable[[str, list[SearchHit]], list[SearchHit]] | None = None
 
 
 def set_reranker(fn: Callable[[str, list[SearchHit]], list[SearchHit]] | None) -> None:
-    """Optional hook for a metered, signed-in caller (decision D10). None keeps the lexical order."""
+    """Optional hook for a later embedding ranking (decision D10). None keeps the lexical order."""
     global _reranker
     _reranker = fn
 

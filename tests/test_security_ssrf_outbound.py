@@ -27,6 +27,7 @@ FIXED_HOST = {
     "connectors/scrapingdog_maps.py", "connectors/search_api.py", "connectors/serpapi_maps.py",
     "leads_bridge.py", "providers/brevo.py", "providers/llm.py", "providers/sms.py", "providers/twilio.py",
     "providers/whatchimp.py", "research/website_finder.py", "telephony.py", "storage/drive_client.py",
+    "providers/embeddings.py",   # embeddings: the AI provider base URL already chosen and checked by providers/factory.get_llm
     "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "providers/captcha.py",   # website chat human check: one POST to the fixed Cloudflare Turnstile siteverify address
     "providers/telegram.py",   # Telegram Bot API: the fixed host api.telegram.org only

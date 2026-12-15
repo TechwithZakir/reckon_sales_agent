@@ -16,8 +16,8 @@ APP = Path(__file__).parents[1] / "reckon_sales_agent"
 
 def summary(**over):
     base = {"sources": {"total": 3, "by_status": {"Active": 2, "Failed": 1}, "by_kind": {"FAQ": 3}},
-            "chunks": {"total": 12, "flagged": 0, "by_language": {"en": 12, "bn": 0, "banglish": 0}},
-            "claude_step": True, "last_indexed_at": "2026-12-14 10:00:00",
+            "chunks": {"total": 12, "embedded": 12, "flagged": 0, "by_language": {"en": 12, "bn": 0, "banglish": 0}},
+            "embeddings": {"available": True, "state": "Done", "capacity": 3000}, "last_indexed_at": "2026-12-14 10:00:00",
             "stale": 1, "attention": [{"source": "S1", "title": "Shipping page", "problem": "Showing the last saved copy."}]}
     base.update(over)
     return base
@@ -33,9 +33,26 @@ class PlainSummary(unittest.TestCase):
         out = self.K.plain_summary(summary())
         self.assertEqual((out["sources"], out["passages"], out["failed"], out["stale"]), (3, 12, 1, 1))
         self.assertIn("2 of your 3 sources need a look", out["headline"])
-        self.assertTrue(out["claude_on"])
-        self.assertIn("Claude", out["claude_text"])
+        self.assertEqual(out["mode"], "Keyword and Claude")
+        self.assertFalse(out["embedding_on"])            # vector search is not the chosen mode
         self.assertEqual(out["attention"][0]["title"], "Shipping page")
+
+    def test_every_retrieval_mode_has_a_plain_label_and_a_bangla_string(self):
+        import csv
+
+        with open(APP / "translations" / "bn.csv", encoding="utf-8", newline="") as handle:
+            bangla = {row[0] for row in csv.reader(handle) if len(row) > 1}
+        for mode in ("Keyword and Claude", "All articles to Claude", "Vector search"):
+            out = self.K.plain_summary(summary(mode=mode))
+            self.assertEqual(out["mode"], mode)
+            self.assertIn(out["mode_label"], bangla)
+            self.assertIn(out["mode_text"], bangla)
+        vector = self.K.plain_summary(summary(mode="Vector search"))
+        self.assertTrue(vector["embedding_on"])
+        none = self.K.plain_summary(summary(mode="Vector search", embeddings={"available": False, "state": "Not used", "capacity": 1}))
+        self.assertIn("No embeddings provider", " ".join(none["mode_notes"]))
+        big = self.K.plain_summary(summary(mode="All articles to Claude", all_fits=False))
+        self.assertIn("too many", " ".join(big["mode_notes"]))
 
     def test_nothing_added_yet_and_all_good(self):
         empty = self.K.plain_summary(summary(sources={"total": 0, "by_status": {}, "by_kind": {}}, stale=0, attention=[]))
@@ -43,12 +60,13 @@ class PlainSummary(unittest.TestCase):
         good = self.K.plain_summary(summary(stale=0, attention=[], sources={"total": 2, "by_status": {"Active": 2}, "by_kind": {}}))
         self.assertIn("All 2 sources are up to date", good["headline"])
 
-    def test_claude_off_says_so_in_plain_words(self):
-        off = self.K.plain_summary(summary(claude_step=False))
-        self.assertFalse(off["claude_on"])
-        self.assertIn("words", off["claude_text"])
-        for word in ("embedding", "vector", "cosine", "RRF", "meaning index"):
-            self.assertNotIn(word, off["claude_text"] + self.K.plain_summary(summary())["claude_text"])
+    def test_embedding_off_and_every_state_has_a_plain_sentence(self):
+        off = self.K.plain_summary(summary(embeddings={"available": False, "state": "Not used", "capacity": 3000}))
+        self.assertFalse(off["embedding_on"])
+        self.assertIn("words", off["embedding_text"])
+        for state in ("Not used", "Pending", "Done", "Budget reached", "Cap reached", "Error"):
+            text = self.K.plain_summary(summary(embeddings={"available": True, "state": state, "capacity": 1}))["embedding_text"]
+            self.assertTrue(text and not any(w in text for w in ("embedding", "vector", "cosine", "RRF")), text)
 
     def test_the_result_is_json_safe(self):
         json.dumps(self.K.plain_summary(summary()))
@@ -62,7 +80,8 @@ class Overview(unittest.TestCase):
         from reckon_sales_agent.conversations.assistant import admin
 
         self.admin = admin
-        self.w.add("Conv Knowledge Source", "S1", company="Acme", title="FAQ", source_type="FAQ", status="Active", chunk_count=2)
+        self.w.add("Conv Knowledge Source", "S1", company="Acme", title="FAQ", source_type="FAQ", status="Active", chunk_count=2,
+                   embedding_state="Not used")
         self.w.add("Conv Knowledge Source", "S2", company="Rival", title="Secret", source_type="FAQ", status="Failed",
                    error="Rival only")
 
@@ -76,7 +95,7 @@ class Overview(unittest.TestCase):
         self.assertEqual(out["sources"], 1)
         self.assertEqual(out["failed"], 0)
         self.assertNotIn("Rival", json.dumps(out))
-        self.assertFalse(out["claude_on"])
+        self.assertFalse(out["embedding_on"])
 
     def test_someone_without_the_right_is_refused(self):
         from reckon_sales_agent.contracts.errors import PermissionDenied
@@ -100,7 +119,9 @@ class ApiSurface(unittest.TestCase):
         js = (APP / "reckon_sales_agent" / "page" / "support_assistant" / "support_assistant.js").read_text(encoding="utf-8")
         self.assertIn('call("get_knowledge_summary")', js)
         self.assertIn("sa-summary", js)
-        self.assertIn("Claude help", js)
+        self.assertIn("How the assistant finds articles", js)
+        self.assertIn("Small help centre: Claude reads everything", js)
+        self.assertIn("Advanced: needs a separate embeddings provider", js)
 
 
 class UniqueIndexPatch(unittest.TestCase):

@@ -4390,3 +4390,14 @@ Your products,আপনার পণ্য
 "Items from your books, or a CSV file you upload",আপনার হিসাব থেকে বা আপলোড করা CSV ফাইল থেকে পণ্য
 Parcel status for customers who ask where their order is,"যে গ্রাহক জানতে চান অর্ডার কোথায়, তাঁদের জন্য পার্সেলের অবস্থা"
 "Parcel status for customers (limited: Pathao's own status text, unofficial)","গ্রাহকের জন্য পার্সেলের অবস্থা (সীমিত: Pathao-র নিজস্ব অবস্থার লেখা, অনানুষ্ঠানিক)"
+How the assistant finds articles,সহকারী কীভাবে আর্টিকেল খুঁজে পায়
+"Keyword search, with Claude's help (usual choice)","কীওয়ার্ড অনুসন্ধান, Claude-এর সাহায্যে (সাধারণ পছন্দ)"
+"Keyword search, with Claude's help","কীওয়ার্ড অনুসন্ধান, Claude-এর সাহায্যে"
+Small help centre: Claude reads everything,ছোট সহায়তা কেন্দ্র: Claude সবকিছু পড়ে
+Advanced: needs a separate embeddings provider,উন্নত: আলাদা এমবেডিং প্রোভাইডার লাগে
+"Claude reads everything only works while all your articles fit in one request, and each question then uses one AI call from your monthly limit. Vector search only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.","""Claude সবকিছু পড়ে"" ততক্ষণই কাজ করে যতক্ষণ আপনার সব আর্টিকেল একটি অনুরোধে ধরে, আর প্রতিটি প্রশ্নে মাসিক সীমা থেকে একটি এআই কল লাগে। ভেক্টর অনুসন্ধান তখনই কাজ করে যখন কেউ আলাদা এমবেডিং প্রোভাইডার যোগ করে; তার আগে সহকারী চুপচাপ কীওয়ার্ড অনুসন্ধান ব্যবহার করে।"
+"The assistant finds articles by the words in the question (also Bangla and Banglish, and your own synonyms). When the words match badly, Claude suggests better search words and puts the best articles in order. This is the usual choice.","সহকারী প্রশ্নের শব্দ দিয়ে আর্টিকেল খোঁজে (বাংলা, বাংলিশ ও আপনার সমার্থক শব্দসহ)। শব্দ ভালো না মিললে Claude ভালো সার্চ শব্দ দেয় এবং সেরা আর্টিকেলগুলো সাজায়। এটাই সাধারণ পছন্দ।"
+"For a small help centre: the assistant sends all your articles to Claude with each question and lets it choose. If your articles are too many to fit, it uses keyword search instead.",ছোট সহায়তা কেন্দ্রের জন্য: সহকারী প্রতিটি প্রশ্নের সাথে আপনার সব আর্টিকেল Claude-কে পাঠায় এবং সে বেছে নেয়। আর্টিকেল বেশি হলে এটি কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
+Finds articles by meaning. It only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.,অর্থ দিয়ে আর্টিকেল খোঁজে। আলাদা এমবেডিং প্রোভাইডার যোগ করা হলেই কাজ করে; তার আগে সহকারী চুপচাপ কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
+"Your articles are too many for this choice right now, so keyword search is used instead.","আপনার আর্টিকেল এই পছন্দের জন্য এখন অনেক বেশি, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
+"No embeddings provider is added, so keyword search is used instead.","কোনো এমবেডিং প্রোভাইডার যোগ করা নেই, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"

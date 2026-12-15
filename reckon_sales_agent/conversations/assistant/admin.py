@@ -20,6 +20,7 @@ TEXT_FIELDS = {"name_shown": 60, "tone": 120, "guidelines": 4000, "blocked_topic
 INT_FIELDS = {"auto_resolve_after_hours": (1, 720), "max_ai_turns_per_conversation": (1, 50), "auto_reply_min_citations": (1, 5),
               "daily_ai_cap": (0, 100000)}
 FLAG_FIELDS = ("enabled", "copilot_enabled", "auto_resolve_enabled")
+RETRIEVAL_MODES = ("Keyword and Claude", "All articles to Claude", "Vector search")
 REVIEW_RATINGS = ("Good", "Bad", "None")
 MAX_URL = 2000
 
@@ -49,6 +50,10 @@ def clean_settings(data: dict) -> dict:
         if data["banglish_reply"] not in ("Bangla", "English"):
             raise ValidationFailed("Choose Bangla or English.")
         out["banglish_reply"] = data["banglish_reply"]
+    if "retrieval_mode" in data:
+        if data["retrieval_mode"] not in RETRIEVAL_MODES:
+            raise ValidationFailed("Choose one of the ways to find articles.")
+        out["retrieval_mode"] = data["retrieval_mode"]
     if "retrieval_floor" in data:
         try:
             floor = float(data.get("retrieval_floor") or 0)
@@ -160,12 +165,13 @@ def list_sources(company: str) -> list[dict]:
     frappe = _frappe()
     rows = frappe.get_all("Conv Knowledge Source", filters={"company": company},
                           fields=["name", "title", "source_type", "status", "chunk_count", "last_indexed_at", "error",
-                                  "source_url", "language", "help_portal", "file_name", "stale"],
+                                  "source_url", "language", "help_portal", "file_name", "stale", "embedding_state"],
                           order_by="modified desc", limit=300)
     return [{"id": r["name"], "title": r["title"], "kind": r["source_type"], "status": r["status"],
              "chunks": int(r["chunk_count"] or 0), "last_indexed_at": str(r["last_indexed_at"] or ""),
              "error": r["error"] or "", "url": r["source_url"] or "", "language": r["language"] or "",
-             "portal": r["help_portal"] or "", "file_name": r["file_name"] or "", "stale": bool(r.get("stale"))} for r in rows]
+             "portal": r["help_portal"] or "", "file_name": r["file_name"] or "", "stale": bool(r.get("stale")),
+             "meaning": r.get("embedding_state") or "Not used"} for r in rows]
 
 
 def knowledge_overview(company: str, ctx) -> dict:

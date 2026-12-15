@@ -34,6 +34,7 @@
   "kill_switch_respects_company",
   "banglish_reply",
   "retrieval_floor",
+  "retrieval_mode",
   "synonyms",
   "allowed_link_domains",
   "web_allowed_domains",
@@ -146,6 +147,13 @@
    "fieldname": "retrieval_floor",
    "fieldtype": "Float",
    "label": "Match floor"
+  },
+  {
+   "fieldname": "retrieval_mode",
+   "fieldtype": "Select",
+   "label": "How the assistant finds articles",
+   "options": "Keyword and Claude\nAll articles to Claude\nVector search",
+   "default": "Keyword and Claude"
   },
   {
    "fieldname": "synonyms",

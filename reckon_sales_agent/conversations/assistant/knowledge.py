@@ -356,6 +356,16 @@ def _replace_chunks(company: str, source: str, rows: list[dict], ref: tuple[str,
     return written
 
 
+def _queue_embeddings(company: str, source: str | None) -> None:
+    """Queue the embedding job after rows changed. Never lets a queue problem break indexing."""
+    try:
+        from reckon_sales_agent.conversations.assistant.embeddings import queue_embeddings
+
+        queue_embeddings(company, source)
+    except Exception:  # noqa: BLE001 - search works without vectors
+        return
+
+
 def _on_index_failed(company: str, doc, message: str) -> None:
     """A source that could not be rebuilt. If it already has chunks (a page that is down for a day, a document moved in Drive)
     the last good copy stays usable but is marked stale, so it counts for less and is dropped after ``STALE_DROP_DAYS``;
@@ -394,6 +404,7 @@ def index_source(company: str, source: str, store: DocumentStore | None = None) 
         total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
         doc.db_set({"status": "Active", "chunk_count": total, "last_indexed_at": now_datetime(), "error": "", "stale": 0,
                     "stale_since": None})
+        _queue_embeddings(company, source)
         return total
     except ValidationFailed as exc:
         _on_index_failed(company, doc, str(exc.message_for_user))
@@ -453,6 +464,7 @@ def on_article_published(company: str, article: str) -> None:
     total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
     frappe.db.set_value("Conv Knowledge Source", source, {"chunk_count": total, "last_indexed_at": now_datetime()},
                         update_modified=False)
+    _queue_embeddings(company, source)
 
 
 # --------------------------------------------------------------------------- freshness and the Settings summary
@@ -489,13 +501,18 @@ def refresh_web_sources() -> int:
 def knowledge_summary(company: str) -> dict:
     """Numbers for the Settings page (Company-scoped, read-only, safe to return to the browser):
 
-    ``sources`` per status and kind, ``chunks`` (total, flagged, per language), ``claude_step`` (whether the optional Claude
-    step is on), ``last_indexed_at``, ``stale`` (count) and ``attention`` (a short plain-language list of sources that need a look).
+    ``sources`` per status and kind, ``chunks`` (total, embedded, flagged, per language), ``embeddings`` (available, state,
+    cap), ``last_indexed_at``, ``stale`` (count) and ``attention`` (a short plain-language list of sources that need a look).
     """
     frappe = _frappe()
+    from reckon_sales_agent.conversations.assistant.embeddings import (
+        MAX_EMBEDDED_PER_COMPANY,
+        summarise_states,
+    )
+
     rows = frappe.get_all("Conv Knowledge Source", filters={"company": company},
                           fields=["name", "title", "source_type", "status", "stale", "error", "last_indexed_at",
-                                  "chunk_count"], limit=500)
+                                  "chunk_count", "embedding_state"], limit=500)
     by_status: dict[str, int] = {}
     by_kind: dict[str, int] = {}
     attention = []
@@ -508,34 +525,77 @@ def knowledge_summary(company: str) -> dict:
     chunk_filters = {"company": company, "archived": 0}
     languages = {lang: frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "language": lang})
                  for lang in ("en", "bn", "banglish")}
+    embedded = frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "embedding": ["is", "set"]})
     try:
-        from reckon_sales_agent.conversations.assistant import claude_search
+        from reckon_sales_agent.providers.embeddings import get_embedder
 
-        available = claude_search.enabled() and claude_search._llm(company) is not None
+        available = get_embedder(company) is not None
     except Exception:  # noqa: BLE001
         available = False
+    from reckon_sales_agent.conversations.assistant import claude_search
+    from reckon_sales_agent.conversations.assistant import retrieve as retrieve_mod
+
+    mode = retrieve_mod.retrieval_mode(company)
+    try:
+        claude_on = claude_search.enabled() and claude_search._llm(company) is not None
+    except Exception:  # noqa: BLE001
+        claude_on = False
+    all_fits = None
+    if mode == retrieve_mod.MODE_ALL:
+        all_fits = claude_search.fits(retrieve_mod.still_valid(company, retrieve_mod.load_chunks(company, [], everything=True)))
     stamps = [str(r["last_indexed_at"]) for r in rows if r.get("last_indexed_at")]
     return {"sources": {"total": len(rows), "by_status": by_status, "by_kind": by_kind},
-            "chunks": {"total": sum(int(r.get("chunk_count") or 0) for r in rows), "flagged": frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "flagged": 1}),
+            "chunks": {"total": sum(int(r.get("chunk_count") or 0) for r in rows), "embedded": embedded,
+                       "flagged": frappe.db.count("Conv Knowledge Chunk", {**chunk_filters, "flagged": 1}),
                        "by_language": languages},
-            "claude_step": available,
+            "embeddings": {"available": available, "state": summarise_states([r.get("embedding_state") or "Not used"
+                                                                               for r in rows]) if available else "Not used",
+                           "capacity": MAX_EMBEDDED_PER_COMPANY},
+            "mode": mode, "claude_step": claude_on, "all_fits": all_fits,
             "last_indexed_at": max(stamps) if stamps else "", "stale": sum(1 for r in rows if r.get("stale")),
             "attention": attention[:20]}
 
 
-CLAUDE_STEP_WORDS = {
-    True: "On: when the words in a question do not match well, the assistant asks Claude for better search words and to put the best articles in order. It uses your monthly AI limit and falls back to plain word search if the limit is used up.",
-    False: "Off: the assistant finds answers by the words in the question. Turn on AI in Integrations to let Claude help it with questions worded differently from your articles.",
+EMBEDDING_WORDS = {
+    "Not used": "Off: the assistant finds answers by the words in your question.",
+    "Pending": "On: the meaning index is still being built, so some answers still use words only.",
+    "Done": "On: the assistant also finds answers by meaning, including questions written in Banglish.",
+    "Budget reached": "On, but paused: this month's AI limit is used up, so the assistant uses words only until it resets.",
+    "Cap reached": "On: your knowledge is larger than the meaning index holds, so part of it is found by words only.",
+    "Error": "Needs a look: the meaning index could not be built. The assistant still answers by words.",
+}
+
+
+MODE_WORDS = {
+    "Keyword and Claude": ("Keyword search, with Claude's help",
+                           "The assistant finds articles by the words in the question (also Bangla and Banglish, and your own "
+                           "synonyms). When the words match badly, Claude suggests better search words and puts the best "
+                           "articles in order. This is the usual choice."),
+    "All articles to Claude": ("Small help centre: Claude reads everything",
+                               "For a small help centre: the assistant sends all your articles to Claude with each question and "
+                               "lets it choose. If your articles are too many to fit, it uses keyword search instead."),
+    "Vector search": ("Advanced: needs a separate embeddings provider",
+                      "Finds articles by meaning. It only works when someone adds a separate embeddings provider; until then "
+                      "the assistant quietly uses keyword search."),
 }
 
 
 def plain_summary(summary: dict) -> dict:
     """The Settings numbers as short plain sentences for the Support assistant page. Pure; no ids of other Companies, no
-    technical terms. ``claude_on`` is true when the optional Claude step can run."""
-    sources, chunks = summary["sources"], summary["chunks"]
+    technical terms. ``embedding_on`` is true only when vector search is chosen, available and has something to use."""
+    sources, chunks, emb = summary["sources"], summary["chunks"], summary["embeddings"]
     by_status = sources.get("by_status") or {}
     failed = int(by_status.get("Failed", 0))
-    on = bool(summary.get("claude_step"))
+    state = emb.get("state") or "Not used"
+    mode = summary.get("mode") or "Keyword and Claude"
+    on = mode == "Vector search" and bool(emb.get("available")) and state != "Not used"
+    label, text = MODE_WORDS.get(mode, MODE_WORDS["Keyword and Claude"])
+    notes = []
+    if mode == "All articles to Claude" and summary.get("all_fits") is False:
+        notes.append("Your articles are too many for this choice right now, so keyword search is used instead.")
+    if mode == "Vector search":
+        notes.append(EMBEDDING_WORDS.get(state, EMBEDDING_WORDS["Not used"]) if emb.get("available")
+                     else "No embeddings provider is added, so keyword search is used instead.")
     attention = [{"source": a["source"], "title": a["title"], "problem": a["problem"]} for a in summary.get("attention") or []]
     if not sources["total"]:
         headline = "The assistant knows nothing yet. Add a source and it will start answering from it."
@@ -545,4 +605,7 @@ def plain_summary(summary: dict) -> dict:
         headline = f"All {sources['total']} sources are up to date."
     return {"headline": headline, "sources": int(sources["total"]), "passages": int(chunks["total"]),
             "last_refresh": summary.get("last_indexed_at") or "", "stale": int(summary.get("stale") or 0), "failed": failed,
-            "claude_on": on, "claude_text": CLAUDE_STEP_WORDS[on], "attention": attention}
+            "mode": mode, "mode_label": label, "mode_text": text, "mode_notes": notes,
+            "claude_on": bool(summary.get("claude_step")),
+            "embedding_on": on, "embedding_text": EMBEDDING_WORDS.get(state, EMBEDDING_WORDS["Not used"]) if emb.get("available")
+            else EMBEDDING_WORDS["Not used"], "attention": attention}
