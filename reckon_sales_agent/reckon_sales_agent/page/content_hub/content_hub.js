@@ -1,7 +1,7 @@
 // Content Hub: today at a glance, and one button that makes a week of draft posts. Part of the Social Content Agent.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261215a";
+	const V = "?v=20261215b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-hub"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Hub"), single_column: true });
@@ -43,8 +43,9 @@
 		}
 
 		draw(s) {
-			const n = (k) => Number(s[k] || 0);
-			const best = s.best_post;
+			const counts = s.counts || {};
+			const n = (k) => Number(counts[k] || 0);
+			const best = s.best_last_week;
 			const channels = s.channels || [];
 			this.$root.html(`
 				<div class="rsa-ct-card">
@@ -55,10 +56,10 @@
 					<div class="rsa-ct-plan" aria-live="polite">${this.aiOff ? C().aiLimitHtml() : ""}</div>
 				</div>
 				<div class="rsa-ct-tiles">
-					${Vw().tile(__("Waiting for approval"), n("waiting_approval"), 'data-go="approval-inbox"', n("waiting_approval") > 0)}
-					${Vw().tile(__("Going out this week"), n("going_out"), 'data-go="content-calendar"')}
+					${Vw().tile(__("Waiting for approval"), n("pending_approval"), 'data-go="approval-inbox"', n("pending_approval") > 0)}
+					${Vw().tile(__("Going out this week"), n("scheduled_next_7_days"), 'data-go="content-calendar"')}
 					${Vw().tile(__("Did not go out"), n("failed"), 'data-go="content-calendar"', n("failed") > 0, __("Open the calendar to see which posts need another try"))}
-					${Vw().tile(__("Ideas waiting"), n("ideas"), 'data-go="content-ideas"')}
+					${Vw().tile(__("Ideas waiting"), n("ideas_new"), 'data-go="content-ideas"')}
 				</div>
 				<h3>${e(__("Last week’s best post"))}</h3>
 				${best ? `<div class="rsa-ct-card"><b>${e(best.title || __("Untitled post"))}</b>
@@ -66,8 +67,8 @@
 					${best.item ? `<button class="btn btn-xs btn-default" data-open="${e(best.item)}">${e(__("Open"))}</button>` : ""}</div>`
 					: C().empty(__("Nothing to compare yet. Once your posts are out and their results are in, the best one shows here."))}
 				<h3>${e(__("Your channels"))}</h3>
-				${channels.length ? `<ul class="rsa-ct-list">${channels.map((c) => `<li><span>${e(C().channelLabel(c.channel))}${c.account ? " · " + e(c.account) : ""}</span>
-					<span class="rsa-ct-badge ${c.connected ? "ok" : "warn"}">${e(c.connected ? __("Connected") : c.note || __("Not connected"))}</span></li>`).join("")}</ul>`
+				${channels.length ? `<ul class="rsa-ct-list">${channels.map((c) => `<li><span>${e(C().channelLabel(c.channel))}${(c.accounts || []).length ? " · " + e(c.accounts.map((a) => a.label).join(", ")) : ""}</span>
+					<span class="rsa-ct-badge ${c.state === "connected" ? "ok" : "warn"}">${e(c.state === "connected" ? __("Connected") : c.state === "by_hand" ? __("You post this one by hand") : __("Not connected"))}</span></li>`).join("")}</ul>`
 					: C().empty(__("No channel is connected yet."), __("Connect a channel"), 'data-go="sales-channels"')}`);
 			const f = this.$root.find("[data-focus]")[0];
 			if (f) f.focus({ preventScroll: true });

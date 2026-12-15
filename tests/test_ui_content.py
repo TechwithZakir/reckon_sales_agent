@@ -237,3 +237,24 @@ class TestPostFromIsNeverPreselected(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHubReadsWhatTheServerSends(unittest.TestCase):
+    """The hub must read the fields hub_summary returns (counts, best_last_week, channels[].state/accounts)."""
+
+    def setUp(self):
+        self.js = text(PAGE_JS["content_hub"])
+        self.py = (APP / "content_studio" / "plan.py").read_text(encoding="utf-8")
+
+    def test_counts_come_from_the_counts_block_with_the_server_names(self):
+        for key in ("pending_approval", "scheduled_next_7_days", "failed", "ideas_new"):
+            self.assertIn(f'"{key}"', self.py)
+            self.assertIn(f'n("{key}")', self.js)
+        self.assertIn("s.counts", self.js)
+        self.assertIn("s.best_last_week", self.js)
+
+    def test_channel_badges_use_state_and_accounts_not_fields_the_server_never_sends(self):
+        self.assertIn('c.state === "connected"', self.js)
+        self.assertIn("c.accounts", self.js)
+        self.assertNotIn("c.connected", self.js)
+        self.assertNotIn("s.best_post", self.js)
