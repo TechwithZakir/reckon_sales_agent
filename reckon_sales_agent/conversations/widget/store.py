@@ -105,8 +105,8 @@ class FrappeStore:
 
     def count_held(self, company, inbox):
         rows = frappe.get_all("Conv Visitor Session", filters={"company": company, "inbox": inbox, "held_count": [">", 0]},
-                              fields=["sum(held_count) as n"])
-        return int((rows[0].n if rows else 0) or 0)
+                              fields=["held_count"], limit=500)
+        return sum(int(r.held_count or 0) for r in rows)
 
     # ---- the visitor's own thread (always by session, always by Company)
     def _session_name(self, company: str, session_id: str):
