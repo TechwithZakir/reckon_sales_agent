@@ -1,0 +1,299 @@
+"""Desk services for the assistant's customer-record lookups (data skills): list, switch on or off, allowed details, test.
+
+Owner: data-skills lane. Same rules as ``admin.py``: every function takes the Company first (the API resolves it on the server,
+no function takes one from the browser), checks the person's right, and works through the Frappe ORM only.
+
+* Reading needs ``reply`` (any agent), changing needs ``manage_assistant``.
+* Letting a lookup's answers go out without approval needs ``enable_auto_reply`` (Company admins only), a typed
+  confirmation, and is audited by the DocType controller.
+* The lookups come from the registry, never from the browser: an unknown name, a detail the lookup does not offer, or a
+  detail whose name looks like a secret is refused. The Company can only narrow what a lookup shows.
+* The test box never changes a record and never sends anything. Without a conversation it only shows which lookup the question
+  would use; with a conversation of this Company that the person may see, it runs the real lookup read-only for that
+  conversation's own verified contact. It is audited as ``data_skill_test`` (ids and codes, never values) and does not use up
+  the customer's daily allowance.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from reckon_sales_agent.contracts.errors import ValidationFailed
+from reckon_sales_agent.conversations.assistant import data_guard as guard
+from reckon_sales_agent.conversations.assistant import data_registry as registry
+from reckon_sales_agent.conversations.assistant import data_skills
+
+CONFIRM_PHRASE = "SEND WITHOUT APPROVAL"
+TEST_EVENT = "data_skill_test"
+MAX_QUESTION = 500
+MAX_DAILY_CAP = 100000
+
+# Fixed sentences of the test box (the Desk screen translates them, so they never carry a value).
+MSG_GENERAL = ("This is a general question, so the assistant answers it from your sources, not from a customer's records. "
+               "Ask about the customer's own things, for example: where is my order?")
+MSG_NONE = "None of the lookups fits this question, so the assistant would answer from your sources or hand over to a person."
+MSG_NO_LOOKUP = ("No lookup fits this question, or the lookups are switched off. "
+                 "The assistant would answer from your sources or hand over to a person.")
+MSG_WHICH = "This question would use the lookup shown above."
+MSG_OFF = "It is switched off, so the assistant would hand over to a person."
+MSG_VERIFIED_ONLY = "It runs only for a customer whose identity is verified. Choose a conversation to see what it would find."
+MSG_FOUND_WAIT = ("Found records for this customer. Because they hold money or order details, "
+                  "the answer would wait for a person to approve it.")
+MSG_FOUND_SEND = "Found records for this customer. The answer may be sent by itself if the inbox is set to reply by itself."
+
+# Plain sentences for the test box, keyed by the denial / failure code of the guard.
+WHY = {
+    guard.UNVERIFIED: "This customer has not been verified, so their records are not looked up.",
+    guard.NO_CONTACT: "This conversation has no customer contact to look up.",
+    guard.NOT_ENABLED: "That lookup is switched off for your company.",
+    guard.BAD_SKILL: "That lookup is switched off for your company.",
+    guard.BAD_ARGS: "The assistant asked for something the lookup does not allow.",
+    guard.CAP_CONVERSATION: "The limit of lookups for one conversation is used up for today.",
+    guard.CAP_DAILY: "The daily limit of this lookup is used up.",
+    "quota_exhausted": "Your AI answer limit is used up for now.",
+    "data_pick_failed": "The assistant could not decide which lookup to use.",
+    "no_rows": "No records were found for this customer.",
+}
+
+
+@dataclass
+class Stored:
+    """One Company's saved switch for one lookup (what ``Conv Data Skill`` holds)."""
+    enabled: bool = False
+    auto_send: bool = False
+    max_rows: int = 0
+    daily_cap: int = guard.DEFAULT_DAILY_CAP
+    allowed_fields: tuple[str, ...] = ()
+
+
+class Store(Protocol):
+    def load(self, company: str) -> dict[str, Stored]: ...
+
+    def save(self, company: str, skill: str, values: Stored) -> None: ...
+
+    def calls_today(self, company: str, skill: str) -> int: ...
+
+
+# --------------------------------------------------------------------------- reading
+
+
+def _view(spec: registry.DataSkill, stored: Stored | None, calls: int) -> dict:
+    s = stored or Stored()
+    allowed = set(s.allowed_fields) if s.allowed_fields else set(spec.field_names())
+    return {
+        "skill": spec.name, "title": spec.title, "description": spec.description, "sensitive": spec.sensitive,
+        "configured": stored is not None, "enabled": s.enabled, "auto_send": bool(s.enabled and s.auto_send),
+        "max_rows": s.max_rows, "max_rows_limit": spec.max_rows, "daily_cap": s.daily_cap, "calls_today": calls,
+        "all_fields_allowed": not s.allowed_fields,
+        "fields": [{"name": f.name, "label": f.label, "allowed": f.name in allowed,
+                    "can_show": not guard.forbidden_field(f.name)} for f in spec.fields],
+    }
+
+
+def list_skills(company: str, ctx, store: Store | None = None) -> dict:
+    """Every lookup the registry offers with this Company's switch, details and today's use."""
+    from reckon_sales_agent.conversations import permissions
+
+    permissions.assert_can(ctx, "reply")
+    store = store or FrappeStore()
+    saved = store.load(company)
+    items = [_view(spec, saved.get(name), store.calls_today(company, name) if name in saved else 0)
+             for name, spec in registry.SKILLS.items()]
+    return {"items": items, "confirm_phrase": CONFIRM_PHRASE,
+            "can_allow_auto_send": permissions.can(ctx, "enable_auto_reply")}
+
+
+# --------------------------------------------------------------------------- changing
+
+
+def _flag(value: Any) -> bool:
+    return str(value).lower() in ("1", "true", "yes")
+
+
+def _int(value: Any, low: int, high: int, what: str) -> int:
+    try:
+        number = int(value or 0)
+    except (TypeError, ValueError):
+        raise ValidationFailed(f"Please enter a number for {what}.") from None
+    if not low <= number <= high:
+        raise ValidationFailed(f"Please enter a number from {low} to {high} for {what}.")
+    return number
+
+
+def clean_change(spec: registry.DataSkill, data: dict, current: Stored) -> Stored:
+    """The new switch built from what the person sent, checked. Unknown keys are ignored; bad values are refused."""
+    out = Stored(current.enabled, current.auto_send, current.max_rows, current.daily_cap, current.allowed_fields)
+    if "enabled" in data:
+        out.enabled = _flag(data["enabled"])
+    if "auto_send" in data:
+        out.auto_send = _flag(data["auto_send"])
+    if "max_rows" in data:
+        out.max_rows = _int(data["max_rows"], 0, spec.max_rows, "the most records to show")
+    if "daily_cap" in data:
+        out.daily_cap = _int(data["daily_cap"], 1, MAX_DAILY_CAP, "the lookups allowed per day")
+    if "allowed_fields" in data:
+        raw = data["allowed_fields"]
+        if not isinstance(raw, (list, tuple)):
+            raise ValidationFailed("Choose the details from the list.")
+        offered = set(spec.field_names())
+        picked: list[str] = []
+        for item in raw:
+            name = str(item or "").strip()
+            if name not in offered or guard.forbidden_field(name):
+                raise ValidationFailed("One of the details is not something this lookup can show.")
+            if name not in picked:
+                picked.append(name)
+        if not picked and raw:
+            raise ValidationFailed("Choose at least one detail.")
+        # Every detail ticked means "no narrowing": store it as empty so a detail added later is not silently allowed or hidden.
+        out.allowed_fields = () if len(picked) == len(offered) else tuple(f for f in spec.field_names() if f in picked)
+    if not out.enabled:
+        out.auto_send = False
+    return out
+
+
+def save_skill(company: str, ctx, skill: str, data: dict, confirm: str | None = None, store: Store | None = None) -> dict:
+    """Switch one lookup on or off, set its details and limits. The Company is the signed-in person's own."""
+    from reckon_sales_agent.conversations import permissions
+
+    permissions.assert_can(ctx, "manage_assistant")
+    spec = registry.get(skill)
+    if spec is None:
+        raise ValidationFailed("Choose one of the lookups in the list.")
+    store = store or FrappeStore()
+    current = store.load(company).get(spec.name) or Stored()
+    new = clean_change(spec, data if isinstance(data, dict) else {}, current)
+    if new.auto_send and not current.auto_send:
+        # Answers with money or order details leave without a person reading them first: admins only, typed confirmation.
+        permissions.assert_can(ctx, "enable_auto_reply")
+        if " ".join(str(confirm or "").upper().split()) != CONFIRM_PHRASE:
+            raise ValidationFailed(f"To send answers without approval, type {CONFIRM_PHRASE} to confirm.")
+    store.save(company, spec.name, new)
+    return _view(spec, new, store.calls_today(company, spec.name))
+
+
+# --------------------------------------------------------------------------- the test box
+
+
+class _TestBackend:
+    """The real backend with the audit changed: one ``data_skill_test`` row by the person, and the customer's daily allowance
+    is not used up. Everything else (identity, configs, forced filters, fetch) is the same code that answers customers."""
+
+    def __init__(self, inner, ctx):
+        self.inner, self.ctx = inner, ctx
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def audit(self, skill, outcome, reason, rows, arg_names):
+        from reckon_sales_agent.conversations import service
+
+        service.audit(self.inner.company, self.inner.conversation, TEST_EVENT, self.ctx.user, "User",
+                      {"skill": skill, "outcome": outcome, "reason": reason, "rows": rows, "args": [str(a)[:30] for a in arg_names]})
+
+
+def _clean_question(question: str) -> str:
+    text = " ".join(str(question or "").split())[:MAX_QUESTION]
+    if len(text) < 3:
+        raise ValidationFailed("Type a question a customer might ask.")
+    return text
+
+
+def try_question(company: str, ctx, question: str, conversation: str | None = None, backend=None, runner=None,
+                  store: Store | None = None) -> dict:
+    """What the assistant would do with this question about the customer's own records. Nothing is sent or changed."""
+    from reckon_sales_agent.conversations import permissions
+
+    permissions.assert_can(ctx, "manage_assistant")
+    text = _clean_question(question)
+    if not guard.wants_own_records(text):
+        return {"mode": "general", "uses_records": False, "message": MSG_GENERAL}
+    if runner is None:
+        from reckon_sales_agent.conversations.assistant.frappe_ports import FrappePorts
+
+        runner = FrappePorts(company, "").runner()
+    if conversation:
+        permissions.assert_can(ctx, "view", str(conversation)[:140])
+        backend = _TestBackend(backend or data_skills.FrappeDataBackend(company, str(conversation)[:140]), ctx)
+        return _run_for_conversation(backend, runner, text, ctx, company)
+    return _which_lookup(company, runner, text, store or FrappeStore())
+
+
+def _which_lookup(company: str, runner, text: str, store: Store) -> dict:
+    """Without a customer: which lookup the question would pick, and whether it is on. No records are read."""
+    out = data_skills.DataOutcome()
+    pick = data_skills.choose(runner, list(registry.SKILLS.values()), text, [], out)
+    if pick is None:
+        return {"mode": "which", "uses_records": True, "status": "failed", "message": WHY.get(out.reason, WHY["data_pick_failed"])}
+    spec = registry.get(pick.skill)
+    if spec is None:
+        return {"mode": "which", "uses_records": True, "status": "none",
+                "message": MSG_NONE}
+    saved = store.load(company).get(spec.name)
+    enabled = bool(saved and saved.enabled)
+    shown = [f.label for f in spec.fields if (not saved or not saved.allowed_fields or f.name in saved.allowed_fields)
+             and not guard.forbidden_field(f.name)]
+    waits = spec.sensitive and not (saved and saved.auto_send)
+    return {"mode": "which", "uses_records": True, "status": "picked", "skill": spec.name, "title": spec.title, "enabled": enabled,
+            "details": shown, "needs_verified_customer": True,
+            "decision": "waits_for_approval" if waits else "can_be_sent",
+            "message": MSG_WHICH, "note": "" if enabled else MSG_OFF, "hint": MSG_VERIFIED_ONLY}
+
+
+def _run_for_conversation(backend, runner, text: str, ctx, company: str) -> dict:
+    outcome = data_skills.lookup(backend, runner, text, [], "en")
+    spec = registry.get(outcome.skill) if outcome.skill else None
+    base = {"mode": "conversation", "uses_records": True, "status": outcome.status, "skill": outcome.skill,
+            "title": spec.title if spec else ""}
+    if outcome.status == "ok" and outcome.passage:
+        waits = outcome.sensitive and not outcome.auto_send
+        return {**base, "records": outcome.passage.text, "decision": "waits_for_approval" if waits else "can_be_sent",
+                "message": MSG_FOUND_WAIT if waits else MSG_FOUND_SEND}
+    if outcome.status == "none":
+        return {**base, "message": MSG_NO_LOOKUP}
+    return {**base, "message": WHY.get(outcome.reason, "The assistant would hand this over to a person.")}
+
+
+# --------------------------------------------------------------------------- Frappe store
+
+
+class FrappeStore:
+    """``Conv Data Skill`` rows through the ORM. Every read and write filters by the Company; a row of another Company is
+    never touched even if its name is known."""
+
+    def load(self, company: str) -> dict[str, Stored]:
+        import frappe
+
+        if not frappe.db.exists("DocType", "Conv Data Skill"):
+            return {}
+        out: dict[str, Stored] = {}
+        for row in frappe.get_all("Conv Data Skill", filters={"company": company},
+                                  fields=["name", "skill", "enabled", "auto_send", "max_rows", "daily_cap"], limit=100):
+            fields = frappe.get_all("Conv Data Skill Field", filters={"parent": row["name"], "parenttype": "Conv Data Skill"},
+                                    pluck="fieldname", order_by="idx asc", limit=60)
+            out[row["skill"]] = Stored(bool(row["enabled"]), bool(row["auto_send"]), int(row["max_rows"] or 0),
+                                       int(row["daily_cap"] or guard.DEFAULT_DAILY_CAP), tuple(fields))
+        return out
+
+    def save(self, company: str, skill: str, values: Stored) -> None:
+        import frappe
+
+        name = frappe.db.get_value("Conv Data Skill", {"company": company, "skill": skill}, "name")
+        doc = frappe.get_doc("Conv Data Skill", name) if name else frappe.new_doc("Conv Data Skill")
+        if not name:
+            doc.company, doc.skill = company, skill
+        doc.enabled, doc.auto_send = int(values.enabled), int(values.auto_send)
+        doc.max_rows, doc.daily_cap = values.max_rows, values.daily_cap
+        doc.set("allowed_fields", [])
+        for f in values.allowed_fields:
+            doc.append("allowed_fields", {"fieldname": f})
+        doc.flags.ignore_permissions = True        # the caller has checked the person's right; the controller validates and audits
+        doc.save() if name else doc.insert()
+
+    def calls_today(self, company: str, skill: str) -> int:
+        import frappe
+        from frappe.utils import today
+
+        return frappe.db.count("Conv Audit Event", {"company": company, "event": data_skills.AUDIT_EVENT + skill,
+                                                    "creation": [">=", today()]})

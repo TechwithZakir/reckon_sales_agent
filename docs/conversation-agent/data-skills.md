@@ -41,17 +41,27 @@ argument **names** only. No values, no message text. Changes to the switch write
 The Conv AI Answer row gets `data:<skill>:<status>` in `decision_reason`.
 
 ## Per-Company switch (default OFF)
-`Conv Data Skill` (Company, skill, enabled, max_rows, daily_cap, child table `Conv Data Skill Field`). No row = off. Rows are
-created by a Company admin. The DocType files wait in `docs/conversation-agent/data-skills-doctypes/` until the lead
-registers them (see below); until then `FrappeDataBackend.configs()` returns nothing and every lookup stays off.
+`Conv Data Skill` (Company, skill, enabled, auto_send, max_rows, daily_cap, child table `Conv Data Skill Field`) is installed in
+the app. No row = off. Rows are written only by the Desk screen below (through the DocType controller, which validates the
+lookup and details and audits every change).
 
-## Registrations needed from the lead
-- `constants.COMPANY_DOCTYPES`: add `"Conv Data Skill"`; `CONV_CHILD_DOCTYPES`: add `"Conv Data Skill Field"`.
-- Move `docs/conversation-agent/data-skills-doctypes/conv_data_skill/` and `conv_data_skill_field/` to
-  `reckon_sales_agent/reckon_sales_agent/doctype/` and add an empty `__init__.py` in each; no `hooks.py` change is needed
-  (permissions and tenancy follow the other Conv DocTypes; the controller uses `service.ensure_unique` and `service.audit`).
-- A Desk page/section to switch skills on (plain language; not built here).
+## Desk screen: Support assistant > Customer records
+A tab on the Support assistant page (plain English and Bangla; strings in `translations/bn.csv`).
+- Per lookup: on/off, the details the customer may be shown (tick boxes), most records, lookups per day, today's use.
+- "Send answers without approval" (default off, warning text). Turning it on needs a Company admin (`enable_auto_reply`) and the
+  typed phrase `SEND WITHOUT APPROVAL`; managers can only turn it off. Switching a lookup off also drops it.
+- Test box: a question alone shows which lookup it would use, whether it is on and which details it could show; reads no
+  record. With a conversation (the person must be allowed to see it) it runs the real lookup read-only for that
+  conversation's own verified contact and shows the records and whether the answer would wait for approval. Audited as
+  `data_skill_test` (ids and codes only) and does not use up the customer's daily allowance.
+- API (`api_v1_conversations_data.py`): `list_data_skills` (GET), `save_data_skill` (POST), `try_data_question` (POST, AI
+  limit). No function takes a Company, a user or a table; the Company is the signed-in person's. Logic and rights are in
+  `assistant/data_admin.py` (read = `reply`, change/test = `manage_assistant`, auto send = `enable_auto_reply`).
+- Tests: `tests/test_conv_dataskills_admin.py` (tenant isolation, allow-list, roles, test box) on top of the guard and graph tests.
+
+## Notes for the lead
 - Contract note: `Passage.ref_doctype == "Data Skill"` can appear in `AssistantAnswer.citations`; the widget must not link it.
+- Migration: none beyond the DocTypes already installed (no new field or patch in this phase).
 
 ## Adding a skill
 Built in: add a `DataSkill` to `BUILTIN_SKILLS` (fields allowlist, owner key, Company field, forced filters, closed args)
