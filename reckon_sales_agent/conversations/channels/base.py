@@ -170,11 +170,15 @@ def load_inbox_ref(company: str, inbox: str) -> InboxRef:
 
 def drive_upload(company: str, name: str, mime: str, data: bytes) -> AttachmentRef:
     """Store customer media in the Company's Drive (the only place customer media may live). Never a Frappe File."""
-    try:
-        service = importlib.import_module("reckon_sales_agent.storage.conversation_files")
-    except ImportError:  # pragma: no cover
-        service = None
-    fn = getattr(service, "upload_inbound_attachment", None)
+    fn = None
+    # The Drive module's own function wins when it has one; ``storage.conversation_files`` is the fallback.
+    for module in ("reckon_sales_agent.storage.service", "reckon_sales_agent.storage.conversation_files"):
+        try:
+            fn = getattr(importlib.import_module(module), "upload_inbound_attachment", None)
+        except ImportError:  # pragma: no cover
+            fn = None
+        if callable(fn):
+            break
     if not callable(fn):
         raise ChannelError("Google Drive is not connected for this company, so files cannot be received yet.")
     return fn(company, name, mime, data)
