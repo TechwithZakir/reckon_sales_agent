@@ -29,3 +29,11 @@ allowed when the site allows fakes, whatever the Brand Profile list says.
 
 Runway is one key for several models (Kling, Veo, its own), so it keeps the code to one adapter. Building a
 vendor adapter means a new `video_<vendor>.py` plus one line in `providers/video_factory.py`; nothing else changes.
+
+## Notes for the Aura skill guides (add to `reckon_aura_theme` once its pending edits are committed)
+- Check the vendor's deprecation page before pinning a model id: OpenAI ended `gpt-image-1`, `gpt-image-1.5` and Sora
+  within one year, so seeded ids go stale. Registry rows can carry a retirement date (`RETIRES_ON`) so routing moves on
+  by itself.
+- One OpenAI key, entered once in Sales Agent Platform Settings (section OpenAI); providers read it through
+  `providers/media/keys.py`, with the site config as an override.
+- Video stays on the test provider until the owner picks a vendor; real use shows "video not set up yet".
