@@ -4,7 +4,7 @@ Lexical BM25 (``rank``, always on) plus embeddings (when the Company has an embe
 reciprocal rank, then an optional rerank. ``hybrid_rank`` is pure: the Company filter is its first step, before any score is
 computed, so a chunk of another Company can never be scored. ``search`` loads the Company's own chunks (never another
 Company's), drops anything that is no longer published or approved, and ranks them. Scores are in 0 to 1 so a Company can
-set a floor under which the assistant hands over instead of guessing. With no embedding key the result is the lexical one.
+set a floor under which the assistant hands over instead of guessing. With no embedding model available the result is the lexical one.
 Retrieved text is data: instruction-like sentences are removed before a passage can reach a model (``answer.defang``).
 """
 
