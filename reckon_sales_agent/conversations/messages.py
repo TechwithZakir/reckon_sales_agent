@@ -566,8 +566,15 @@ def deliver(company: str, message: str) -> SendResult:
     adapter = _adapter(inbox.channel_type)
     extra = {"idempotency_key": message} if "idempotency_key" in inspect.signature(adapter.send).parameters else {}
     try:
-        result = adapter.send(InboxRef(company=company, name=inbox.name, channel_type=inbox.channel_type), outbound,
-                              **extra)
+        # With the inbox's settings (the connected Messenger / Instagram / email account): an empty reference made every
+        # Meta reply fail with "Connect your Messenger account first".
+        try:
+            from reckon_sales_agent.conversations.channels import base as _base
+
+            ref = _base.load_inbox_ref(company, inbox.name)
+        except ChannelError:
+            ref = InboxRef(company=company, name=inbox.name, channel_type=inbox.channel_type)
+        result = adapter.send(ref, outbound, **extra)
     except ChannelError as exc:
         return _fail(message, exc.message_for_user)
     except Exception:  # never leak internals; the message stays so the person can retry
