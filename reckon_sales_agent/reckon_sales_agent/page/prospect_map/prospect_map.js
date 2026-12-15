@@ -33,7 +33,7 @@ class CoveragePage {
 	}
 
 	load() {
-		frappe.call({ method: RSA_MAP_API + "get_coverage", args: { review_status: this.status || null } }).then((r) => {
+		frappe.call({ method: RSA_MAP_API + "get_coverage", type: "GET", args: { review_status: this.status || null } }).then((r) => {
 			this.data = r.message;
 			this.render();
 		});
@@ -94,7 +94,7 @@ class CoveragePage {
 	}
 
 	downloadCsv() {
-		frappe.call({ method: RSA_MAP_API + "get_coverage_csv", args: { review_status: this.status || null } }).then((r) => {
+		frappe.call({ method: RSA_MAP_API + "get_coverage_csv", type: "GET", args: { review_status: this.status || null } }).then((r) => {
 			const blob = new Blob(["﻿" + (r.message || "")], { type: "text/csv;charset=utf-8" });
 			const a = document.createElement("a");
 			a.href = URL.createObjectURL(blob);

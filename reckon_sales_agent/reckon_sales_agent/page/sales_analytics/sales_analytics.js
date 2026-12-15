@@ -97,7 +97,7 @@
 		// ------------------------------------------------------------ Source Analytics tab
 		load_sources() {
 			this.$root.css("opacity", 0.6);
-			const call = (method, args) => frappe.xcall(`reckon_sales_agent.api_v1_leadstats.${method}`, args);
+			const call = (method, args) => frappe.xcall(`reckon_sales_agent.api_v1_leadstats.${method}`, args, /^(get|list)_/.test(method) ? "GET" : "POST");
 			return Promise.all([call("get_overview", { days: this.days, by: this.by }), call("list_failed_queries", {})])
 				.then(([overview, failed]) => { this.render_sources(overview, failed); })
 				.finally(() => this.$root.css("opacity", 1));

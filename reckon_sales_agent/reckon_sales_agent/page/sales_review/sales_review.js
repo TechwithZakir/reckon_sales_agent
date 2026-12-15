@@ -49,7 +49,7 @@ class ProspectReview {
 	// ---------------------------------------------------------------- loading
 
 	call(method, args) {
-		return frappe.call({ method: RSA_QUEUE_API + method, args: args || {} }).then((r) => r.message);
+		return frappe.call({ method: RSA_QUEUE_API + method, type: /^(get|list)_/.test(method) ? "GET" : "POST", args: args || {} }).then((r) => r.message);
 	}
 
 	loadOptions() {
@@ -496,7 +496,7 @@ class ProspectReview {
 	// ---------------------------------------------------------------- duplicates
 
 	origins(name) {
-		frappe.call({ method: "reckon_sales_agent.api_v1_provenance.get_field_origins", args: { prospect: name } }).then((r) => {
+		frappe.call({ method: "reckon_sales_agent.api_v1_provenance.get_field_origins", type: "GET", args: { prospect: name } }).then((r) => {
 			const e = frappe.utils.escape_html;
 			const rows = (r.message && r.message.rows) || [];
 			const level = { high: __("High"), medium: __("Medium"), low: __("Low"), unknown: __("Not recorded") };
@@ -534,17 +534,17 @@ class ProspectReview {
 				add(__("Preview the merge into the match"), () => this.mergePreview(dlg, pair.a.name, pair.b.name));
 				add(__("Preview the merge into this one"), () => this.mergePreview(dlg, pair.b.name, pair.a.name));
 			} else $btns.append($("<span class='text-muted'></span>").text(__("One of these was already merged.")));
-			frappe.call({ method: RSA_MERGE_API + "get_last_merge", args: { prospect: pair.a.name } }).then((r) => {
+			frappe.call({ method: RSA_MERGE_API + "get_last_merge", type: "GET", args: { prospect: pair.a.name } }).then((r) => {
 				if (r.message) add(__("Undo the last merge into this one"), () => this.undo(dlg, pair.a.name));
 			});
-			frappe.call({ method: RSA_MERGE_API + "get_last_merge", args: { prospect: pair.b.name } }).then((r) => {
+			frappe.call({ method: RSA_MERGE_API + "get_last_merge", type: "GET", args: { prospect: pair.b.name } }).then((r) => {
 				if (r.message) add(__("Undo the last merge into the match"), () => this.undo(dlg, pair.b.name));
 			});
 		});
 	}
 
 	mergePreview(dlg, duplicate, keep) {
-		frappe.call({ method: RSA_MERGE_API + "get_merge_preview", args: { prospect: duplicate, merge_into: keep } }).then((r) => {
+		frappe.call({ method: RSA_MERGE_API + "get_merge_preview", type: "GET", args: { prospect: duplicate, merge_into: keep } }).then((r) => {
 			const e = frappe.utils.escape_html;
 			const p = r.message || {};
 			const set = p.fields_changed || [];
