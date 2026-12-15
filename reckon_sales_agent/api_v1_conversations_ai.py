@@ -157,6 +157,18 @@ def list_sources():
     return respond(run)
 
 
+@frappe.whitelist(methods=["GET"])
+@rate_limit(**READ_LIMIT)
+def get_knowledge_summary():
+    """Counts, last refresh, sources that need a look and whether search by meaning is on. The Company comes from the
+    signed-in person; needs the right to manage the assistant."""
+    def run():
+        c = _require_user("manage_assistant")
+        return _admin().knowledge_overview(_company(c), c)
+
+    return respond(run)
+
+
 @frappe.whitelist(methods=["POST"])
 @rate_limit(**UPLOAD_LIMIT)
 def add_source(kind: str, data: Any = None):

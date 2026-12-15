@@ -59,11 +59,20 @@ Retrieved text (a page, a PDF, a pasted FAQ) is data. Layers: (1) at index time 
 
 ## 7. Evaluation
 
-`tests/data/conv_eval_questions.json` now also has `concepts` (what the offline fake embedder treats as the same meaning), `banglish` (12 questions, scored at retrieval level because the scripted model is extractive) and `leak` (10 cross-Company questions, whole chain). Run: `tests/test_conv_rag_eval.py`. Re-run with a real embedding model and a real answer model before turning Auto reply on for a Company.
+`tests/data/conv_eval_questions.json` now also has `concepts` (what the offline fake embedder treats as the same meaning), `banglish` (12 questions, scored at retrieval level because the scripted model is extractive) and `leak` (10 cross-Company questions, whole chain). Run: `tests/test_conv_rag_eval.py`, which also checks that with **no sources** every question (about 100) is handed over with no text, no citation and no model call. Re-run with a real embedding model and a real answer model before turning Auto reply on for a Company.
 
 ## 8. For the lead (registrations)
 
-See the hand-over in the session report: scheduler (`refresh_web_sources` daily), optional API wrapper for `knowledge_summary`, new DocType fields (already in the two JSON files, run `bench migrate`), optional `pypdf`.
+* Scheduler: `reckon_sales_agent.conversations.assistant.knowledge.refresh_web_sources` (daily).
+* Patch (add to `patches.txt`): `reckon_sales_agent.patches.add_help_unique_indexes`.
+* DocType fields are in the two JSON files; run `bench migrate`. Optional `pypdf` for PDFs.
+* The embedding key is the owner's to add in the AI settings; no code or session handles it.
+
+### Support assistant page
+`api_v1_conversations_ai.get_knowledge_summary` (GET, rate limited, needs `manage_assistant`, no Company argument: it is resolved on the server) returns `knowledge.plain_summary(...)`: `headline`, `sources`, `passages`, `last_refresh`, `stale`, `failed`, `embedding_on`, `embedding_text`, `attention[{source,title,problem}]`. The Knowledge tab shows it as a card above the source list. The card is hidden for anyone refused (the page still works).
+
+### Unique indexes
+`patches/add_help_unique_indexes.py`: Help Article (portal, locale, slug), Help Category (portal, slug), Help Portal (slug) and (custom_domain), Conv Assistant Settings (company). Idempotent. If duplicates exist the index is not created and nothing is deleted: the duplicates go to the Error Log ("Unique index skipped") and the next migrate tries again. Empty custom domains become NULL first.
 
 ### Settings summary (UI)
 `conversations.assistant.knowledge.knowledge_summary(company) -> dict`, Company-scoped and JSON-safe:

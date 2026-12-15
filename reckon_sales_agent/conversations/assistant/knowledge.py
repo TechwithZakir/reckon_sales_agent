@@ -539,3 +539,34 @@ def knowledge_summary(company: str) -> dict:
                            "capacity": MAX_EMBEDDED_PER_COMPANY},
             "last_indexed_at": max(stamps) if stamps else "", "stale": sum(1 for r in rows if r.get("stale")),
             "attention": attention[:20]}
+
+
+EMBEDDING_WORDS = {
+    "Not used": "Off: the assistant finds answers by the words in your question.",
+    "Pending": "On: the meaning index is still being built, so some answers still use words only.",
+    "Done": "On: the assistant also finds answers by meaning, including questions written in Banglish.",
+    "Budget reached": "On, but paused: this month's AI limit is used up, so the assistant uses words only until it resets.",
+    "Cap reached": "On: your knowledge is larger than the meaning index holds, so part of it is found by words only.",
+    "Error": "Needs a look: the meaning index could not be built. The assistant still answers by words.",
+}
+
+
+def plain_summary(summary: dict) -> dict:
+    """The Settings numbers as short plain sentences for the Support assistant page. Pure; no ids of other Companies, no
+    technical terms. ``embedding_on`` is true only when the meaning index is available and has something to use."""
+    sources, chunks, emb = summary["sources"], summary["chunks"], summary["embeddings"]
+    by_status = sources.get("by_status") or {}
+    failed = int(by_status.get("Failed", 0))
+    state = emb.get("state") or "Not used"
+    on = bool(emb.get("available")) and state != "Not used"
+    attention = [{"source": a["source"], "title": a["title"], "problem": a["problem"]} for a in summary.get("attention") or []]
+    if not sources["total"]:
+        headline = "The assistant knows nothing yet. Add a source and it will start answering from it."
+    elif failed or summary.get("stale"):
+        headline = f"{failed + int(summary.get('stale') or 0)} of your {sources['total']} sources need a look."
+    else:
+        headline = f"All {sources['total']} sources are up to date."
+    return {"headline": headline, "sources": int(sources["total"]), "passages": int(chunks["total"]),
+            "last_refresh": summary.get("last_indexed_at") or "", "stale": int(summary.get("stale") or 0), "failed": failed,
+            "embedding_on": on, "embedding_text": EMBEDDING_WORDS.get(state, EMBEDDING_WORDS["Not used"]) if emb.get("available")
+            else EMBEDDING_WORDS["Not used"], "attention": attention}

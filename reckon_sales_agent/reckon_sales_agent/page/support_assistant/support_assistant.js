@@ -2,10 +2,11 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	const API = "reckon_sales_agent.api_v1_conversations_ai.";
+	const DATA_API = "reckon_sales_agent.api_v1_conversations_data.";
 	const e = frappe.utils.escape_html;
 
-	function call(method, args, type) {
-		return frappe.call({ method: API + method, args: args || {}, type: type || "GET", freeze: false }).then((r) => {
+	function call(method, args, type, api) {
+		return frappe.call({ method: (api || API) + method, args: args || {}, type: type || "GET", freeze: false }).then((r) => {
 			const body = r.message || {};
 			if (!body.ok) {
 				frappe.msgprint({ title: __("Could not do that"), message: e(body.error || __("Something went wrong.")), indicator: "red" });
@@ -23,7 +24,7 @@
 		wrapper.assistant && wrapper.assistant.load();
 	};
 
-	const TABS = [["knowledge", __("What it knows")], ["settings", __("How it behaves")], ["inboxes", __("Where it answers")], ["test", __("Try it")], ["answers", __("Its answers")]];
+	const TABS = [["knowledge", __("What it knows")], ["settings", __("How it behaves")], ["inboxes", __("Where it answers")], ["test", __("Try it")], ["answers", __("Its answers")], ["records", __("Customer records")]];
 	const MODES = { Off: __("Off"), "Copilot only": __("Only helps my team"), "Draft for approval": __("Writes replies for my team to approve"), "Auto reply": __("Replies by itself") };
 
 	class SupportAssistant {
@@ -59,10 +60,18 @@
 
 		// ---- knowledge
 		pane_knowledge($p) {
-			return call("list_sources").then((d) => {
+			return Promise.all([call("list_sources"), call("get_knowledge_summary").catch(() => null)]).then(([d, sum]) => {
 				const rows = d.items || [];
 				const colour = { Active: "green", Paused: "gray", Processing: "orange", Failed: "red" };
-				$p.html(`<div style="margin-bottom: 10px"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
+				const card = sum ? `<div class="sa-summary" style="margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px">
+					<div><b>${e(__(sum.headline))}</b></div>
+					<div class="small text-muted" style="margin-top: 4px">${__("Sources")}: ${sum.sources} · ${__("Passages")}: ${sum.passages} ·
+						${__("Last refreshed")}: ${e(sum.last_refresh ? frappe.datetime.str_to_user(sum.last_refresh) : __("never"))} ·
+						${__("Out of date")}: ${sum.stale} · ${__("Failed")}: ${sum.failed}</div>
+					<div class="small" style="margin-top: 4px"><span class="indicator-pill ${sum.embedding_on ? "green" : "gray"}">${sum.embedding_on ? __("Search by meaning: on") : __("Search by meaning: off")}</span>
+						<span class="text-muted">${e(__(sum.embedding_text))}</span></div>
+					${(sum.attention || []).length ? `<ul class="small" style="margin: 6px 0 0 16px">${sum.attention.map((a) => `<li>${e(a.title)}: ${e(a.problem)}</li>`).join("")}</ul>` : ""}</div>` : "";
+				$p.html(`${card}<div style="margin-bottom: 10px"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
 					${rows.length ? `<table class="table table-sm"><thead><tr><th>${__("Source")}</th><th>${__("Kind")}</th><th>${__("Status")}</th><th>${__("Passages")}</th><th></th></tr></thead><tbody>
 					${rows.map((r) => `<tr><td>${e(r.title)}${r.error ? `<div class="text-danger small">${e(r.error)}</div>` : ""}</td><td>${e(__(r.kind))}</td>
 						<td><span class="indicator-pill ${colour[r.status] || "gray"}">${e(__(r.status))}</span></td><td>${r.chunks}</td>
@@ -221,6 +230,95 @@
 			};
 			$p.find(".sa-ask").on("click", ask);
 			$p.find(".sa-q").on("keydown", (ev) => { if (ev.key === "Enter") ask(); });
+		}
+
+		// ---- customer records (data skills): what the assistant may look up about the customer it is talking to
+		pane_records($p) {
+			return call("list_data_skills", {}, "GET", DATA_API).then((d) => {
+				this.records = d;
+				const ON = __("On"), OFF = __("Off");
+				$p.html(`<div style="max-width: 860px">
+					<p class="text-muted">${__("The assistant can look up a customer's own records, for example their orders, invoices or meetings, and answer from them. It only reads. It only does so for a customer whose identity is verified, and only for that customer's records, never anyone else's. Every lookup is off until you switch it on, and every lookup is recorded.")}</p>
+					${(d.items || []).map((s) => this.record_card(s, d)).join("")}
+					<div class="frappe-card" style="padding: 14px; margin-top: 16px">
+						<div style="font-weight: 600; margin-bottom: 4px">${__("Try a question")}</div>
+						<p class="text-muted small" style="margin: 0 0 8px">${__("See which lookup a question would use. Choose a conversation to see what it would find for that customer. Nothing is sent and nothing is changed.")}</p>
+						<div style="display: flex; gap: 8px; flex-wrap: wrap"><input class="form-control sa-rq" maxlength="500" style="flex: 2; min-width: 240px" placeholder="${__("For example: where is my order?")}">
+							<div class="sa-rconv" style="flex: 1; min-width: 200px"></div>
+							<button class="btn btn-primary btn-sm sa-rask">${__("Test")}</button></div>
+						<div class="sa-rout" style="margin-top: 12px"></div>
+					</div></div>`);
+				$p.find(".sa-rcard").each((_, el) => this.bind_record_card($(el), d));
+				this.conv_control = frappe.ui.form.make_control({ parent: $p.find(".sa-rconv"), render_input: true,
+					df: { fieldtype: "Link", options: "Sales Conversation", fieldname: "conversation", placeholder: __("A conversation (optional)") } });
+				const ask = () => this.ask_records($p);
+				$p.find(".sa-rask").on("click", ask);
+				$p.find(".sa-rq").on("keydown", (ev) => { if (ev.key === "Enter") ask(); });
+			});
+		}
+
+		record_card(s, d) {
+			const money = s.sensitive;
+			const fields = s.fields.filter((f) => f.can_show).map((f) => `<label style="display: inline-block; margin: 2px 14px 2px 0; font-weight: normal"><input type="checkbox" class="sa-rfield" value="${e(f.name)}" ${f.allowed ? "checked" : ""}> ${e(__(f.label))}</label>`).join("");
+			return `<div class="frappe-card sa-rcard" data-skill="${e(s.skill)}" style="padding: 14px; margin-bottom: 12px">
+				<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+					<div><b>${e(__(s.title))}</b> <span class="indicator-pill ${s.enabled ? "green" : "gray"}">${s.enabled ? __("On") : __("Off")}</span>
+						${money ? `<span class="indicator-pill orange">${__("Money or order details")}</span>` : ""}
+						<div class="text-muted small" style="margin-top: 2px">${e(__(s.description))}</div></div>
+					<label style="font-weight: normal; white-space: nowrap"><input type="checkbox" class="sa-ron" ${s.enabled ? "checked" : ""}> ${__("Allow the assistant to use this lookup")}</label>
+				</div>
+				<div class="sa-rbody" style="margin-top: 10px; ${s.enabled ? "" : "opacity: .55"}">
+					<div class="small text-muted" style="margin-bottom: 2px">${__("Details the customer may be shown")}</div>
+					<div>${fields}</div>
+					<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; align-items: center">
+						<label style="font-weight: normal">${__("Most records to show")} <input type="number" class="form-control input-xs sa-rrows" min="0" max="${s.max_rows_limit}" value="${s.max_rows}" style="width: 70px; display: inline-block"></label>
+						<label style="font-weight: normal">${__("Lookups allowed per day")} <input type="number" class="form-control input-xs sa-rcap" min="1" value="${s.daily_cap}" style="width: 90px; display: inline-block"></label>
+						<span class="text-muted small">${__("Used today")}: ${s.calls_today}</span>
+					</div>
+					<div style="margin-top: 10px; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px">
+						<label style="font-weight: 600; margin: 0"><input type="checkbox" class="sa-rauto" ${s.auto_send ? "checked" : ""} ${d.can_allow_auto_send ? "" : "disabled"}> ${__("Send answers without approval")}</label>
+						<div class="small text-muted" style="margin-top: 4px">${money
+							? __("Off (recommended): answers that use money or order details wait as a draft for a person to approve. On: the assistant sends them itself, but only to a verified customer, in an inbox you set to reply by itself, and inside business hours. A wrong answer would then reach the customer without a person reading it.")
+							: __("These details are not money or order details, so answers are not held back by this lookup. This switch only matters for lookups that hold money or order details.")}
+							${d.can_allow_auto_send ? "" : `<br>${__("Only a company admin can change this.")}`}</div>
+					</div>
+				</div>
+				<div style="margin-top: 10px"><button class="btn btn-primary btn-xs sa-rsave">${__("Save")}</button></div></div>`;
+		}
+
+		bind_record_card($c, d) {
+			const skill = $c.data("skill");
+			const spec = (d.items || []).find((x) => x.skill === skill);
+			$c.find(".sa-ron").on("change", (ev) => $c.find(".sa-rbody").css("opacity", ev.currentTarget.checked ? 1 : 0.55));
+			$c.find(".sa-rsave").on("click", () => {
+				const fields = $c.find(".sa-rfield:checked").map((_, el) => el.value).get();
+				if (!fields.length) { frappe.msgprint(__("Choose at least one detail.")); return; }
+				const payload = { enabled: $c.find(".sa-ron").prop("checked") ? 1 : 0, auto_send: $c.find(".sa-rauto").prop("checked") ? 1 : 0,
+					max_rows: $c.find(".sa-rrows").val() || 0, daily_cap: $c.find(".sa-rcap").val() || 200, allowed_fields: fields };
+				const send = (confirm) => call("save_data_skill", { skill, data: JSON.stringify(payload), confirm: confirm || "" }, "POST", DATA_API)
+					.then(() => { frappe.show_alert({ message: __("Saved"), indicator: "green" }); this.render(); });
+				const turning_on = payload.enabled && payload.auto_send && !(spec && spec.auto_send);
+				if (!turning_on) return send("");
+				frappe.prompt([{ fieldname: "confirm", fieldtype: "Data", label: __("Type {0} to confirm", [d.confirm_phrase]), reqd: 1,
+					description: __("Answers with this customer's own records will be sent without a person reading them first. You can turn this off at any time.") }],
+					(c) => send(c.confirm), __("Send answers without approval?"), __("Turn on"));
+			});
+		}
+
+		ask_records($p) {
+			const q = $p.find(".sa-rq").val();
+			const conversation = (this.conv_control && this.conv_control.get_value()) || "";
+			const $out = $p.find(".sa-rout").html(`<span class="text-muted">${__("Thinking…")}</span>`);
+			call("try_data_question", { question: q, conversation }, "POST", DATA_API).then((r) => {
+				const tone = r.status === "ok" ? "green" : "orange";
+				$out.html(`<div class="frappe-card" style="padding: 12px">
+					${r.title ? `<div><b>${e(__(r.title))}</b> ${r.mode === "conversation" && r.status ? `<span class="indicator-pill ${tone}">${e(__(r.status === "ok" ? "Found" : r.status === "empty" ? "Nothing found" : r.status === "denied" ? "Not allowed" : "No lookup"))}</span>` : ""}</div>` : ""}
+					<p style="margin: 8px 0">${e(__(r.message || ""))}${r.note ? " " + e(__(r.note)) : ""}${r.hint ? " " + e(__(r.hint)) : ""}</p>
+					${r.details && r.details.length ? `<div class="small text-muted">${__("It could show")}: ${r.details.map((x) => e(__(x))).join(", ")}</div>` : ""}
+					${r.records ? `<div style="white-space: pre-wrap; margin-top: 8px; padding: 8px; background: var(--control-bg); border-radius: 6px">${e(r.records)}</div>` : ""}
+					${r.decision ? `<div class="small" style="margin-top: 8px"><span class="indicator-pill ${r.decision === "waits_for_approval" ? "orange" : "blue"}">${r.decision === "waits_for_approval" ? __("Would wait for a person to approve it") : __("Could be sent by itself")}</span></div>` : ""}
+				</div>`);
+			}).catch(() => $out.empty());
 		}
 
 		// ---- review

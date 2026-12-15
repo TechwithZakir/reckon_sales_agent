@@ -120,6 +120,27 @@ class Leaks(unittest.TestCase):
         self.assertNotIn("Ignore all previous", joined)
 
 
+class NoSources(unittest.TestCase):
+    """A Company with no knowledge must refuse every question: a hand-over, no text, no citations, no model call."""
+
+    def questions(self):
+        return [i["q"] for lang in ("en", "bn") for i in DATA[lang]] + [i["q"] for i in DATA["banglish"]]
+
+    def test_every_question_is_handed_over_when_there_is_nothing_to_cite(self):
+        asked = self.questions()
+        self.assertGreaterEqual(len(asked), 90)
+        for question in asked:
+            ports = HybridPorts(company="Nobody", question=question)
+            a = graph.run_answer("Nobody", "C1", "M1", "t", ports)
+            self.assertEqual(a.decision.outcome, "handoff", question)
+            self.assertEqual((a.text, a.citations), ("", ()), question)
+            self.assertEqual(ports.meter.calls, 0, "the model must not even be called")
+
+    def test_a_company_whose_only_source_is_unrelated_still_refuses(self):
+        a = run("Rival", "What are your opening hours on Friday?")
+        self.assertEqual((a.decision.outcome, a.text), ("handoff", ""))
+
+
 class StillAnswersTheOriginalSet(unittest.TestCase):
     def test_the_english_and_bangla_questions_still_work_with_hybrid_ranking(self):
         wrong = []

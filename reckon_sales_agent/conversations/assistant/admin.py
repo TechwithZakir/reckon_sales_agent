@@ -168,6 +168,15 @@ def list_sources(company: str) -> list[dict]:
              "portal": r["help_portal"] or "", "file_name": r["file_name"] or ""} for r in rows]
 
 
+def knowledge_overview(company: str, ctx) -> dict:
+    """The knowledge numbers for the Support assistant page, in plain words. Needs the ``manage_assistant`` right."""
+    from reckon_sales_agent.conversations import permissions
+    from reckon_sales_agent.conversations.assistant import knowledge
+
+    permissions.assert_can(ctx, "manage_assistant")
+    return knowledge.plain_summary(knowledge.knowledge_summary(company))
+
+
 def _queue_index(company: str, source: str) -> None:
     _frappe().enqueue("reckon_sales_agent.conversations.assistant.knowledge.index_source", queue="long", company=company,
                       source=source, enqueue_after_commit=True, job_id=f"kb-index:{source}", deduplicate=True)
