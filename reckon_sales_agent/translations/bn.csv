@@ -4401,3 +4401,5 @@ Advanced: needs a separate embeddings provider,উন্নত: আলাদা 
 Finds articles by meaning. It only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.,অর্থ দিয়ে আর্টিকেল খোঁজে। আলাদা এমবেডিং প্রোভাইডার যোগ করা হলেই কাজ করে; তার আগে সহকারী চুপচাপ কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
 "Your articles are too many for this choice right now, so keyword search is used instead.","আপনার আর্টিকেল এই পছন্দের জন্য এখন অনেক বেশি, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
 "No embeddings provider is added, so keyword search is used instead.","কোনো এমবেডিং প্রোভাইডার যোগ করা নেই, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
+Reset layout,লেআউট আগের মতো করুন
+The screen layout was reset.,স্ক্রিনের লেআউট আগের মতো করা হয়েছে।
