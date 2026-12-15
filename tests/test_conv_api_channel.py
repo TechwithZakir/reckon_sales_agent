@@ -48,6 +48,13 @@ class KeyTests(unittest.TestCase):
         new_key, new_hash = api.new_api_key("abc123def4")
         self.assertFalse(api.key_matches(KEY, new_hash))  # the old key stops working after rotation
 
+    def test_key_header_works_and_wins(self):
+        self.assertEqual(api.bearer({"X-Reckon-Key": f" {KEY} "}), KEY)
+        self.assertEqual(api.bearer({"x-reckon-key": KEY, "Authorization": "Bearer other"}), KEY)
+        a = api.ApiAdapter(clock=lambda: NOW)
+        body = json.dumps(GOOD).encode()
+        self.assertTrue(a.verify_inbound(RawInbound(headers={"X-Reckon-Key": KEY}, body=body), ref()))
+
     def test_bearer_parsing(self):
         self.assertEqual(api.bearer({"authorization": f"Bearer {KEY}"}), KEY)
         self.assertEqual(api.bearer({"Authorization": f"bearer  {KEY} "}), KEY)

@@ -1,6 +1,6 @@
 """Public API channel (design 8.1). Owner: CA3.
 
-Inbound: the Company's own server posts customer messages with an API key (``Authorization: Bearer rsk_<inbox>_<secret>``).
+Inbound: the Company's own server posts customer messages with an API key (header ``X-Reckon-Key: rsk_<inbox>_<secret>``; ``Authorization: Bearer`` works only where the proxy lets it through).
 The key is shown once, only its SHA-256 is stored, and it can be rotated. Duplicates are safe because ``external_id`` is
 the idempotency key at intake. Outbound: replies are posted to the Company's own webhook address, signed with the same
 HMAC scheme every other Reckon webhook uses (``webhooks/verify.py``), over an SSRF-safe connection.
@@ -64,6 +64,11 @@ def key_matches(presented: str, stored_hash: str | None) -> bool:
 
 
 def bearer(headers: dict) -> str:
+    """The key the caller presented: ``X-Reckon-Key: rsk_...`` (use this one: Frappe v16 rejects an ``Authorization`` header
+    it does not know with a 401 before our code runs) or, where a proxy lets it through, ``Authorization: Bearer rsk_...``."""
+    for name, value in (headers or {}).items():
+        if str(name).lower() == "x-reckon-key" and str(value).strip():
+            return str(value).strip()[:200]
     for name, value in (headers or {}).items():
         if str(name).lower() == "authorization":
             parts = str(value).split(None, 1)

@@ -193,7 +193,7 @@ def _api_denied() -> Response:
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=600, seconds=60)
 def api_channel_post():
-    """The Company's server sends a customer message in. ``Authorization: Bearer rsk_...``; body is the JSON message.
+    """The Company's server sends a customer message in. ``X-Reckon-Key: rsk_...`` (Frappe v16 rejects an unknown ``Authorization`` header); body is the JSON message.
 
     The key finds the inbox, the inbox owns the Company. The same answer comes for a missing, wrong, wrong-inbox,
     switched-off and rotated key, and the compare takes the same work whether or not the inbox exists.
@@ -203,6 +203,7 @@ def api_channel_post():
     from reckon_sales_agent.conversations.types import RawInbound
 
     headers = {"Authorization": frappe.get_request_header("Authorization") or "",
+               "X-Reckon-Key": frappe.get_request_header("X-Reckon-Key") or "",
                "X-Reckon-Timestamp": frappe.get_request_header("X-Reckon-Timestamp") or ""}
     presented = api_channel.bearer(headers)
     inbox_name = api_channel.key_inbox(presented)

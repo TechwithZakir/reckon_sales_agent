@@ -20,7 +20,7 @@ by `agents.chat.verify_meta_signature`. Sending goes through `providers.channels
 
 **Your own app (API).** Add channel → API. "Make a key" shows `rsk_…` once; only a SHA-256 is stored (in `__Auth`, field
 `api_key_hash` of the inbox; the last characters in `api_key_hint`). The app posts to
-`/api/method/reckon_sales_agent.api_v1_conversations_public.api_channel_post` with `Authorization: Bearer rsk_…` and a JSON
+`/api/method/reckon_sales_agent.api_v1_conversations_public.api_channel_post` with the header `X-Reckon-Key: rsk_…` (Frappe v16 answers 401 to an `Authorization` header it does not know, before our code runs) and a JSON
 body `{external_id, sender: {id, name, email, phone}, text, thread_id?}`; an optional `X-Reckon-Timestamp` must be fresh
 (5 minutes). Replies go to the https web address on the inbox, signed (HMAC over timestamp and body, header from
 `webhooks/verify.header_value`) with an `Idempotency-Key`. The address is checked by `research.url_safety.validate_url`
