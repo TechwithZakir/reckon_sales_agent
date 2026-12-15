@@ -21,6 +21,8 @@ Recipes
 - New source kind or extraction rule: `knowledge.py` (`_rows_for`, `extract_text`; documents are read by `extract_isolated`, keep it that way); test in `tests/test_conv_rag_pipeline.py`.
 - Embeddings: `providers/embeddings.py` is the only vendor code; everything else takes an `EmbeddingProvider`. Test with `FakeEmbeddingProvider(concepts=...)`; no key means silently lexical, never an error. See `docs/conversation-agent/rag.md`.
 - New injection pattern: `answer.INJECTION` (English and Bangla), add to `HOSTILE` in `tests/test_conv_rag_core.py`.
+- Settings numbers for the page: `knowledge.knowledge_summary` (counts) and `knowledge.plain_summary` (plain sentences); API `get_knowledge_summary`.
+- Unique indexes on help content: `patches/add_help_unique_indexes.py` reports duplicates, never deletes them.
 
 Lessons
 - Business-hours must not be relaxable by a flag (found by a test); keep `decide_send` the only gate.
@@ -29,3 +31,4 @@ Lessons
 - Retrieved text is data: `defang` removes instruction-like sentences before a passage reaches a model; a chunk of another Company is dropped by `scope_to_company` before any scoring.
 - A dense score is not a probability: confidence = max(lexical, calibrated cosine) so the Company's floor keeps its meaning; do not feed a raw cosine to the floor.
 - The scripted model is extractive: Banglish is scored at retrieval level in the eval set.
+- No sources, no answer: `tests/test_conv_rag_eval.py` `NoSources` fails if any question is answered or calls the model with nothing to cite.
