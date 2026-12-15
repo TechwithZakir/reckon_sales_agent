@@ -24,12 +24,16 @@ CONFIG_KEY = "rsa_openai_api_key"
 # The three native sizes. Ratios are approximate: the quality check reports the difference and the resizer fits it.
 SIZES = {"1:1": "1024x1024", "4:5": "1024x1536", "9:16": "1024x1536", "16:9": "1536x1024", "1.91:1": "1536x1024"}
 DEFAULT_TIMEOUT = 120.0
+# OpenAI prices these models per token (gpt-image-2.6-flare: $8 per 1M image input tokens, $30 per 1M image output tokens,
+# developers.openai.com model page, read 2026-12-15). The registry keeps a flat planning price per picture for the
+# budget; the real token counts are returned in ``ImageUsage``. gpt-image-1 and gpt-image-1.5 were shut down on
+# 2026-10-23 and 2026-12-01; gpt-image-2 ends 2027-02-10. The sunburst price is an UNVERIFIED planning estimate.
 
 
 class OpenAIImageProvider:
     provider = "openai"
 
-    def __init__(self, api_key: str = "", model: str = "gpt-image-1", price_per_image: float = 0.07,
+    def __init__(self, api_key: str = "", model: str = "gpt-image-2.6-flare", price_per_image: float = 0.05,
                  timeout: float = DEFAULT_TIMEOUT, client=None):
         self._api_key, self.model, self.price = api_key, model, price_per_image
         self.timeout, self._client = timeout, client

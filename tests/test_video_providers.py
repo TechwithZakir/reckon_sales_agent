@@ -90,7 +90,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_bangla_transcription_is_offered(self):
         self.assertEqual(route_video(merge_video_registry([]), VideoRouteRequest("acme", S, language="Bangla")).primary.key,
-                         "openai/whisper-1")
+                         "openai/gpt-transcribe")
 
     def test_tier_order_and_budget(self):
         reg = merge_video_registry([])
@@ -129,7 +129,7 @@ class RoutingTests(unittest.TestCase):
     def test_factory(self):
         by_key = {e.key: e for e in SEED_VIDEO_MODELS}
         self.assertIsInstance(build_video_provider(by_key["fake/fake-video-1"], lambda k: ""), FakeVideoProvider)
-        self.assertIsInstance(build_video_provider(by_key["openai/whisper-1"], lambda k: "sk-x"), OpenAISTTProvider)
+        self.assertIsInstance(build_video_provider(by_key["openai/gpt-transcribe"], lambda k: "sk-x"), OpenAISTTProvider)
         spec = ModelSpec(provider="vendorx", model="m", display_name="m", capabilities=[V],
                          pricing=[PriceTier(effective_from="2026-01-01", unit="second", price=0.1)])
         self.assertIsInstance(build_video_provider(VideoModelEntry(spec=spec), lambda k: ""), UnconfiguredVideoProvider)

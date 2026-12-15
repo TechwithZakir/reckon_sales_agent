@@ -103,7 +103,8 @@
    "fieldname": "allowed_providers",
    "fieldtype": "Small Text",
    "label": "Allowed image services",
-   "description": "One per line. Leave empty to allow all."
+   "default": "openai",
+   "description": "One per line. New brand profiles start with OpenAI only. Leave empty to allow all."
   },
   {
    "fieldname": "allow_cross_retention",

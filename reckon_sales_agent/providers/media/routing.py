@@ -57,7 +57,7 @@ def _eligible(e: ImageModelEntry, req: RouteRequest) -> bool:
         return False
     if spec.tenant_allowlist and req.company not in spec.tenant_allowlist:
         return False
-    if req.allowed_providers is not None and spec.provider not in req.allowed_providers:
+    if req.allowed_providers is not None and spec.provider != "fake" and spec.provider not in req.allowed_providers:
         return False
     return True
 

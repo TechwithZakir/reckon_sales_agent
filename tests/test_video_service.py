@@ -190,7 +190,7 @@ class PipelineTests(Base):
         # costs: all lines settled, nothing left reserved, render settles at its estimate
         report = view["cost_report"]
         self.assertEqual(report["open"], 0)
-        self.assertAlmostEqual(report["actual"], 1.5 + 0.000015 * len(self.narration(ref)) + 0.006 * 15 / 60, places=5)
+        self.assertAlmostEqual(report["actual"], 1.5 + 0.000015 * len(self.narration(ref)) + 0.0045 * 15 / 60, places=5)
         self.assertAlmostEqual(view["actual_cost"], report["actual"])
         # approval goes through the Phase 3 gate, then verified Drive upload and cleanup
         asset = view["asset"]
@@ -235,7 +235,7 @@ class PipelineTests(Base):
         self.assertFalse(any(p.suffix == ".srt" for p in self.w.workspaces.job_dir(proc).iterdir()))
 
     def test_stt_failure_falls_back_to_plan_timing_and_is_not_billed(self):
-        self.w.vbook.failures["openai/whisper-1"] = [ProviderUnavailable("busy")]
+        self.w.vbook.failures["openai/gpt-transcribe"] = [ProviderUnavailable("busy")]
         ref = self.finished()
         view = self.job(ref)
         lines = {x["key"]: x for x in view["cost_report"]["lines"]}
@@ -388,7 +388,7 @@ class FailureAndRetryTests(Base):
         view = self.job(ref)
         self.assertEqual([s["status"] for s in view["scenes"]], ["done"] * 3)
         self.assertEqual(view["cost_report"]["open"], 0)
-        self.assertAlmostEqual(view["cost_report"]["actual"] - 0.006 * 15 / 60 - 0.000015 * len(self.narration(ref)), 1.5, places=5)
+        self.assertAlmostEqual(view["cost_report"]["actual"] - 0.0045 * 15 / 60 - 0.000015 * len(self.narration(ref)), 1.5, places=5)
 
     def narration(self, ref):
         return " ".join(s.narration for s in self.svc.get_storyboard("acme", USR, ref.job_id).scenes)

@@ -224,7 +224,7 @@ class CostTests(unittest.TestCase):
         self.store = MemBudgetStore(self.repo)
         self.video = [e for e in SEED_VIDEO_MODELS if e.key == "fake/fake-video-1"][0].model_copy()
         self.tts = [e for e in SEED_VIDEO_MODELS if e.key == "openai/gpt-4o-mini-tts"][0]
-        self.stt = [e for e in SEED_VIDEO_MODELS if e.key == "openai/whisper-1"][0]
+        self.stt = [e for e in SEED_VIDEO_MODELS if e.key == "openai/gpt-transcribe"][0]
         # a priced video entry
         spec = self.video.spec.model_copy(update={"pricing": [self.video.spec.pricing[0].model_copy(update={"price": 0.2})]})
         self.video = self.video.model_copy(update={"spec": spec})
@@ -237,7 +237,7 @@ class CostTests(unittest.TestCase):
         self.assertEqual(keys, ["scene-1", "scene-2", "voice", "stt", "render"])
         self.assertAlmostEqual(self.plan.line("scene-1").estimate, 1.0)
         self.assertAlmostEqual(self.plan.line("voice").estimate, round(len("Hello world") * 0.000015 + len("Bye now") * 0.000015, 6))
-        self.assertAlmostEqual(self.plan.line("stt").estimate, 0.006 * 10 / 60, places=6)
+        self.assertAlmostEqual(self.plan.line("stt").estimate, 0.0045 * 10 / 60, places=6)
         self.assertAlmostEqual(self.plan.total, sum(x.estimate for x in self.plan.lines), places=6)
 
     def test_no_voice_no_extra_lines(self):

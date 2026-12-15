@@ -52,6 +52,12 @@ def _entry(provider: str, model: str, name: str, capability: ProviderCapability,
 
 
 BOTH = ["English", "Bangla"]
+# OpenAI shut-down dates (developers.openai.com/api/docs/deprecations, read 2026-12-15). From the date on, the router
+# no longer picks the model, so voice and subtitles move to the next provider without a code change.
+RETIRES_ON: dict[str, date] = {
+    "openai/gpt-4o-mini-tts": date(2027, 1, 6), "openai/tts-1-hd": date(2027, 1, 6),
+    "openai/whisper-1": date(2027, 2, 26),
+}
 SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
     _entry("fake", "fake-video-1", "Test video maker", ProviderCapability.VIDEO, 0.0, "none", "economy", BOTH, 900,
            ["text"], ["video"]),
@@ -60,9 +66,9 @@ SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
     _entry("fake", "fake-stt-1", "Test transcription", ProviderCapability.STT, 0.0, "none", "economy", BOTH, 900,
            ["audio"], ["text"]),
     # Planning estimates (USD). English voice only until the vendor confirms Bangla speech output.
-    _entry("openai", "gpt-4o-mini-tts", "OpenAI voice (standard)", ProviderCapability.TTS, 0.000015,
+    _entry("openai", "gpt-4o-mini-tts", "OpenAI voice (standard, ends 2027-01-06)", ProviderCapability.TTS, 0.000015,
            "openai-api-default", "standard", ["English"], 10, ["text"], ["audio"]),
-    _entry("openai", "tts-1-hd", "OpenAI voice (premium)", ProviderCapability.TTS, 0.00003, "openai-api-default",
+    _entry("openai", "tts-1-hd", "OpenAI voice (premium, ends 2027-01-06)", ProviderCapability.TTS, 0.00003, "openai-api-default",
            "premium", ["English"], 10, ["text"], ["audio"]),
     # Google Cloud TTS: Bangla is the bn-IN locale (no bn-BD exists). PRICES ARE UNVERIFIED planning estimates: the
     # pricing page could not be read; the owner must confirm them (or override the rows in the Model Registry).
@@ -70,8 +76,10 @@ SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
            "google-cloud-default", "economy", BOTH, 20, ["text"], ["audio"]),
     _entry("google", "google-tts-wavenet", "Google voice (natural)", ProviderCapability.TTS, 0.000016,
            "google-cloud-default", "standard", BOTH, 20, ["text"], ["audio"]),
-    _entry("openai", "whisper-1", "OpenAI transcription", ProviderCapability.STT, 0.006, "openai-api-default",
-           "standard", BOTH, 10, ["audio"], ["text"]),
+    _entry("openai", "gpt-transcribe", "OpenAI transcription (Bangla not yet confirmed)", ProviderCapability.STT, 0.0045,
+           "openai-api-default", "standard", BOTH, 10, ["audio"], ["text"]),
+    _entry("openai", "whisper-1", "OpenAI transcription (older, ends 2027-02-26)", ProviderCapability.STT, 0.006,
+           "openai-api-default", "standard", BOTH, 20, ["audio"], ["text"]),
 )
 
 
@@ -137,11 +145,13 @@ def _eligible(e: VideoModelEntry, req: VideoRouteRequest) -> bool:
         return False
     if e.key in req.exclude or (spec.provider == "fake" and not req.allow_fake):
         return False
+    if e.key in RETIRES_ON and date.today() >= RETIRES_ON[e.key]:
+        return False
     if req.language not in e.languages:
         return False
     if spec.tenant_allowlist and req.company not in spec.tenant_allowlist:
         return False
-    return req.allowed_providers is None or spec.provider in req.allowed_providers
+    return req.allowed_providers is None or spec.provider == "fake" or spec.provider in req.allowed_providers
 
 
 def route_video(registry: list[VideoModelEntry], req: VideoRouteRequest) -> RouteDecision:

@@ -85,10 +85,10 @@ SEED_MODELS: tuple[ImageModelEntry, ...] = (
     ImageModelEntry(spec=_spec("gemini", "gemini-2.5-flash-image", "Gemini image (fast)", 0.04, "gemini-api-default",
                                ["text", "image"]),
                     tier="economy", languages=["English", "Bangla"], supports_reference=True, priority=20),
-    ImageModelEntry(spec=_spec("openai", "gpt-image-1", "OpenAI image (standard)", 0.07, "openai-api-default",
+    ImageModelEntry(spec=_spec("openai", "gpt-image-2.6-flare", "OpenAI image (fast)", 0.05, "openai-api-default",
                                ["text", "image"]),
                     tier="standard", languages=["English", "Bangla"], supports_reference=True, priority=10),
-    ImageModelEntry(spec=_spec("openai", "gpt-image-1.5", "OpenAI image (premium)", 0.15, "openai-api-default",
+    ImageModelEntry(spec=_spec("openai", "gpt-image-2.6-sunburst", "OpenAI image (detailed)", 0.15, "openai-api-default",
                                ["text", "image"]),
                     tier="premium", languages=["English", "Bangla"], supports_reference=True, priority=10),
 )

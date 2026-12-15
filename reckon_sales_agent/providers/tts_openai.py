@@ -1,6 +1,9 @@
 """OpenAI text-to-speech adapter. The ``openai`` SDK is imported lazily, only in this file. Key: site config
 ``rsa_openai_api_key``.
 
+OpenAI ends gpt-4o-mini-tts, tts-1 and tts-1-hd on 2027-01-06 (no /v1/audio/speech replacement); the router stops
+picking them from that date (``video_registry.RETIRES_ON``) and Google TTS (bn-IN for Bangla) takes over.
+
 Verified against openai 3.x: ``client.audio.speech.create(model, voice, input, response_format, timeout)`` returns
 ``HttpxBinaryResponseContent`` whose ``.content`` (or ``.read()``) is the audio bytes; the input limit is 4096
 characters. Bangla speech is not offered by this adapter (``languages`` defaults to English); a registry row may widen

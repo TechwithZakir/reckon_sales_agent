@@ -430,7 +430,7 @@ class UsageAndMetricsTests(Base):
 
     def test_calls_latency_fallbacks_and_errors_become_metric_rows_not_spend(self):
         self.w.repo.brands["acme"] = {"allow_cross_retention": 1}
-        self.w.providers.failures["openai/gpt-image-1"] = [ProviderUnavailable("busy", "HTTPStatusError status=429")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [ProviderUnavailable("busy", "HTTPStatusError status=429")]
         spend_before = bud.spent(self.w.budget, "acme", self.svc._period())
         self.svc.create_generation("acme", ACME_USER, req())
         self.w.run_queue()
@@ -447,7 +447,7 @@ class UsageAndMetricsTests(Base):
 
     def test_overview_breaks_spend_down_and_reports_fallback_rate(self):
         self.w.repo.brands["acme"] = {"allow_cross_retention": 1}
-        self.w.providers.failures["openai/gpt-image-1"] = [Timeout("slow", "t")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [Timeout("slow", "t")]
         self.svc.create_generation("acme", ACME_USER, req())
         self.svc.create_generation("acme", ACME_USER, req("another"))
         self.w.run_queue()

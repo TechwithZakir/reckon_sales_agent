@@ -119,11 +119,11 @@ class RegistryTests(unittest.TestCase):
             e.price_per_image(date(2020, 1, 1))
 
     def test_rows_override_seeds_and_bad_rows_are_skipped(self):
-        rows = [{"provider": "openai", "model": "gpt-image-1", "tier": "premium", "price_per_image": 0.5, "enabled": 1},
+        rows = [{"provider": "openai", "model": "gpt-image-2.6-flare", "tier": "premium", "price_per_image": 0.5, "enabled": 1},
                 {"provider": "x", "model": "bad", "tier": "gold", "price_per_image": 1},
                 {"model": "no-provider"}]
         merged = {e.key: e for e in merge_registry(rows)}
-        self.assertEqual((merged["openai/gpt-image-1"].tier, merged["openai/gpt-image-1"].price_per_image()),
+        self.assertEqual((merged["openai/gpt-image-2.6-flare"].tier, merged["openai/gpt-image-2.6-flare"].price_per_image()),
                          ("premium", 0.5))
         self.assertNotIn("x/bad", merged)
         self.assertIn("gemini/gemini-2.5-flash-image", merged)

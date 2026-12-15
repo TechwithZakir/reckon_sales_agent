@@ -125,6 +125,7 @@ def _llm_factory(settings):
 
 
 def build() -> VideoStudioService:
+    from reckon_sales_agent.providers.media.keys import frappe_conf_get
     from reckon_sales_agent.providers.video_factory import build_video_provider
 
     conf = frappe.conf
@@ -157,6 +158,6 @@ def build() -> VideoStudioService:
     return VideoStudioService(
         FrappeVideoRepo(), FrappeMediaRepo(), FrappeMediaChecks(), FrappeVideoBudgetStore(), LazyStorage(),
         workspaces, lambda entry: build_video_provider(
-            entry, lambda key: str(frappe.conf.get(key) or ""), clip_maker=clip_maker, real_media=real_media),
+            entry, frappe_conf_get(), clip_maker=clip_maker, real_media=real_media),
         SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error,
         llm_factory=_llm_factory(settings))

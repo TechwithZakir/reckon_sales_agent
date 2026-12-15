@@ -32,7 +32,7 @@ from reckon_sales_agent.contracts.video import VideoRequest
 from reckon_sales_agent.media import budget as B
 
 USR, MGR = "usr@acme", "mgr@acme"
-OPENAI, GEMINI = "openai/gpt-image-1", "gemini/gemini-2.5-flash-image"
+OPENAI, GEMINI = "openai/gpt-image-2.6-flare", "gemini/gemini-2.5-flash-image"
 
 
 def req(brief="A sunny shop front for our spring sale", **kw):

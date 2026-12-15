@@ -311,6 +311,7 @@ def _llm_for(allow_fake: bool):
 
 def build() -> MediaStudioService:
     from reckon_sales_agent.providers.media.factory import build_image_provider
+    from reckon_sales_agent.providers.media.keys import frappe_conf_get
 
     conf = frappe.conf
     settings = MediaSettings(
@@ -319,6 +320,6 @@ def build() -> MediaStudioService:
         recommended_side=int(conf.get("rsa_media_recommended_side") or 1024))
     return MediaStudioService(
         FrappeMediaRepo(), FrappeMediaChecks(), FrappeBudgetStore(), LazyStorage(), workspace_manager(),
-        lambda entry: build_image_provider(entry, lambda key: str(frappe.conf.get(key) or "")), SkillRegistry(),
+        lambda entry: build_image_provider(entry, frappe_conf_get()), SkillRegistry(),
         enqueue, settings=settings, log_error=_log_error, llm_for=_llm_for(settings.allow_fake),
         ai_quota=_reserve_ai)

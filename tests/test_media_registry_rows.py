@@ -62,8 +62,8 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(keys, {e.key for e in reg.SEED_MODELS})
 
     def test_an_image_row_overrides_its_seed_and_a_new_one_is_added(self):
-        merged = {e.key: e for e in reg.merge_registry([row(model="gpt-image-1", price_per_image=0.09), row(model="new")])}
-        self.assertEqual(merged["openai/gpt-image-1"].price_per_image(), 0.09)
+        merged = {e.key: e for e in reg.merge_registry([row(model="gpt-image-2.6-flare", price_per_image=0.09), row(model="new")])}
+        self.assertEqual(merged["openai/gpt-image-2.6-flare"].price_per_image(), 0.09)
         self.assertIn("openai/new", merged)
 
     def test_video_voice_and_transcription_rows_never_become_image_models(self):

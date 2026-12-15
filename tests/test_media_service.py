@@ -216,8 +216,8 @@ class ApprovalRuleTests(Base):
 
 class BudgetTests(Base):
     def test_exhausted_monthly_budget_blocks_before_any_provider_call(self):
-        self.w.repo.brands["acme"] = {"monthly_media_budget": 0.10}
-        self.svc.create_generation("acme", ACME_USER, req())                # 0.07 reserved
+        self.w.repo.brands["acme"] = {"monthly_media_budget": 0.07}
+        self.svc.create_generation("acme", ACME_USER, req())                # 0.05 reserved
         with self.assertRaises(BudgetExceeded):
             self.svc.create_generation("acme", ACME_USER, req("A second picture for the same month"))
         self.assertEqual(len(self.w.queue), 1)
@@ -228,13 +228,13 @@ class BudgetTests(Base):
         self.assertEqual(self.w.queue, [])
 
     def test_budget_is_per_company(self):
-        self.w.repo.brands["acme"] = {"monthly_media_budget": 0.05}
+        self.w.repo.brands["acme"] = {"monthly_media_budget": 0.04}
         with self.assertRaises(BudgetExceeded):
             self.svc.create_generation("acme", ACME_USER, req())
         self.svc.create_generation("beta", "usr@beta", req())
 
     def test_failed_job_releases_its_reservation(self):
-        self.w.providers.failures["openai/gpt-image-1"] = [ProviderRejected("no", "policy", code="provider_rejected")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [ProviderRejected("no", "policy", code="provider_rejected")]
         ref = self.generate()
         job = self.w.repo.jobs[ref.job_id]
         self.assertEqual(job["status"], "failed")
@@ -273,7 +273,7 @@ class IdempotencyTests(Base):
 
 class FailureInjectionTests(Base):
     def test_provider_timeout_without_fallback_fails_cleanly(self):
-        for key in ("openai/gpt-image-1", "gemini/gemini-2.5-flash-image"):
+        for key in ("openai/gpt-image-2.6-flare", "gemini/gemini-2.5-flash-image"):
             self.w.providers.failures[key] = [Timeout("slow", "t")]
         ref = self.generate()
         job = self.w.repo.jobs[ref.job_id]
@@ -282,34 +282,34 @@ class FailureInjectionTests(Base):
         self.assertEqual(self.w.budget.get(job["usage"]).status, "Released")
 
     def test_429_maps_to_unavailable_and_falls_back_with_log_only_within_policy(self):
-        self.w.providers.failures["openai/gpt-image-1"] = [ProviderUnavailable("busy", "429")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [ProviderUnavailable("busy", "429")]
         ref = self.generate()                                    # gemini has a different retention policy: no fallback
         job = self.w.repo.jobs[ref.job_id]
         self.assertEqual((job["status"], job["error_code"]), ("failed", "provider_unavailable"))
-        self.assertEqual(self.w.providers.calls, ["openai/gpt-image-1"])
+        self.assertEqual(self.w.providers.calls, ["openai/gpt-image-2.6-flare"])
 
     def test_fallback_across_retention_when_company_allows_it(self):
         self.w.repo.brands["acme"] = {"allow_cross_retention": 1}
-        self.w.providers.failures["openai/gpt-image-1"] = [ProviderUnavailable("busy", "429")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [ProviderUnavailable("busy", "429")]
         ref = self.generate()
         job = self.w.repo.jobs[ref.job_id]
         self.assertEqual(job["status"], "needs_review")
-        self.assertEqual(self.w.providers.calls, ["openai/gpt-image-1", "gemini/gemini-2.5-flash-image"])
+        self.assertEqual(self.w.providers.calls, ["openai/gpt-image-2.6-flare", "gemini/gemini-2.5-flash-image"])
         log = json.loads(job["fallback_log"])
         self.assertEqual((log[0]["from"], log[0]["to"], log[0]["cross_retention"]),
-                         ("openai/gpt-image-1", "gemini/gemini-2.5-flash-image", True))
+                         ("openai/gpt-image-2.6-flare", "gemini/gemini-2.5-flash-image", True))
         self.assertEqual(job["model"], "gemini-2.5-flash-image")
         self.assertLessEqual(job["actual_cost"], job["estimated_cost"])
 
     def test_policy_refusal_is_not_retried_elsewhere(self):
         self.w.repo.brands["acme"] = {"allow_cross_retention": 1}
-        self.w.providers.failures["openai/gpt-image-1"] = [ProviderRejected("declined", "policy")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [ProviderRejected("declined", "policy")]
         ref = self.generate()
         self.assertEqual(self.w.repo.jobs[ref.job_id]["status"], "failed")
         self.assertEqual(len(self.w.providers.calls), 1)
 
     def test_unexpected_error_is_generic_and_logged_without_message(self):
-        self.w.providers.failures["openai/gpt-image-1"] = [RuntimeError("secret sk-123 in message")]
+        self.w.providers.failures["openai/gpt-image-2.6-flare"] = [RuntimeError("secret sk-123 in message")]
         ref = self.generate()
         job = self.w.repo.jobs[ref.job_id]
         self.assertEqual(job["status"], "failed")
@@ -400,7 +400,7 @@ class CarouselTests(Base):
         self.assertEqual(len(kids), 4)
         self.assertEqual({k["parent_job"] for k in kids}, {ref.job_id})
         self.assertEqual(len(self.w.queue), 4)
-        self.assertAlmostEqual(ref.estimated_cost, 4 * 0.07)
+        self.assertAlmostEqual(ref.estimated_cost, 4 * 0.05)
         self.w.run_queue()
         view = self.svc.get_job("acme", ACME_USER, ref.job_id)
         self.assertEqual((view["status"], len(view["slides"]), len(view["plan"])), ("needs_review", 4, 4))
@@ -415,7 +415,7 @@ class CarouselTests(Base):
     def test_carousel_preview_is_free_and_creates_nothing(self):
         plan = self.svc.plan_carousel_preview("acme", ACME_USER, req(asset_type="carousel"), 3)
         self.assertEqual(len(plan["slides"]), 3)
-        self.assertAlmostEqual(plan["estimated_cost"], 3 * 0.07)
+        self.assertAlmostEqual(plan["estimated_cost"], 3 * 0.05)
         self.assertEqual((self.w.repo.jobs, self.w.budget._rows), ({}, {}))
 
     def test_carousel_budget_exhaustion_leaves_nothing_reserved(self):

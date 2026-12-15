@@ -1,8 +1,11 @@
 """OpenAI transcription adapter (segment timestamps). The ``openai`` SDK is imported lazily, only in this file.
 
-Verified against openai 3.x: ``client.audio.transcriptions.create(file=(name, bytes, mime), model="whisper-1",
+Verified against openai 3.x: ``client.audio.transcriptions.create(file=(name, bytes, mime), model="gpt-transcribe" (or "whisper-1"),
 response_format="verbose_json", timestamp_granularities=["segment"], language=<ISO 639-1>)`` returns a
 ``TranscriptionVerbose`` with ``.segments`` (each with ``start``, ``end``, ``text``; may be None) and ``.duration``.
+whisper-1 ends 2027-02-26; gpt-transcribe ($0.0045 a minute, developers.openai.com, read 2026-12-15) replaces it.
+Segment timestamps and Bangla ("bn") are NOT confirmed for gpt-transcribe on the vendor pages: run the real test
+before relying on either.
 The audio is sent to the vendor for this one call and is not kept by Reckon; the returned text is not stored.
 """
 
@@ -24,7 +27,7 @@ MAX_AUDIO_BYTES = 24 * 1024 * 1024
 class OpenAISTTProvider:
     provider = "openai"
 
-    def __init__(self, api_key: str = "", model: str = "whisper-1", price_per_minute: float = 0.006,
+    def __init__(self, api_key: str = "", model: str = "gpt-transcribe", price_per_minute: float = 0.0045,
                  languages: tuple[str, ...] = ("English", "Bangla"), timeout: float = DEFAULT_TIMEOUT, client=None):
         self._api_key, self.model, self.price = api_key, model, price_per_minute
         self.languages, self.timeout, self._client = tuple(languages), timeout, client
