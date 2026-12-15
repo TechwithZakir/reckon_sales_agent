@@ -27,6 +27,18 @@
 	const API = "reckon_sales_agent.api_channels.";
 	const e = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 
+	// A provider's own error text (for example "(#200) Provide valid app ID") is not for business users.
+	// Show a plain sentence that says what to do; the raw text stays in the server log only.
+	const plain_error = (raw) => {
+		const t = String(raw || "");
+		const code = (t.match(/\(#(\d+)\)/) || [])[1] || "";
+		if (code === "190" || /expired|invalid.*token|session has been invalidated/i.test(t)) return __("Facebook no longer accepts this connection. Sign in with Facebook again.");
+		if (code === "200" || code === "10" || code === "299" || /permission/i.test(t)) return __("Facebook did not allow this. Ask your system provider to check the Meta app, then sign in with Facebook again.");
+		if (code === "4" || code === "17" || code === "32" || code === "613" || /rate limit|too many/i.test(t)) return __("Facebook asked us to slow down. Try again in a few minutes.");
+		if (/timed? ?out|connection|network/i.test(t)) return __("We could not reach the service. Try again in a few minutes.");
+		return __("This connection needs attention. Press Test, or sign in again.");
+	};
+
 	// Line icons (24px grid, stroke) and letter marks for the social platforms.
 	const ICONS = {
 		mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -556,7 +568,7 @@ function social(d, platforms, onText) {
 			const dis = this.data.can_manage ? "" : "disabled";
 			return `<div class="sch-accounts">${rows.map((a) => `<div class="sch-account ${a.last_error ? "bad" : ""}" data-name="${e(a.name)}">
 				<div class="grow"><b>${e(a.account_name)}</b>
-					<div class="sch-muted">${a.last_error ? e(a.last_error) : e(a.last_check || "")}${a.token_expires_on ? " · " + __("access ends {0}", [e(frappe.datetime.str_to_user(a.token_expires_on))]) : ""}</div></div>
+					<div class="sch-muted">${a.last_error ? e(plain_error(a.last_error)) : e(a.last_check || "")}${a.token_expires_on ? " · " + __("access ends {0}", [e(frappe.datetime.str_to_user(a.token_expires_on))]) : ""}</div></div>
 				${messaging ? `<label class="sch-switch small"><input type="checkbox" class="sch-msg" ${a.receive_messages ? "checked" : ""} ${dis}><span></span>${__("Messages")}</label>` : ""}
 				<label class="sch-switch small"><input type="checkbox" class="sch-on" ${a.enabled ? "checked" : ""} ${dis}><span></span>${__("On")}</label>
 				${this.data.can_manage ? `<button class="btn btn-default btn-xs sch-test">${__("Test")}</button>` : ""}</div>`).join("")}</div>`;

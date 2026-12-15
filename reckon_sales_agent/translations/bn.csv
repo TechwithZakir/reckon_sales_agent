@@ -4283,3 +4283,77 @@ What the next clean-up would do,পরের পরিষ্কার-অভি�
 {0} conversations would be hidden,{0}টি কথোপকথন লুকানো হবে
 {0} conversations would be removed for good,{0}টি কথোপকথন চিরতরে মুছে যাবে
 {0} customer ratings would be removed,{0}টি গ্রাহক রেটিং মুছে যাবে
+Facebook no longer accepts this connection. Sign in with Facebook again.,Facebook আর এই সংযোগ গ্রহণ করছে না। আবার Facebook দিয়ে সাইন ইন করুন।
+"Facebook did not allow this. Ask your system provider to check the Meta app, then sign in with Facebook again.","Facebook এটি অনুমোদন করেনি। আপনার সিস্টেম প্রদানকারীকে Meta অ্যাপ দেখতে বলুন, তারপর আবার Facebook দিয়ে সাইন ইন করুন।"
+Facebook asked us to slow down. Try again in a few minutes.,Facebook আমাদের ধীরে চলতে বলেছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+We could not reach the service. Try again in a few minutes.,সেবাটির সাথে যোগাযোগ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+"This connection needs attention. Press Test, or sign in again.","এই সংযোগে মনোযোগ দরকার। পরীক্ষা"" চাপুন, অথবা আবার সাইন ইন করুন।"""
+"(Settings → SMTP & API → API keys), verifies its sender address in Brevo, then pastes the key here. Your emails never share another business's account or limit.","(Settings → SMTP ও API → API keys) থেকে একটি চাবি তৈরি করুন, Brevo-তে পাঠানোর ঠিকানা যাচাই করুন, তারপর চাবিটি এখানে বসান। আপনার ইমেল কখনও অন্য ব্যবসার অ্যাকাউন্ট বা সীমা ব্যবহার করে না।"
+0 means no hourly cap. The daily limit and warm-up still apply.,০ মানে ঘণ্টায় কোনো সীমা নেই। দৈনিক সীমা ও ওয়ার্ম-আপ তবুও প্রযোজ্য।
+"A chat button on your website, answered by the AI and your team","আপনার ওয়েবসাইটে একটি চ্যাট বোতাম, উত্তর দেয় এআই ও আপনার দল"
+A lead who texts STOP (or বন্ধ) is never texted again. Replies by SMS arrive through Twilio.,যে লিড STOP (বা বন্ধ) লেখে তাকে আর কখনও এসএমএস পাঠানো হয় না। এসএমএসের উত্তর Twilio দিয়ে আসে।
+"Add your webhook secret in place of &lt;your secret&gt; in the notify URL. Brevo does not sign its events, so the secret is the check.","নোটিফাই ইউআরএলে &lt;your secret&gt;-এর জায়গায় আপনার ওয়েবহুক সিক্রেট বসান। Brevo ইভেন্টে স্বাক্ষর দেয় না, তাই এই সিক্রেটই যাচাই।"
+"After a customer writes, you can reply freely for 24 hours; after that only an approved template can be sent.",গ্রাহক লিখলে ২৪ ঘণ্টা আপনি স্বাধীনভাবে উত্তর দিতে পারবেন; তারপর শুধু অনুমোদিত টেমপ্লেট পাঠানো যায়।
+All status,সব অবস্থা
+"Answer simple chats at once, share conversations among your team","সহজ চ্যাটের উত্তর সঙ্গে সঙ্গে দিন, কথোপকথন দলের মধ্যে ভাগ করুন"
+"Answers incoming calls from your approved facts, connects a person for the rest","আপনার অনুমোদিত তথ্য থেকে আসা কলের উত্তর দেয়, বাকিটার জন্য একজন মানুষকে যুক্ত করে"
+Bounces and spam reports from your email provider reach the do-not-contact list,আপনার ইমেল প্রদানকারীর বাউন্স ও স্প্যাম রিপোর্ট যোগাযোগ-নিষিদ্ধ তালিকায় পৌঁছায়
+Bounces and spam reports then reach your do-not-contact list.,তখন বাউন্স ও স্প্যাম রিপোর্ট আপনার যোগাযোগ-নিষিদ্ধ তালিকায় পৌঁছাবে।
+"Brave is the default. Every other provider switched on joins Smart Sources. Monthly budgets per provider are set in the <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> form.","Brave ডিফল্ট। চালু করা অন্য প্রতিটি প্রদানকারী Smart Sources-এ যোগ দেয়। প্রদানকারী অনুযায়ী মাসিক বাজেট <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> ফর্মে ঠিক করা হয়।"
+Brevo,Brevo
+Brevo's free plan sends up to 300 emails a day. Each business signs up for its own free account at,Brevo-র বিনামূল্যের প্ল্যানে দিনে ৩০০টি পর্যন্ত ইমেল যায়। প্রতিটি ব্যবসা নিজের বিনামূল্যের অ্যাকাউন্ট খোলে এখানে:
+"Built-in: the address's form, a rule list and a DNS lookup. ZeroBounce also checks the mailbox itself (billed by ZeroBounce).","বিল্ট-ইন: ঠিকানার গঠন, নিয়মের তালিকা ও DNS খোঁজ। ZeroBounce মেইলবক্সও যাচাই করে (ZeroBounce বিল করে)।"
+"CRM copilot: summaries, next steps and the CRM lane (AI when set up)","সিআরএম কো-পাইলট: সারাংশ, পরের ধাপ ও সিআরএম লেন (সেট করা থাকলে এআই)"
+Change these in Sales Agent Settings → Email safety and deliverability.,এগুলো বদলান Sales Agent Settings → Email safety and deliverability-তে।
+Choose it above and save. Tick Is Default Outgoing only if it is your only account; this setting takes priority over the default.,উপরে এটি বেছে সংরক্ষণ করুন। এটিই আপনার একমাত্র অ্যাকাউন্ট হলে তবেই Is Default Outgoing টিক দিন; এই সেটিং ডিফল্টের ওপর প্রাধান্য পায়।
+Connect the channels your leads use. Each one feeds Conversations and the agents.,আপনার লিডরা যে চ্যানেল ব্যবহার করে সেগুলো যুক্ত করুন। প্রতিটি কথোপকথন ও এজেন্টদের তথ্য দেয়।
+Connection status,সংযোগের অবস্থা
+"Create a WhatsApp Account in the WhatsApp Account list: Account Name, Token, Phone ID, Business ID, App ID, Webhook Verify Token (any long random text), URL https://graph.facebook.com and Version v17.0.","WhatsApp Account তালিকায় একটি WhatsApp Account তৈরি করুন: Account Name, Token, Phone ID, Business ID, App ID, Webhook Verify Token (যেকোনো লম্বা এলোমেলো লেখা), URL https://graph.facebook.com এবং Version v17.0।"
+Customers,গ্রাহক
+Customers' own recordings are transcribed with this service. Callers must hear a recording notice.,গ্রাহকদের নিজস্ব রেকর্ডিং এই সেবা দিয়ে লেখায় রূপান্তর হয়। কলকারীকে অবশ্যই রেকর্ডিংয়ের নোটিশ শোনাতে হবে।
+Discovery,অনুসন্ধান
+Dry run is on: approved replies are recorded but not delivered. Switch it off in Sales Agent Settings when you are ready.,"ড্রাই রান চালু: অনুমোদিত উত্তর রেকর্ড হয়, কিন্তু পাঠানো হয় না। প্রস্তুত হলে Sales Agent Settings-এ এটি বন্ধ করুন।"
+"Each message waits a little more or less, so the rhythm is not mechanical.","প্রতিটি বার্তা একটু বেশি বা কম অপেক্ষা করে, যাতে ছন্দ যান্ত্রিক না হয়।"
+"Email API for campaigns. Free plan: 300 emails a day, each business signs up for its own","ক্যাম্পেইনের জন্য ইমেল এপিআই। বিনামূল্যের প্ল্যান: দিনে ৩০০ ইমেল, প্রতিটি ব্যবসা নিজে সাইন আপ করে"
+"Email, SMS and WhatsApp go out one at a time, not in a burst. 0 turns the gap off.","ইমেল, এসএমএস ও হোয়াটসঅ্যাপ একটি একটি করে যায়, এক সঙ্গে নয়। ০ মানে ব্যবধান বন্ধ।"
+"Every campaign email carries a one-click Unsubscribe header, as Gmail and Yahoo require for bulk mail.","প্রতিটি ক্যাম্পেইন ইমেলে এক-ক্লিকের Unsubscribe হেডার থাকে, যেমন Gmail ও Yahoo বাল্ক মেইলে চায়।"
+"Facebook and Instagram lead forms, in real time, with a call task","Facebook ও Instagram লিড ফর্ম, রিয়েল টাইমে, কল টাস্কসহ"
+Fill in the fields in this panel and press Save. The reference links below show where to find each value.,এই প্যানেলের ঘরগুলো পূরণ করে সংরক্ষণ চাপুন। নিচের রেফারেন্স লিংকে প্রতিটি মান কোথায় পাবেন তা দেখানো আছে।
+"Finds businesses through Google Places, with the Google Maps data rules","Google Places দিয়ে ব্যবসা খোঁজে, Google Maps ডেটার নিয়ম মেনে"
+"Frappe CRM's own Lead Syncing keeps working; the same lead is linked, never duplicated","Frappe CRM-এর নিজস্ব Lead Syncing চলতে থাকে; একই লিড যুক্ত হয়, দুবার তৈরি হয় না"
+"Free plan: 300. After upgrading in Brevo, raise it, or enter 0 for no cap.","বিনামূল্যের প্ল্যান: ৩০০। Brevo-তে আপগ্রেড করার পর এটি বাড়ান, অথবা সীমাহীন করতে ০ দিন।"
+From the WhatsApp Embedded Signup configuration in your Meta app. Lets each customer connect their own number in one step.,আপনার Meta অ্যাপের WhatsApp Embedded Signup কনফিগারেশন থেকে। এতে প্রতিটি গ্রাহক এক ধাপে নিজের নম্বর যুক্ত করতে পারে।
+Headless browsers for Google Maps and Search: off unless you have reviewed the terms,Google Maps ও Search-এর জন্য হেডলেস ব্রাউজার: শর্ত পড়ে না থাকলে বন্ধ রাখুন
+"How the agents read a lead's website: politeness, limits and size","এজেন্টরা লিডের ওয়েবসাইট কীভাবে পড়ে: ভদ্রতা, সীমা ও আকার"
+"In Meta Developers, create a Business app with the WhatsApp product, and get a permanent token, the Phone ID and the Business ID.","Meta Developers-এ WhatsApp পণ্যসহ একটি Business অ্যাপ তৈরি করুন, এবং স্থায়ী টোকেন, Phone ID ও Business ID নিন।"
+Install the Frappe WhatsApp app (frappe_whatsapp) on this site to use WhatsApp.,WhatsApp ব্যবহার করতে এই সাইটে Frappe WhatsApp অ্যাপ (frappe_whatsapp) ইনস্টল করুন।
+Make a new verify token? The old one stops working in the Meta app.,নতুন ভেরিফাই টোকেন বানাবেন? পুরোনোটি Meta অ্যাপে আর কাজ করবে না।
+"Monthly limits per Company, research budgets and internal companies","কোম্পানি অনুযায়ী মাসিক সীমা, গবেষণার বাজেট ও অভ্যন্তরীণ কোম্পানি"
+"New lead form answers arrive within seconds as approved leads, with a call task due now and an AI first reply to approve","নতুন লিড ফর্মের উত্তর কয়েক সেকেন্ডে অনুমোদিত লিড হিসেবে আসে, এখনই দেয় এমন কল টাস্ক ও অনুমোদনের জন্য একটি এআই প্রথম উত্তরসহ"
+"No WhatsApp account is free for this Company yet. Use the field above, or Connect with Facebook.","এই কোম্পানির জন্য কোনো ফাঁকা WhatsApp অ্যাকাউন্ট নেই। উপরের ঘরটি ব্যবহার করুন, অথবা Facebook দিয়ে সংযোগ করুন।"
+"One app for every customer: Pages, Instagram, Messenger and lead ads","সব গ্রাহকের জন্য একটি অ্যাপ: পেজ, Instagram, Messenger ও লিড বিজ্ঞাপন"
+"Only facts from your approved knowledge. Prices it cannot find, discounts, complaints and anything unsure go to a person.","শুধু আপনার অনুমোদিত জ্ঞান থেকে তথ্য। যে দাম খুঁজে পায় না, ছাড়, অভিযোগ ও অনিশ্চিত যেকোনো কিছু একজন মানুষের কাছে যায়।"
+"Optional. Links and the open pixel in your emails use this domain instead of this site's address, so clicks build your own reputation.","ঐচ্ছিক। আপনার ইমেলের লিংক ও ওপেন পিক্সেল এই সাইটের ঠিকানার বদলে এই ডোমেইন ব্যবহার করে, ফলে ক্লিকে আপনার নিজের সুনাম গড়ে ওঠে।"
+"Paste the callback address above into Meta, with the verify token, and subscribe to messages and message_template_status_update.",ওপরের কলব্যাক ঠিকানা ভেরিফাই টোকেনসহ Meta-তে বসান এবং messages ও message_template_status_update-এ সাবস্ক্রাইব করুন।
+"Publishing approved posts to Facebook, Instagram and LinkedIn: API versions","Facebook, Instagram ও LinkedIn-এ অনুমোদিত পোস্ট প্রকাশ: এপিআই সংস্করণ"
+Results are in Capture Studio → Clean list. An invalid address is never emailed by a campaign.,ফলাফল Capture Studio → Clean list-এ আছে। অবৈধ ঠিকানায় ক্যাম্পেইন কখনও ইমেল পাঠায় না।
+Robots.txt is always respected; private network addresses are always refused.,Robots.txt সবসময় মানা হয়; ব্যক্তিগত নেটওয়ার্ক ঠিকানা সবসময় প্রত্যাখ্যান করা হয়।
+"Serve the site over HTTPS, in production mode: Meta refuses webhooks otherwise.","সাইট HTTPS-এ, প্রোডাকশন মোডে চালান: নইলে Meta ওয়েবহুক প্রত্যাখ্যান করে।"
+"Sign in, pick or create your number in Meta, then return here. Each customer connects its own number.","সাইন ইন করুন, Meta-তে আপনার নম্বর বেছে নিন বা তৈরি করুন, তারপর এখানে ফিরে আসুন। প্রতিটি গ্রাহক নিজের নম্বর যুক্ত করে।"
+Subscribe to messages and message_template_status_update. The verify token is on the WhatsApp Account (Webhook Verify Token).,messages ও message_template_status_update-এ সাবস্ক্রাইব করুন। ভেরিফাই টোকেন WhatsApp Account-এ আছে (Webhook Verify Token)।
+"Terms, country and language for lead search on Google results","Google ফলাফলে লিড খোঁজার শর্ত, দেশ ও ভাষা"
+The AI for every customer; customers may bring their own if you allow it,প্রতিটি গ্রাহকের জন্য এআই; অনুমতি দিলে গ্রাহকরা নিজেরটিও আনতে পারে
+The AI guide is not available right now. The quick help above still applies.,এআই গাইড এখন পাওয়া যাচ্ছে না। উপরের দ্রুত সহায়তা তবুও প্রযোজ্য।
+"The AI provider and model are managed by your system provider (Claude, OpenAI or a local model).","এআই প্রদানকারী ও মডেল আপনার সিস্টেম প্রদানকারী ঠিক করে (Claude, OpenAI বা লোকাল মডেল)।"
+The system provider has not set up WhatsApp Embedded Signup yet.,সিস্টেম প্রদানকারী এখনও WhatsApp Embedded Signup সেট করেনি।
+These drive a headless browser on Google's pages. They break when Google changes its pages and may breach its terms. Leave them off unless you have reviewed the risk.,এগুলো Google-এর পেজে হেডলেস ব্রাউজার চালায়। Google পেজ বদলালে ভেঙে যায় এবং শর্ত ভঙ্গ করতে পারে। ঝুঁকি পড়ে না থাকলে বন্ধ রাখুন।
+"They answer conversations; each lead keeps one owner across its calls, follow-ups and chats.","তারা কথোপকথনের উত্তর দেয়; প্রতিটি লিডের কল, ফলো-আপ ও চ্যাটে একজনই মালিক থাকে।"
+This integration is not available right now.,এই সংযোগ এখন পাওয়া যাচ্ছে না।
+"To use one: point the domain at this server with a DNS record, add it to the site (bench setup add-domain), and get a certificate for it. Then save it here and check.","ব্যবহার করতে: DNS রেকর্ড দিয়ে ডোমেইনটি এই সার্ভারে নির্দেশ করুন, সাইটে যোগ করুন (bench setup add-domain) এবং এর জন্য সার্টিফিকেট নিন। তারপর এখানে সংরক্ষণ করে যাচাই করুন।"
+WhatChimp,WhatChimp
+WhatChimp sends text messages inside the 24-hour window. Templates still go through frappe_whatsapp.,WhatChimp ২৪ ঘণ্টার জানালার ভেতরে টেক্সট বার্তা পাঠায়। টেমপ্লেট এখনও frappe_whatsapp দিয়ে যায়।
+"WhatsApp text messages through WhatChimp, inside the 24-hour window","WhatChimp দিয়ে হোয়াটসঅ্যাপ টেক্সট বার্তা, ২৪ ঘণ্টার জানালার ভেতরে"
+"When they ask for a person, or the answer is not in your approved facts.","যখন তারা একজন মানুষ চায়, অথবা উত্তর আপনার অনুমোদিত তথ্যে নেই।"
+Which provider each lookup uses by default; the others join Smart Sources,প্রতিটি খোঁজে ডিফল্ট কোন প্রদানকারী; বাকিরা Smart Sources-এ যোগ দেয়
+available,পাওয়া যায়
+connected,সংযুক্ত
