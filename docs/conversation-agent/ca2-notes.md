@@ -25,3 +25,7 @@ Fix: from 1280px up a folded menu stays a 48px strip with one always-visible "Sh
 folded value does nothing there. "Reset layout" is in the keyboard shortcuts dialog (`?`): it restores list, menu and details and
 clears the stored choice. State is in localStorage per browser. Cache version `?v=20261215b`.
 Tests: `test_folded_menu_can_always_be_opened_again`, `test_layout_can_be_reset_and_is_translated`. Not yet checked in a browser (needs a deploy).
+
+## Font from the Desk theme (2026-12-15)
+Headings, buttons and fields on the Conversations screens now use `font-family: inherit`, so the font comes from the Desk theme; the h2/h3/h4
+sizes are set by us (the right pane's section titles were showing the larger Desk heading size). Cache version `?v=20261215c`.
