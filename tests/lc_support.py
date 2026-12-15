@@ -163,7 +163,7 @@ class LCWorld(World):
         return issued["token"], issued["token_id"]
 
     def bearer(self, token):
-        self.headers["Authorization"] = f"Bearer {token}"
+        self.headers["X-Reckon-Token"] = token
 
     def prospects(self, company=None):
         rows = self.rows("Sales Prospect")

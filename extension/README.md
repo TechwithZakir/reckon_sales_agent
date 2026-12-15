@@ -61,7 +61,7 @@ English and Bangla (`_locales/en`, `_locales/bn`). The extension follows Chrome'
 ## What it sends to your site
 
 Only to `https://<your site>/api/method/reckon_sales_agent.api_v1_leadcapture.<function>` with
-`Authorization: Bearer rsl_...` and **no cookies**: the address and title of the page you clicked on (query strings and
+`X-Reckon-Token: rsl_...` and **no cookies**: the address and title of the page you clicked on (query strings and
 `#fragments` removed; for Maps only a few reference parameters are kept), and the fields you see in the form. No analytics, no
 browsing history.
 

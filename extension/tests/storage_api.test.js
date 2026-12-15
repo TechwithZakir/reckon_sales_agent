@@ -71,7 +71,7 @@ test('client sends bearer token, no cookies, idempotency key, and unwraps {ok, d
   assert.equal(r.data.business_name, 'Acme');
   const { url, init } = calls[0];
   assert.equal(url, 'https://a.example.com/api/method/reckon_sales_agent.api_v1_leadcapture.capture');
-  assert.equal(init.headers.Authorization, 'Bearer rsl_t.secretsecretsecret');
+  assert.equal(init.headers['X-Reckon-Token'], 'rsl_t.secretsecretsecret');
   assert.equal(init.headers['Idempotency-Key'], 'key-1');
   assert.equal(init.credentials, 'omit');
   assert.equal(init.redirect, 'error');

@@ -20,7 +20,7 @@ export function createClient({ origin, token, fetchImpl, now = Date.now }) {
       const qs = q.toString();
       if (qs) url += '?' + qs;
     }
-    const headers = { Authorization: 'Bearer ' + token, Accept: 'application/json' };
+    const headers = { 'X-Reckon-Token': token, Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     const ctl = new AbortController();

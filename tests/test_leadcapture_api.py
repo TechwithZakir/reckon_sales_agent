@@ -37,11 +37,16 @@ class CookieTests(Base):
 
     def test_a_logged_in_users_cookie_without_a_token_is_not_accepted(self):
         self.w.user = "boss@a.com"           # a real Desk session in this browser
-        self.w.headers.pop("Authorization")
+        self.w.headers.pop("X-Reckon-Token")
         for fn, method in (("me", "GET"), ("lookup", "GET"), ("lists", "GET"), ("resolve", "POST"), ("capture", "POST")):
             self.refused(fn, 401, "invalid_token", method, {"business_name": "X Shop"}, {"domain": "x.com"},
                          Idempotency_Key="idem-key-0001")
         self.assertEqual(self.w.prospects(), [])
+
+    def test_the_token_is_read_from_its_own_header_not_authorization(self):
+        # Frappe rejects any two-part Authorization header before our code runs, so that header must not be the carrier.
+        self.w.headers["Authorization"] = "Bearer " + self.w.headers.pop("X-Reckon-Token")
+        self.refused("me", 401, "invalid_token")
 
     def test_the_token_decides_the_company_not_the_cookie(self):
         self.w.user = "bob@b.com"            # the browser is logged in as a user of the OTHER Company
@@ -73,7 +78,7 @@ class EnvelopeTests(Base):
         self.assertEqual((status, out["ok"]), (200, True))
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
-        self.w.headers["Authorization"] = "Bearer nope"
+        self.w.headers["X-Reckon-Token"] = "nope"
         status, out, headers = self.w.call("me")
         self.assertEqual((status, out["ok"], out["code"]), (401, False, "invalid_token"))
         self.assertIsInstance(out["error"], str)

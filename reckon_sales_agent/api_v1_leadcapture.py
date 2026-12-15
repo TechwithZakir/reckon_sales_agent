@@ -1,7 +1,7 @@
 """Save to Reckon: the API behind the Chrome extension (sprint LC1). Contract: ``docs/lead-agent/leadcapture-api.md``.
 
 Extension functions (``me``, ``lookup``, ``resolve``, ``capture``, ``lists``) are guest-allowed: they authenticate with
-``Authorization: Bearer rsl_<token_id>.<secret>`` and ignore session cookies completely. The Company comes from the stored token,
+``X-Reckon-Token: rsl_<token_id>.<secret>`` and ignore session cookies completely. The Company comes from the stored token,
 never from the request. Desk functions (``status``, ``issue_token``, ``list_tokens``, ``revoke_token``, ``revoke_all``) use the
 normal Frappe session for the token page. All logic is in ``leadcapture/service.py``.
 """
@@ -64,12 +64,19 @@ def _query() -> dict:
     return {k: args.get(k) for k in ("place_id", "domain", "phone", "name", "city", "source_url") if args.get(k) is not None}
 
 
+def _token_header() -> str:
+    """``Bearer rsl_...`` from the ``X-Reckon-Token`` header. Frappe itself rejects any other two-part ``Authorization`` header
+    (Bearer or token) before our code runs, so the extension sends the token in its own header."""
+    value = (frappe.get_request_header("X-Reckon-Token") or "").strip()
+    return "Bearer " + value if value else ""
+
+
 def _run(method: str, handler) -> Response:
     """Check the method, authenticate by token only, run as the token's user, answer in the one JSON shape."""
     try:
         if frappe.request.method != method:
             raise CaptureError(405, "bad_method", "That is not how this function is called.")
-        caller = service.authenticate(frappe.get_request_header("Authorization"), getattr(frappe.local, "request_ip", "") or "")
+        caller = service.authenticate(_token_header(), getattr(frappe.local, "request_ip", "") or "")
         with service.acting_as(caller.user):
             result = handler(caller)
         frappe.db.commit()
