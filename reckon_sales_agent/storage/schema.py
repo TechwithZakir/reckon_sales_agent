@@ -33,6 +33,7 @@ PURPOSE_CAROUSELS = "carousel_designs"
 PURPOSE_CANVA = "canva_designs"
 PURPOSE_APPROVED = "approved"
 PURPOSE_ARCHIVE = "archive"
+PURPOSE_CONVERSATIONS = "conversation_files"
 
 # purpose -> (display name, parent purpose)
 FOLDER_LAYOUT: dict[str, tuple[str, str]] = {
@@ -49,6 +50,7 @@ FOLDER_LAYOUT: dict[str, tuple[str, str]] = {
     PURPOSE_CANVA: ("Canva Designs", PURPOSE_CAMPAIGN),
     PURPOSE_APPROVED: ("Approved", PURPOSE_CAMPAIGN),
     PURPOSE_ARCHIVE: ("Archive", PURPOSE_CAMPAIGN),
+    PURPOSE_CONVERSATIONS: ("Conversation Files", PURPOSE_ROOT),  # files sent or received in the support desk
 }
 CAMPAIGN_PURPOSES = frozenset(p for p, (_n, parent) in FOLDER_LAYOUT.items() if parent == PURPOSE_CAMPAIGN) | {PURPOSE_CAMPAIGN}
 

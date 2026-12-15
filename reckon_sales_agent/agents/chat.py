@@ -434,7 +434,10 @@ def remind_waiting() -> int:
                 continue
             answered = frappe.db.exists("Sales Outreach Message", {
                 "prospect": row.prospect, "is_reply": 1, "status": ["in", ["Sent", "Dry Run"]],
-                "sent_on": [">=", row.sent_at]})
+                "sent_on": [">=", row.sent_at]}) or frappe.db.exists("Sales Chat Message", {
+                    "company": company, "prospect": row.prospect, "direction": "Out", "private": 0,
+                    "message_type": "Outgoing", "delivery_status": ["in", ["Queued", "Sent", "Delivered", "Read"]],
+                    "creation": [">=", row.sent_at]})  # a reply written in the support desk counts too
             newer = frappe.db.exists("Sales Chat Message", {"prospect": row.prospect, "direction": "In",
                                                             "sent_at": [">", row.sent_at]})
             frappe.cache.set_value(key, 1, expires_in_sec=26 * 3600)

@@ -4268,3 +4268,18 @@ Your AI answer limit is used up for now.,আপাতত আপনার এআ�
 The assistant could not decide which lookup to use.,অ্যাসিস্ট্যান্ট ঠিক করতে পারেনি কোন অনুসন্ধান ব্যবহার করবে।
 No records were found for this customer.,এই গ্রাহকের কোনো রেকর্ড পাওয়া যায়নি।
 The assistant would hand this over to a person.,অ্যাসিস্ট্যান্ট এটি একজন মানুষকে দিয়ে দিত।
+"0 keeps everything. After this time a resolved conversation is hidden, and 14 days later it is removed for good.",০ দিলে সবকিছু রাখা হয়। এই সময়ের পর সমাধান হওয়া কথোপকথন লুকানো হয় এবং ১৪ দিন পর চিরতরে মুছে ফেলা হয়।
+Download their data,তাঁদের তথ্য ডাউনলোড করুন
+Keep resolved conversations for (months),সমাধান হওয়া কথোপকথন কত মাস রাখবেন
+"Open the conversation, then in the details on the right choose Download their data or Delete.","কথোপকথন খুলুন, তারপর ডানদিকের বিবরণে ""তাঁদের তথ্য ডাউনলোড করুন"" বা ""মুছুন"" বেছে নিন।"
+Remove or download a person's data,একজন ব্যক্তির তথ্য মুছুন বা ডাউনলোড করুন
+They asked us to stop,তাঁরা আমাদের থামতে বলেছেন
+They asked us to stop?,তাঁরা কি আমাদের থামতে বলেছেন?
+We will not send them automatic messages again. They can agree again themselves in the chat.,আমরা আর তাঁদের স্বয়ংক্রিয় বার্তা পাঠাব না। তাঁরা চাইলে চ্যাটে নিজেই আবার সম্মতি দিতে পারবেন।
+Website visitors who never wrote: 90 days. AI answer records: 12 months. Customer ratings: 24 months.,যে ওয়েবসাইট দর্শক কখনও লেখেননি: ৯০ দিন। এআই উত্তরের রেকর্ড: ১২ মাস। গ্রাহকের রেটিং: ২৪ মাস।
+What the next clean-up would do,পরের পরিষ্কার-অভিযানে কী হবে
+"Yes, stop","হ্যাঁ, বন্ধ করুন"
+{0} AI answer records would be removed,{0}টি এআই উত্তরের রেকর্ড মুছে যাবে
+{0} conversations would be hidden,{0}টি কথোপকথন লুকানো হবে
+{0} conversations would be removed for good,{0}টি কথোপকথন চিরতরে মুছে যাবে
+{0} customer ratings would be removed,{0}টি গ্রাহক রেটিং মুছে যাবে

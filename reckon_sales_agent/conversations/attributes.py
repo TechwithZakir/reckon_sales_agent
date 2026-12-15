@@ -133,6 +133,21 @@ def record_consent(company: str, prospect: str, state: str, version: str | None,
     return True
 
 
+def set_consent(company: str, actor: str, prospect: str, state: str) -> bool:
+    """A person records what the contact told them: "Withdrawn" (asked us not to contact them) at any time, or "Given"
+    only while the contact has not withdrawn (a withdrawn contact must agree again themselves, in the chat)."""
+    import frappe
+
+    service.authorize(company, actor, "set_status")
+    if state not in CONSENT_STATES:
+        raise ValidationFailed("Choose agreed or asked not to be contacted.")
+    service.own(company, "Sales Prospect", prospect)
+    profile = ensure_profile(company, prospect)
+    if state == "Given" and frappe.db.get_value("Conv Contact Profile", profile, "consent_state") == "Withdrawn":
+        raise ValidationFailed("This contact asked us to stop. They need to agree again themselves.")
+    return record_consent(company, prospect, state, None, actor)
+
+
 def get_attributes(company: str, prospect: str) -> dict:
     import frappe
 

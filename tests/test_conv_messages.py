@@ -326,5 +326,98 @@ class AssistantAndRules(Base):
         self.assertEqual(self.msg(out.message)["sender_type"], "Rule")
 
 
+class ReplyFiles(Base):
+    PNG = b"\x89PNG\r\n" + b"x" * 40
+
+    def setUp(self):
+        super().setUp()
+        import json
+        from types import SimpleNamespace
+        self.store = {}
+        self.w.frappe.cache = SimpleNamespace(
+            set_value=lambda k, v, expires_in_sec=None: self.store.__setitem__(k, v),
+            get_value=lambda k: self.store.get(k), delete_value=lambda k: self.store.pop(k, None))
+        self.w.row("Conv Inbox", "IN-A")["allow_attachments"] = 1
+        self.uploaded = []
+
+        def drive(company, name, mime, data):
+            from reckon_sales_agent.conversations.types import AttachmentRef
+            self.uploaded.append((company, name, mime, len(data)))
+            return AttachmentRef(f"drive{len(self.uploaded):012d}", name, mime, len(data), "Skipped")
+        self.messages._drive_upload = drive
+        self.json = json
+
+    def attach(self, name="photo.png", mime="image/png", data=None, actor="ag@x.com"):
+        data = data if data is not None else self.PNG
+        token = self.messages.request_upload(CO, self.c, actor, name, mime, len(data))["upload"]
+        self.messages.store_upload(CO, self.c, actor, token, data)
+        return self.messages.confirm_upload(CO, self.c, actor, token)
+
+    def test_the_three_steps_give_a_reference_and_the_reply_carries_the_file(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        ref = self.attach("../my photo.png")
+        self.assertEqual((ref["name"], ref["mime"], ref["size"]), ("my photo.png", "image/png", len(self.PNG)))
+        files = self.messages.verified_attachments(CO, self.c, "ag@x.com", [{"drive_file_id": ref["drive_file_id"], "name": "evil.exe", "size": 1}])
+        self.assertEqual((files[0].name, files[0].size), ("my photo.png", len(self.PNG)))
+        out = self.messages.send_reply(CO, self.c, "ag@x.com", "Here it is", files)
+        row = self.msg(out.message)
+        self.assertIn(ref["drive_file_id"], row["attachments_json"])
+        with self.assertRaises(ValidationFailed):   # one use: the reference is gone after the reply
+            self.messages.verified_attachments(CO, self.c, "ag@x.com", [{"drive_file_id": ref["drive_file_id"]}])
+
+    def test_wrong_size_or_wrong_type_or_wrong_bytes_never_reach_drive(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        token = self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", 10)["upload"]
+        with self.assertRaises(ValidationFailed):
+            self.messages.store_upload(CO, self.c, "ag@x.com", token, b"x" * 11)
+        with self.assertRaises(ValidationFailed):
+            self.messages.store_upload(CO, self.c, "ag@x.com", token, b"MZ" + b"x" * 8)   # a program renamed .png
+        for bad in ("application/x-msdownload", "text/html", "image/svg+xml"):
+            with self.assertRaises(ValidationFailed):
+                self.messages.request_upload(CO, self.c, "ag@x.com", "a", bad, 10)
+        for size in (0, self.messages.REPLY_FILE_MAX + 1):
+            with self.assertRaises(ValidationFailed):
+                self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", size)
+        self.assertEqual(self.uploaded, [])
+
+    def test_a_token_or_file_of_another_person_or_conversation_is_refused(self):
+        from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
+        token = self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", len(self.PNG))["upload"]
+        for call in (lambda: self.messages.store_upload(CO, self.c, "mgr@x.com", token, self.PNG),
+                     lambda: self.messages.store_upload(CO, "SC-OTHER", "ag@x.com", token, self.PNG)):
+            with self.assertRaises((ValidationFailed, PermissionDenied)):
+                call()
+        ref = self.attach()
+        with self.assertRaises((ValidationFailed, PermissionDenied)):
+            self.messages.verified_attachments(CO, self.c, "mgr@x.com", [{"drive_file_id": ref["drive_file_id"]}])
+        with self.assertRaises(ValidationFailed):
+            self.messages.verified_attachments(CO, self.c, "ag@x.com", [{"drive_file_id": "made-up-file-id-123"}])
+
+    def test_the_upload_is_stored_once_and_only_where_files_are_allowed(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        token = self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", len(self.PNG))["upload"]
+        self.messages.store_upload(CO, self.c, "ag@x.com", token, self.PNG)
+        with self.assertRaises(ValidationFailed):
+            self.messages.store_upload(CO, self.c, "ag@x.com", token, self.PNG)
+        self.w.row("Conv Inbox", "IN-A")["allow_attachments"] = 0
+        with self.assertRaises(ValidationFailed):
+            self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", 10)
+        self.w.row("Conv Inbox", "IN-A")["allow_attachments"] = 1
+        self.w.row("Conv Inbox", "IN-A")["channel_type"] = "WhatsApp"
+        with self.assertRaises(ValidationFailed):
+            self.messages.request_upload(CO, self.c, "ag@x.com", "a.png", "image/png", 10)
+
+    def test_file_type_check_is_on_the_bytes(self):
+        M = self.messages
+        self.assertTrue(M.file_type_ok("application/pdf", b"%PDF-1.7"))
+        self.assertTrue(M.file_type_ok("audio/webm", b"\x1a\x45\xdf\xa3\x00"))
+        self.assertTrue(M.file_type_ok("audio/mp4", b"\x00\x00\x00\x18ftypmp42"))
+        self.assertTrue(M.file_type_ok("text/plain", b"hello"))
+        self.assertFalse(M.file_type_ok("text/plain", b"a\x00b"))
+        self.assertFalse(M.file_type_ok("image/png", b"<html>"))
+        self.assertEqual(M.clean_file_name("C:\\x\\a<b>.pdf"), "a_b_.pdf")
+        self.assertEqual(M.clean_file_name("..."), "file")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -32,3 +32,18 @@ job still has to run. Pure tables (assignment, SLA, hours, rules, permissions) n
 - Modules patched in one test leak into the next unless removed from `sys.modules` and from the parent package attribute.
 - The static security tests read call names: an endpoint must call `_company()` and a `_require_role(...)` decorator itself,
   not only through a helper.
+10. A delivery marks the row "Sending" (and commits) before the channel is called. A row found "Sending" is never sent again by
+    a rerun; older than 5 minutes it becomes Failed with a plain message. Pass `idempotency_key` only to adapters whose `send` takes it.
+11. Files in a reply: the browser announces (`request_attachment_upload`), sends the bytes (`upload_attachment`, request body,
+    needs the `X-Frappe-CSRF-Token` header), then confirms. The server keeps the token and the stored Drive id in the cache;
+    `send_reply` trusts only those records, never the name, type or size the browser repeats. Bytes go straight to Drive.
+12. Consent changes only through `attributes.record_consent` (audited, never `Given` over `Withdrawn` unless a person does it in code,
+    and the desk button only offers "Withdrawn"). STOP / UNSUBSCRIBE as a whole message withdraws consent.
+13. Retention: `retention.preview_expired` is the dry run; show it before an admin lowers the months.
+
+## More lessons (2026-12-15)
+- A screen written against a guessed server shape silently showed nothing (contact panel `contact`/`consent` were grouped, the
+  screen read them flat). Browser QA on the sandbox is the only check for that; keep one flattening function per payload.
+- A function another module calls by name (`storage.service.upload_inbound_attachment`) can be missing and still pass every
+  test that fakes the caller. Grep for callers of any `getattr(module, "name")` seam before calling a feature done.
+- Static tests name reads by prefix (`get_`, `list_`, `export_`, ...): a download endpoint is `get_attachment`, not `download_...`.

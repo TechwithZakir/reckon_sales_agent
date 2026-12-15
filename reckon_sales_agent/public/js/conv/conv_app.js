@@ -6,6 +6,12 @@
  */
 (function () {
 	"use strict";
+	// The server groups the contact's own fields under `contact` and `consent`; the screens read them flat.
+	function flatPanel(d) {
+		d = d || {};
+		const c = d.contact || {};
+		return Object.assign({}, d, c, { prospect: d.prospect || c.id, consent_state: d.consent_state || (d.consent && d.consent.state) || "Unknown" });
+	}
 	const rc = (window.rsa_conv = window.rsa_conv || {});
 	const { e, icon, plain } = rc;
 	const PREFS = "rsa_conv_layout";
@@ -171,7 +177,7 @@
 		}
 		loadPanel() {
 			const id = this.current;
-			return rc.api.call("contactPanel", { id }).then((d) => { if (id === this.current) { this.panel = d || {}; this.renderDetails(); if (this.ui.tab === "dash") this.renderMessages(); } }, () => {
+			return rc.api.call("contactPanel", { id }).then((d) => { if (id === this.current) { this.panel = flatPanel(d); this.renderDetails(); if (this.ui.tab === "dash") this.renderMessages(); } }, () => {
 				if (id === this.current) { this.panel = this.panel || {}; this.renderDetails(); }
 			});
 		}
@@ -356,6 +362,8 @@
 				case "c-merge": return this.mergeContact();
 				case "c-block": return this.blockContact();
 				case "c-delete": return this.eraseContact();
+				case "c-stop": return this.stopContact();
+				case "c-export": return this.exportContact();
 				case "ai-suggest": case "ai-summary": case "ai-labels": return this.copilot(act);
 				default: return null;
 			}
@@ -455,6 +463,20 @@
 				primary_action: (v) => { dlg.hide(); rc.api.call("mergeContacts", { prospect: from, into: v.into }).then(() => { this.toast(__("Merged"), "ok"); this.select(this.current); }, (err) => this.fail(err)); },
 			});
 			dlg.show();
+		}
+		stopContact() {
+			if (!window.rsa_ui) return;
+			rsa_ui.confirm(__("They asked us to stop?"), __("We will not send them automatic messages again. They can agree again themselves in the chat."), __("Yes, stop"), () => {
+				rc.api.call("setContactConsent", { prospect: this.panel.prospect || this.conv.contact, state: "Withdrawn" }).then(() => { this.toast(__("Saved"), "ok"); this.loadPanel(); }, (err) => this.fail(err));
+			});
+		}
+		exportContact() {
+			rc.api.call("getContactExport", { prospect: this.panel.prospect || this.conv.contact }).then((data) => {
+				const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+				const a = document.createElement("a");
+				a.href = url; a.download = "contact-data.json"; document.body.appendChild(a); a.click(); a.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 1000);
+			}, (err) => this.fail(err));
 		}
 		eraseContact() {
 			if (!window.rsa_ui) return;

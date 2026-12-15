@@ -24,7 +24,8 @@
 		addContactNote: [CORE, "add_contact_note", P], setContactAttributes: [CORE, "set_contact_attributes", P],
 		setContactBlocked: [CORE, "set_contact_blocked", P], deleteConversation: [CORE, "delete_conversation", P],
 		startConversation: [CORE, "start_conversation", P, "soon"], mergeContacts: [CORE, "merge_contacts", P, "soon"],
-		eraseContact: [CORE, "erase_contact", P, "soon"],
+		eraseContact: [CORE, "erase_contact", P, "soon"], getContactExport: [CORE, "export_contact", G],
+		setContactConsent: [CORE, "set_contact_consent", P],
 		// messages
 		sendReply: [MSG, "send_reply", P], addNote: [MSG, "add_note", P], approveDraft: [MSG, "approve_draft", P],
 		editDraft: [MSG, "edit_draft", P], discardDraft: [MSG, "discard_draft", P], retryDelivery: [MSG, "retry_delivery", P],
@@ -41,6 +42,7 @@
 		listSlaPolicies: [CFG, "list_sla_policies", G], saveSlaPolicy: [CFG, "save_sla_policy", P], deleteSlaPolicy: [CFG, "delete_sla_policy", P],
 		listAttributes: [CFG, "list_attributes", G], saveAttribute: [CFG, "save_attribute", P], deleteAttribute: [CFG, "delete_attribute", P],
 		listSavedViews: [CFG, "list_saved_views", G], saveSavedView: [CFG, "save_saved_view", P], deleteSavedView: [CFG, "delete_saved_view", P],
+		getPrivacy: [CFG, "get_privacy_settings", G], savePrivacy: [CFG, "save_privacy_settings", P],
 		getNotificationPrefs: [CFG, "get_notification_prefs", G], saveNotificationPrefs: [CFG, "save_notification_prefs", P],
 		// inboxes (the channel side belongs to another screen; this one lists and edits the conversation side)
 		listInboxes: [INB, "list_inboxes", G], getInbox: [INB, "get_inbox", G], saveInbox: [INB, "save_inbox", P],

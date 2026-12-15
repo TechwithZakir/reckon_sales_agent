@@ -223,7 +223,7 @@
    "fieldname": "delivery_status",
    "fieldtype": "Select",
    "label": "Delivery status",
-   "options": "\nDraft\nPending approval\nQueued\nSent\nDelivered\nRead\nFailed\nCancelled",
+   "options": "\nDraft\nPending approval\nQueued\nSending\nSent\nDelivered\nRead\nFailed\nCancelled",
    "search_index": 1,
    "read_only": 1
   },

@@ -63,7 +63,9 @@
 		const raw = m.attachments || m.attachments_json;
 		const list = Array.isArray(raw) ? raw : rc.arr(rc.obj(raw), "items");
 		if (!list.length) return "";
-		return `<ul class="cv-atts">${list.slice(0, 10).map((a) => `<li>${icon("clip")}<span class="cv-att-n">${e(plain(a.name, 60))}</span><small>${e(sizeText(a.size))}${
+		const href = (a) => (a.file && a.scan_state !== "Blocked" && m.conversation && m.name)
+			? `/api/method/reckon_sales_agent.api_v1_conversations_messages.get_attachment?id=${encodeURIComponent(m.conversation)}&message=${encodeURIComponent(m.name)}&file=${encodeURIComponent(a.file)}` : "";
+		return `<ul class="cv-atts">${list.slice(0, 10).map((a) => `<li>${icon("clip")}${href(a) ? `<a class="cv-att-n" href="${e(href(a))}" target="_blank" rel="noopener noreferrer">${e(plain(a.name, 60))}</a>` : `<span class="cv-att-n">${e(plain(a.name, 60))}</span>`}<small>${e(sizeText(a.size))}${
 			a.scan_state === "Blocked" ? ` · ${e(__("Blocked by the safety check"))}` : a.scan_state === "Pending" ? ` · ${e(__("Being checked"))}` : ""}</small></li>`).join("")}</ul>`;
 	}
 

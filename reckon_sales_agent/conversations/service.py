@@ -770,16 +770,18 @@ def notify_team(company: str, conversation: str, team: str, message: str) -> Non
 
 
 def send_webhook(company: str, conversation: str, subscription: str) -> None:
-    """Rule action: ask the Company's own webhook subscription to deliver a conversation event (ids only)."""
-    import importlib
+    """Rule action: ask the Company's own webhook subscription to deliver a conversation event (ids only, queued)."""
+    import json
 
-    own(company, "Sales Webhook Subscription", subscription)
+    import frappe
+
+    row = own(company, "Sales Webhook Subscription", subscription, ["name", "active"])
     audit(company, conversation, "webhook_requested", "rule", "Rule", {"subscription": subscription})
-    try:
-        sender = importlib.import_module("reckon_sales_agent.webhooks.outbound").send_event
-    except (ImportError, AttributeError):
-        return  # no outbound sender exists yet; the audit row records the request
-    sender(company, subscription, {"event": "conversation.rule", "conversation": conversation})
+    if not row.active:
+        return
+    frappe.enqueue("reckon_sales_agent.campaigns.webhook_service.deliver", queue="short", enqueue_after_commit=True,
+                   subscription=subscription, hook_event="conversation.rule",
+                   payload=json.dumps({"conversation": conversation}))
 
 
 def request_assistant(company: str, conversation: str, message: str | None = None) -> None:

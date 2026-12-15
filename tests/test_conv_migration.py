@@ -32,6 +32,7 @@ class Seeded(unittest.TestCase):
         self.addCleanup(self.w.uninstall)
         w = self.w
         w.add("DocType", "Conv Inbox")
+        w.add("DocType", "Conv Label")
         for company in ("Acme Ltd", "Other Ltd"):
             w.add("Sales Agent Settings", company, company=company, webchat_enabled=1 if company == "Acme Ltd" else 0,
                   webchat_key="wk-acme" if company == "Acme Ltd" else None, webchat_title="Acme chat", auto_assign=0,
@@ -40,7 +41,7 @@ class Seeded(unittest.TestCase):
         w.add("Sales Conversation", "OLD-1", company="Acme Ltd", prospect="P1", status="Open", last_channel="Web Chat",
               display_id=None, inbox=None, creation=T0)
         w.add("Sales Conversation", "OLD-2", company="Acme Ltd", prospect="P2", status="Resolved", last_channel="WhatsApp",
-              display_id=None, inbox=None, creation=T0 + timedelta(days=1))
+              display_id=None, inbox=None, creation=T0 + timedelta(days=1), _user_tags=",Billing,vip, Billing")
         w.add("Sales Conversation", "OLD-3", company="Other Ltd", prospect="P9", status="Open", last_channel="Email",
               display_id=None, inbox=None, creation=T0)
         w.add("Sales Conversation", "NEW-1", company="Other Ltd", prospect="P8", status="Open", display_id=5, inbox="KEEP", last_channel="Email",
@@ -87,6 +88,17 @@ class Seeded(unittest.TestCase):
         self.assertEqual(c("Sales Chat Message", "M2")["delivery_status"], "Sent")
         self.assertEqual(c("Sales Chat Message", "M4")["conversation"], "OLD-2")
         self.assertIsNone(c("Sales Chat Message", "M5")["conversation"])
+
+    def test_old_tags_become_labels_once(self):
+        s = self.B.execute()
+        titles = sorted(r["title"] for r in self.w.rows("Conv Label") if r["company"] == "Acme Ltd")
+        self.assertEqual(titles, ["Billing", "vip"])
+        self.assertEqual(s["labels"], 2)
+        links = [r for r in self.w.rows("Conv Conversation Label") if r["conversation"] == "OLD-2"]
+        self.assertEqual(len(links), 2)
+        self.assertEqual(sorted(self.w.row("Sales Conversation", "OLD-2")["labels_text"].split(", ")), ["Billing", "vip"])
+        self.assertEqual(self.w.row("Sales Conversation", "OLD-2")["_user_tags"], ",Billing,vip, Billing")  # old tags stay
+        self.assertEqual([r for r in self.w.rows("Conv Label") if r["company"] == "Other Ltd"], [])
 
     def test_existing_values_are_never_overwritten(self):
         self.B.execute()

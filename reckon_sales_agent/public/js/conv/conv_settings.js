@@ -273,10 +273,22 @@
 				<p class="cv-err" data-role="err" role="alert" hidden></p><div class="cv-form-actions"><button type="submit" class="cv-btn cv-btn-primary">${e(__("Save"))}</button></div></form>`);
 		}
 		body_data($b) {
-			$b.html(`<div class="cvs-form"><h3>${e(__("How long things are kept"))}</h3><ul class="cv-plain"><li>${e(__("Conversations and messages: 24 months"))}</li><li>${e(__("Website visitors who never wrote: 90 days"))}</li><li>${e(__("AI answer records: 12 months"))}</li><li>${e(__("Customer ratings: 24 months"))}</li></ul>
-				<p class="cv-muted">${e(__("These are the usual times. An administrator can change them."))}</p>
-				<h3>${e(__("Remove a person's data"))}</h3><p>${e(__("Open the conversation, then in the details on the right choose Delete. Their messages, notes and chat history are removed for good."))}</p>
-				<button type="button" class="cv-btn" data-go="sales-inbox">${e(__("Go to Conversations"))}</button></div>`);
+			const d = this.privacy;
+			if (!d) { rc.api.call("getPrivacy").then((x) => { this.privacy = x || {}; this.drawBody(); }, (err) => { this.state.error = err.message; this.drawBody(); }); return $b.html(`<div class="cvs-state" role="status">${e(__("Loading…"))}</div>`); }
+			const pv = d.preview || {};
+			const months = d.retention_months == null ? 24 : d.retention_months;
+			$b.html(`<form class="cvs-form" data-role="privacy"><h3>${e(__("How long things are kept"))}</h3>
+				<label class="cv-field"><span>${e(__("Keep resolved conversations for (months)"))}</span><input type="number" min="0" max="120" name="retention_months" value="${e(months)}"><small class="cv-muted">${e(__("0 keeps everything. After this time a resolved conversation is hidden, and 14 days later it is removed for good."))}</small></label>
+				<p class="cv-muted">${e(__("Website visitors who never wrote: 90 days. AI answer records: 12 months. Customer ratings: 24 months."))}</p>
+				<h3>${e(__("What the next clean-up would do"))}</h3>
+				<ul class="cv-plain"><li>${e(__("{0} conversations would be hidden", [pv.to_hide || 0]))}</li><li>${e(__("{0} conversations would be removed for good", [pv.to_delete || 0]))}</li><li>${e(__("{0} AI answer records would be removed", [pv.ai_answers || 0]))}</li><li>${e(__("{0} customer ratings would be removed", [pv.surveys || 0]))}</li></ul>
+				<p class="cv-err" data-role="err" role="alert" hidden></p><div class="cv-form-actions"><button type="submit" class="cv-btn cv-btn-primary">${e(__("Save"))}</button></div>
+				<h3>${e(__("Remove or download a person's data"))}</h3><p>${e(__("Open the conversation, then in the details on the right choose Download their data or Delete."))}</p>
+				<button type="button" class="cv-btn" data-go="sales-inbox">${e(__("Go to Conversations"))}</button></form>`);
+		}
+		savePrivacy(form) {
+			rc.api.call("savePrivacy", { retention_months: form.elements.retention_months.value }).then((d) => { this.privacy = d; frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.drawBody(); },
+				(err) => $(form).find('[data-role="err"]').text(err.message).prop("hidden", false));
 		}
 
 		// ---- events ----
@@ -291,6 +303,7 @@
 			r.on("change", ".r-a", (ev) => { const $row = $(ev.currentTarget).closest("[data-row]"); $row.find(".r-pw").html(paramHtml(ev.currentTarget.value, {}, this.refs)); });
 			r.on("submit", '[data-role="form"]', (ev) => { ev.preventDefault(); this.save(ev.currentTarget); });
 			r.on("submit", '[data-role="notify"]', (ev) => { ev.preventDefault(); this.saveNotify(ev.currentTarget); });
+			r.on("submit", '[data-role="privacy"]', (ev) => { ev.preventDefault(); this.savePrivacy(ev.currentTarget); });
 		}
 		// Keep what was typed when switching tabs inside one editor.
 		keepForm() {

@@ -318,6 +318,25 @@ class DriveStorageService:
         return {"used_bytes": used, "limit_bytes": limit}
 
     # -- files the person picked ---------------------------------------------------------------------------
+    def trash_file(self, tenant_id: str, file_id: str) -> bool:
+        """Move one of this Company's files to the Drive trash (used when a contact is erased). A file that is already
+        gone or trashed counts as done; a file of another Company is refused."""
+        api = self._api(tenant_id)
+        if not isinstance(file_id, str) or not re.match(r"^[A-Za-z0-9_\-]{10,200}$", file_id):
+            raise ValidationFailed("That file cannot be found.", "file id invalid")
+        try:
+            meta = self._call(lambda: api.get(file_id))
+        except StorageUploadFailed as exc:
+            if exc.code == REPICK_FOLDER:
+                return True
+            raise
+        if meta.get("trashed"):
+            return True
+        if (meta.get("appProperties") or {}).get(TENANT_PROPERTY) != tenant_id:
+            raise PermissionDenied("That file cannot be removed.", "tenant mismatch", code="permission_denied")
+        self._call(lambda: api.trash(file_id))
+        return True
+
     def adopt_file(self, tenant_id: str, file_id: str, max_bytes: int = 8 * 1024 * 1024) -> DriveFile:
         """Accept a picture the person picked in Google's Picker (a product photograph or a logo) as a reference.
 
@@ -353,4 +372,41 @@ class DriveStorageService:
         return DriveFile(meta["id"], parents[0], meta.get("name", ""), meta.get("mimeType", ""), size, "", False)
 
 
-__all__ = ["DriveStorageService", "idem_value", "file_sha256", "scrub", "classify"]
+def upload_inbound_attachment(company: str, name: str, mime: str, data: bytes):
+    """Store one customer file (received or sent in the support desk) in the Company's Drive and return its reference.
+
+    The bytes go through a private temporary file that is removed straight away; nothing stays on this server."""
+    import hashlib
+    import uuid
+
+    from reckon_sales_agent.conversations.types import AttachmentRef
+    from reckon_sales_agent.storage import frappe_adapters
+    from reckon_sales_agent.storage.schema import PURPOSE_CONVERSATIONS
+
+    if not data:
+        raise ValidationFailed("This file is empty.", "empty attachment")
+    base = re.sub(r"[^A-Za-z0-9._\- ]", "_", os.path.basename(str(name or "file")))[:100].strip("._ ") or "file"
+    if not base[0].isalnum():
+        base = "f" + base
+    job = "conv-" + uuid.uuid4().hex[:24]
+    workspaces = frappe_adapters.workspace_manager()
+    service = frappe_adapters.build_service()
+    try:
+        path = workspaces.write(job, base, [data])
+        digest = hashlib.sha256(data).hexdigest()
+        folder = service.ensure_folder(company, PURPOSE_CONVERSATIONS)
+        stored = service.upload(company, str(path), folder, f"conv:{digest[:40]}", str(mime or "application/octet-stream"),
+                                digest)
+    finally:
+        workspaces.release(job)
+    return AttachmentRef(drive_file_id=stored.file_id, name=base, mime=stored.mime, size=stored.size, scan_state="Skipped")
+
+
+def trash_file(company: str, file_id: str) -> bool:
+    """See ``DriveStorageService.trash_file``; builds the service from the site's settings."""
+    from reckon_sales_agent.storage import frappe_adapters
+
+    return frappe_adapters.build_service().trash_file(company, file_id)
+
+
+__all__ = ["DriveStorageService", "upload_inbound_attachment", "trash_file", "idem_value", "file_sha256", "scrub", "classify"]

@@ -258,7 +258,7 @@ class PickerServerSide(Base):
     def test_standard_structure_is_created_once_and_reused(self):
         first = self.service.ensure_standard_structure("acme")
         names = sorted(r.name for r in first)
-        self.assertEqual(names, ["Brand Assets", "Campaigns", "Media Studio", "Reference Media", "Shared Templates"])
+        self.assertEqual(names, ["Brand Assets", "Campaigns", "Conversation Files", "Media Studio", "Reference Media", "Shared Templates"])
         count = len(self.drives["acme"].files)
         again = self.service.ensure_standard_structure("acme")
         self.assertEqual([r.folder_id for r in again], [r.folder_id for r in first])

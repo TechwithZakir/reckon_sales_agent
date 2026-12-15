@@ -39,13 +39,14 @@ def execute() -> dict:
 
     if not frappe.db.exists("DocType", "Conv Inbox"):
         return {}
-    summary = {"companies": 0, "inboxes": 0, "conversations": 0, "messages": 0, "orphan_messages": 0}
+    summary = {"companies": 0, "inboxes": 0, "conversations": 0, "messages": 0, "orphan_messages": 0, "labels": 0}
     companies = set(frappe.get_all("Sales Conversation", pluck="company", distinct=True, limit=100000))
     companies |= set(frappe.get_all("Sales Chat Message", pluck="company", distinct=True, limit=100000))
     for company in sorted(c for c in companies if c):
         summary["companies"] += 1
         inboxes = _inboxes(company, summary)
         _conversations(company, inboxes, summary)
+        _tags_to_labels(company, summary)
         _messages(company, summary)
         frappe.db.commit()
     return summary
@@ -122,6 +123,31 @@ def _conversations(company: str, inboxes: dict[str, str], summary: dict) -> None
             summary["conversations"] += 1
         if index % BATCH == 0:
             frappe.db.commit()
+
+
+def _tags_to_labels(company: str, summary: dict) -> None:
+    """The old desk kept Frappe tags (``_user_tags``) on a conversation; each tag becomes a label of the Company and is put
+    on the same conversation. Safe to run again: a label and a link are only made when missing. The tags stay as they were."""
+    import frappe
+
+    if not frappe.db.exists("DocType", "Conv Label") or not frappe.db.has_column("Sales Conversation", "_user_tags"):
+        return
+    known = {(row.title or "").strip().lower(): row.name for row in frappe.get_all(
+        "Conv Label", filters={"company": company}, fields=["name", "title"], limit=100000)}
+    for row in frappe.get_all("Sales Conversation", filters={"company": company, "_user_tags": ["is", "set"]},
+                              fields=["name", "_user_tags"], limit=1000000):
+        for tag in [t.strip() for t in str(row._user_tags or "").split(",") if t.strip()][:20]:
+            key = tag[:40].lower()
+            if key not in known:
+                known[key] = frappe.get_doc({"doctype": "Conv Label", "company": company, "title": tag[:40], "colour": "blue",
+                                             "show_on_sidebar": 1}).insert(ignore_permissions=True).name
+                summary["labels"] += 1
+            if not frappe.db.exists("Conv Conversation Label", {"company": company, "conversation": row.name, "label": known[key]}):
+                frappe.get_doc({"doctype": "Conv Conversation Label", "company": company, "conversation": row.name,
+                                "label": known[key]}).insert(ignore_permissions=True)
+                titles = [t for t in (frappe.db.get_value("Conv Label", x, "title") for x in frappe.get_all(
+                    "Conv Conversation Label", filters={"company": company, "conversation": row.name}, pluck="label", limit=50)) if t]
+                frappe.db.set_value("Sales Conversation", row.name, "labels_text", ", ".join(titles)[:1000], update_modified=False)
 
 
 def _messages(company: str, summary: dict) -> None:

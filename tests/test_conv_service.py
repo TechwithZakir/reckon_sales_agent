@@ -403,5 +403,80 @@ class Realtime(Base):
         self.assertEqual(p, {"type": "message_created", "conversation": "SC-1", "inbox": "IN-A", "at": "2026-01-01T00:00:00Z"})
 
 
+class Webhook(Base):
+    def test_a_rule_webhook_queues_the_companys_own_subscription_with_ids_only(self):
+        from reckon_sales_agent.contracts.errors import PermissionDenied
+        self.w.add("Sales Webhook Subscription", "WH1", company=CO, active=1)
+        self.w.add("Sales Webhook Subscription", "WH2", company=CO, active=0)
+        self.w.add("Sales Webhook Subscription", "WH3", company="Other Ltd", active=1)
+        conv = self.conv()
+        self.service.send_webhook(CO, conv, "WH1")
+        self.assertEqual(len(self.w.enqueued), 1)
+        method, kw = self.w.enqueued[0]
+        self.assertTrue(method.endswith("webhook_service.deliver"))
+        self.assertEqual((kw["subscription"], kw["hook_event"]), ("WH1", "conversation.rule"))
+        self.assertEqual(json.loads(kw["payload"]), {"conversation": conv})
+        self.service.send_webhook(CO, conv, "WH2")      # switched off: audited, not sent
+        self.assertEqual(len(self.w.enqueued), 1)
+        with self.assertRaises(PermissionDenied):
+            self.service.send_webhook(CO, conv, "WH3")  # another Company's subscription
+
+
+class Consent(Base):
+    def setUp(self):
+        super().setUp()
+        self.w.add("Sales Prospect", "P1", company=CO, business_name="V")
+        from reckon_sales_agent.conversations import attributes
+        self.attributes = attributes
+
+    def state(self):
+        rows = [r for r in self.w.rows("Conv Contact Profile") if r["prospect"] == "P1"]
+        return rows[0]["consent_state"] if rows else None
+
+    def test_a_person_records_that_the_contact_asked_to_stop(self):
+        self.assertTrue(self.attributes.set_consent(CO, "ag@x.com", "P1", "Withdrawn"))
+        self.assertEqual(self.state(), "Withdrawn")
+        self.assertFalse(self.attributes.set_consent(CO, "ag@x.com", "P1", "Withdrawn"))   # nothing changed
+        events = [e["event"] for e in self.w.rows("Conv Audit Event")]
+        self.assertEqual(events.count("consent_withdrawn"), 1)
+
+    def test_a_person_cannot_turn_a_withdrawal_back_into_consent(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        self.attributes.set_consent(CO, "ag@x.com", "P1", "Withdrawn")
+        with self.assertRaises(ValidationFailed):
+            self.attributes.set_consent(CO, "adm@x.com", "P1", "Given")
+        self.assertEqual(self.state(), "Withdrawn")
+
+    def test_viewers_and_other_companies_are_refused(self):
+        from reckon_sales_agent.contracts.errors import PermissionDenied
+        with self.assertRaises(PermissionDenied):
+            self.attributes.set_consent(CO, "view@x.com", "P1", "Withdrawn")
+        with self.assertRaises(PermissionDenied):
+            self.attributes.set_consent(CO, "out@x.com", "P1", "Withdrawn")
+        self.assertIsNone(self.state())
+
+
+class RetentionSettings(Base):
+    def setUp(self):
+        super().setUp()
+        from reckon_sales_agent.conversations import retention
+        self.retention = retention
+        self.w.row("Sales Agent Settings", CO)["conversation_retention_months"] = None
+
+    def test_default_then_changed_by_an_admin_only(self):
+        from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
+        self.assertEqual(self.retention.get_months(CO), 24)
+        self.assertEqual(self.retention.set_months(CO, "adm@x.com", "12"), 12)
+        self.assertEqual(self.retention.get_months(CO), 12)
+        self.assertEqual(self.retention.set_months(CO, "adm@x.com", 0), 0)
+        for bad in ("abc", -1, 121, None):
+            with self.assertRaises(ValidationFailed):
+                self.retention.set_months(CO, "adm@x.com", bad)
+        with self.assertRaises(PermissionDenied):
+            self.retention.set_months(CO, "ag@x.com", 6)
+        self.assertEqual(self.retention.get_months(CO), 0)
+        self.assertIn("retention_changed", [e["event"] for e in self.w.rows("Conv Audit Event")])
+
+
 if __name__ == "__main__":
     unittest.main()

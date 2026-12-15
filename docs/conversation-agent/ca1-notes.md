@@ -31,7 +31,7 @@ Controllers for the 23 Conv DocTypes plus Sales Conversation and Sales Chat Mess
   `sla_paused {at}`, resume shifts both due times.
 - No Chatwoot code was ported, so `SOURCES.md` needs no new rows.
 
-## Lead requests (exact text)
+## Lead requests (exact text; items 1 to 4 were applied by the lead on 2026-12-14, 5 and 6 are done)
 
 1. **`hooks.py`**: point the two conversation hooks at `permissions` and add the two older DocTypes, which are not in
    `CONV_DOCTYPES`:
@@ -89,17 +89,34 @@ them into a "Least busy" inbox and Online agent rows). Per inbox: `reopen_window
   are exercised only through their pure parts and `wake_snoozed`.
 - The time-zone tests are skipped on a machine without a time zone database (Windows without `tzdata`); they pass with it.
 
-## Known gaps and open questions
+## Follow-up 2026-12-15 (finishing CA1)
 
-- Reply attachments through Drive are not built: `send_reply` refuses a file ("not available yet"); inbound attachments are
-  stored by the channel adapters as references.
-- `Sales Outreach Message` is not mirrored for human replies (the old desk did); campaign reply statistics read
-  `Sales Communication Event`, which intake still writes.
-- `send_webhook` is an audit entry unless `webhooks.outbound.send_event` exists; Drive files of an erased contact are trashed only if
-  `storage.service.trash_file` exists (otherwise `drive_files_pending` is reported).
-- Viewers do not get an opt-in to private notes (design leaves it open); agents do not hold `view_reports` (design table).
-- Tag to label migration was not done (old tags stay on the lead).
-- Question: should "Assigned only" inboxes let a manager's team lead see the team's rows? Today only admin and manager see all.
+Done since the first report (all with tests):
+- **CA5 findings 05, 07, 08, 09, 10**: "Sending" marker before the channel call (a row found "Sending" is never sent again; older
+  than 5 minutes it becomes Failed with a plain message), `attributes.record_consent` (web tick, STOP/UNSUBSCRIBE), fuller
+  `export_contact`, `retention.preview_expired`. "Sending" is now in the `delivery_status` options.
+- **Files in a reply**: `request_attachment_upload` (checks the inbox, type list and 10 MB, hands out a one-use token),
+  `upload_attachment` (the bytes; checked against the announced size and the file's first bytes, then straight to the Company's
+  Drive folder "Conversation Files"; nothing stays on the server), `confirm_attachment`, and `send_reply` only accepts references
+  the server stored for that person and conversation. `get_attachment` downloads a file from Drive for people who may see the
+  message (never for a viewer when the message is private). Only Website inboxes carry reply files: the Email adapter does not
+  attach them yet (CA3).
+- `storage.service.upload_inbound_attachment` and `trash_file` now exist (the channels called the first and it was missing, so
+  inbound files were refused as "Drive not connected"); `erase_contact` now really moves the contact's Drive files to the trash.
+- **Rule action `send_webhook`** queues the Company's own Sales Webhook Subscription (`campaigns.webhook_service.deliver`, ids only).
+- **Consent in the desk**: "They asked us to stop" button (`set_contact_consent`; a person cannot turn a withdrawal back into
+  consent). **Data and privacy** settings page: retention months (admin) and the dry-run counts (`get_privacy_settings`,
+  `save_privacy_settings`). "Download their data" button (`export_contact`).
+- **Tags become labels** in the backfill patch (old Frappe tags on a conversation; idempotent, tags are left as they were).
+- The unanswered-chat reminder in `agents/chat.py` now counts a reply written in the desk as an answer (it only looked at
+  `Sales Outreach Message`, so it kept nagging after an agent had replied).
+- The contact panel was read flat by the screen but sent grouped by the server; the screen now flattens it (`flatPanel`).
+
+Still open (owner decisions or other sprints):
+- Email replies do not carry files (CA3's adapter), nor do WhatsApp/Messenger/Telegram.
+- Campaign reply statistics read `Sales Outreach Message`; human replies in the desk are not mirrored there.
+- Viewers have no opt-in to private notes; agents do not hold `view_reports` (design table says so).
+- Question for the owner: should "Assigned only" inboxes let a team lead see the team's rows? Today only admin and manager see all.
 
 ## Tests
 

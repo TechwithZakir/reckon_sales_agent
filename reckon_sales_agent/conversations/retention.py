@@ -66,14 +66,43 @@ def preview_expired(company: str | None = None, now: datetime | None = None) -> 
     return out
 
 
+MAX_MONTHS = 120
+
+
+def get_months(company: str) -> int:
+    import frappe
+
+    months = frappe.db.get_value("Sales Agent Settings", company, "conversation_retention_months")
+    return DEFAULT_MONTHS if months in (None, "") else int(months)
+
+
+def set_months(company: str, actor: str, months) -> int:
+    """An administrator chooses how long resolved conversations are kept (0 keeps them for ever)."""
+    import frappe
+
+    from reckon_sales_agent.contracts.errors import ValidationFailed
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "manage_config")
+    try:
+        value = int(months)
+    except (TypeError, ValueError):
+        raise ValidationFailed("Enter a number of months, or 0 to keep everything.") from None
+    if value < 0 or value > MAX_MONTHS:
+        raise ValidationFailed(f"Choose between 0 and {MAX_MONTHS} months.")
+    if not frappe.db.exists("Sales Agent Settings", company):
+        raise ValidationFailed("Your company settings are not set up yet.")
+    frappe.db.set_value("Sales Agent Settings", company, "conversation_retention_months", value)
+    service.audit(company, None, "retention_changed", actor, service.actor_type_of(actor), {"months": value})
+    return value
+
+
 def _purge_company(company: str, now: datetime) -> int:
     import frappe
 
     from reckon_sales_agent.conversations import service
 
-    months = frappe.db.get_value("Sales Agent Settings", company, "conversation_retention_months")
-    months = DEFAULT_MONTHS if months in (None, "") else int(months)
-    line = cutoff(now, months)
+    line = cutoff(now, get_months(company))
     if line is not None:
         for name in frappe.get_all("Sales Conversation", filters={
                 "company": company, "status": "Resolved", "deleted_on": ["is", "not set"],

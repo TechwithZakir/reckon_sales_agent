@@ -32,6 +32,20 @@ MAX_TEXT = 10000
 MAX_NOTE = 5000
 MAX_ATTACHMENTS = 5
 MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
+REPLY_FILE_MAX = 10 * 1024 * 1024  # what the desk lets a person attach to one reply
+REPLY_FILE_CHANNELS = frozenset({"Website"})  # the other channels' adapters do not carry files yet
+UPLOAD_SECONDS = 900  # how long a started upload may wait for its bytes
+FILE_SECONDS = 86400  # how long an uploaded file may wait to be sent with a reply
+_UPLOAD_KEY, _FILE_KEY = "rsa_conv_upload:", "rsa_conv_file:"
+# What a file must start with (None: plain text). Checked against the bytes, not the name the browser sent.
+FILE_TYPES: dict[str, tuple[bytes, ...] | None] = {
+    "image/jpeg": (b"\xff\xd8\xff",), "image/png": (b"\x89PNG",), "image/gif": (b"GIF8",), "image/webp": (b"RIFF",),
+    "application/pdf": (b"%PDF",), "text/plain": None,
+    "audio/ogg": (b"OggS",), "audio/webm": (b"\x1a\x45\xdf\xa3",), "audio/mpeg": (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"),
+    "audio/mp4": (b"\x00\x00\x00",),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (b"PK\x03\x04",),
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (b"PK\x03\x04",),
+}
 RATE_LINK_MARKER = "{{rate_link}}"  # a survey message keeps this marker; the one-use link is added only at delivery
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _TAG = re.compile(r"<[^>]*>")
@@ -151,6 +165,21 @@ def check_attachments(attachments: tuple[AttachmentRef, ...], allowed: bool) -> 
             raise ValidationFailed("A file is empty or larger than 25 MB.")
         if item.scan_state == "Blocked":
             raise ValidationFailed("A file was blocked by the safety check.")
+
+
+def clean_file_name(name: str) -> str:
+    base = _CONTROL.sub("", str(name or "")).replace("\\", "/").rsplit("/", 1)[-1].strip()
+    return re.sub(r"[^\w. \-()]", "_", base)[:100].strip("._ ") or "file"
+
+
+def file_type_ok(mime: str, head: bytes) -> bool:
+    """Pure: the bytes look like the type the person said (a renamed program does not pass as a picture)."""
+    if mime not in FILE_TYPES:
+        return False
+    magic = FILE_TYPES[mime]
+    if magic is None:
+        return b"\x00" not in head
+    return head.startswith(magic) or (mime == "audio/mp4" and head[4:8] == b"ftyp")
 
 
 # --------------------------------------------------------------------------- Frappe side
@@ -321,9 +350,12 @@ def send_reply(company: str, conversation: str, actor: str, text: str, attachmen
         raise ValidationFailed((window.reason or "The reply window has closed.") +
                                (" Send an approved template instead." if window.needs_template else ""))
     check_attachments(attachments, bool(inbox.allow_attachments))
+    if attachments and inbox.channel_type not in REPLY_FILE_CHANNELS:
+        raise ValidationFailed("This inbox cannot send files.")
     if reply_to:
         service.own(company, "Sales Chat Message", reply_to)
     name = _store_outgoing(company, conv, inbox, body, "Agent", actor, "Queued", attachments, reply_to)
+    release_attachments(attachments)
     _enqueue_delivery(company, name)
     service._publish(company, conversation, conv.inbox, "message_created")
     return SendOutcome(message=name, status="Queued")
@@ -552,3 +584,136 @@ def deliver(company: str, message: str) -> SendResult:
     frappe.db.set_value("Sales Chat Message", message, updates)
     service._publish(company, msg.conversation, conv.inbox, "message_created")
     return result
+
+
+# --------------------------------------------------------------------------- files in a reply (Drive is the only store)
+
+
+def _cache_put(key: str, value: dict, seconds: int) -> None:
+    import frappe
+
+    frappe.cache.set_value(key, json.dumps(value), expires_in_sec=seconds)
+
+
+def _cache_get(key: str) -> dict | None:
+    import frappe
+
+    raw = frappe.cache.get_value(key)
+    if not raw:
+        return None
+    try:
+        value = json.loads(raw if isinstance(raw, str) else raw.decode("utf-8"))
+    except (ValueError, AttributeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _cache_drop(key: str) -> None:
+    import frappe
+
+    frappe.cache.delete_value(key)
+
+
+def _drive_upload(company: str, name: str, mime: str, data: bytes) -> AttachmentRef:
+    import importlib
+
+    return importlib.import_module("reckon_sales_agent.storage.service").upload_inbound_attachment(company, name, mime, data)
+
+
+def read_file(company: str, drive_file_id: str) -> bytes:
+    """The bytes of one of the Company's Drive files, for a download (never kept on this server)."""
+    import importlib
+
+    adapters = importlib.import_module("reckon_sales_agent.storage.frappe_adapters")
+    chunks, total = [], 0
+    for chunk in adapters.build_service().open_stream(company, drive_file_id):
+        total += len(chunk)
+        if total > MAX_ATTACHMENT_BYTES:
+            raise ValidationFailed("This file is too large to open here.")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def request_upload(company: str, conversation: str, actor: str, name: str, mime: str, size: int) -> dict:
+    """Step 1: the person says which file they want to attach; the server checks and hands out a one-use token."""
+    import secrets
+
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "reply", conversation)
+    conv = _conv(company, conversation)
+    inbox = _inbox(company, conv.inbox)
+    mime = str(mime or "").split(";")[0].strip().lower()
+    if not inbox.allow_attachments or inbox.channel_type not in REPLY_FILE_CHANNELS:
+        raise ValidationFailed("This inbox cannot send files.")
+    if mime not in FILE_TYPES:
+        raise ValidationFailed("This kind of file cannot be sent. Use a picture, a PDF, a text, Word or Excel file, or a voice note.")
+    size = int(size or 0)
+    if size <= 0 or size > REPLY_FILE_MAX:
+        raise ValidationFailed("A file is empty or larger than 10 MB.")
+    token = secrets.token_urlsafe(18)
+    _cache_put(_UPLOAD_KEY + token, {"company": company, "conversation": conversation, "user": actor,
+                                     "name": clean_file_name(name), "mime": mime, "size": size, "state": "wait"},
+               UPLOAD_SECONDS)
+    return {"upload": token, "max_bytes": REPLY_FILE_MAX}
+
+
+def _own_upload(company: str, conversation: str, actor: str, token: str) -> dict:
+    record = _cache_get(_UPLOAD_KEY + str(token or ""))
+    if not record or (record.get("company"), record.get("conversation"), record.get("user")) != (company, conversation, actor):
+        raise ValidationFailed("This upload has expired. Please attach the file again.")
+    return record
+
+
+def store_upload(company: str, conversation: str, actor: str, token: str, data: bytes) -> dict:
+    """Step 2: the bytes arrive; they must match what was announced and look like the announced type. They go straight to
+    the Company's Google Drive; nothing is kept on this server."""
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "reply", conversation)
+    record = _own_upload(company, conversation, actor, token)
+    if record["state"] != "wait":
+        raise ValidationFailed("This file was already uploaded.")
+    if len(data) != record["size"] or len(data) > REPLY_FILE_MAX:
+        raise ValidationFailed("The file does not match what was announced. Please attach it again.")
+    if not file_type_ok(record["mime"], data[:16]):
+        raise ValidationFailed("This file is not the kind it says it is, so it was not sent.")
+    ref = _drive_upload(company, record["name"], record["mime"], data)
+    entry = {"drive_file_id": ref.drive_file_id, "name": ref.name, "mime": ref.mime, "size": ref.size,
+             "scan_state": ref.scan_state}
+    _cache_put(_UPLOAD_KEY + token, {**record, "state": "done", "ref": entry}, UPLOAD_SECONDS)
+    _cache_put(_FILE_KEY + ref.drive_file_id, {"company": company, "conversation": conversation, "user": actor, **entry},
+               FILE_SECONDS)
+    return entry
+
+
+def confirm_upload(company: str, conversation: str, actor: str, token: str) -> dict:
+    """Step 3: the file is in Drive; the screen gets the reference it will send with the reply."""
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "reply", conversation)
+    record = _own_upload(company, conversation, actor, token)
+    if record["state"] != "done" or not record.get("ref"):
+        raise ValidationFailed("The file did not arrive. Please attach it again.")
+    _cache_drop(_UPLOAD_KEY + token)
+    return record["ref"]
+
+
+def verified_attachments(company: str, conversation: str, actor: str, refs) -> tuple[AttachmentRef, ...]:
+    """The references the screen sends back are checked against what the server stored; the name, type and size the
+    browser repeats are never trusted."""
+    out: list[AttachmentRef] = []
+    for item in refs or []:
+        file_id = str((item or {}).get("drive_file_id") or "") if isinstance(item, dict) else ""
+        record = _cache_get(_FILE_KEY + file_id) if file_id else None
+        if not record or (record.get("company"), record.get("conversation"), record.get("user")) != (
+                company, conversation, actor):
+            raise ValidationFailed("A file is no longer available. Please attach it again.")
+        out.append(AttachmentRef(drive_file_id=file_id, name=record["name"], mime=record["mime"], size=int(record["size"]),
+                                 scan_state=record.get("scan_state") or "Skipped"))
+    return tuple(out)
+
+
+def release_attachments(attachments: tuple[AttachmentRef, ...]) -> None:
+    for item in attachments:
+        _cache_drop(_FILE_KEY + item.drive_file_id)

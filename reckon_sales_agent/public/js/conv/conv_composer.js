@@ -258,7 +258,7 @@
 			entry.state = "up"; this.renderFiles();
 			return rc.api.call("requestUpload", { id, name: f.name, mime: f.type || "application/octet-stream", size: f.size }).then((d) => {
 				const put = d && (d.upload_url || d.url);
-				const step = put ? fetch(put, { method: "PUT", body: f, headers: { "Content-Type": f.type || "application/octet-stream" } })
+				const step = put ? fetch(put, { method: "POST", body: f, credentials: "same-origin", headers: { "Content-Type": f.type || "application/octet-stream", "X-Frappe-CSRF-Token": (window.frappe && frappe.csrf_token) || "" } })
 					.then((r) => { if (!r.ok) throw new Error("upload"); }) : Promise.resolve();
 				return step.then(() => rc.api.call("confirmUpload", { id, upload: d && (d.upload || d.id) }));
 			}).then((ref) => { entry.ref = ref; entry.state = "done"; });

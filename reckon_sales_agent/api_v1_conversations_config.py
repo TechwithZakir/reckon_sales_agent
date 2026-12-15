@@ -27,6 +27,7 @@ from reckon_sales_agent.conversations import (
     labels,
     macros,
     permissions,
+    retention,
     rules,
     sla,
     teams,
@@ -323,5 +324,30 @@ def save_notification_prefs(data: Any = None):
             frappe.get_doc({"doctype": "Conv Notification Pref", "company": c.company, "user": c.user, **values}).insert(
                 ignore_permissions=True)
         return values
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["GET"])
+@rate_limit(**READ_LIMIT)
+@_require_role("manage_config")
+def get_privacy_settings():
+    """How long conversations are kept, and what the next daily clean-up would hide and remove (counts only)."""
+    def run():
+        c = _company()
+        permissions.assert_can(c, "manage_config")
+        return {"retention_months": retention.get_months(c.company), "preview": retention.preview_expired(c.company)}
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
+@_require_role("manage_config")
+def save_privacy_settings(retention_months: Any = None):
+    def run():
+        c = _company()
+        months = retention.set_months(c.company, c.user, retention_months)
+        return {"retention_months": months, "preview": retention.preview_expired(c.company)}
 
     return respond(run)

@@ -183,7 +183,7 @@ def list_messages(id: str, before: str | None = None, limit: int = 50):
         page = list(reversed(rows[:limit_]))
         from reckon_sales_agent.conversations import messages as msgs
 
-        out = [{"id": r.name, "type": r.message_type, "sender": r.sender_type, "sender_user": r.sender_user,
+        out = [{"id": r.name, "conversation": conv_id, "type": r.message_type, "sender": r.sender_type, "sender_user": r.sender_user,
                 "text": r.body_text or r.text or "", "html": r.body_html if r.message_type == "Incoming" else None,
                 "at": service.iso(r.sent_at or r.creation), "delivery": r.delivery_status, "error": r.delivery_error,
                 "attachments": [{"name": a.name, "mime": a.mime, "size": a.size, "scan_state": a.scan_state,
@@ -311,6 +311,15 @@ def set_contact_attributes(prospect: str, values: Any = None):
 def set_contact_blocked(prospect: str, blocked: Any = True, reason: str | None = None):
     return _write(_company(), lambda c: attributes.set_blocked(c.company, c.user, name_arg(prospect, "contact"),
                                                    str(blocked).lower() in ("1", "true", "yes"), reason))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
+@_require_role("set_status")
+def set_contact_consent(prospect: str, state: str):
+    """Record that the contact asked us to stop ("Withdrawn") or agreed to be contacted ("Given")."""
+    return _write(_company(), lambda c: {"changed": attributes.set_consent(c.company, c.user, name_arg(prospect, "contact"),
+                                                                           str(state))})
 
 
 @frappe.whitelist(methods=["POST"])
