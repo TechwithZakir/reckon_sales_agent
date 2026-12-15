@@ -104,17 +104,35 @@ def choose(runner: SupportSkillRunner, skills: list[registry.DataSkill], questio
 
 def lookup(backend: DataBackend, runner: SupportSkillRunner, question: str, history: list[tuple[str, str]],
            language: str, kill_switch: bool = False) -> DataOutcome:
+    out = _lookup(backend, runner, question, history, language, kill_switch)
+    if out.status in ("failed", "denied", "empty") and not guard.wants_own_records(question):
+        # An ordinary question ("Do you have X?") that the catalogue could not answer goes on to the help articles. The
+        # audit row stays; only "my order" questions are handed over for a failed, denied or empty lookup.
+        out.status, out.reason = "none", ""
+    return out
+
+
+def _lookup(backend: DataBackend, runner: SupportSkillRunner, question: str, history: list[tuple[str, str]],
+            language: str, kill_switch: bool) -> DataOutcome:
     out = DataOutcome()
     if kill_switch:
         return out
     configs = backend.configs()
     skills = enabled_skills(configs)
-    if not skills or not guard.wants_own_records(question):
+    if not skills:
         return out
+    own = guard.wants_own_records(question)
     identity = backend.identity()
-    if not identity.verified or not identity.prospect:
-        # Decided before any model call: an unverified visitor never reaches a lookup, whatever they ask.
-        return _end(backend, out, "denied", "", guard.UNVERIFIED if identity.prospect else guard.NO_CONTACT, 0, [])
+    if not own or not (identity.verified and identity.prospect):
+        # A catalogue skill (owner "company") holds the Company's own public facts, so any message may reach it and a
+        # visitor needs no verified contact. Records that belong to a contact need "my order" wording AND a verified contact.
+        shared = [s for s in skills if s.owner == "company"]
+        if own and not shared:
+            # Decided before any model call: an unverified visitor never reaches a lookup, whatever they ask.
+            return _end(backend, out, "denied", "", guard.UNVERIFIED if identity.prospect else guard.NO_CONTACT, 0, [])
+        skills = shared
+        if not skills:
+            return out
     pick = choose(runner, skills, question, history, out)
     if pick is None:
         return _end(backend, out, "failed", "", out.reason, 0, [])
