@@ -36,3 +36,13 @@ own-site home (1) -> JSON-LD (1) -> contact page (2) -> sitemap (2) -> paid prov
 `tests/test_enrichment_core.py`, `tests/test_enrichment_service.py`.
 
 Follow-ups for the lead and runner call sites: `docs/lead-agent/en1-lead-requests.md`.
+
+## EN2: wired into research (2026-12-14)
+* `research/runner.py::_enrich` runs after `_reestablish_from_website`: phones, emails and social links found on the business's own pages
+  become `onsite_text` observations (`enrichment/wire.py`), are merged with the values already recorded, and `apply_merge` stores value,
+  source, confidence, conflict and the rival value in `Sales Prospect.provenance_json`. A failure is logged and never stops research.
+* A value kept under a source licence (`retention_days`, `attribution`) stays restricted unless the business's own site confirms it.
+* A lower-confidence value never replaces a trusted one; the rival is kept for the reviewer.
+* New read API `api_v1_provenance.get_field_origins(prospect)` and a "Where this came from" link in the review queue.
+* Still open (lead): JSON-LD and `tel:`/`mailto:` observations need the raw HTML in the crawl result; sitemap contact pages; MX email
+  checks in a background job; a paid-provider usage type. See `en1-lead-requests.md` points 2 to 5.

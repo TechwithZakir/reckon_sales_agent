@@ -115,6 +115,7 @@ def research_prospect(prospect_name: str) -> str | None:
     status = "Done" if not errors else "Partial"
     name = _save_report(prospect, status, pages, facts, ai_data, "; ".join(errors)[:500], method, model)
     _reestablish_from_website(prospect, pages)
+    _enrich(prospect, pages)
     update_identity(prospect.name)
     _qualify(prospect.name)
     return name
@@ -338,6 +339,24 @@ def _reestablish_from_website(prospect, pages) -> None:
     if not remaining_restricted:
         updates["retention_until"] = None
     prospect.db_set(updates)
+
+
+def _enrich(prospect, pages) -> None:
+    """Record where each contact value came from and how sure we are. Never stops research."""
+    try:
+        from reckon_sales_agent.enrichment.merge import merge_all
+        from reckon_sales_agent.enrichment.service import apply_merge, observations_from_provenance
+        from reckon_sales_agent.enrichment.wire import observations_from_pages
+
+        prospect.reload()
+        best = rank_emails([e for page in pages for e in page.emails], prospect.website or "")
+        found = observations_from_pages(pages, best_email=best[0] if best else "")
+        if not found:
+            return
+        earlier = observations_from_provenance(json.loads(prospect.provenance_json or "{}"))
+        apply_merge(prospect.company, prospect.name, merge_all(earlier + found))
+    except Exception:
+        frappe.log_error(title="Enrichment skipped", message=frappe.get_traceback())
 
 
 def _qualify(prospect_name: str) -> None:

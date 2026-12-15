@@ -272,7 +272,8 @@ class ProspectReview {
 					${p.tags ? `<div class="small text-muted">${e(p.tags)}</div>` : ""}
 					${p.identity_confidence ? `<div class="small ${p.identity_confidence >= 60 ? "text-success" : "text-muted"}" title="${e(p.identity_notes || "")}">
 						${e(__("Identity {0}% · {1} source(s)", [s(p.identity_confidence), (p.sources_seen || "").split("\n").filter(Boolean).length || 1]))}</div>` : ""}</td>
-				<td>${/^https?:\/\//i.test(p.website || "") ? `<a href="${e(p.website)}" target="_blank" rel="noopener noreferrer">${e(p.website)}</a>` : e(p.website || "–")}</td>
+				<td>${/^https?:\/\//i.test(p.website || "") ? `<a href="${e(p.website)}" target="_blank" rel="noopener noreferrer">${e(p.website)}</a>` : e(p.website || "–")}
+					<div><a href="#" class="small" data-act="origins" data-name="${e(p.name)}">${e(__("Where this came from"))}</a></div></td>
 				<td>${e(__(p.qualification_status || "Not scored"))}</td>
 				<td><b>${p.deal_probability ? s(p.deal_probability) + "%" : "–"}</b>
 					<div><a href="#" class="small" data-act="explain" data-name="${e(p.name)}">${e(__("Why this score"))}</a></div></td>
@@ -399,6 +400,7 @@ class ProspectReview {
 			this.renderBulk();
 		} else if (act === "bulk") this.bulk(el.dataset.bulk);
 		else if (act === "explain") this.explain(el.dataset.name);
+		else if (act === "origins") this.origins(el.dataset.name);
 		else if (act === "duplicate") this.duplicate(el.dataset.name);
 		else if (act === "save-view") this.saveView();
 		else if (act === "delete-view") this.deleteView();
@@ -492,6 +494,23 @@ class ProspectReview {
 	}
 
 	// ---------------------------------------------------------------- duplicates
+
+	origins(name) {
+		frappe.call({ method: "reckon_sales_agent.api_v1_provenance.get_field_origins", args: { prospect: name } }).then((r) => {
+			const e = frappe.utils.escape_html;
+			const rows = (r.message && r.message.rows) || [];
+			const level = { high: __("High"), medium: __("Medium"), low: __("Low"), unknown: __("Not recorded") };
+			const line = (x) => `<tr><td class="text-muted">${e(__(x.label))}</td><td>${e(x.value || "–")}</td>
+				<td>${e(__("From {0}", [x.source]))}${x.restricted ? ` <span class="text-muted">(${e(__("limited keeping time"))})</span>` : ""}</td>
+				<td>${e(level[x.confidence])}${x.percent != null ? ` ${e(x.percent)}%` : ""}</td>
+				<td>${x.other_value ? e(__("Another value seen: {0}", [x.other_value])) : ""}</td></tr>`;
+			const dlg = new frappe.ui.Dialog({ title: __("Where this came from"), size: "large" });
+			dlg.$body.html(rows.length ? `<table class="table table-sm"><thead><tr><th></th><th>${e(__("Value"))}</th><th>${e(__("Source"))}</th>
+				<th>${e(__("How sure"))}</th><th></th></tr></thead><tbody>${rows.map(line).join("")}</tbody></table>`
+				: `<p class="text-muted">${e(__("Nothing recorded yet. Research this prospect to see where its details come from."))}</p>`);
+			dlg.show();
+		});
+	}
 
 	duplicate(name) {
 		this.call("get_duplicate_pair", { prospect: name }).then((pair) => {

@@ -4192,3 +4192,79 @@ Download as CSV,CSV হিসেবে নামান
 Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.,প্রতিটি সংখ্যা বলে ওই শহর ও ব্যবসার ধরনে আপনার কতগুলো প্রসপেক্ট আছে। গাঢ় রঙ মানে বেশি। খুলতে সংখ্যায় ক্লিক করুন।
 Prospects by city and business type,শহর ও ব্যবসার ধরন অনুযায়ী প্রসপেক্ট
 You do not have access to the coverage view.,কভারেজ ম্যাপে আপনার প্রবেশাধিকার নেই।
+Where this came from,এটি কোথা থেকে এসেছে
+Not recorded,লেখা নেই
+From {0},উৎস: {0}
+limited keeping time,সীমিত সময় রাখা হয়
+Another value seen: {0},আরেকটি মান দেখা গেছে: {0}
+How sure,কতটা নিশ্চিত
+Nothing recorded yet. Research this prospect to see where its details come from.,এখনও কিছু লেখা নেই। এই প্রসপেক্ট গবেষণা করলে তথ্য কোথা থেকে এসেছে দেখা যাবে।
+Contact's job title,যোগাযোগকারীর পদ
+Social pages,সোশ্যাল পেজ
+Business type,ব্যবসার ধরন
+You do not have access to lead sources.,লিড সোর্সে আপনার প্রবেশাধিকার নেই।
+Customer records,গ্রাহকের রেকর্ড
+"The assistant can look up a customer's own records, for example their orders, invoices or meetings, and answer from them. It only reads. It only does so for a customer whose identity is verified, and only for that customer's records, never anyone else's. Every lookup is off until you switch it on, and every lookup is recorded.","অ্যাসিস্ট্যান্ট গ্রাহকের নিজের রেকর্ড, যেমন অর্ডার, ইনভয়েস বা মিটিং, দেখে তা থেকে উত্তর দিতে পারে। এটি শুধু পড়ে, কিছু বদলায় না। এটি শুধু সেই গ্রাহকের জন্য করে যার পরিচয় যাচাই করা হয়েছে, এবং শুধু তাঁর নিজের রেকর্ডই দেখে, অন্য কারও নয়। আপনি চালু না করা পর্যন্ত প্রতিটি অনুসন্ধান বন্ধ থাকে, এবং প্রতিটি অনুসন্ধান লিখে রাখা হয়।"
+Try a question,একটি প্রশ্ন পরীক্ষা করুন
+See which lookup a question would use. Choose a conversation to see what it would find for that customer. Nothing is sent and nothing is changed.,"একটি প্রশ্নে কোন অনুসন্ধান ব্যবহার হবে তা দেখুন। সেই গ্রাহকের জন্য কী পাওয়া যাবে দেখতে একটি কথোপকথন বেছে নিন। কিছু পাঠানো হয় না, কিছু বদলানোও হয় না।"
+For example: where is my order?,যেমন: আমার অর্ডার কোথায়?
+A conversation (optional),একটি কথোপকথন (ঐচ্ছিক)
+Money or order details,টাকা বা অর্ডারের তথ্য
+Allow the assistant to use this lookup,অ্যাসিস্ট্যান্টকে এই অনুসন্ধান ব্যবহার করতে দিন
+Details the customer may be shown,গ্রাহককে যেসব তথ্য দেখানো যাবে
+Most records to show,সর্বোচ্চ কতগুলো রেকর্ড দেখানো হবে
+Lookups allowed per day,দিনে কতবার অনুসন্ধান করা যাবে
+Used today,আজ ব্যবহার হয়েছে
+Send answers without approval,অনুমোদন ছাড়াই উত্তর পাঠান
+"Off (recommended): answers that use money or order details wait as a draft for a person to approve. On: the assistant sends them itself, but only to a verified customer, in an inbox you set to reply by itself, and inside business hours. A wrong answer would then reach the customer without a person reading it.","বন্ধ (প্রস্তাবিত): টাকা বা অর্ডারের তথ্য থাকা উত্তর খসড়া হয়ে থাকে, একজন মানুষ অনুমোদন করলে যায়। চালু: অ্যাসিস্ট্যান্ট নিজেই পাঠায়, তবে শুধু যাচাই করা গ্রাহকের কাছে, যে ইনবক্সকে আপনি নিজে উত্তর দিতে ঠিক করেছেন সেখানে, এবং কাজের সময়ের মধ্যে। তখন ভুল উত্তর কেউ না পড়েই গ্রাহকের কাছে পৌঁছে যেতে পারে।"
+"These details are not money or order details, so answers are not held back by this lookup. This switch only matters for lookups that hold money or order details.","এগুলো টাকা বা অর্ডারের তথ্য নয়, তাই এই অনুসন্ধানের কারণে উত্তর আটকে থাকে না। এই সুইচ শুধু টাকা বা অর্ডারের তথ্য থাকা অনুসন্ধানের জন্য কাজ করে।"
+Only a company admin can change this.,শুধু কোম্পানির অ্যাডমিন এটি বদলাতে পারেন।
+Choose at least one detail.,অন্তত একটি তথ্য বেছে নিন।
+Answers with this customer's own records will be sent without a person reading them first. You can turn this off at any time.,গ্রাহকের নিজের রেকর্ড থাকা উত্তর কোনো মানুষ আগে না পড়েই পাঠানো হবে। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।
+Send answers without approval?,অনুমোদন ছাড়াই উত্তর পাঠাবেন?
+It could show,এটি দেখাতে পারত
+Would wait for a person to approve it,একজন মানুষের অনুমোদনের জন্য অপেক্ষা করবে
+Could be sent by itself,নিজে থেকেই পাঠানো যেতে পারে
+Nothing found,কিছু পাওয়া যায়নি
+Not allowed,অনুমতি নেই
+No lookup,কোনো অনুসন্ধান নয়
+Meetings and appointments,মিটিং ও অ্যাপয়েন্টমেন্ট
+"The contact's own meetings or appointments with this business: when, how and where.","এই ব্যবসার সঙ্গে গ্রাহকের নিজের মিটিং বা অ্যাপয়েন্টমেন্ট: কখন, কীভাবে ও কোথায়।"
+Meeting,মিটিং
+Ends,শেষ
+Your earlier requests,আপনার আগের অনুরোধ
+The status of the contact's own earlier conversations or support requests with this business.,এই ব্যবসার সঙ্গে গ্রাহকের নিজের আগের কথোপকথন বা সহায়তা অনুরোধের অবস্থা।
+Request number,অনুরোধ নম্বর
+Last update,সর্বশেষ হালনাগাদ
+Enquiry status,জিজ্ঞাসার অবস্থা
+The status of the contact's own enquiry or lead with this business.,এই ব্যবসার সঙ্গে গ্রাহকের নিজের জিজ্ঞাসা বা লিডের অবস্থা।
+Orders and delivery,অর্ডার ও ডেলিভারি
+"The contact's own sales orders: order number, date, status, delivery progress and total.","গ্রাহকের নিজের বিক্রয় অর্ডার: অর্ডার নম্বর, তারিখ, অবস্থা, ডেলিভারির অগ্রগতি ও মোট।"
+Order date,অর্ডারের তারিখ
+Delivery,ডেলিভারি
+Delivered (%),পৌঁছেছে (%)
+Currency,মুদ্রা
+Total,মোট
+Invoices and payment status,ইনভয়েস ও পেমেন্টের অবস্থা
+"The contact's own invoices: number, date, due date, amount, what is still unpaid and the payment status.","গ্রাহকের নিজের ইনভয়েস: নম্বর, তারিখ, শেষ তারিখ, পরিমাণ, কত বাকি আছে এবং পেমেন্টের অবস্থা।"
+Invoice,ইনভয়েস
+Due date,শেষ তারিখ
+Still to pay,এখনও দিতে হবে
+"This is a general question, so the assistant answers it from your sources, not from a customer's records. Ask about the customer's own things, for example: where is my order?","এটি একটি সাধারণ প্রশ্ন, তাই অ্যাসিস্ট্যান্ট এর উত্তর আপনার উৎস থেকে দেয়, গ্রাহকের রেকর্ড থেকে নয়। গ্রাহকের নিজের বিষয়ে জিজ্ঞাসা করুন, যেমন: আমার অর্ডার কোথায়?"
+"None of the lookups fits this question, so the assistant would answer from your sources or hand over to a person.","কোনো অনুসন্ধানই এই প্রশ্নে মেলে না, তাই অ্যাসিস্ট্যান্ট আপনার উৎস থেকে উত্তর দিত বা একজন মানুষকে দিয়ে দিত।"
+"No lookup fits this question, or the lookups are switched off. The assistant would answer from your sources or hand over to a person.","কোনো অনুসন্ধান এই প্রশ্নে মেলে না, অথবা অনুসন্ধানগুলো বন্ধ আছে। অ্যাসিস্ট্যান্ট আপনার উৎস থেকে উত্তর দিত বা একজন মানুষকে দিয়ে দিত।"
+This question would use the lookup shown above.,এই প্রশ্নে ওপরে দেখানো অনুসন্ধানটি ব্যবহার হবে।
+"It is switched off, so the assistant would hand over to a person.","এটি বন্ধ আছে, তাই অ্যাসিস্ট্যান্ট একজন মানুষকে দিয়ে দিত।"
+It runs only for a customer whose identity is verified. Choose a conversation to see what it would find.,এটি শুধু সেই গ্রাহকের জন্য চলে যার পরিচয় যাচাই করা হয়েছে। কী পাওয়া যাবে দেখতে একটি কথোপকথন বেছে নিন।
+"Found records for this customer. Because they hold money or order details, the answer would wait for a person to approve it.","এই গ্রাহকের রেকর্ড পাওয়া গেছে। এতে টাকা বা অর্ডারের তথ্য আছে, তাই উত্তরটি একজন মানুষের অনুমোদনের জন্য অপেক্ষা করবে।"
+Found records for this customer. The answer may be sent by itself if the inbox is set to reply by itself.,এই গ্রাহকের রেকর্ড পাওয়া গেছে। ইনবক্স নিজে উত্তর দিতে ঠিক করা থাকলে উত্তরটি নিজে থেকেই যেতে পারে।
+"This customer has not been verified, so their records are not looked up.","এই গ্রাহকের পরিচয় যাচাই করা হয়নি, তাই তাঁর রেকর্ড দেখা হয় না।"
+This conversation has no customer contact to look up.,এই কথোপকথনে খুঁজে দেখার মতো কোনো গ্রাহকের তথ্য নেই।
+That lookup is switched off for your company.,ওই অনুসন্ধান আপনার কোম্পানির জন্য বন্ধ আছে।
+The assistant asked for something the lookup does not allow.,অ্যাসিস্ট্যান্ট এমন কিছু চেয়েছিল যা এই অনুসন্ধানে অনুমোদিত নয়।
+The limit of lookups for one conversation is used up for today.,একটি কথোপকথনের জন্য আজকের অনুসন্ধানের সীমা শেষ।
+The daily limit of this lookup is used up.,এই অনুসন্ধানের দৈনিক সীমা শেষ।
+Your AI answer limit is used up for now.,আপাতত আপনার এআই উত্তরের সীমা শেষ।
+The assistant could not decide which lookup to use.,অ্যাসিস্ট্যান্ট ঠিক করতে পারেনি কোন অনুসন্ধান ব্যবহার করবে।
+No records were found for this customer.,এই গ্রাহকের কোনো রেকর্ড পাওয়া যায়নি।
+The assistant would hand this over to a person.,অ্যাসিস্ট্যান্ট এটি একজন মানুষকে দিয়ে দিত।

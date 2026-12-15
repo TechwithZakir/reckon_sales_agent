@@ -38,6 +38,11 @@ def plan_updates(current: dict, provenance: dict, results: dict[str, MergeResult
                  "confidence": best.confidence, "verified": best.verified,
                  "conflict": result.conflict,
                  "runner_up": result.runner_up.value if result.runner_up else ""}
+        old_entry = prov.get(name) if isinstance(prov.get(name), dict) else {}
+        if not best.source_type.startswith("onsite_"):
+            # data kept under a source licence (retention limit, attribution) stays restricted unless the business
+            # confirmed it on its own site
+            entry.update({k: old_entry[k] for k in ("retention_days", "attribution") if old_entry.get(k)})
         column = PROSPECT_COLUMNS.get(name)
         old = prov.get(name) if isinstance(prov.get(name), dict) else {}
         if best.confidence < min_confidence:
