@@ -293,5 +293,8 @@
   },
   "sentenceEnd": {
     "message": ". "
+  },
+  "msgOwnSite": {
+    "message": "This is your own Reckon site. Open the business's web page or its Google Maps page, then click the extension again."
   }
 }

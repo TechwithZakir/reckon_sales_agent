@@ -201,6 +201,12 @@ async function startSave(lists, company, offline) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   state.tab = describeTab(tab && tab.url, tab && tab.title);
   if (!state.tab.supported) return blocked(t('msgNoPage'));
+  // Your own Reckon site is not a business: refuse so its page title is never saved as one.
+  try {
+    if (state.conn && new URL(state.conn.origin).hostname === state.tab.host) return blocked(t('msgOwnSite'));
+  } catch (e) {
+    // An unreadable address simply skips this check.
+  }
 
   fillLists(lists);
   $('page-line').textContent = (company ? t('msgSavingTo', [company]) + t('sentenceEnd') : '') + t('pageLine', [state.tab.isMaps ? 'Google Maps' : state.tab.host]);

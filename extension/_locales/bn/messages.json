@@ -293,5 +293,8 @@
   },
   "sentenceEnd": {
     "message": "। "
+  },
+  "msgOwnSite": {
+    "message": "এটি আপনার নিজের Reckon সাইট। ব্যবসার ওয়েব পেজ বা Google Maps পেজ খুলুন, তারপর এক্সটেনশনে আবার ক্লিক করুন।"
   }
 }
