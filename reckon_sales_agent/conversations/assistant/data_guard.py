@@ -95,16 +95,17 @@ def forbidden_field(name: str) -> bool:
     return bool(FORBIDDEN_FIELD.search(name or ""))
 
 
-def registry_problems() -> list[str]:
-    """Static checks run by the tests and on start-up: no forbidden field, a cap on every skill, a Company field."""
-    out = []
-    for s in SKILLS.values():
-        for f in s.fields:
-            if forbidden_field(f.name):
-                out.append(f"{s.name}.{f.name}")
-        if not s.company_field or not (s.owner_field or s.owner == "company") or not 1 <= s.max_rows <= 20:
-            out.append(f"{s.name}: caps")
+def skill_problems(s: DataSkill) -> list[str]:
+    """Static checks for one skill: no forbidden field, a cap, a Company field and (for a contact skill) a contact key."""
+    out = [f"{s.name}.{f.name}" for f in s.fields if forbidden_field(f.name)]
+    if not s.company_field or not (s.owner_field or s.owner == "company") or not 1 <= s.max_rows <= 20:
+        out.append(f"{s.name}: caps")
     return out
+
+
+def registry_problems() -> list[str]:
+    """Static checks run by the tests: every skill, built in or from another app, passes ``skill_problems``."""
+    return [p for s in SKILLS.values() for p in skill_problems(s)]
 
 
 def effective_fields(spec: DataSkill, config: SkillConfig) -> tuple[str, ...]:

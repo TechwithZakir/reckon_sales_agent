@@ -150,6 +150,14 @@ def _hook_paths() -> list[str]:
         return []
 
 
+def _unsafe(spec: DataSkill) -> list[str]:
+    """Why a skill from another app may not be loaded: a field that could hold a secret, a note or a cost, no Company field,
+    no contact key for a contact-owned skill, or a row cap outside 1-20. The built-in skills pass the same check in tests."""
+    from reckon_sales_agent.conversations.assistant import data_guard
+
+    return data_guard.skill_problems(spec)
+
+
 def extension_skills() -> dict[str, DataSkill]:
     """Skills registered by other apps through the ``sales_agent_data_skills`` hook. Loaded once per process; a path that
     cannot be imported, a function that raises or an entry that is not a ``DataSkill`` is logged and skipped. A name that is
@@ -167,6 +175,8 @@ def extension_skills() -> dict[str, DataSkill]:
                     log.warning("data skill hook %s returned a non-DataSkill entry; skipped", path)
                 elif spec.name in BUILTIN_SKILLS or spec.name in found:
                     log.warning("data skill %s from %s clashes with an existing skill; skipped", spec.name, path)
+                elif _unsafe(spec):
+                    log.warning("data skill %s from %s breaks the safety rules (%s); skipped", spec.name, path, _unsafe(spec))
                 else:
                     found[spec.name] = spec
         except Exception:  # noqa: BLE001 - a broken extension never breaks the assistant
