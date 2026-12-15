@@ -18,3 +18,8 @@ Lessons
 - Do not put SQL function strings in `fields=` (`test_frappe_compat`); count in Python.
 - Test XSS with real tags only; Markdown text is escaped, so check the produced tags.
 - Composite unique indexes (portal+locale+slug etc.) are recommended patches (lead-owned); code enforces uniqueness meanwhile.
+- A Select field default must be one of its options, and a value the Desk saves (for example a colour picker's hex) must be allowed. Help Portal `colour` is a Data field (`#rrggbb`) for that reason; `tests/test_conv_help_doctypes.py` checks every Select default.
+- Public URLs use the portal **slug**, never the record name (`frappe.db.get_value("Help Portal", name, "slug")`). Anything that builds a help link (assistant source chunks, sitemap) must look the slug up.
+- Behind the proxy `get_url()` can return `http://`; links shown to customers go through `frappe_ports.https_url` (localhost stays http).
+- Portals of a Company without an active Sales Agent subscription answer 404 on purpose (`_entitled`). When a sandbox help page 404s, check the subscription before suspecting routing.
+- Help article chunks created before a link fix keep the old URL until the article is re-saved or reindexed.
