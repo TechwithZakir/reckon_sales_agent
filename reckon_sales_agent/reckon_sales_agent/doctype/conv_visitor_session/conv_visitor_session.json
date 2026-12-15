@@ -27,7 +27,10 @@
   "spam_score",
   "blocked",
   "token_version",
-  "expires_at"
+  "expires_at",
+  "held_count",
+  "held_json",
+  "captcha_passed"
  ],
  "fields": [
   {
@@ -105,6 +108,27 @@
    "fieldtype": "Datetime",
    "label": "Expires at",
    "search_index": 1
+  },
+  {
+   "fieldname": "held_count",
+   "fieldtype": "Int",
+   "label": "Held messages",
+   "default": "0",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "held_json",
+   "fieldtype": "Long Text",
+   "label": "Held messages (data)",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "captcha_passed",
+   "fieldtype": "Check",
+   "label": "Passed the human check",
+   "read_only": 1
   }
  ],
  "permissions": [

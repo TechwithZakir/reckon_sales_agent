@@ -1,0 +1,24 @@
+Held messages,আটকে রাখা বার্তা
+Held messages ({0}),আটকে রাখা বার্তা ({0})
+Held messages: {0},আটকে রাখা বার্তা: {0}
+"These messages looked like spam, so they were not added to Conversations. The visitor was not told. Approve a message that is real, or dismiss it to delete it.","এই বার্তাগুলো স্প্যাম মনে হয়েছে, তাই কথোপকথনে যোগ করা হয়নি। দর্শককে জানানো হয়নি। আসল বার্তা হলে অনুমোদন করুন, না হলে বাতিল করে মুছে দিন।"
+Nothing is waiting. Messages that look like spam will appear here.,কিছু অপেক্ষায় নেই। স্প্যাম মনে হওয়া বার্তা এখানে দেখা যাবে।
+Approve,অনুমোদন করুন
+Dismiss,বাতিল করুন
+Almost certainly spam.,প্রায় নিশ্চিতভাবে স্প্যাম।
+This might be spam.,এটি স্প্যাম হতে পারে।
+This message was already handled or is no longer there.,এই বার্তাটি আগেই দেখা হয়েছে বা আর নেই।
+Choose approve or dismiss.,অনুমোদন বা বাতিল বেছে নিন।
+Check that visitors are people,দর্শকরা যে মানুষ তা যাচাই করুন
+Ask visitors to prove they are a person,দর্শকদের মানুষ প্রমাণ করতে বলুন
+Never,কখনো না
+Only when a message looks like spam,শুধু যখন বার্তা স্প্যাম মনে হয়
+Before every visitor's first message,প্রতিটি দর্শকের প্রথম বার্তার আগে
+"Uses Cloudflare Turnstile, which is free. Create a Turnstile widget in your Cloudflare account, then paste its two keys here.","Cloudflare Turnstile ব্যবহার করে, যা বিনামূল্যে। আপনার Cloudflare অ্যাকাউন্টে একটি Turnstile তৈরি করে এর দুটি কী এখানে পেস্ট করুন।"
+Turnstile site key,Turnstile সাইট কী
+Turnstile secret key,Turnstile সিক্রেট কী
+"A secret key is saved. Leave this empty to keep it, or paste a new one to replace it.","একটি সিক্রেট কী সংরক্ষিত আছে। রাখতে খালি রাখুন, বদলাতে নতুনটি পেস্ট করুন।"
+Saved safely and never shown again.,"নিরাপদে সংরক্ষিত হবে, আর দেখানো হবে না।"
+The Turnstile site key does not look right. Copy it again from Cloudflare.,Turnstile সাইট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
+The Turnstile secret key does not look right. Copy it again from Cloudflare.,Turnstile সিক্রেট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
+Add your Turnstile site key and secret key before turning the human check on.,মানুষ যাচাই চালু করার আগে Turnstile সাইট কী ও সিক্রেট কী দিন।

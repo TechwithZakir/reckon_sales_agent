@@ -29,13 +29,16 @@ from reckon_sales_agent.conversations.types import (
     InboundMessage,
     ReceiveResult,
 )
-from reckon_sales_agent.conversations.widget import abuse, uploads
+from reckon_sales_agent.conversations.widget import abuse, review, uploads
 from reckon_sales_agent.conversations.widget import config as widget_config
 from reckon_sales_agent.conversations.widget import session as sessions
 
 NOT_AVAILABLE = "Chat is not available right now."
 TRY_LATER = "We could not send that. Please try again in a moment."
 TOO_FAST = "You are sending messages very quickly. Please wait a moment."
+CAPTCHA_NEEDED = "Please confirm you are a person, then send your message again."
+CAPTCHA_FAILED = "We could not confirm you are a person. Please try again."
+CAPTCHA_MODES_ON = ("On suspicion", "Always")
 MAX_TEXT = web.MAX_TEXT
 POLL_LIMIT = 50
 TICKET_SECONDS = 600
@@ -49,9 +52,9 @@ _MESSAGE_ID = re.compile(r"^[A-Za-z0-9_\-. ]{1,140}$")
 class WidgetError(Exception):
     """A refusal with a plain public sentence and an HTTP status. Never carries a token, a body or a Company."""
 
-    def __init__(self, status: int, message: str, retry_after: int = 0):
+    def __init__(self, status: int, message: str, retry_after: int = 0, code: str | None = None):
         super().__init__(message)
-        self.status, self.message, self.retry_after = status, message, retry_after
+        self.status, self.message, self.retry_after, self.code = status, message, retry_after, code
 
 
 class Store(Protocol):
@@ -62,6 +65,8 @@ class Store(Protocol):
                        page_url: str | None, now: datetime) -> None: ...
     def touch_session(self, session_id: str, now: datetime, expires_at: datetime) -> None: ...
     def block_session(self, session_id: str, score: float) -> None: ...
+    def hold_message(self, company: str, session_id: str, item: dict) -> None: ...
+    def mark_captcha_passed(self, session_id: str) -> None: ...
     def conversation_for_session(self, company: str, session_id: str) -> str | None: ...
     def link_conversation(self, company: str, session_id: str, conversation: str) -> None: ...
     def recent_incoming(self, company: str, session_id: str, limit: int) -> list[tuple[str, datetime, str]]: ...
@@ -82,6 +87,7 @@ class Services:
     send_mail: Callable[[str, str, str], None]
     now: Callable[[], datetime] = field(default=lambda: datetime.now(timezone.utc))
     on_rate_limited: Callable[[str, str], None] | None = None  # (kind, inbox) for the metrics page; never raises
+    verify_captcha: Callable[[str, str, str], bool] | None = None  # (company, inbox, visitor's answer) -> person?; never raises
 
 
 def _aware(value: datetime) -> datetime:
@@ -156,7 +162,20 @@ def public_payload(cfg: dict, inbox: dict) -> dict:
     data["hidden"] = (not view.open_now) and mode == "Hide"
     data["max_text"] = MAX_TEXT
     data["max_files"] = uploads.MAX_PER_MESSAGE
+    data["captcha"] = _captcha_public(cfg)
     return data
+
+
+def captcha_enabled(cfg: dict) -> bool:
+    """The check is on only when a mode is chosen and the site key is set (the secret is checked where it is read)."""
+    return (cfg.get("captcha_mode") in CAPTCHA_MODES_ON) and bool(cfg.get("turnstile_site_key"))
+
+
+def _captcha_public(cfg: dict) -> dict | None:
+    """What the page needs to draw the challenge: the publishable site key only, never the secret."""
+    if not captcha_enabled(cfg):
+        return None
+    return {"site_key": cfg["turnstile_site_key"], "mode": "always" if cfg.get("captcha_mode") == "Always" else "suspicion"}
 
 
 def _message_view(row: dict) -> dict:
@@ -212,7 +231,7 @@ def _ua_class(user_agent: str) -> str:
 
 def send_message(svc: Services, token: str, text: str, client_id: str, ip_hash: str, prechat: dict | None = None,
                  signals: dict | None = None, attachments: list | None = None, page_url: str | None = None,
-                 locale: str | None = None) -> dict:
+                 locale: str | None = None, captcha: str | None = None) -> dict:
     """A visitor's message. Held-back spam answers "ok" so a spammer learns nothing; real problems say what to fix."""
     row, cfg, inbox, claims = _authenticate(svc, token, ip_hash, "send")
     company, inbox_name, sid = row["company"], row["inbox"], row["session_id"]
@@ -243,12 +262,32 @@ def send_message(svc: Services, token: str, text: str, client_id: str, ip_hash: 
     signals["messages_last_minute"] = sum(1 for r in recent if (svc.now() - _aware(r[1])).total_seconds() < 60)
     score = 0.0 if retry_of_stored else abuse.spam_score(clean, [r[0] for r in recent], signals)
     verdict = abuse.spam_verdict(score)
-    if verdict != "ok":
-        if verdict == "block":
-            svc.store.block_session(sid, score)
-        return {"id": None, "at": svc.now().isoformat(), "poll_seconds": POLL_HINT_IDLE}  # held back; staff review (see notes)
-    refs = _take_tickets(svc, sid, cfg, inbox, attachments)
     consent_version = _consent_version(cfg) if details.get("consent") else None
+    if verdict == "block":
+        _hold(svc, company, sid, clean, score, verdict, client_id, details, page_url, locale, consent_version)
+        svc.store.block_session(sid, score)
+        return {"id": None, "at": svc.now().isoformat(), "poll_seconds": POLL_HINT_IDLE}  # held back; staff review it
+    if captcha_enabled(cfg) and svc.verify_captcha and not row.get("captcha_passed") \
+            and (cfg.get("captcha_mode") == "Always" or verdict == "hide"):
+        # A person proves they are one instead of being held: only a real answer lifts the hold, and it is checked here.
+        if not captcha:
+            raise WidgetError(428, CAPTCHA_NEEDED, code="captcha_needed")
+        try:
+            human = bool(svc.verify_captcha(company, inbox_name, captcha))
+        except Exception:  # noqa: BLE001
+            human = False
+        if not human:
+            raise WidgetError(400, CAPTCHA_FAILED, code="captcha_needed")
+        row["captcha_passed"] = 1
+        try:
+            svc.store.mark_captcha_passed(sid)
+        except Exception:  # noqa: BLE001
+            pass
+        verdict = "ok"
+    if verdict != "ok":
+        _hold(svc, company, sid, clean, score, verdict, client_id, details, page_url, locale, consent_version)
+        return {"id": None, "at": svc.now().isoformat(), "poll_seconds": POLL_HINT_IDLE}  # held back; staff review it
+    refs = _take_tickets(svc, sid, cfg, inbox, attachments)
     inbound = web.build_inbound(inbox_name, sid, client_id, clean, svc.now(), details, page_url, locale or cfg.get("locale_default"),
                                 refs, consent_version)
     try:
@@ -265,6 +304,16 @@ def send_message(svc: Services, token: str, text: str, client_id: str, ip_hash: 
     if refreshed:
         out["token"] = refreshed
     return out
+
+
+def _hold(svc: Services, company: str, sid: str, text: str, score: float, verdict: str, client_id: str, details: dict,
+          page_url: str | None, locale: str | None, consent_version: str | None) -> None:
+    """Keep a held-back message for staff to review. A storage problem must never change what the visitor sees."""
+    try:
+        svc.store.hold_message(company, sid, review.new_item(text, score, verdict, client_id, details, page_url, locale,
+                                                             consent_version, svc.now()))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _consent_version(cfg: dict) -> str:

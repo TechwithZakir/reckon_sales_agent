@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 from conv_fakes import FakeClock, FakeDrive  # noqa: E402
 
 from reckon_sales_agent.conversations.types import ConvEvent, InboundMessage, ReceiveResult  # noqa: E402
-from reckon_sales_agent.conversations.widget import abuse, service  # noqa: E402
+from reckon_sales_agent.conversations.widget import abuse, review, service  # noqa: E402
 from reckon_sales_agent.conversations.widget import session as sessions
 
 UTC = timezone.utc
@@ -70,6 +70,34 @@ class MemoryStore:
     def block_session(self, session_id, score):
         self.sessions[session_id]["blocked"] = 1
         self.blocked.append(session_id)
+
+    def mark_captcha_passed(self, session_id):
+        self.sessions[session_id]["captcha_passed"] = 1
+
+    # ---- the spam review queue
+    def hold_message(self, company, session_id, item):
+        row = self.sessions.get(session_id)
+        if row and row["company"] == company:
+            row["held"] = review.add(row.get("held") or [], item)
+
+    def held_for_session(self, company, session_id):
+        row = self.sessions.get(session_id)
+        if not row or row["company"] != company:
+            return None
+        return {"session_id": session_id, "inbox": row["inbox"]}, list(row.get("held") or [])
+
+    def save_held(self, company, session_id, items, unblock):
+        row = self.sessions[session_id]
+        row["held"] = list(items)
+        if unblock:
+            row["blocked"] = 0
+
+    def list_held(self, company, inbox, limit):
+        return [({"session_id": r["session_id"], "inbox": r["inbox"]}, list(r["held"])) for r in self.sessions.values()
+                if r["company"] == company and r.get("held") and (not inbox or r["inbox"] == inbox)][:limit]
+
+    def count_held(self, company, inbox):
+        return sum(len(r.get("held") or []) for r in self.sessions.values() if r["company"] == company and r["inbox"] == inbox)
 
     def conversation_for_session(self, company, session_id):
         has = any(m["company"] == company and m["session_id"] == session_id for m in self.messages)
@@ -135,7 +163,9 @@ class World:
         self.svc = service.Services(store=self.store, receive=self._receive, upload=self._upload,
                                     publish=lambda c, e: self.published.append((c, e)), submit_csat=self._csat,
                                     send_mail=lambda to, subject, body: self.mails.append((to, subject, body)),
-                                    now=self.clock)
+                                    now=self.clock, verify_captcha=self._captcha)
+        self.captcha_answers = {"good-answer"}
+        self.captcha_checked: list[str] = []
 
     def _receive(self, company, inbound):
         if self.intake_error:
@@ -153,6 +183,10 @@ class World:
 
     def _upload(self, company, name, mime, data):
         return self.drive.upload_inbound_attachment(company, name, mime, data)
+
+    def _captcha(self, company, inbox, answer):
+        self.captcha_checked.append(answer)
+        return answer in self.captcha_answers
 
     def _csat(self, token, rating, comment):
         self.csat_calls.append((token, rating, comment))

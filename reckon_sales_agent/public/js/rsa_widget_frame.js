@@ -20,14 +20,16 @@
 			assistant: "Assistant", retry: "Could not send. Tap to try again.", offline: "You seem to be offline.",
 			consent: "I agree", emailReq: "Please enter your email so we can reply.", ended: "This chat has ended. Starting a new one.",
 			transcript: "Email me this chat", transcriptDone: "Sent. Check your email.", rate: "Rate this chat", unread: "new messages",
-			start: "Start chat", tooBig: "That file is too big or not allowed.", sending: "Sending…", wait: "Please wait a moment." },
+			start: "Start chat", tooBig: "That file is too big or not allowed.", sending: "Sending…", wait: "Please wait a moment.",
+			human: "Please confirm you are a person to send your message.", humanFail: "We could not check that. Please try again." },
 		bn: { chat: "চ্যাট", send: "পাঠান", write: "একটি বার্তা লিখুন…", name: "আপনার নাম", email: "ইমেইল", phone: "ফোন (ঐচ্ছিক)",
 			close: "চ্যাট বন্ধ করুন", attach: "ফাইল যুক্ত করুন", away: "আমরা এখন অনুপস্থিত।", you: "আপনি", us: "সহায়তা",
 			assistant: "সহকারী", retry: "পাঠানো যায়নি। আবার চেষ্টা করতে ট্যাপ করুন।", offline: "আপনি অফলাইনে আছেন মনে হচ্ছে।",
 			consent: "আমি সম্মত", emailReq: "উত্তর দিতে আপনার ইমেইল দিন।", ended: "এই চ্যাট শেষ হয়েছে। নতুন চ্যাট শুরু হচ্ছে।",
 			transcript: "এই চ্যাট ইমেইলে পাঠান", transcriptDone: "পাঠানো হয়েছে। ইমেইল দেখুন।", rate: "এই চ্যাটের রেটিং দিন",
 			unread: "নতুন বার্তা", start: "চ্যাট শুরু করুন", tooBig: "ফাইলটি বড় বা অনুমোদিত নয়।", sending: "পাঠানো হচ্ছে…",
-			wait: "একটু অপেক্ষা করুন।" }
+			wait: "একটু অপেক্ষা করুন।",
+			human: "বার্তা পাঠাতে নিশ্চিত করুন যে আপনি একজন মানুষ।", humanFail: "যাচাই করা যায়নি। আবার চেষ্টা করুন।" }
 	};
 	var lang = "en";
 	function t(k) { return (STR[lang] || STR.en)[k] || STR.en[k] || k; }
@@ -271,15 +273,49 @@
 		(window.crypto || window.msCrypto).getRandomValues(a);
 		return "c" + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
 	}
-	function sendText(value, cid, retryEl) {
+	// The human check (Cloudflare Turnstile). It is drawn only when the server asks for it; the visitor's answer goes back in
+	// the body of the same send, and the server (not this page) decides whether it is good.
+	var challengeBox = el("div", "rsa-challenge"); challengeBox.hidden = true;
+	panel.insertBefore(challengeBox, form);
+	var turnstileLoading = null;
+	function loadTurnstile() {
+		if (window.turnstile) return Promise.resolve();
+		if (turnstileLoading) return turnstileLoading;
+		turnstileLoading = new Promise(function (resolve, reject) {
+			var s = document.createElement("script");
+			s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+			s.async = true; s.onload = resolve; s.onerror = function () { turnstileLoading = null; reject(); };
+			document.head.appendChild(s);
+		});
+		return turnstileLoading;
+	}
+	function challenge(done) {
+		var siteKey = cfg && cfg.captcha && cfg.captcha.site_key;
+		if (!siteKey) { done(null); return; }
+		challengeBox.hidden = false; challengeBox.textContent = "";
+		challengeBox.appendChild(el("p", "rsa-challenge-text", t("human")));
+		var holder = el("div"); challengeBox.appendChild(holder);
+		loadTurnstile().then(function () {
+			window.turnstile.render(holder, { sitekey: siteKey, callback: function (answer) {
+				challengeBox.hidden = true; challengeBox.textContent = ""; done(answer);
+			}, "error-callback": function () { err.textContent = t("humanFail"); } });
+		}).catch(function () { err.textContent = t("humanFail"); });
+	}
+	function sendText(value, cid, retryEl, answer) {
 		var payload = withToken({ text: value, client_id: cid, hp: hp.value, typing_ms: firstKey ? Date.now() - firstKey : 0,
 			page_url: parentPage, locale: lang });
 		if (!prechatDone && !pre.hidden) {
 			payload.prechat = { name: inName.value, email: inEmail.value, phone: inPhone.value, consent: consentBox.checked };
 		}
 		if (uploads.length) payload.attachments = uploads.slice();
+		if (answer) payload.captcha = answer;
 		return call("widget_send", payload).then(function (res) {
 			var node = pending[cid];
+			if (!res.ok && res.code === "captcha_needed") {
+				err.textContent = res.error || "";
+				challenge(function (token) { if (token) sendText(value, cid, retryEl, token); });
+				return;
+			}
 			if (res.ok) {
 				adopt(res);
 				if (node) node.classList.remove("sending");

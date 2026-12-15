@@ -14,13 +14,14 @@ from urllib.parse import urlsplit
 from reckon_sales_agent.conversations.errors import ChannelError
 from reckon_sales_agent.conversations.types import PublicWidgetConfig
 from reckon_sales_agent.conversations.widget import session as _session
+from reckon_sales_agent.providers import captcha
 
 COLOURS = ("grey", "red", "orange", "amber", "green", "teal", "blue", "indigo", "purple", "pink")
 POSITIONS = ("Left", "Right")
 LOCALES = ("en", "bn")
 EMAIL_MODES = ("Off", "Ask", "Required")
 OFFHOURS_MODES = ("Show away message", "Collect email", "Hide")
-CAPTCHA_MODES = ("Off", "On suspicion")
+CAPTCHA_MODES = ("Off", "On suspicion", "Always")
 PUBLIC_KEY = re.compile(r"^[A-Za-z0-9]{24}$")
 CACHE_SECONDS = 60
 MAX_ORIGINS = 20
@@ -85,9 +86,24 @@ def clean_widget_values(raw: dict) -> dict:
                 raise ChannelError("Enter a whole number for the hourly limits.") from None
     if "allowed_origins" in raw:
         values["allowed_origins"] = "\n".join(validate_origins(str(raw["allowed_origins"])))
-    if values.get("captcha_mode") == "On suspicion":
-        values["captcha_mode"] = "Off"  # no provider is connected in this version (decision D6); the setting stays Off
+    if "turnstile_site_key" in raw:
+        key = _clean_text(raw["turnstile_site_key"], 80)
+        if key and not captcha.SITE_KEY.match(key):
+            raise ChannelError("The Turnstile site key does not look right. Copy it again from Cloudflare.")
+        values["turnstile_site_key"] = key
+    # The secret is write-only and never part of the cleaned values: ``clean_secret`` handles it on its own.
     return values
+
+
+def clean_secret(raw: dict) -> str | None:
+    """The new Turnstile secret key from the settings page, or None to leave the saved one as it is."""
+    value = raw.get("turnstile_secret")
+    if not isinstance(value, str) or not value.strip():
+        return None
+    value = value.strip()
+    if not captcha.SECRET_KEY.match(value):
+        raise ChannelError("The Turnstile secret key does not look right. Copy it again from Cloudflare.")
+    return value
 
 
 def build_snippet(site_url: str, public_key: str) -> str:

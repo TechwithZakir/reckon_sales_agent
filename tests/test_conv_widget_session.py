@@ -159,7 +159,7 @@ class ValidateOriginsTests(unittest.TestCase):
         self.assertEqual(values["colour"], "red")
         self.assertEqual(values["title"], "Hi there")
         self.assertEqual(values["max_new_sessions_per_hour"], 1000)
-        self.assertEqual(values["captcha_mode"], "Off")  # no provider connected (D6)
+        self.assertEqual(values["captcha_mode"], "On suspicion")  # the page then needs the keys (checked on save)
         self.assertNotIn("unknown", values)
         for bad in ({"colour": "#ff0000"}, {"position": "Top"}, {"consent_link": "javascript:alert(1)"}):
             with self.assertRaises(ChannelError):

@@ -13,3 +13,6 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
   anywhere but Drive; log a token or message body.
 - **A test for a widget rule** uses `World` (two Companies, a recording intake, a fake clock). Always add a cross-Company case.
 - Lessons: the Frappe cache API and www header setting could not be checked on the build machine; confirm on a bench.
+- **Spam review and captcha**: held messages live in `Conv Visitor Session.held_json` (`widget/review.py`); a Turnstile check is
+  `providers/captcha.py` plus `captcha_mode`; the secret is a Password field and is never returned. Test with `World` and
+  `w.captcha_answers`. A message to test the "hold" range needs a clock gap (`w.clock.now += ...`) or the burst rule blocks it.

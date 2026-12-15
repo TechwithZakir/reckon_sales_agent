@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import frappe
 
 from reckon_sales_agent.conversations.widget import config as widget_config
-from reckon_sales_agent.conversations.widget import service
+from reckon_sales_agent.conversations.widget import review, service
 from reckon_sales_agent.conversations.widget.service import Services
 
 OUT_VISIBLE = ("Sent", "Delivered", "Read")
@@ -65,6 +65,48 @@ class FrappeStore:
         name = frappe.db.get_value("Conv Visitor Session", {"session_id": session_id}, "name")
         if name:
             frappe.db.set_value("Conv Visitor Session", name, {"blocked": 1, "spam_score": score}, update_modified=False)
+
+    def mark_captcha_passed(self, session_id):
+        name = frappe.db.get_value("Conv Visitor Session", {"session_id": session_id}, "name")
+        if name:
+            frappe.db.set_value("Conv Visitor Session", name, "captcha_passed", 1, update_modified=False)
+
+    # ---- held-back messages (the spam review queue); always by Company
+    def hold_message(self, company, session_id, item):
+        row = frappe.db.get_value("Conv Visitor Session", {"session_id": session_id, "company": company},
+                                  ["name", "held_json"], as_dict=True)
+        if not row:
+            return
+        items = review.add(review.load(row.held_json), item)
+        frappe.db.set_value("Conv Visitor Session", row.name, {"held_json": review.dump(items), "held_count": len(items)},
+                            update_modified=True)
+
+    def held_for_session(self, company, session_id):
+        row = frappe.db.get_value("Conv Visitor Session", {"session_id": session_id, "company": company},
+                                  ["session_id", "inbox", "held_json"], as_dict=True)
+        return ({"session_id": row.session_id, "inbox": row.inbox}, review.load(row.held_json)) if row else None
+
+    def save_held(self, company, session_id, items, unblock):
+        name = frappe.db.get_value("Conv Visitor Session", {"session_id": session_id, "company": company}, "name")
+        if not name:
+            return
+        values = {"held_json": review.dump(items) if items else "", "held_count": len(items)}
+        if unblock:
+            values.update({"blocked": 0, "spam_score": 0})
+        frappe.db.set_value("Conv Visitor Session", name, values, update_modified=True)
+
+    def list_held(self, company, inbox, limit):
+        filters = {"company": company, "held_count": [">", 0]}
+        if inbox:
+            filters["inbox"] = inbox
+        rows = frappe.get_all("Conv Visitor Session", filters=filters, fields=["session_id", "inbox", "held_json"],
+                              order_by="modified desc", limit=limit)
+        return [({"session_id": r.session_id, "inbox": r.inbox}, review.load(r.held_json)) for r in rows]
+
+    def count_held(self, company, inbox):
+        rows = frappe.get_all("Conv Visitor Session", filters={"company": company, "inbox": inbox, "held_count": [">", 0]},
+                              fields=["sum(held_count) as n"])
+        return int((rows[0].n if rows else 0) or 0)
 
     # ---- the visitor's own thread (always by session, always by Company)
     def _session_name(self, company: str, session_id: str):
@@ -209,7 +251,18 @@ def _mail(to, subject, body):
 
 def frappe_services() -> Services:
     return Services(store=FrappeStore(), receive=_receive, upload=_upload, publish=_publish, submit_csat=_csat,
-                    send_mail=_mail, now=_utcnow, on_rate_limited=_count_limited)
+                    send_mail=_mail, now=_utcnow, on_rate_limited=_count_limited, verify_captcha=_verify_captcha)
+
+
+def _verify_captcha(company: str, inbox: str, answer: str) -> bool:
+    """Ask the human-check provider about a visitor's answer. The secret is read here, used once, never returned or logged."""
+    from frappe.utils.password import get_decrypted_password
+
+    from reckon_sales_agent.providers import captcha
+
+    name = frappe.db.get_value("Conv Widget Config", {"company": company, "inbox": inbox}, "name")
+    secret = get_decrypted_password("Conv Widget Config", name, "turnstile_secret", raise_exception=False) if name else None
+    return bool(secret) and captcha.get_verifier().verify(secret, answer)
 
 
 def _count_limited(kind: str, inbox: str) -> None:

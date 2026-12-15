@@ -75,8 +75,13 @@ def _health(doc) -> dict:
 
 
 def _row(doc) -> dict:
-    return {"name": doc.name, "title": doc.title, "channel_type": doc.channel_type, "enabled": bool(doc.enabled),
-            "health": _health(doc), "modified": str(doc.modified)}
+    row = {"name": doc.name, "title": doc.title, "channel_type": doc.channel_type, "enabled": bool(doc.enabled),
+           "health": _health(doc), "modified": str(doc.modified)}
+    if doc.channel_type == "Website":
+        from reckon_sales_agent.conversations.widget.store import FrappeStore
+
+        row["held"] = FrappeStore().count_held(doc.company, doc.name)  # messages waiting in the spam review list
+    return row
 
 
 # --------------------------------------------------------------------------- reading
@@ -138,9 +143,14 @@ def _widget_view(inbox: str) -> dict | None:
     keys = ("public_key", "allowed_origins", "title", "welcome_text", "tagline", "colour", "position", "launcher_label",
             "locale_default", "prechat_enabled", "prechat_intro", "collect_email_mode", "consent_text", "consent_link",
             "offhours_mode", "max_new_sessions_per_hour", "max_messages_per_session_per_hour", "captcha_mode",
-            "allow_visitor_attachments")
+            "turnstile_site_key", "allow_visitor_attachments")
     data = {k: row.get(k) for k in keys}
     data["origins_set"] = bool(sessions.allowed_list(row.get("allowed_origins")))
+    from frappe.utils.password import get_decrypted_password
+
+    # Only whether a secret is saved: the secret itself is never sent back to the browser.
+    data["captcha_secret_set"] = bool(get_decrypted_password("Conv Widget Config", row.name, "turnstile_secret",
+                                                              raise_exception=False))
     return data
 
 
@@ -176,6 +186,55 @@ def embed_snippet(inbox: str) -> dict:
                                                        "allowed_origins"))
     return {"snippet": code, "ready": bool(origins),
             "note": _("Add your website under Allowed websites first, or the chat stays hidden.") if not origins else ""}
+
+
+@frappe.whitelist(methods=["GET"])
+def list_held_messages(inbox: str | None = None) -> list[dict]:
+    """Messages the spam check held back on this Company's website chats, newest first (M to act, managers only to see)."""
+    _manager()
+    company = current_company()
+    if inbox:
+        _inbox(inbox)  # the same plain refusal for a missing inbox and another Company's
+    from reckon_sales_agent.conversations.widget import review
+    from reckon_sales_agent.conversations.widget.store import FrappeStore
+
+    return [{**row, "reason": _(row["reason"])} for row in review.held_views(FrappeStore(), company, inbox or None)]
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=120, seconds=60)
+def review_held_message(session: str, item: str, action: str) -> dict:
+    """Approve (it becomes a normal conversation message) or dismiss (it is deleted) one held message (M)."""
+    _manager()
+    company = current_company()
+    if action not in ("approve", "dismiss"):
+        frappe.throw(_("Choose approve or dismiss."), frappe.ValidationError)
+    from reckon_sales_agent.conversations.widget import review
+    from reckon_sales_agent.conversations.widget.store import FrappeStore, _utcnow
+
+    store = FrappeStore()
+    try:
+        if action == "dismiss":
+            review.dismiss(store, company, str(session)[:64], str(item)[:32])
+            _audit(company, "spam_dismissed", _held_inbox(company, session))
+            return {"done": "dismissed"}
+        user = frappe.session.user
+        try:
+            frappe.set_user("Administrator")  # the system records a message the reviewer accepted for the Company
+            from reckon_sales_agent.conversations import intake
+
+            result = review.approve(store, lambda c, m: intake.receive_message(c, m), company, str(session)[:64],
+                                    str(item)[:32], _utcnow())
+        finally:
+            frappe.set_user(user)
+        _audit(company, "spam_approved", _held_inbox(company, session))
+        return {"done": "approved", "conversation": result.conversation}
+    except ChannelError as exc:
+        _plain(exc)
+
+
+def _held_inbox(company: str, session: str) -> str:
+    return frappe.db.get_value("Conv Visitor Session", {"company": company, "session_id": str(session)[:64]}, "inbox") or ""
 
 
 @frappe.whitelist(methods=["GET"])
@@ -339,6 +398,7 @@ def save_widget_config(inbox: str, data: str | dict) -> dict:
     raw = json.loads(data) if isinstance(data, str) else dict(data or {})
     try:
         values = widget_config.clean_widget_values(raw)
+        secret = widget_config.clean_secret(raw)
     except ChannelError as exc:
         _plain(exc)
     name = frappe.db.get_value("Conv Widget Config", {"company": doc.company, "inbox": doc.name}, "name")
@@ -348,6 +408,8 @@ def save_widget_config(inbox: str, data: str | dict) -> dict:
     cfg = frappe.get_doc("Conv Widget Config", name)
     for key, value in values.items():
         cfg.set(key, value)
+    if secret:
+        cfg.set("turnstile_secret", secret)
     cfg.save()
     widget_config.forget_cached(cfg.public_key)
     _audit(doc.company, "widget_saved", doc.name)

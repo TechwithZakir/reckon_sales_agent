@@ -4,6 +4,7 @@ from frappe.model.document import Document
 
 from reckon_sales_agent.conversations.errors import ChannelError
 from reckon_sales_agent.conversations.widget import config as widget_config
+from reckon_sales_agent.providers import captcha
 
 
 class ConvWidgetConfig(Document):
@@ -21,8 +22,19 @@ class ConvWidgetConfig(Document):
             self.allowed_origins = "\n".join(widget_config.validate_origins(self.allowed_origins or ""))
         except ChannelError as exc:
             frappe.throw(_(exc.message_for_user), frappe.ValidationError)
-        if self.captcha_mode == "On suspicion":
-            self.captcha_mode = "Off"  # no provider is connected yet
+        self.turnstile_site_key = (self.turnstile_site_key or "").strip() or None
+        if self.turnstile_site_key and not captcha.SITE_KEY.match(self.turnstile_site_key):
+            frappe.throw(_("The Turnstile site key does not look right. Copy it again from Cloudflare."), frappe.ValidationError)
+        if self.captcha_mode in ("On suspicion", "Always") and not (self.turnstile_site_key and self._secret_is_set()):
+            frappe.throw(_("Add your Turnstile site key and secret key before turning the human check on."),
+                         frappe.ValidationError)
+
+    def _secret_is_set(self) -> bool:
+        """A secret typed just now, or one saved earlier (the saved one is never read into the form)."""
+        typed = self.get("turnstile_secret")
+        if typed and set(typed) != {"*"}:
+            return bool(captcha.SECRET_KEY.match(typed))
+        return bool(self.get_password("turnstile_secret", raise_exception=False)) if not self.is_new() else False
 
     def on_update(self):
         widget_config.forget_cached(self.public_key)

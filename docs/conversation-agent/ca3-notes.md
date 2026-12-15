@@ -65,3 +65,25 @@ Server must pass the real client address in `X-Forwarded-For` (nginx `proxy_set_
 See the sprint report. Short list: `OutboundMessage.recipient_ref`; unique index on `Conv Widget Config.public_key`;
 Company-qualified `external_id` in intake; route WhatsApp and Meta webhooks through the adapters and `intake`; a Spam filter
 in CA1; Drive `upload_inbound_attachment` / `open_attachment`.
+
+## Spam review queue and human check (CA3 phase 2)
+
+* A message the spam score holds back (or blocks) is no longer dropped. It is kept on the visitor's `Conv Visitor Session`
+  (`held_json`, at most 20, text cut to 2000 characters, with the contact details the visitor typed) and shows under
+  **Chat and channels > Held messages** (managers only). **Approve** sends it through `intake.receive_message` as a normal
+  message (idempotent: same external id) and lets the session back in; **Dismiss** deletes it and its contact details. The
+  visitor is told nothing either way. Logic: `conversations/widget/review.py`; API: `list_held_messages`, `review_held_message`.
+* Optional **Cloudflare Turnstile** per website chat: `captcha_mode` Off / On suspicion / Always, a site key (publishable) and a
+  secret key (Password field, write-only: the page only learns "a secret is saved"). Server check behind
+  `providers/captcha.py` (`set_verifier` for tests); fails closed. "On suspicion" asks only when a message scores in the hold
+  range (a person who passes is delivered instead of held; a blocked or honeypot message is never offered a challenge).
+  "Always" asks before the first message of a session. The server answers 428 with `code: captcha_needed`; the frame draws the
+  challenge and resends. The session remembers it passed (`captcha_passed`).
+* The Telegram note in the Add channel dialog was shown under every channel type; it is removed. The Telegram adapter is still
+  the documented stub (D8), so it stays out of the choices.
+* **Migration:** `bench migrate` (new fields `held_count`, `held_json`, `captcha_passed` on Conv Visitor Session; `turnstile_site_key`,
+  `turnstile_secret` and a third `captcha_mode` option on Conv Widget Config). No patch needed.
+* **Lead to do:** merge `translations/conv_ca3b_bn.csv` into `bn.csv`; add `list_held_messages`, `review_held_message` and
+  `providers/captcha.py` (one POST to `challenges.cloudflare.com`) to the security inventories.
+* **Drive items (`upload_inbound_attachment`, `open_attachment`) are still open for the Drive owner**: `storage/service.py` has
+  no such functions; `channels/base.drive_upload` keeps answering "Drive is not connected".

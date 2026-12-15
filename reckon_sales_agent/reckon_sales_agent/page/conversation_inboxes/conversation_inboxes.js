@@ -44,6 +44,10 @@
 				.addClass(row.enabled ? "green" : "gray").appendTo(who.append(" "));
 			const actions = $("<div></div>").appendTo(top);
 			$("<button class='btn btn-default btn-sm'></button>").text(__("Settings")).appendTo(actions).on("click", () => this.settings(row));
+			if (row.channel_type === "Website") {
+				const held = row.held ? __("Held messages ({0})", [row.held]) : __("Held messages");
+				$("<button class='btn btn-default btn-sm' style='margin-left:6px'></button>").text(held).appendTo(actions).on("click", () => this.heldMessages(row));
+			}
 			$("<button class='btn btn-default btn-sm' style='margin-left:6px'></button>").text(__("Send a test")).appendTo(actions).on("click", () => {
 				post("test_channel", { inbox: row.name }).then((r) => frappe.msgprint({ title: r.ok ? __("It works") : __("Not working yet"), message: frappe.utils.escape_html(r.detail || ""), indicator: r.ok ? "green" : "orange" }));
 			});
@@ -62,7 +66,6 @@
 					{ fieldtype: "Select", fieldname: "social_account", label: __("Which account?"), options: [] },
 					{ fieldtype: "Select", fieldname: "email_account", label: __("Which email account?"), options: [] },
 					{ fieldtype: "Select", fieldname: "whatsapp_account", label: __("Which WhatsApp number?"), options: [] },
-					{ fieldtype: "HTML", fieldname: "soon" },
 				],
 				primary_action_label: __("Add"),
 				primary_action: (values) => {
@@ -82,12 +85,33 @@
 				pick("whatsapp_account", o.whatsapp_accounts.map((a) => ({ value: a.name, label: a.label })), type === "WhatsApp");
 				const info = (channels.find((c) => c.type === type) || {}).help || "";
 				dialog.fields_dict.hint.$wrapper.empty().append($("<p class='text-muted'></p>").text(info));
-				dialog.fields_dict.soon.$wrapper.empty().append($("<p class='text-muted'></p>").text(__("Telegram is coming soon. It is not available yet.")));
 			};
 			dialog.show();
 			dialog.fields_dict.channel_type.df.onchange = sync;
 			dialog.set_value("channel_type", "Website");
 			sync();
+		}
+
+		heldMessages(row) {
+			const dialog = new frappe.ui.Dialog({ title: __("Held messages: {0}", [row.title || row.name]), size: "large",
+				fields: [{ fieldtype: "HTML", fieldname: "list" }] });
+			dialog.show();
+			const holder = dialog.fields_dict.list.$wrapper;
+			const load = () => call("list_held_messages", { inbox: row.name }).then((items) => {
+				holder.empty().append($("<p class='text-muted'></p>").text(__("These messages looked like spam, so they were not added to Conversations. The visitor was not told. Approve a message that is real, or dismiss it to delete it.")));
+				if (!items.length) { holder.append($("<p></p>").text(__("Nothing is waiting. Messages that look like spam will appear here."))); return; }
+				items.forEach((it) => {
+					const box = $("<div class='frappe-card' style='padding:10px;margin-bottom:8px'></div>").appendTo(holder);
+					box.append($("<div class='text-muted' style='font-size:12px'></div>").text([it.reason, it.name, it.email, it.phone].filter(Boolean).join(" · ")));
+					box.append($("<div style='white-space:pre-wrap;margin:6px 0'></div>").text(it.text + (it.long ? "…" : "")));
+					const buttons = $("<div></div>").appendTo(box);
+					const act = (action) => post("review_held_message", { session: it.session, item: it.item, action }).then(load);
+					$("<button class='btn btn-primary btn-xs'></button>").text(__("Approve")).appendTo(buttons).on("click", () => act("approve"));
+					$("<button class='btn btn-default btn-xs' style='margin-left:6px'></button>").text(__("Dismiss")).appendTo(buttons).on("click", () => act("dismiss"));
+				});
+			});
+			load();
+			dialog.onhide = () => this.refresh();
 		}
 
 		settings(row) {
@@ -147,6 +171,15 @@
 					{ fieldtype: "Small Text", fieldname: "consent_text", label: __("Privacy note visitors must accept (optional)"), default: w.consent_text },
 					{ fieldtype: "Data", fieldname: "consent_link", label: __("Link to your privacy policy (optional)"), default: w.consent_link },
 					{ fieldtype: "Check", fieldname: "allow_visitor_attachments", label: __("Let visitors send a file"), default: w.allow_visitor_attachments ? 1 : 0 },
+					{ fieldtype: "Section Break", label: __("Check that visitors are people") },
+					{ fieldtype: "Select", fieldname: "captcha_mode", label: __("Ask visitors to prove they are a person"),
+						options: [{ value: "Off", label: __("Never") }, { value: "On suspicion", label: __("Only when a message looks like spam") }, { value: "Always", label: __("Before every visitor's first message") }],
+						default: w.captcha_mode || "Off",
+						description: __("Uses Cloudflare Turnstile, which is free. Create a Turnstile widget in your Cloudflare account, then paste its two keys here.") },
+					{ fieldtype: "Data", fieldname: "turnstile_site_key", label: __("Turnstile site key"), default: w.turnstile_site_key },
+					{ fieldtype: "Password", fieldname: "turnstile_secret", label: __("Turnstile secret key"),
+						description: w.captcha_secret_set ? __("A secret key is saved. Leave this empty to keep it, or paste a new one to replace it.") : __("Saved safely and never shown again.") },
+					{ fieldtype: "Section Break" },
 					{ fieldtype: "Select", fieldname: "offhours_mode", label: __("When nobody is available"), options: ["Show away message", "Collect email", "Hide"], default: w.offhours_mode || "Show away message" },
 					{ fieldtype: "Section Break", label: __("Preview and embed code") },
 					{ fieldtype: "HTML", fieldname: "preview" },
@@ -156,6 +189,7 @@
 				primary_action_label: __("Save"),
 				primary_action: (v) => {
 					const widget = { ...v }; delete widget.enabled;
+					if (!widget.turnstile_secret) delete widget.turnstile_secret;
 					post("save_inbox", { data: JSON.stringify({ name: inbox.name, enabled: v.enabled }) })
 						.then(() => post("save_widget_config", { inbox: inbox.name, data: JSON.stringify(widget) }))
 						.then(() => { dialog.hide(); this.refresh(); });

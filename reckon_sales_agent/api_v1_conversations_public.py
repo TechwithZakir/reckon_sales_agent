@@ -29,7 +29,8 @@ API_BODY = 64 * 1024
 UNREADABLE = "The request could not be read."
 
 
-def _reply(ok: bool, data: dict | None = None, error: str | None = None, status: int = 200, retry_after: int = 0) -> Response:
+def _reply(ok: bool, data: dict | None = None, error: str | None = None, status: int = 200, retry_after: int = 0,
+           code: str | None = None) -> Response:
     body = {"ok": ok}
     if ok:
         body["data"] = data or {}
@@ -37,6 +38,8 @@ def _reply(ok: bool, data: dict | None = None, error: str | None = None, status:
         body["error"] = error or "Something went wrong."
         if retry_after:
             body["retry_after"] = int(retry_after)
+        if code:
+            body["code"] = code  # a fixed word the page reacts to (for example "captcha_needed"), never data
     response = Response(json.dumps(body, default=str, ensure_ascii=False), status=status, mimetype="application/json")
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -75,7 +78,7 @@ def _run(handler, limit: int = SMALL_BODY) -> Response:
         return _reply(True, result)
     except service.WidgetError as exc:
         frappe.db.rollback()
-        return _reply(False, error=exc.message, status=exc.status, retry_after=exc.retry_after)
+        return _reply(False, error=exc.message, status=exc.status, retry_after=exc.retry_after, code=exc.code)
     except Exception:  # noqa: BLE001
         frappe.db.rollback()
         frappe.log_error(title="Chat widget request failed")  # no body, no token: the traceback only
@@ -102,13 +105,15 @@ def widget_open():
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=60, seconds=60)
 def widget_send():
-    """A visitor's message. Body: ``{token, text, client_id, prechat?, hp?, typing_ms?, attachments?, page_url?, locale?}``."""
+    """A visitor's message. Body: ``{token, text, client_id, prechat?, hp?, typing_ms?, attachments?, page_url?, locale?,
+    captcha?}``. ``captcha`` is the answer of the human check, only when the chat asked for it."""
     def go(svc, data, ip_hash):
         signals = {"honeypot": _s(data.get("hp"), 100), "typing_ms": data.get("typing_ms")}
         attachments = data.get("attachments") if isinstance(data.get("attachments"), list) else None
         return service.send_message(svc, _s(data.get("token")), data.get("text") if isinstance(data.get("text"), str) else "",
                                     _s(data.get("client_id"), 80), ip_hash, data.get("prechat"), signals, attachments,
-                                    _s(data.get("page_url"), 500), _s(data.get("locale"), 5))
+                                    _s(data.get("page_url"), 500), _s(data.get("locale"), 5),
+                                    _s(data.get("captcha"), 2048) or None)
     return _run(go)
 
 

@@ -36,6 +36,8 @@
   "max_new_sessions_per_hour",
   "max_messages_per_session_per_hour",
   "captcha_mode",
+  "turnstile_site_key",
+  "turnstile_secret",
   "allow_visitor_attachments",
   "show_assistant_label"
  ],
@@ -163,8 +165,18 @@
    "fieldname": "captcha_mode",
    "fieldtype": "Select",
    "label": "Captcha mode",
-   "options": "Off\nOn suspicion",
+   "options": "Off\nOn suspicion\nAlways",
    "default": "Off"
+  },
+  {
+   "fieldname": "turnstile_site_key",
+   "fieldtype": "Data",
+   "label": "Turnstile site key"
+  },
+  {
+   "fieldname": "turnstile_secret",
+   "fieldtype": "Password",
+   "label": "Turnstile secret key"
   },
   {
    "fieldname": "allow_visitor_attachments",
