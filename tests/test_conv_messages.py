@@ -213,6 +213,17 @@ class Delivery(Base):
         self.messages.deliver(CO, name)
         self.assertEqual(seen["key"], name)
 
+    def test_the_channel_gets_the_inboxs_connected_account(self):
+        """A Messenger reply failed with 'Connect your Messenger account first' because the send step handed the channel an
+        inbox reference without its settings."""
+        row = self.w.row("Conv Inbox", "IN-A")
+        row.update(channel_type="Website", social_account="ACC-1", company=CO)
+        seen = {}
+        real = self.adapter.send
+        self.adapter.send = lambda inbox, message: (seen.update(settings=dict(inbox.settings)), real(inbox, message))[1]
+        self.messages.deliver(CO, self.queued())
+        self.assertEqual(seen["settings"].get("social_account"), "ACC-1")
+
     def test_retry_only_for_failed(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
         with self.assertRaises(ValidationFailed):
