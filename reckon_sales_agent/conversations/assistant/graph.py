@@ -14,7 +14,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from reckon_sales_agent.conversations.assistant import data_skills
+from reckon_sales_agent.conversations.assistant import data_registry, data_skills
 from reckon_sales_agent.conversations.assistant.answer import (
     AnswerOut,
     citation_refs,
@@ -274,7 +274,9 @@ def verify(state: State) -> State:
     if state.issues:
         return end(state, "handoff", "verification")
     if state.data_passages:
-        state.draft = f"{state.draft.rstrip()}\n\n{data_skills.SOURCE_NOTE.get(state.reply_language, data_skills.SOURCE_NOTE['en'])}"
+        spec = data_registry.get(state.data.skill) if state.data else None
+        notes = data_skills.CATALOGUE_NOTE if spec and spec.owner == "company" else data_skills.SOURCE_NOTE
+        state.draft = f"{state.draft.rstrip()}\n\n{notes.get(state.reply_language, notes['en'])}"
     return state
 
 

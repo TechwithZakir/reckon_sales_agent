@@ -36,6 +36,7 @@ PICK_SKILL = "support-data-pick"
 ANSWER_SKILL = "support-data-answer"
 AUDIT_EVENT = "data_skill:"            # + skill name; one Conv Audit Event per attempt, ids and codes only
 SOURCE_NOTE = {"en": "(From your records.)", "bn": "(আপনার রেকর্ড থেকে।)"}
+CATALOGUE_NOTE = {"en": "(From our catalogue.)", "bn": "(আমাদের ক্যাটালগ থেকে।)"}
 Status = Literal["none", "ok", "empty", "denied", "failed"]
 
 
@@ -81,7 +82,7 @@ def enabled_skills(configs: dict[str, SkillConfig]) -> list[registry.DataSkill]:
 def to_passage(spec: registry.DataSkill, rendered: guard.Rendered, conversation: str, language: str) -> Passage:
     text = rendered.text + (" (more records exist; only the first are shown)" if rendered.truncated else "")
     return Passage(chunk=f"data:{spec.name}:{conversation}", ref_doctype="Data Skill", ref_name=spec.name,
-                   title=f"From your records: {spec.title}", heading=None, text=text, url=None, score=1.0, language=language)
+                   title=f"{'From our catalogue' if spec.owner == 'company' else 'From your records'}: {spec.title}", heading=None, text=text, url=None, score=1.0, language=language)
 
 
 def _history(history: list[tuple[str, str]]) -> str:

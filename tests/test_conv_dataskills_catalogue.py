@@ -43,6 +43,7 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(data.audits[-1][:3], ("shop_products", "ok", ""))
         self.assertEqual(data.queries[0].filters, (("company", "=", "Acme"),))
         self.assertIn("Able Brewing System", a.text)
+        self.assertTrue(a.text.rstrip().endswith("(From our catalogue.)"))
         self.assertNotIn("Rival", a.text)
 
     def test_a_name_search_finds_the_product_and_cannot_use_wildcards(self):
