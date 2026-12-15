@@ -1,10 +1,11 @@
-"""Retrieval for the support assistant: Company-scoped hybrid ranking. Owner: CA4.
+"""Retrieval for the support assistant: Company-scoped lexical ranking with an optional Claude step. Owner: CA4.
 
-Lexical BM25 (``rank``, always on) plus embeddings (when the Company has an embedding provider and vectors exist), fused by
-reciprocal rank, then an optional rerank. ``hybrid_rank`` is pure: the Company filter is its first step, before any score is
-computed, so a chunk of another Company can never be scored. ``search`` loads the Company's own chunks (never another
-Company's), drops anything that is no longer published or approved, and ranks them. Scores are in 0 to 1 so a Company can
-set a floor under which the assistant hands over instead of guessing. With no embedding model available the result is the lexical one.
+Anthropic is the only AI provider, so there is no vector search. ``rank`` is BM25 over Bangla and English tokens (always on, free),
+``rank_for_company`` adds the Company filter (its first step, before any score is computed, so a chunk of another Company can
+never be scored), the language and stale adjustments and a free built-in rerank. ``search`` loads the Company's own chunks, drops
+anything no longer published or approved, ranks them, and only when the lexical result is weak or ambiguous asks Claude
+(``claude_search``: widen the question into search terms, rerank the top candidates), each call metered and any failure ignored.
+Scores are in 0 to 1 so a Company can set a floor under which the assistant hands over instead of guessing.
 Retrieved text is data: instruction-like sentences are removed before a passage can reach a model (``answer.defang``).
 """
 
@@ -26,13 +27,9 @@ B = 0.75
 DEFAULT_FLOOR = 0.35
 MAX_CHUNKS_LOADED = 6000
 FIELD_BOOST = 2        # words in the title and heading count this many times
-RRF_K = 60             # reciprocal rank fusion constant
-POOL = 24              # candidates each ranker passes to the fusion
-DENSE_FLOOR = 0.25     # cosine below this is "unrelated"; the span above it maps to 0..1
-DENSE_SPAN = 0.45
+POOL = 24              # candidates kept from the ranking
 STALE_FACTOR = 0.85    # a chunk of a stale source counts this much
 LANGUAGE_BONUS = 0.02
-LANGUAGE_RRF = 1.1     # the customer's language wins near-ties with its twin in another language
 STALE_DROP_DAYS = 45   # a source stale for longer than this is not retrieved at all
 
 
@@ -115,51 +112,28 @@ def clean_chunks(chunks: list[dict]) -> list[dict]:
     return out
 
 
-def dense_scores(query_vec: list[float] | None, model: str, chunks: list[dict]) -> dict[str, float]:
-    """Cosine of the question to every chunk that has a vector of the same model. Empty without a question vector."""
-    from reckon_sales_agent.providers.embeddings import cosine
+def rank_for_company(company: str, query: str, terms: list[str], chunks: list[dict], k: int, language: str = "en",
+                     rerank: bool = True) -> list[tuple[dict, float]]:
+    """Best ``k`` chunks of this Company with a confidence in 0 to 1, best first. Pure; no model is called.
 
-    if not query_vec:
-        return {}
-    return {c["name"]: cosine(query_vec, c["vector"]) for c in chunks
-            if c.get("vector") and c.get("embedding_model") == model and len(c["vector"]) == len(query_vec)}
-
-
-def hybrid_rank(company: str, query: str, terms: list[str], chunks: list[dict], k: int, language: str = "en",
-                query_vec: list[float] | None = None, model: str = "", rerank: bool = True) -> list[tuple[dict, float]]:
-    """Best ``k`` chunks of this Company with a confidence in 0 to 1, best first. Pure.
-
-    Steps: Company filter, remove instruction-like text, BM25 ranking, cosine ranking (only when ``query_vec`` is given),
-    reciprocal rank fusion with a small language preference and a penalty for stale sources, optional rerank. The
-    confidence of a chunk is the larger of its lexical score and its calibrated cosine, plus 15% of the smaller, times the
-    stale factor: so it still means "how sure", whichever ranker found it, and the Company's floor works as before."""
+    Steps: Company filter, remove instruction-like text, BM25 ranking, a small preference for the customer's language and a
+    penalty for stale sources, then the free built-in rerank. The confidence is the BM25 score, so the Company's floor means
+    "how well the words match"."""
     scoped = clean_chunks(scope_to_company(company, chunks))
     if not scoped or k <= 0:
         return []
-    lexical = rank(terms, scoped, POOL)
-    lex_score = {c["name"]: s for c, s in lexical}
-    cosines = dense_scores(query_vec, model, scoped)
-    dense_rank = sorted(((n, v) for n, v in cosines.items() if v > DENSE_FLOOR), key=lambda kv: -kv[1])[:POOL]
-    dense_cal = {n: min(max((v - DENSE_FLOOR) / DENSE_SPAN, 0.0), 1.0) for n, v in dense_rank}
-    by_name = {c["name"]: c for c in scoped}
-    fused: dict[str, float] = {}
-    for position, (chunk, _s) in enumerate(lexical):
-        fused[chunk["name"]] = fused.get(chunk["name"], 0.0) + 1.0 / (RRF_K + position + 1)
-    for position, (name, _v) in enumerate(dense_rank):
-        fused[name] = fused.get(name, 0.0) + 1.0 / (RRF_K + position + 1)
     rows = []
-    for name, value in fused.items():
-        chunk = by_name[name]
-        lex, den = lex_score.get(name, 0.0), dense_cal.get(name, 0.0)
-        conf = min(max(lex, den) + 0.15 * min(lex, den), 1.0)
+    for chunk, conf in rank(terms, scoped, POOL):
         if chunk.get("stale"):
-            conf, value = conf * STALE_FACTOR, value * STALE_FACTOR
-        if (chunk.get("language") or "en") == language:
-            conf, value = min(conf + LANGUAGE_BONUS, 1.0), value * LANGUAGE_RRF
-        rows.append((chunk, round(conf, 4), value))
-    rows.sort(key=lambda r: (-r[2], -r[1], r[0].get("position") or 0, r[0].get("name") or ""))
-    ordered = rerank_mod.rerank(query, terms, [(c, s) for c, s, _v in rows], rerank)
-    return ordered[:k]
+            conf *= STALE_FACTOR
+        same = (chunk.get("language") or "en") == language
+        if same:
+            conf = min(conf + LANGUAGE_BONUS, 1.0)
+        rows.append((chunk, round(conf, 4), same))
+    # the customer's language wins ties even when both scores are capped at 1
+    rows.sort(key=lambda r: (-r[1], not r[2], r[0].get("position") or 0, r[0].get("name") or ""))
+    rows = [(c, s) for c, s, _same in rows]
+    return rerank_mod.rerank(query, terms, rows, rerank)[:k]
 
 
 # --------------------------------------------------------------------------- database side
@@ -182,25 +156,22 @@ def active_sources(company: str) -> dict[str, bool]:
 
 
 def load_chunks(company: str, terms: list[str]) -> list[dict]:
-    """The Company's own, non-archived chunks of its active sources, with vectors decoded. Over the cap, only chunks holding
-    a query word (and every embedded chunk is still read: embeddings are capped per Company)."""
+    """The Company's own, non-archived chunks of its active sources, Over the cap, only chunks holding
+    a query word are read."""
     import frappe
-
-    from reckon_sales_agent.providers.embeddings import unpack_vector
 
     sources = active_sources(company)
     if not sources:
         return []
     filters = {"company": company, "source": ["in", list(sources)], "archived": 0}
     fields = ["name", "company", "source", "ref_doctype", "ref_name", "title", "heading", "text", "url", "language",
-              "position", "embedding", "embedding_model"]
+              "position"]
     if frappe.db.count("Conv Knowledge Chunk", filters) > MAX_CHUNKS_LOADED:
         like = [["text", "like", f"%{t}%"] for t in terms[:8]] + [["title", "like", f"%{t}%"] for t in terms[:8]]
         rows = frappe.get_all("Conv Knowledge Chunk", filters=filters, or_filters=like, fields=fields, limit=MAX_CHUNKS_LOADED)
     else:
         rows = frappe.get_all("Conv Knowledge Chunk", filters=filters, fields=fields, limit=MAX_CHUNKS_LOADED)
     for row in rows:
-        row["vector"] = unpack_vector(row.pop("embedding", None))
         row["stale"] = sources.get(row["source"], False)
     return rows
 
@@ -228,29 +199,11 @@ def still_valid(company: str, chunks: list[dict]) -> list[dict]:
     return keep
 
 
-def query_vector(company: str, query: str, chunks: list[dict]) -> tuple[list[float] | None, str]:
-    """The question's vector, only when some chunk has one and the Company has an embedding provider and budget. Any problem
-    (no key, no budget, provider error) gives (None, "") and the search stays lexical, silently."""
-    if not any(c.get("vector") for c in chunks):
-        return None, ""
-    try:
-        from reckon_sales_agent.conversations.assistant.usage import QuotaExceeded, reserve_ai
-        from reckon_sales_agent.providers.embeddings import EmbeddingError, get_embedder
-
-        embedder = get_embedder(company)
-        if embedder is None:
-            return None, ""
-        reserve_ai(company, None)
-        return embedder.embed([query[:600]])[0], embedder.model
-    except (QuotaExceeded, EmbeddingError):
-        return None, ""
-    except Exception:  # noqa: BLE001 - retrieval must always fall back to lexical
-        return None, ""
-
-
 def search(company: str, query: str, language: str, k: int = 6) -> list[Passage]:
     """Passages of this Company's sources for a question, best first. Never reads another Company's content."""
     import frappe
+
+    from reckon_sales_agent.conversations.assistant import claude_search
 
     synonyms = {}
     settings = frappe.db.get_value("Conv Assistant Settings", {"company": company}, "synonyms")
@@ -260,7 +213,7 @@ def search(company: str, query: str, language: str, k: int = 6) -> list[Passage]
     if not terms:
         return []
     chunks = still_valid(company, load_chunks(company, terms))
-    vec, model = query_vector(company, query, chunks)
     use_rerank = (getattr(frappe, "conf", None) or {}).get("rsa_rag_rerank", 1) not in (0, False, "0")
-    ranked = hybrid_rank(company, query, terms, chunks, k, language, vec, model, use_rerank)
+    ranked = rank_for_company(company, query, terms, chunks, k, language, use_rerank)
+    ranked = claude_search.improve(company, query, terms, chunks, ranked, k, language, synonyms, use_rerank)
     return [to_passage(c, s) for c, s in ranked if s > 0]

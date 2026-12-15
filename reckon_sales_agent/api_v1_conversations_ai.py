@@ -160,7 +160,7 @@ def list_sources():
 @frappe.whitelist(methods=["GET"])
 @rate_limit(**READ_LIMIT)
 def get_knowledge_summary():
-    """Counts, last refresh, sources that need a look and whether search by meaning is on. The Company comes from the
+    """Counts, last refresh, sources that need a look and whether the optional Claude help is on. The Company comes from the
     signed-in person; needs the right to manage the assistant."""
     def run():
         c = _require_user("manage_assistant")

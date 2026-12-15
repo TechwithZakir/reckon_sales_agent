@@ -29,8 +29,6 @@
   "archived",
   "title",
   "url",
-  "embedding",
-  "embedding_model",
   "flagged"
  ],
  "fields": [
@@ -108,22 +106,6 @@
    "fieldname": "url",
    "fieldtype": "Data",
    "label": "Link"
-  },
-  {
-   "fieldname": "embedding",
-   "fieldtype": "Long Text",
-   "label": "Embedding",
-   "read_only": 1,
-   "hidden": 1,
-   "description": "Packed int8 vector (providers.embeddings.pack_vector). Derived and rebuildable."
-  },
-  {
-   "fieldname": "embedding_model",
-   "fieldtype": "Data",
-   "label": "Embedding model",
-   "read_only": 1,
-   "hidden": 1,
-   "search_index": 1
   },
   {
    "fieldname": "flagged",

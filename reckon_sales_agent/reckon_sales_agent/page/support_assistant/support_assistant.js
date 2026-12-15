@@ -68,8 +68,8 @@
 					<div class="small text-muted" style="margin-top: 4px">${__("Sources")}: ${sum.sources} · ${__("Passages")}: ${sum.passages} ·
 						${__("Last refreshed")}: ${e(sum.last_refresh ? frappe.datetime.str_to_user(sum.last_refresh) : __("never"))} ·
 						${__("Out of date")}: ${sum.stale} · ${__("Failed")}: ${sum.failed}</div>
-					<div class="small" style="margin-top: 4px"><span class="indicator-pill ${sum.embedding_on ? "green" : "gray"}">${sum.embedding_on ? __("Search by meaning: on") : __("Search by meaning: off")}</span>
-						<span class="text-muted">${e(__(sum.embedding_text))}</span></div>
+					<div class="small" style="margin-top: 4px"><span class="indicator-pill ${sum.claude_on ? "green" : "gray"}">${sum.claude_on ? __("Claude help: on") : __("Claude help: off")}</span>
+						<span class="text-muted">${e(__(sum.claude_text))}</span></div>
 					${(sum.attention || []).length ? `<ul class="small" style="margin: 6px 0 0 16px">${sum.attention.map((a) => `<li>${e(a.title)}: ${e(a.problem)}</li>`).join("")}</ul>` : ""}</div>` : "";
 				$p.html(`${card}<div style="margin-bottom: 10px"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
 					${rows.length ? `<table class="table table-sm"><thead><tr><th>${__("Source")}</th><th>${__("Kind")}</th><th>${__("Status")}</th><th>${__("Passages")}</th><th></th></tr></thead><tbody>

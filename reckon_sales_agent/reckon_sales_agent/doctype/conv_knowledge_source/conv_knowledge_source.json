@@ -31,10 +31,7 @@
   "file_name",
   "stale",
   "stale_since",
-  "refresh_days",
-  "embedding_state",
-  "embedded_count",
-  "embedding_note"
+  "refresh_days"
  ],
  "fields": [
   {
@@ -136,26 +133,6 @@
    "fieldtype": "Int",
    "label": "Re-read web page every (days)",
    "default": "7"
-  },
-  {
-   "fieldname": "embedding_state",
-   "fieldtype": "Select",
-   "label": "Search by meaning",
-   "options": "Not used\nPending\nDone\nBudget reached\nCap reached\nError",
-   "default": "Not used",
-   "read_only": 1
-  },
-  {
-   "fieldname": "embedded_count",
-   "fieldtype": "Int",
-   "label": "Passages with a meaning index",
-   "read_only": 1
-  },
-  {
-   "fieldname": "embedding_note",
-   "fieldtype": "Small Text",
-   "label": "Meaning index note",
-   "read_only": 1
   }
  ],
  "permissions": [
