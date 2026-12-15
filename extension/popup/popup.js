@@ -87,7 +87,7 @@ async function onConnect(ev) {
   if (!site.ok) return setStatus(t({ empty: 'errSiteEmpty', invalid: 'errSiteInvalid', insecure: 'errSiteInsecure' }[site.reason]), 'error');
   const token = $('in-token').value.trim();
   if (!TOKEN_RE.test(token)) return setStatus(t('errTokenFormat'), 'error');
-  const remember = $('in-remember').checked;
+  const remember = true; // The token stays on this computer until you sign out (it also stops working after 90 days).
 
   // Asks Chrome for access to this one site only; must run straight from the click.
   let granted = false;
