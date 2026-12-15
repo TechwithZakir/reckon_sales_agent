@@ -48,6 +48,7 @@ class DataSkill:
     sensitive: bool = False         # money or personal data: never auto-sent (policy.apply_data_policy)
     forced: tuple[tuple[str, str, object], ...] = ()      # (field, operator, value): always applied
     arg_filters: tuple[tuple[str, str], ...] = ()         # (argument, field): the argument is an equality filter
+    like_args: tuple[tuple[str, str], ...] = ()           # (argument, field): the argument is a "contains" filter (a name search)
     time_arg: tuple[str, str] | None = None               # (argument, field): upcoming/past/any, evaluated on the server
     enum_filters: tuple[tuple[str, str, tuple[tuple[str, str, object], ...]], ...] = ()   # (argument, value, filters)
     order_by: str = "modified desc"
@@ -222,7 +223,7 @@ def catalog_text(skills: list[DataSkill]) -> str:
     lines = []
     for s in skills:
         args = s.args_model.model_json_schema().get("properties", {})
-        shown = ", ".join(f"{k} ({'/'.join(map(str, v['enum'])) if 'enum' in v else 'a reference such as an order number'})"
+        shown = ", ".join(f"{k} ({'/'.join(map(str, v['enum'])) if 'enum' in v else v.get('description') or 'a reference such as an order number'})"
                           for k, v in args.items()) or "none"
         lines.append(f"- {s.name}: {s.description} Arguments: {shown}.")
     return "\n".join(lines)

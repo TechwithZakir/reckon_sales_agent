@@ -152,6 +152,10 @@ def build_query(spec: DataSkill, config: SkillConfig, identity: Identity, args: 
     for arg, fieldname in spec.arg_filters:
         if values.get(arg):
             filters.append((fieldname, "=", values[arg]))
+    for arg, fieldname in spec.like_args:
+        text = re.sub(r"[%_\\]", " ", str(values.get(arg) or "")).strip()   # no wildcards from the model
+        if text:
+            filters.append((fieldname, "like", f"%{text}%"))
     for arg, value, extra in spec.enum_filters:
         if values.get(arg) == value:
             filters.extend(extra)

@@ -4,17 +4,24 @@ from unittest import mock
 
 import conv_dataskills_fakes as fakes
 from conv_dataskills_fakes import DataPorts, FakeData, answer, pick
+from pydantic import BaseModel, ConfigDict, Field
 
 from reckon_sales_agent.conversations.assistant import data_registry as registry
 from reckon_sales_agent.conversations.assistant import graph
 from reckon_sales_agent.conversations.assistant.data_guard import SkillConfig
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 
+
+class SearchArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = Field(default=None, description="part of a product name", max_length=60)
+
+
 SHOP = registry.DataSkill(
     name="shop_products", title="Products", description="The shop's products, prices and stock.", doctype="Shop Product",
     owner="company", owner_field="", company_field="company",
     fields=(registry.FieldSpec("title", "Product"), registry.FieldSpec("stock", "In stock", "number")),
-    args_model=registry.NoArgs, max_rows=3)
+    args_model=SearchArgs, like_args=(("name", "title"),), max_rows=3)
 FAKE_ROWS = {"Shop Product": [{"company": "Acme", "title": "Able Brewing System", "stock": 4},
                               {"company": "Rival", "title": "Rival Kettle", "stock": 9}]}
 CONFIGS = {"shop_products": SkillConfig("shop_products", True), "my_orders": SkillConfig("my_orders", True)}
@@ -37,6 +44,14 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(data.queries[0].filters, (("company", "=", "Acme"),))
         self.assertIn("Able Brewing System", a.text)
         self.assertNotIn("Rival", a.text)
+
+    def test_a_name_search_finds_the_product_and_cannot_use_wildcards(self):
+        data = FakeData(configs=CONFIGS)
+        run("Do you have the Able Brewing System?", data, [pick("shop_products", name="Able Brewing"), answer("Yes.")])
+        self.assertEqual(data.queries[0].filters[-1], ("title", "like", "%Able Brewing%"))
+        data = FakeData(configs=CONFIGS)
+        run("Do you have anything?", data, [pick("shop_products", name="%_\\"), answer("Yes.")])
+        self.assertEqual(data.queries[0].filters, (("company", "=", "Acme"),))     # only wildcards: no filter, not "match all by pattern"
 
     def test_an_anonymous_visitor_may_use_the_catalogue_but_not_their_own_records(self):
         data = FakeData(configs=CONFIGS, prospect=None, verified=False)

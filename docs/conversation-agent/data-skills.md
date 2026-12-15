@@ -96,3 +96,5 @@ the (future) verify flow.
 ## Catalogue skills (owner `company`)
 
 A skill whose owner is `company` holds the Company's own public facts (for example a shop's products). It needs no "my" wording and no verified contact, so a question such as "Do you have X?" reaches it, even from an anonymous visitor. Only `company` skills are offered in that case; skills that belong to a contact still need "my order" wording and a verified contact. If the catalogue has nothing or fails on an ordinary question, the assistant carries on with the help articles instead of handing over for a data reason. Price words still keep the answer a draft (the `pricing` topic).
+
+A catalogue skill can declare `like_args` (argument, field): the argument becomes a "contains" filter on that field (a name search). Wildcard characters from the model are removed, and the Company filter is always applied first.

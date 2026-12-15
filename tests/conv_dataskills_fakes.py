@@ -52,6 +52,8 @@ def _test(row: dict, field: str, op: str, value) -> bool:
         return have == value
     if op == "is":
         return have in (None, "") if value == "not set" else have not in (None, "")
+    if op == "like":
+        return have is not None and str(value).strip("%").lower() in str(have).lower()
     if op == "in":
         return have in value
     if op == "not in":
