@@ -92,7 +92,9 @@ class ApiTests(unittest.TestCase):
         f.throw = throw
         rows = {"P1": types.SimpleNamespace(company="Acme", provenance_json='{"email": {"value": "a@a.x", "source": "manual", "confidence": 0.9}}'),
                 "P2": types.SimpleNamespace(company="Other", provenance_json="{}")}
-        f.db = types.SimpleNamespace(get_value=lambda dt, name, fields, as_dict=False: rows.get(name))
+        f.get_meta = lambda dt: types.SimpleNamespace(has_field=lambda fn: fn == "email")
+        f.db = types.SimpleNamespace(get_value=lambda dt, name, fields, as_dict=False: (
+            {"email": "now@a.x"} if isinstance(fields, list) and "email" in fields else rows.get(name)))
         tenant = types.ModuleType("reckon_sales_agent.tenant")
         tenant.current_company = lambda: "Acme"
         p = mock.patch.dict(sys.modules, {"frappe": f, "reckon_sales_agent.tenant": tenant})
@@ -105,6 +107,10 @@ class ApiTests(unittest.TestCase):
 
     def test_own_prospect(self):
         self.assertEqual(self.api.get_field_origins("P1")["rows"][0]["source"], "typed in by a person")
+
+    def test_old_entry_without_value_shows_the_current_value(self):
+        rows = explain_provenance({"email": {"source": "manual"}}, {"email": "now@a.x"})
+        self.assertEqual(rows[0]["value"], "now@a.x")
 
     def test_other_company_and_missing_are_not_found(self):
         for name in ("P2", "nope"):

@@ -21,7 +21,7 @@ def level(confidence) -> str:
     return "high" if value >= 0.75 else "medium" if value >= 0.5 else "low"
 
 
-def explain_provenance(provenance: dict) -> list[dict]:
+def explain_provenance(provenance: dict, current: dict | None = None) -> list[dict]:
     """One row per field: label, value, source text, confidence level and percent, and whether another value disagreed."""
     rows = []
     for name, entry in (provenance or {}).items():
@@ -31,7 +31,7 @@ def explain_provenance(provenance: dict) -> list[dict]:
         has_conf = entry.get("confidence") not in (None, "")
         rows.append({
             "field": name, "label": FIELD_TEXT.get(name, name.replace("_", " ").capitalize()),
-            "value": str(entry.get("value") or "")[:300], "source": SOURCE_TEXT.get(source, source.replace("_", " ")),
+            "value": str(entry.get("value") or (current or {}).get(name) or "")[:300], "source": SOURCE_TEXT.get(source, source.replace("_", " ")),
             "source_url": str(entry.get("source_url") or "")[:300],
             "confidence": level(entry.get("confidence")) if has_conf else "unknown",
             "percent": round(float(entry["confidence"]) * 100) if has_conf else None,

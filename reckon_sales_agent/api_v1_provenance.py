@@ -30,4 +30,8 @@ def get_field_origins(prospect: str) -> dict:
         data = json.loads(row.provenance_json or "{}")
     except ValueError:
         data = {}
-    return {"rows": explain_provenance(data if isinstance(data, dict) else {})}
+    data = data if isinstance(data, dict) else {}
+    # Older entries did not store the value: show what the prospect holds now.
+    columns = [f for f in data if frappe.get_meta("Sales Prospect").has_field(f)]
+    current = frappe.db.get_value("Sales Prospect", prospect, columns, as_dict=True) if columns else {}
+    return {"rows": explain_provenance(data, current or {})}
