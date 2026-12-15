@@ -95,7 +95,7 @@ class StaticInventory(unittest.TestCase):
         guests = [(n, node, decs) for n, node, decs, guest, _s in whitelisted() if guest]
         self.assertEqual(sorted(node.name for _n, node, _d in guests), sorted([
             "widget_open", "widget_send", "widget_poll", "widget_seen", "widget_typing", "widget_attach_begin",
-            "widget_attach_finish", "widget_transcript", "csat_submit", "api_channel_post",
+            "widget_attach_finish", "widget_transcript", "csat_submit", "api_channel_post", "telegram_webhook",
             "help_search", "help_feedback", "sitemap", "robots"]),
             "a guest endpoint was added or removed: add it to this matrix, the abuse tests and the rate limit tests")
         for name, node, decs in guests:

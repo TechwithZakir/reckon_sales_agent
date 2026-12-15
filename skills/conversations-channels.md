@@ -16,3 +16,5 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
 - **Spam review and captcha**: held messages live in `Conv Visitor Session.held_json` (`widget/review.py`); a Turnstile check is
   `providers/captcha.py` plus `captcha_mode`; the secret is a Password field and is never returned. Test with `World` and
   `w.captcha_answers`. A message to test the "hold" range needs a clock gap (`w.clock.now += ...`) or the burst rule blocks it.
+- **Telegram**: `providers/telegram.py` is the only caller of api.telegram.org (never pass library error text on: it holds the token
+  address). Webhook secret in `X-Telegram-Bot-Api-Secret-Token`. Customer files: `storage/conversation_files.py`, Drive only.

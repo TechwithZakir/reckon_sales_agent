@@ -118,6 +118,7 @@
 			call("get_inbox", { inbox: row.name }).then((inbox) => {
 				if (inbox.channel_type === "Website") return this.websiteSettings(inbox);
 				if (inbox.channel_type === "API") return this.apiSettings(inbox);
+				if (inbox.channel_type === "Telegram") return this.telegramSettings(inbox);
 				return this.simpleSettings(inbox);
 			});
 		}
@@ -216,6 +217,30 @@
 					frappe.confirm(__("The old embed code will stop working. Continue?"), () => post("rotate_widget_key", { inbox: inbox.name }).then((n) => { code.val(n.snippet || ""); }));
 				});
 			});
+			this.removeButton(dialog, inbox);
+		}
+
+		telegramSettings(inbox) {
+			const t = inbox.telegram || {};
+			const dialog = new frappe.ui.Dialog({
+				title: __("Telegram: {0}", [inbox.title || inbox.name]),
+				fields: [
+					{ fieldtype: "Check", fieldname: "enabled", label: __("Receive messages on this channel"), default: inbox.enabled ? 1 : 0 },
+					{ fieldtype: "HTML", fieldname: "state" },
+					{ fieldtype: "Password", fieldname: "token", label: __("Bot token from BotFather"),
+						description: __("Open Telegram, chat with @BotFather, make a bot, and paste the token here. It is saved safely and never shown again.") },
+					{ fieldtype: "HTML", fieldname: "danger" },
+				],
+				primary_action_label: __("Save"),
+				primary_action: (v) => {
+					post("save_inbox", { data: JSON.stringify({ name: inbox.name, enabled: v.enabled }) })
+						.then(() => (v.token ? post("connect_telegram", { inbox: inbox.name, token: v.token }) : null))
+						.then(() => { dialog.hide(); this.refresh(); });
+				},
+			});
+			dialog.show();
+			dialog.fields_dict.state.$wrapper.empty().append($("<p></p>").text(t.connected
+				? __("Connected to {0}. Paste a new token to replace it.", [t.bot || __("your bot")]) : __("Not connected yet.")));
 			this.removeButton(dialog, inbox);
 		}
 

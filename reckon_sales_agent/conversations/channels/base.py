@@ -158,6 +158,10 @@ def load_inbox_ref(company: str, inbox: str) -> InboxRef:
         from frappe.utils.password import get_decrypted_password
 
         settings["api_key_hash"] = get_decrypted_password("Conv Inbox", inbox, "api_key_hash", raise_exception=False) or ""
+    if row.channel_type == "Telegram":
+        from frappe.utils.password import get_decrypted_password
+
+        settings["telegram_secret"] = get_decrypted_password("Conv Inbox", inbox, "telegram_secret", raise_exception=False) or ""
     if row.channel_type == "Website":
         origins = frappe.db.get_value("Conv Widget Config", {"company": company, "inbox": inbox}, "allowed_origins")
         settings["allowed_origins"] = origins or ""
@@ -167,7 +171,7 @@ def load_inbox_ref(company: str, inbox: str) -> InboxRef:
 def drive_upload(company: str, name: str, mime: str, data: bytes) -> AttachmentRef:
     """Store customer media in the Company's Drive (the only place customer media may live). Never a Frappe File."""
     try:
-        service = importlib.import_module("reckon_sales_agent.storage.service")
+        service = importlib.import_module("reckon_sales_agent.storage.conversation_files")
     except ImportError:  # pragma: no cover
         service = None
     fn = getattr(service, "upload_inbound_attachment", None)

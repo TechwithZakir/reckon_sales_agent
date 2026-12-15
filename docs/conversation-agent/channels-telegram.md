@@ -1,6 +1,6 @@
 # Telegram: how to finish the stub
 
-`conversations/channels/telegram.py` is a stub (decision D8). Every method raises `ChannelNotAvailable`, and Chat and
+> Built in CA3 phase 3 (see ca3-notes.md). The notes below are the original plan.
 channels shows "Telegram is coming soon". To build it:
 
 1. **Bot.** The Company creates a bot with BotFather and pastes the token into Integrations. Store it encrypted

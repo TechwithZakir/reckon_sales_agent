@@ -36,7 +36,8 @@ CHANNEL_CATALOG = (
      "help": "Direct messages to your Instagram business account. Connect it first in Integrations."},
     {"type": "API", "label": "Your own app (API)", "ready": True,
      "help": "Your developers send messages in with a key and receive replies on a web address you choose."},
-    {"type": "Telegram", "label": "Telegram", "ready": False, "help": "Coming soon."},
+    {"type": "Telegram", "label": "Telegram", "ready": True,
+     "help": "A Telegram bot. Customers write to your bot; you answer in Conversations. Make the bot with BotFather first."},
 )
 INBOX_FIELDS = ("title", "enabled", "away_message", "allow_attachments", "language_default", "auto_assignment",
                 "max_open_per_agent", "reopen_window_hours", "business_hours", "sla_policy", "csat_enabled",
@@ -132,7 +133,17 @@ def get_inbox(inbox: str) -> dict:
         data["widget"] = _widget_view(doc.name)
     if doc.channel_type == "API":
         data["api"] = _api_view(doc)
+    if doc.channel_type == "Telegram":
+        data["telegram"] = _telegram_view(doc)
     return data
+
+
+def _telegram_view(doc) -> dict:
+    from frappe.utils.password import get_decrypted_password
+
+    # Only whether the bot is connected and its public name: the token and the webhook secret are never sent back.
+    connected = bool(get_decrypted_password("Conv Inbox", doc.name, "telegram_secret", raise_exception=False))
+    return {"connected": connected, "bot": doc.get("external_ref") or ""}
 
 
 def _widget_view(inbox: str) -> dict | None:
@@ -342,8 +353,6 @@ def save_inbox(data: str | dict) -> dict:
         channel = raw.get("channel_type")
         if channel not in CHANNEL_TYPES:
             frappe.throw(_("Choose what kind of channel to add."), frappe.ValidationError)
-        if channel == "Telegram":
-            frappe.throw(_("Telegram is coming soon. It is not available yet."), frappe.ValidationError)
         if not str(raw.get("title") or "").strip():
             frappe.throw(_("Give this inbox a name."), frappe.ValidationError)
         doc = frappe.new_doc("Conv Inbox")
@@ -513,6 +522,37 @@ def save_api_webhook(inbox: str, url: str, rotate_secret: int = 0) -> dict:
     _audit(doc.company, "api_webhook_saved", doc.name)
     return {"url": address, "secret": secret,
             "note": _("Copy the secret now; it is not shown again.") if secret else _("Address saved.")}
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def connect_telegram(inbox: str, token: str) -> dict:
+    """Connect the bot (M): checks the token with Telegram, keeps it encrypted, and points Telegram's webhook at this site
+    with a new random secret. The token is never shown again."""
+    _manager()
+    doc = _inbox(inbox, "write")
+    if doc.channel_type != "Telegram":
+        frappe.throw(_("Only a Telegram inbox has a bot."), frappe.ValidationError)
+    from frappe.utils.password import set_encrypted_password
+
+    from reckon_sales_agent.providers import telegram as api
+
+    token = str(token or "").strip()
+    url = frappe.utils.get_url()
+    if not url.startswith("https://"):
+        frappe.throw(_("Telegram only talks to a secure (https) site address."), frappe.ValidationError)
+    secret = frappe.generate_hash(length=32)
+    hook = f"{url}/api/method/reckon_sales_agent.api_v1_conversations_public.telegram_webhook?inbox={doc.name}"
+    try:
+        me = api.call(token, "getMe", {})
+        api.call(token, "setWebhook", {"url": hook, "secret_token": secret, "allowed_updates": ["message"]})
+    except api.TelegramUnavailable as exc:
+        frappe.throw(_(str(exc)), frappe.ValidationError)
+    set_encrypted_password("Conv Inbox", doc.name, token, "telegram_token")
+    set_encrypted_password("Conv Inbox", doc.name, secret, "telegram_secret")
+    frappe.db.set_value("Conv Inbox", doc.name, "external_ref", ("@" + str(me.get("username") or ""))[:80])
+    _audit(doc.company, "telegram_connected", doc.name)
+    return _telegram_view(get_tenant_doc("Conv Inbox", doc.name))
 
 
 @frappe.whitelist(methods=["POST"])

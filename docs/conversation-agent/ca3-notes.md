@@ -87,3 +87,20 @@ in CA1; Drive `upload_inbound_attachment` / `open_attachment`.
   `providers/captcha.py` (one POST to `challenges.cloudflare.com`) to the security inventories.
 * **Drive items (`upload_inbound_attachment`, `open_attachment`) are still open for the Drive owner**: `storage/service.py` has
   no such functions; `channels/base.drive_upload` keeps answering "Drive is not connected".
+
+## Telegram and Drive files (CA3 phase 3)
+
+* **Telegram is built** (`channels/telegram.py`, `providers/telegram.py`): a Company pastes its BotFather token on Chat and
+  channels; `connect_telegram` checks it with `getMe`, keeps the token and a random webhook secret encrypted (`__Auth`
+  pseudo fields `telegram_token` / `telegram_secret` on the Conv Inbox, never returned), and calls `setWebhook` to
+  `.../api_v1_conversations_public.telegram_webhook?inbox=<inbox>` with that secret. Telegram returns the secret in
+  `X-Telegram-Bot-Api-Secret-Token`; it is compared in constant time and a wrong, missing or unknown-inbox request gets the same
+  401. Text messages from private chats only (groups, bots, edits, photos are ignored). External id is
+  `telegram:<inbox>:<chat>:<message>`. Replies: `sendMessage`; 429 keeps Telegram's `retry_after`, 403/401/4xx are permanent.
+  Tested with fakes only; no real bot token has been used. Not yet tried against api.telegram.org.
+* **Drive files** (`storage/conversation_files.py`): `upload_inbound_attachment` / `open_attachment`, used by
+  `channels/base.drive_upload`. Bytes sit in the temporary workspace only during the upload, then the verified copy is in a
+  "Conversation Files" folder under the Company's Drive root and the temporary copy is released. Idempotent by content hash.
+  Another Company's file id answers the same plain refusal. The Drive module's own files are unchanged.
+* **Not done here**: real-browser QA and a migrate on erpdev (needs a deploy, which was not authorised in this session), and
+  anything needing the owner's real channel credentials (WhatsApp, Meta, Telegram, SMTP).

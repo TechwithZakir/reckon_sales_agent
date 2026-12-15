@@ -26,7 +26,7 @@ GUEST_FILES = ("api_v1_conversations_public.py", "api_help_public.py")
 EXPECTED_GUEST = {
     "api_v1_conversations_public.py": {"widget_open", "widget_send", "widget_poll", "widget_seen", "widget_typing",
                                        "widget_attach_begin", "widget_attach_finish", "widget_transcript", "csat_submit",
-                                       "api_channel_post"},
+                                       "api_channel_post", "telegram_webhook"},
     "api_help_public.py": {"help_search", "help_feedback", "sitemap", "robots"},
 }
 

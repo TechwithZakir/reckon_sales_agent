@@ -130,18 +130,122 @@ class DeliveryRuleTests(unittest.TestCase):
         self.assertTrue(base.window_reply(None, NOW, 24, "WhatsApp").open)
 
 
-class TelegramStubTests(unittest.TestCase):
-    def test_every_operation_says_coming_soon(self):
-        adapter = TelegramAdapter()
-        raw = RawInbound(headers={}, body=b"{}")
-        for call in (lambda: adapter.verify_inbound(raw, ref("Telegram")), lambda: adapter.parse_inbound(raw, ref("Telegram")),
-                     lambda: adapter.send(ref("Telegram"), out()), lambda: adapter.can_reply(conversation("Telegram"), NOW)):
-            with self.assertRaises(ChannelNotAvailable) as ctx:
-                call()
-            self.assertIn("coming soon", ctx.exception.message_for_user)
-        health = adapter.health(ref("Telegram"))
-        self.assertFalse(health.ok)
-        self.assertIn("coming soon", health.detail.lower())
+class TelegramTests(unittest.TestCase):
+    SECRET = "s3cret-s3cret-s3cret"
+
+    def setUp(self):
+        self.sent = []
+
+        def sender(inbox, chat_id, text):
+            self.sent.append((inbox.name, chat_id, text))
+            return f"telegram:{chat_id}:9"
+
+        self.adapter = TelegramAdapter(sender=sender, context=lambda m: {"thread_ref": "555"})
+        self.inbox = ref("Telegram", telegram_secret=self.SECRET, enabled=1)
+
+    def update(self, **message):
+        base_msg = {"message_id": 7, "date": 1781000000, "chat": {"id": 555, "type": "private"},
+                    "from": {"id": 555, "is_bot": False, "first_name": "Rina", "last_name": "Akter", "username": "rina"},
+                    "text": "Hello"}
+        base_msg.update(message)
+        import json
+
+        return RawInbound(headers={"x-telegram-bot-api-secret-token": self.SECRET}, body=json.dumps({"update_id": 1, "message": base_msg}).encode())
+
+    def test_only_the_right_secret_is_accepted(self):
+        good = self.update()
+        self.assertTrue(self.adapter.verify_inbound(good, self.inbox))
+        for headers in ({}, {"X-Telegram-Bot-Api-Secret-Token": "wrong"}, {"X-Telegram-Bot-Api-Secret-Token": ""}):
+            self.assertFalse(self.adapter.verify_inbound(RawInbound(headers=headers, body=good.body), self.inbox))
+        self.assertFalse(self.adapter.verify_inbound(good, ref("Telegram")))  # no secret saved: never open
+        self.assertFalse(self.adapter.verify_inbound(RawInbound(headers=good.headers, body=b"x" * 300000), self.inbox))
+
+    def test_a_text_message_becomes_one_inbound_message(self):
+        (m,) = self.adapter.parse_inbound(self.update(), self.inbox)
+        self.assertEqual((m.channel, m.thread_ref, m.text, m.sender_name), ("Telegram", "555", "Hello", "Rina Akter"))
+        self.assertEqual(m.external_id, "telegram:INBOX-1:555:7")  # qualified by the inbox: no clash across bots
+        self.assertTrue(m.verified_identity)
+
+    def test_other_updates_are_ignored_not_errors(self):
+        for change in ({"text": None}, {"text": "  "}, {"chat": {"id": -100, "type": "group"}},
+                       {"from": {"id": 1, "is_bot": True}}, {"message_id": True}):
+            self.assertEqual(self.adapter.parse_inbound(self.update(**change), self.inbox), [], change)
+        edited = RawInbound(headers={}, body=b'{"update_id":2,"edited_message":{}}')
+        self.assertEqual(self.adapter.parse_inbound(edited, self.inbox), [])
+        with self.assertRaises(ChannelError):
+            self.adapter.parse_inbound(RawInbound(headers={}, body=b"not json"), self.inbox)
+
+    def test_send_goes_to_the_chat_and_failures_are_plain(self):
+        result = self.adapter.send(self.inbox, out("Hi Rina"))
+        self.assertTrue(result.ok)
+        self.assertEqual(self.sent, [("INBOX-1", "555", "Hi Rina")])
+        from reckon_sales_agent.conversations.channels.telegram import TelegramSendError
+
+        def blocked(inbox, chat, text):
+            raise TelegramSendError("This customer has blocked the bot.", retryable=False)
+
+        r = TelegramAdapter(sender=blocked, context=lambda m: {"thread_ref": "555"}).send(self.inbox, out())
+        self.assertEqual((r.ok, r.retryable), (False, False))
+        none = TelegramAdapter(sender=blocked, context=lambda m: {"thread_ref": ""}).send(self.inbox, out())
+        self.assertFalse(none.ok)
+        bad = TelegramAdapter(sender=blocked, context=lambda m: {"thread_ref": "../x"}).send(self.inbox, out())
+        self.assertFalse(bad.ok)
+
+    def test_health_and_no_reply_window(self):
+        self.assertTrue(self.adapter.health(self.inbox).ok)
+        self.assertFalse(self.adapter.health(ref("Telegram")).ok)
+        self.assertTrue(self.adapter.can_reply(conversation("Telegram"), NOW).open)
+
+
+class TelegramProviderTests(unittest.TestCase):
+    TOKEN = "123456789:" + "A" * 35
+
+    def call(self, status, body):
+        from unittest import mock
+
+        from reckon_sales_agent.providers import telegram as channels
+
+        class Reply:
+            status_code = status
+
+            def json(self):
+                return body
+
+        with mock.patch("requests.post", return_value=Reply()):
+            return channels.call(self.TOKEN, "sendMessage", {})
+
+    def test_results_and_plain_failures(self):
+        from reckon_sales_agent.providers.telegram import TelegramUnavailable as ChannelUnavailable
+
+        self.assertEqual(self.call(200, {"ok": True, "result": {"message_id": 3}}), {"message_id": 3})
+        with self.assertRaises(ChannelUnavailable) as limited:
+            self.call(429, {"ok": False, "parameters": {"retry_after": 12}})
+        self.assertEqual((limited.exception.retry_after, limited.exception.retryable), (12, True))
+        for status, retryable in ((403, False), (401, False), (400, False), (502, True)):
+            with self.assertRaises(ChannelUnavailable) as ctx:
+                self.call(status, {})
+            self.assertEqual(ctx.exception.retryable, retryable, status)
+            self.assertNotIn(self.TOKEN, str(ctx.exception))
+
+    def test_a_network_error_never_carries_the_token_address(self):
+        from unittest import mock
+
+        import requests
+
+        from reckon_sales_agent.providers import telegram as channels
+
+        with mock.patch("requests.post", side_effect=requests.ConnectionError(f"https://api.telegram.org/bot{self.TOKEN}/x")):
+            with self.assertRaises(channels.TelegramUnavailable) as ctx:
+                channels.call(self.TOKEN, "sendMessage", {})
+        self.assertNotIn(self.TOKEN, str(ctx.exception))
+        self.assertIsNone(ctx.exception.__cause__)
+
+    def test_a_bad_token_or_method_never_leaves_the_machine(self):
+        from reckon_sales_agent.providers import telegram as channels
+
+        for token, method in (("bad", "sendMessage"), (self.TOKEN, "../x")):
+            with self.assertRaises(channels.TelegramUnavailable):
+                channels.call(token, method, {})
 
 
 class WebAdapterTests(unittest.TestCase):

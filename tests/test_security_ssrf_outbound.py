@@ -30,6 +30,7 @@ FIXED_HOST = {
     "providers/embeddings.py",   # embeddings: the AI provider base URL already chosen and checked by providers/factory.get_llm
     "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "providers/captcha.py",   # website chat human check: one POST to the fixed Cloudflare Turnstile siteverify address
+    "providers/telegram.py",   # Telegram Bot API: the fixed host api.telegram.org only
     "agents/voice.py", "providers/routing.py",   # routing: a counting Session wrapper, no URL of its own
     "leadimport/sheets.py",   # Google Sheets import: https docs.google.com / *.google.com only, redirects checked by hand
 }

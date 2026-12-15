@@ -245,5 +245,43 @@ def api_channel_post():
     return _reply(True, {"accepted": accepted, "duplicates": duplicates})
 
 
-__all__ = ["widget_open", "widget_send", "widget_poll", "widget_seen", "widget_typing", "widget_attach_begin",
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=600, seconds=60)
+def telegram_webhook(inbox: str = ""):
+    """Telegram's updates for one bot. The secret Telegram sends back in ``X-Telegram-Bot-Api-Secret-Token`` is the
+    credential; the same plain "denied" answer comes for an unknown inbox, a wrong secret and a switched-off inbox."""
+    from reckon_sales_agent.conversations import intake
+    from reckon_sales_agent.conversations.channels.base import get_adapter, load_inbox_ref
+    from reckon_sales_agent.conversations.types import RawInbound
+
+    denied = _reply(False, error="Not allowed.", status=401)
+    row = frappe.db.get_value("Conv Inbox", str(inbox)[:140], ["company", "channel_type", "enabled"], as_dict=True) if inbox else None
+    if not row or row.channel_type != "Telegram" or not row.enabled:
+        return denied
+    length = frappe.request.content_length
+    if length is not None and length > API_BODY:
+        return _reply(False, error="That is too large.", status=413)
+    try:
+        ref = load_inbox_ref(row.company, inbox)
+        adapter = get_adapter("Telegram")
+        raw = RawInbound(headers={"X-Telegram-Bot-Api-Secret-Token": frappe.get_request_header("X-Telegram-Bot-Api-Secret-Token") or ""},
+                         body=frappe.request.get_data(cache=False) or b"")
+        if not adapter.verify_inbound(raw, ref):
+            return denied
+        messages = adapter.parse_inbound(raw, ref)
+    except ChannelError:
+        return _reply(True, {"accepted": 0})  # unreadable: Telegram must not retry it forever
+    frappe.set_user("Administrator")  # a verified bot update: the system records it for the Company
+    try:
+        for message in messages[:5]:
+            intake.receive_message(row.company, message)
+        frappe.db.commit()
+    except Exception:  # noqa: BLE001
+        frappe.db.rollback()
+        frappe.log_error(title="Telegram message failed")
+        return _reply(False, error=service.TRY_LATER, status=500)  # Telegram retries later; intake dedupes
+    return _reply(True, {"accepted": len(messages)})
+
+
+__all__ = ["telegram_webhook", "widget_open", "widget_send", "widget_poll", "widget_seen", "widget_typing", "widget_attach_begin",
            "widget_attach_finish", "widget_transcript", "csat_submit", "api_channel_post"]
