@@ -19,8 +19,10 @@ def clean_names(names) -> list[str]:
     return out[:MAX_PER_CALL]
 
 
-def plan_entry(existing: bool, eligible: bool, reason: str) -> dict:
-    """What to do with one prospect (pure)."""
+def plan_entry(existing: bool, eligible: bool, reason: str, existing_status: str = "") -> dict:
+    """What to do with one prospect (pure). A member saved as not eligible is made active once the person qualifies."""
+    if existing and eligible and existing_status == "Ineligible":
+        return {"action": "reactivate", "reason": reason}
     if existing:
         return {"action": "skip", "reason": "Already in this campaign."}
     return {"action": "add" if eligible else "add_ineligible", "reason": reason}
@@ -46,9 +48,10 @@ def preview(company: str, campaign_name: str, names) -> list[dict]:
             rows.append({"prospect": name, "action": "skip", "reason": "Prospect not found."})
             continue
         prospect = frappe.get_doc("Sales Prospect", name)
-        existing = bool(frappe.db.exists("Sales Campaign Member", {"idempotency_key": f"{campaign.name}:{name}"}))
+        member = frappe.db.get_value("Sales Campaign Member", {"idempotency_key": f"{campaign.name}:{name}"}, ["name", "status"], as_dict=True)
         ok, reason = eligibility(prospect, campaign, settings)
-        rows.append({"prospect": name, "business_name": prospect.business_name, **plan_entry(existing, ok, reason)})
+        rows.append({"prospect": name, "business_name": prospect.business_name,
+                     **plan_entry(bool(member), ok, reason, member.status if member else "")})
     return rows
 
 
@@ -65,6 +68,13 @@ def enroll(company: str, campaign_name: str, names) -> dict:
     plan = preview(company, campaign_name, names)
     added = ineligible = 0
     for item in plan:
+        if item["action"] == "reactivate":
+            prospect = frappe.get_doc("Sales Prospect", item["prospect"])
+            frappe.db.set_value("Sales Campaign Member", {"idempotency_key": f"{campaign.name}:{prospect.name}"}, {
+                "status": "Active", "email": prospect.email, "phone": prospect.phone,
+                "crm_lead": prospect.crm_lead, "eligibility_reason": item["reason"][:300]})
+            added += 1
+            continue
         if item["action"] not in ("add", "add_ineligible"):
             continue
         ok = item["action"] == "add"

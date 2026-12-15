@@ -43,6 +43,10 @@ class PureTests(unittest.TestCase):
         self.assertEqual(self.h.plan_entry(True, True, "x")["action"], "skip")
         self.assertEqual(self.h.plan_entry(False, True, "x")["action"], "add")
         self.assertEqual(self.h.plan_entry(False, False, "no")["action"], "add_ineligible")
+        # a member saved as not eligible becomes active once the person qualifies (e.g. after approval)
+        self.assertEqual(self.h.plan_entry(True, True, "x", "Ineligible")["action"], "reactivate")
+        self.assertEqual(self.h.plan_entry(True, False, "no", "Ineligible")["action"], "skip")
+        self.assertEqual(self.h.plan_entry(True, True, "x", "Active")["action"], "skip")
 
 
 class ApiTests(unittest.TestCase):

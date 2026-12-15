@@ -229,8 +229,16 @@ def _campaign(company, doc, opts):
 
     campaign = opts["campaign_doc"]
     key = f"{campaign.name}:{doc.name}"
-    if frappe.db.exists("Sales Campaign Member", {"idempotency_key": key}):
-        return _("Already in this campaign.")
+    existing = frappe.db.get_value("Sales Campaign Member", {"idempotency_key": key}, ["name", "status"], as_dict=True)
+    if existing:
+        if existing.status != "Ineligible":
+            return _("Already in this campaign.")
+        ok, reason = eligibility(doc, campaign)
+        if not ok:
+            return _("Already in this campaign, but it cannot be contacted: {0}").format(reason)
+        frappe.db.set_value("Sales Campaign Member", existing.name, {
+            "status": "Active", "email": doc.email, "phone": doc.phone, "crm_lead": doc.crm_lead, "eligibility_reason": reason})
+        return _("Was not eligible before; now active in the campaign.")
     ok, reason = eligibility(doc, campaign)
     from frappe.utils import nowdate
 
