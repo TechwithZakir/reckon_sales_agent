@@ -70,6 +70,9 @@ def eligibility(prospect, campaign=None, settings=None) -> tuple[bool, str]:
         return False, "Marked do-not-contact."
     if is_suppressed(prospect.company, email=prospect.email, phone=prospect.phone, website=prospect.website):
         return False, "On the suppression list."
+    blocked = _data_protection_block(prospect)
+    if blocked:
+        return False, blocked
     channels = step_channels(campaign) if campaign else ["Email"]
     settings = settings or get_settings(prospect.company)
     reasons = []
@@ -79,6 +82,18 @@ def eligibility(prospect, campaign=None, settings=None) -> tuple[bool, str]:
             return True, f"Reachable by {channel}: {reason}"
         reasons.append(f"{channel}: {reason}")
     return False, " ".join(reasons)
+
+
+def _data_protection_block(prospect) -> str:
+    """The Company's data-protection policy can stop a first contact. A check that cannot run also stops it."""
+    try:
+        from reckon_sales_agent.dataprotection.service import check_outreach
+
+        decision = check_outreach(prospect.company, prospect.name, notice_ready=True)
+    except Exception:
+        frappe.log_error(title="Data-protection check failed", message=frappe.get_traceback())
+        return "The data-protection check could not run."
+    return "Data protection: " + " ".join(decision["reasons"])[:300] if decision["action"] == "block" else ""
 
 
 def build_members(campaign) -> int:
