@@ -223,10 +223,11 @@ def _rows_for(company: str, doc, store: DocumentStore | None) -> list[dict]:
         if not doc.help_portal or frappe.db.get_value("Help Portal", doc.help_portal, "company") != company:
             raise ValidationFailed("Choose one of your help centers for this source.")
         rows: list[dict] = []
+        slug = frappe.db.get_value("Help Portal", doc.help_portal, "slug")
         for art in frappe.get_all("Help Article", filters={"company": company, "portal": doc.help_portal,
                                                            "status": "Published"},
                                   fields=["name", "title", "slug", "locale", "body_markdown", "summary"], limit=2000):
-            rows += article_rows(doc.help_portal, art)
+            rows += article_rows(slug, art)
         return rows[:MAX_CHUNKS_PER_SOURCE * 5]
     if kind == "Knowledge item":
         rows = []
@@ -248,11 +249,12 @@ def _rows_for(company: str, doc, store: DocumentStore | None) -> list[dict]:
     raise ValidationFailed("That kind of source is not available.")
 
 
-def article_rows(portal: str, art: dict, base_path: str | None = None) -> list[dict]:
-    """Chunks of one published article. The URL is the article's public path (no host: the caller adds the site)."""
+def article_rows(portal_slug: str, art: dict, base_path: str | None = None) -> list[dict]:
+    """Chunks of one published article. The URL is the article's public path (no host: the caller adds the site).
+    ``portal_slug`` is the help center's address (slug), not its record name: the public path is built from it."""
     from reckon_sales_agent.conversations.helpcenter.seo import path_for
 
-    url = base_path or path_for(portal, art["locale"], "article", art["slug"])
+    url = base_path or path_for(portal_slug, art["locale"], "article", art["slug"])
     sections = split_sections(art.get("body_markdown") or "")
     if art.get("summary"):
         sections = [(None, art["summary"]), *sections]
@@ -456,7 +458,8 @@ def on_article_published(company: str, article: str) -> None:
         return
     if frappe.db.get_value("Conv Knowledge Source", source, "status") == "Paused":
         return
-    rows = article_rows(art["portal"], art) if art["status"] == "Published" else []
+    slug = frappe.db.get_value("Help Portal", art["portal"], "slug")
+    rows = article_rows(slug, art) if art["status"] == "Published" and slug else []
     _replace_chunks(company, source, rows, ref=("Help Article", article))
     total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
     frappe.db.set_value("Conv Knowledge Source", source, {"chunk_count": total, "last_indexed_at": now_datetime()},

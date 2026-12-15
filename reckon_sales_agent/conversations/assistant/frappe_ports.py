@@ -84,6 +84,16 @@ def allowed_hosts(company: str, settings: dict) -> frozenset[str]:
     return frozenset(h for h in hosts if h)
 
 
+def https_url(url: str) -> str:
+    """Links to customers use https for every real host (the site is behind a proxy that hides the scheme)."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url or "")
+    if parts.scheme == "http" and (parts.hostname or "") not in ("localhost", "127.0.0.1") and not (parts.hostname or "").endswith(".localhost"):
+        return "https://" + url.split("://", 1)[1]
+    return url
+
+
 class FrappePorts:
     def __init__(self, company: str, conversation: str):
         self.company, self.conversation = company, conversation
@@ -129,7 +139,7 @@ class FrappePorts:
             consent_withdrawn=bool(profile and profile.get("consent_state") == "Withdrawn"),
             question=(msg.body_text or msg.text or "")[:2000], history=history, ai_turns_used=turns,
             unanswered=self._trailing_incoming(history), allowed_hosts=allowed_hosts(self.company, settings),
-            base_url=get_url())
+            base_url=https_url(get_url()))
         usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
         return self.ctx
 

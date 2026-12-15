@@ -17,3 +17,10 @@ See the final report of the CA4 session (list kept there so it is not out of dat
 
 ## Not verified
 Nothing was run on a bench or against a real model. Unverified: Frappe www `context.headers`/response headers, 301 redirects via `frappe.Redirect`, werkzeug Response from guest APIs (sitemap/robots), `frappe.cache`, `filelock`, enqueue kwargs (`job_id`, `deduplicate`), guest POST CSRF for logged-in staff, Desk pages in a browser, Banglish detection (heuristic), real-model answer quality (the eval set uses a scripted fake model).
+
+## Sandbox QA (erpdev.reckon.tech, 2026-12-15)
+Seeded a throwaway help center `e2e-reckon` (3 English articles and 1 Bangla article, one with `<script>` and a `javascript:` link) under the one subscribed Company; run through a real browser and the real server stack with the scripted model.
+Passed: home, article, Bangla home and article, search page and live-search API, sitemap and robots (via the API), 404 for unknown portal and for a `<script>` path, script shown as text with no dialog, security headers and cache headers, playground answers in English and Bangla with sources, refusal and handoff for refund / legal / no-knowledge / "show me another customer's data", draft for approval with sources, handoff private note plus `needs-human` label plus fixed customer message.
+Found and fixed: (1) Help Portal `colour` was a Select of colour names while the Desk page saves `#2563eb` (the save failed): now a Data field; (2) assistant source links used the help center record name, not its address (links 404ed): now the slug; (3) links in customer text used `http://` behind the proxy: now `https://` for real hosts.
+After deploying (1) the Help Portal table is unchanged (no existing rows); after (2) re-save or reindex existing help articles so stored chunk links are rebuilt.
+Not done: Desk pages as a signed-in user (the pane was not signed in and passwords are never typed by the assistant), Auto reply path with a real model, a real model run of the eval set.

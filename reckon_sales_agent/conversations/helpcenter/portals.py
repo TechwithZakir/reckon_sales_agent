@@ -207,7 +207,7 @@ def portal_titles(portal: str, locale: str) -> dict:
                          fields=["title", "tagline"], limit=1)
     return {"title": (row[0]["title"] if row and row[0]["title"] else base.get("title")) or "",
             "tagline": (row[0]["tagline"] if row else "") or "", "contact_url": base.get("contact_url") or "",
-            "colour": base.get("colour") or "blue", "chat_inbox": base.get("show_chat_widget_inbox")}
+            "colour": base.get("colour") or "", "chat_inbox": base.get("show_chat_widget_inbox")}
 
 
 def list_categories(portal: str, locale: str) -> list[dict]:

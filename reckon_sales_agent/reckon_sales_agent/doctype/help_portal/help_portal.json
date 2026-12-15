@@ -82,10 +82,10 @@
   },
   {
    "fieldname": "colour",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Colour",
-   "options": "grey\nred\norange\namber\ngreen\nteal\nblue\nindigo\npurple\npink",
-   "default": "blue"
+   "default": "#2563eb",
+   "length": 7
   },
   {
    "fieldname": "hide_from_search_engines",
