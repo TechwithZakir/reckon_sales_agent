@@ -229,7 +229,7 @@ function ext_tiles() {
 	const out = [];
 	(registry.extensions || []).forEach((x) => {
 		if (!x || !Array.isArray(x.tiles)) return;
-		x.tiles.forEach((t) => { if (t && t.key) out.push(Object.assign({}, t, { _ext: x, glyph: t.glyph || "spark", color: t.color || "#475569", name: t.name || t.key, desc: t.desc || "" })); });
+		x.tiles.forEach((t) => { if (t && t.key) out.push(Object.assign({}, t, { _ext: x, glyph: t.glyph || "spark", color: t.color || "#475569", name: __(t.name || t.key), desc: t.desc ? __(t.desc) : "" })); });
 	});
 	return out;
 }

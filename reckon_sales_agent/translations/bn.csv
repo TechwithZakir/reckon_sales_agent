@@ -4357,3 +4357,36 @@ WhatChimp sends text messages inside the 24-hour window. Templates still go thro
 Which provider each lookup uses by default; the others join Smart Sources,প্রতিটি খোঁজে ডিফল্ট কোন প্রদানকারী; বাকিরা Smart Sources-এ যোগ দেয়
 available,পাওয়া যায়
 connected,সংযুক্ত
+AI calls this month,এই মাসে এআই কল
+AI is not set up,এআই সেট করা নেই
+AI is paused: {0},এআই থামানো আছে: {0}
+AI is switched off for your company.,আপনার কোম্পানির জন্য এআই বন্ধ করা আছে।
+Discovery jobs at once,একসঙ্গে অনুসন্ধানের কাজ
+"Dry run: approved messages are recorded, not delivered.","ড্রাই রান: অনুমোদিত বার্তা রেকর্ড হয়, পাঠানো হয় না।"
+Each AI judgement or research summary is one call,প্রতিটি এআই মূল্যায়ন বা গবেষণা সারাংশ একটি কল
+Email today: up to {0} (warm-up or your email plan).,আজ ইমেল: সর্বোচ্চ {0} (ওয়ার্ম-আপ বা আপনার ইমেল প্ল্যান অনুযায়ী)।
+"Jobs running or waiting, against what your plan runs at the same time","চলমান বা অপেক্ষমাণ কাজ, আপনার প্ল্যান একসঙ্গে যতটা চালায় তার তুলনায়"
+Lead capture,লিড সংগ্রহ
+Leads this month,এই মাসে লিড
+Limits and capacity,সীমা ও সক্ষমতা
+Messages in the last hour,গত এক ঘণ্টায় বার্তা
+Messages this month,এই মাসে বার্তা
+Messages today,আজ বার্তা
+"No background worker is running, so nothing will finish. Ask your administrator to start the workers.","কোনো ব্যাকগ্রাউন্ড ওয়ার্কার চলছে না, তাই কিছুই শেষ হবে না। আপনার অ্যাডমিনকে ওয়ার্কার চালু করতে বলুন।"
+No research is waiting.,কোনো গবেষণা অপেক্ষায় নেই।
+"One background worker runs discovery and research, one job at a time, so discovery waits behind research.","একটি ব্যাকগ্রাউন্ড ওয়ার্কার অনুসন্ধান ও গবেষণা চালায়, একবারে একটি কাজ, তাই অনুসন্ধান গবেষণার পেছনে অপেক্ষা করে।"
+Sending is live: approved messages are delivered.,পাঠানো চালু: অনুমোদিত বার্তা পৌঁছে দেওয়া হয়।
+Up to {0} leads in one run.,এক রানে সর্বোচ্চ {0}টি লিড।
+"Warm-up is on, so today's real limit may be lower","ওয়ার্ম-আপ চালু, তাই আজকের প্রকৃত সীমা কম হতে পারে"
+Websites researched this month,এই মাসে গবেষণা করা ওয়েবসাইট
+Your plan's monthly allowance for new leads,নতুন লিডের জন্য আপনার প্ল্যানের মাসিক বরাদ্দ
+"{0} background workers run long jobs, one each.","{0}টি ব্যাকগ্রাউন্ড ওয়ার্কার দীর্ঘ কাজ চালায়, প্রতিটি একটি করে।"
+{0} lead(s) are waiting for research.,{0}টি লিড গবেষণার অপেক্ষায়।
+{0} lead(s) are waiting for research: about {1} minute(s) at the current pace.,{0}টি লিড গবেষণার অপেক্ষায়: বর্তমান গতিতে প্রায় {1} মিনিট।
+Read products and orders from a Shopify shop,Shopify দোকান থেকে পণ্য ও অর্ডার পড়ে
+Read products and orders from WooCommerce,WooCommerce থেকে পণ্য ও অর্ডার পড়ে
+Read products and orders from BigCommerce,BigCommerce থেকে পণ্য ও অর্ডার পড়ে
+Your products,আপনার পণ্য
+"Items from your books, or a CSV file you upload",আপনার হিসাব থেকে বা আপলোড করা CSV ফাইল থেকে পণ্য
+Parcel status for customers who ask where their order is,"যে গ্রাহক জানতে চান অর্ডার কোথায়, তাঁদের জন্য পার্সেলের অবস্থা"
+"Parcel status for customers (limited: Pathao's own status text, unofficial)","গ্রাহকের জন্য পার্সেলের অবস্থা (সীমিত: Pathao-র নিজস্ব অবস্থার লেখা, অনানুষ্ঠানিক)"
