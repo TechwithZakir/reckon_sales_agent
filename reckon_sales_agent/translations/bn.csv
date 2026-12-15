@@ -4053,7 +4053,7 @@ You can select up to {0} at a time.,একবারে সর্বোচ্চ 
 Add a tag,ট্যাগ যোগ করুন
 Tags (separate with commas),ট্যাগ (কমা দিয়ে আলাদা করুন)
 Assign an owner,দায়িত্বপ্রাপ্ত ঠিক করুন
-No campaign that is not approved yet. Make a campaign first.,অনুমোদনের আগের কোনো ক্যাম্পেইন নেই। আগে একটি ক্যাম্পেইন বানান।
+"There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved).",যে ক্যাম্পেইনে মানুষ যোগ করা যাবে এমন কোনো খসড়া ক্যাম্পেইন নেই। আগে একটি ক্যাম্পেইন বানান (অনুমোদিত ক্যাম্পেইনে নতুন মানুষ যোগ করা যায় না)।
 Add to a campaign,ক্যাম্পেইনে যোগ করুন
 No list of specific people yet. Make one in Audiences first.,নির্দিষ্ট মানুষের কোনো তালিকা এখনও নেই। আগে অডিয়েন্সে একটি বানান।
 Add to a list,তালিকায় যোগ করুন

@@ -426,7 +426,7 @@ class ProspectReview {
 			], (v) => this.runBulk("assign", names, { user: v.user }));
 		} else if (action === "campaign") {
 			const open = o.campaigns.filter((c) => ["Draft", "Pending Approval"].includes(c.status) && !c.pilot_mode);
-			if (!open.length) return frappe.msgprint(__("No campaign that is not approved yet. Make a campaign first."));
+			if (!open.length) return frappe.msgprint(__("There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved)."));
 			ask(__("Add to a campaign"), [{ fieldname: "campaign", label: __("Campaign"), fieldtype: "Select", reqd: 1, options: [""].concat(open.map((c) => c.name)).join("\n"), description: open.map((c) => c.campaign_name || c.name).join(", ") }], (v) =>
 				this.runBulk("campaign", names, { campaign: v.campaign })
 			);
