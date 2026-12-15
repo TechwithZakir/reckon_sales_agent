@@ -124,6 +124,15 @@ class ApprovalTests(Base):
             edited = self.svc.update_item("acme", "usr@acme", name, variants=variants)
             self.assertEqual((edited["status"], edited["revision"]), ("Draft", 2))
 
+    def test_a_post_with_no_chosen_page_cannot_be_sent_approved_or_posted(self):
+        no_page = {**self.w.fb_post(), "account": ""}
+        view = self.svc.create_item("acme", "usr@acme", "Eid", variants=[no_page])
+        self.assertEqual(self.code(self.svc.submit_for_approval, "acme", "usr@acme", view["name"]), "content_blocking_issues")
+        # approved earlier with a page, then the page is cleared: approval is cleared too, so nothing can go out
+        name = self.w.approved_item()
+        self.svc.update_item("acme", "usr@acme", name, variants=[no_page])
+        self.assertIn(self.code(self.svc.publish_now, "acme", "mgr@acme", name), ("content_not_approved", "content_blocking_issues"))
+
     def test_edits_that_do_not_change_the_content_keep_the_approval(self):
         name = self.w.approved_item()
         edited = self.svc.update_item("acme", "usr@acme", name, title="Eid sale 2", notes="for Friday",

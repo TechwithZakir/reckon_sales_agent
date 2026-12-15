@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261214n";
+	const V = "?v=20261215a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -54,6 +54,26 @@
 			const list = (this.accts && this.accts[ch]) || [];
 			return (d && d.account && list.some((x) => x.account === d.account)) ? d.account : (list.length === 1 ? list[0].account : (d && d.account) || "");
 		}
+
+		// The page or account a channel will post to, in plain words; "" while none is chosen.
+		whereLabel(ch) {
+			const list = (this.accts && this.accts[ch]) || [];
+			const acc = this.accountFor(ch, this.input(ch));
+			const hit = list.find((x) => x.account === acc);
+			return hit ? hit.label : "";
+		}
+
+		// Channels that post to a connected account but have none chosen yet.
+		missingWhere() {
+			return this.channels.filter((ch) => { const r = R().ruleFor(ch); const list = (this.accts && this.accts[ch]) || []; return !r.by_hand && list.length && !this.whereLabel(ch); });
+		}
+
+		whereLines() {
+			const nouns = { facebook: __("Facebook Page"), instagram: __("Instagram account"), linkedin: __("LinkedIn page"), x: __("X account"), tiktok: __("TikTok account"), youtube_shorts: __("YouTube channel") };
+			return this.channels.map((ch) => { const name = this.whereLabel(ch); return name ? __("This will post to the {0}: {1}", [nouns[ch] || C().channelLabel(ch), name]) : ""; }).filter(Boolean);
+		}
+
+		whereHtml() { return this.whereLines().map((t) => `<p><b>${e(t)}</b></p>`).join(""); }
 
 		reset() {
 			clearTimeout(this.picTimer); this.picTimer = null;
@@ -210,7 +230,7 @@
 				<div class="rsa-ct-bar"><input class="form-control grow" data-f="hashtags" value="${e(d.hashtags)}" placeholder="#eid #offer">
 					${this.aiOff ? "" : `<button class="btn btn-xs btn-default" data-ai="tags">${e(__("Suggest hashtags"))}</button>`}</div>
 				${(() => { const list = (this.accts && this.accts[ch]) || []; if (r.by_hand || !list.length) return ""; const cur = this.accountFor(ch, d);
-					return `<label class="control-label">${e(__("Post from"))}</label><select class="form-control" data-f="account">${list.map((x) => `<option value="${e(x.account)}" ${x.account === cur ? "selected" : ""}>${e(x.label)}</option>`).join("")}</select>`; })()}
+					return `<label class="control-label">${e(__("Post from"))}</label><select class="form-control" data-f="account">${cur ? "" : `<option value="" selected disabled>${e(__("Choose where to post"))}</option>`}${list.map((x) => `<option value="${e(x.account)}" ${x.account === cur ? "selected" : ""}>${e(x.label)}</option>`).join("")}</select>`; })()}
 				<label class="control-label">${e(__("Link (optional)"))}</label>
 				<input class="form-control" data-f="link" value="${e(d.link)}" placeholder="https://">
 				<label class="control-label">${e(__("Pictures and videos"))}</label>
@@ -263,6 +283,7 @@
 			const issues = [];
 			this.channels.forEach((c) => { const p = R().preview(c, this.input(c)); if (!p.ok) issues.push(C().channelLabel(c) + ": " + (p.notes.find((n) => n.tone === "bad") || {}).text); if (!String(this.input(c).caption).trim()) issues.push(__("{0} has no words yet.", [C().channelLabel(c)])); });
 			if (!this.channels.length) issues.push(__("Choose a channel."));
+			this.missingWhere().forEach((c) => issues.push(__("{0}: choose where to post.", [C().channelLabel(c)])));
 			const list = (this.findings && this.findings.findings) || [];
 			if (list.some((x) => x.severity === "blocking" || x.blocking)) issues.push(__("The tone and facts check found something to fix."));
 			else if (list.length && !this.ack) issues.push(__("Read the check results and tick the box."));
@@ -273,16 +294,17 @@
 			const st = this.status();
 			const mgr = C().isManager();
 			const issues = this.gate();
+			const noWhere = this.missingWhere().length > 0;
 			const b = (act, label, cls, off) => `<button class="btn btn-sm ${cls || "btn-default"}" data-act="${act}" ${off ? "disabled" : ""}>${e(label)}</button>`;
 			const saved = !this.isNew() && !this.dirty;
 			this.slot("actions").html(`<div class="rsa-ct-card"><div class="rsa-ct-bar">
 				${b("save", __("Save"), "btn-primary", false)}
 				${b("check", __("Check tone and facts"), "", this.aiOff || this.busy || !this.channels.length)}
 				${st === "Draft" ? b("submit", __("Send for approval"), "btn-default", !saved || issues.length > 0) : ""}
-				${mgr && st === "Pending Approval" ? b("approve", __("Approve this version"), "btn-primary", !saved) : ""}
-				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved) : ""}
-				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved) : ""}
-				${mgr && st === "Failed" ? b("publish", __("Try again"), "btn-primary", !saved) : ""}
+				${mgr && st === "Pending Approval" ? b("approve", __("Approve this version"), "btn-primary", !saved || noWhere) : ""}
+				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved || noWhere) : ""}
+				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved || noWhere) : ""}
+				${mgr && st === "Failed" ? b("publish", __("Try again"), "btn-primary", !saved || noWhere) : ""}
 				${!this.isNew() ? b("duplicate", __("Make a copy"), "") : ""}
 				${this.active && this.input(this.active).caption.trim() ? b("savecaption", __("Save this caption to your library"), "") : ""}
 				${this.active && R().tagList(this.input(this.active).hashtags).length ? b("savetags", __("Save these hashtags to your library"), "") : ""}
@@ -386,7 +408,7 @@
 				submit: () => this.saved(() => C().api("submit_for_approval", { item: this.name }).then((it) => { C().toast(__("Sent for approval.")); this.apply(it); this.render(); })),
 				approve: () => this.approve(),
 				schedule: () => this.schedule(),
-				publish: () => this.confirm(__("Post it now?"), __("It goes out right away on every channel you chose."), __("Post it now"), () => C().api("publish_now", { item: this.name }).then((it) => { C().toast(__("Going out now.")); this.apply(it); this.render(); })),
+				publish: () => this.confirm(__("Post it now?"), __("It goes out right away on every channel you chose."), __("Post it now"), () => C().api("publish_now", { item: this.name }).then((it) => { C().toast(__("Going out now.")); this.apply(it); this.render(); }), true),
 				cancel: () => this.confirm(__("Cancel this post?"), __("It will not go out. You can make a copy of it later."), __("Cancel this post"), () => C().api("cancel_item", { item: this.name }).then((it) => { C().toast(__("Cancelled.")); this.apply(it); this.render(); })),
 				savecaption: () => this.saveToLibrary(__("Save this caption"), (name) => C().api("save_template", { name, kind: "caption", body: this.input(this.active).caption.trim(), channels: [this.active], language: this.language })),
 				savetags: () => this.saveToLibrary(__("Save these hashtags"), (name) => C().api("save_hashtag_set", { name, tags: R().tagList(this.input(this.active).hashtags), channel: this.active, language: this.language })),
@@ -403,8 +425,9 @@
 			d.show();
 		}
 
-		confirm(title, message, label, done) {
-			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(message)}</p>` }], primary_action_label: label,
+		confirm(title, message, label, done, withWhere) {
+			const where = withWhere ? this.whereHtml() : "";
+			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "HTML", fieldname: "m", options: `${where}<p>${e(message)}</p>` }], primary_action_label: label,
 				primary_action: () => { d.hide(); this.busy = true; Promise.resolve(done()).catch(() => {}).then(() => { this.busy = false; }); } });
 			d.show();
 		}
@@ -413,7 +436,7 @@
 			const needsRead = !!(this.item && this.item.ai_generated && !this.item.human_reviewed);
 			const d = new frappe.ui.Dialog({
 				title: __("Approve this version?"),
-				fields: [{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("You are approving these exact words, pictures, link and channels. If anyone changes them later, the approval is cleared."))}</p>` },
+				fields: [{ fieldtype: "HTML", fieldname: "m", options: `${this.whereHtml()}<p>${e(__("You are approving these exact words, pictures, link and channels. If anyone changes them later, the approval is cleared."))}</p>` },
 					{ fieldtype: "Small Text", fieldname: "comment", label: __("Comment (optional)") }]
 					.concat(needsRead ? [{ fieldtype: "Check", fieldname: "reviewed", label: __("I have read it and checked it"), reqd: 1 }] : []),
 				primary_action_label: __("Approve"),
@@ -428,7 +451,7 @@
 		schedule() {
 			const d = new frappe.ui.Dialog({
 				title: __("When should it go out?"),
-				fields: [{ fieldtype: "Data", fieldname: "when", label: __("Date and time"), reqd: 1, description: __("Year-month-day hour:minute, for example 2026-12-20 09:00"), default: this.planned || "" }],
+				fields: [{ fieldtype: "HTML", fieldname: "m", options: this.whereHtml() }, { fieldtype: "Data", fieldname: "when", label: __("Date and time"), reqd: 1, description: __("Year-month-day hour:minute, for example 2026-12-20 09:00"), default: this.planned || "" }],
 				primary_action_label: __("Schedule it"),
 				primary_action: (v) => {
 					const ok = window.rsa_content_cal.check(C().parse(v.when));

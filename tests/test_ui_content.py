@@ -208,5 +208,32 @@ class WordsTests(unittest.TestCase):
         self.assertEqual([k for k in have if k not in self.strings()], [], "translations for strings no screen uses")
 
 
+class TestPostFromIsNeverPreselected(unittest.TestCase):
+    """The account dropdown starts empty when two or more pages are connected, and approving or posting needs a choice."""
+
+    def setUp(self):
+        self.js = text(PAGE_JS["content_studio"])
+
+    def test_an_empty_choice_is_shown_and_not_a_customer_page(self):
+        self.assertIn('value="" selected disabled>${e(__("Choose where to post"))}', self.js)
+
+    def test_approve_schedule_and_post_are_disabled_until_a_page_is_chosen(self):
+        for label in ("Approve this version", "Choose a time and schedule", "Post it now", "Try again"):
+            self.assertRegex(self.js, rf'__\("{label}"\)[^\n]*!saved \|\| noWhere')
+
+    def test_the_confirm_steps_name_the_page_in_plain_words(self):
+        self.assertIn('__("This will post to the {0}: {1}"', self.js)
+        for noun in ("Facebook Page", "Instagram account", "LinkedIn page", "X account", "TikTok account", "YouTube channel"):
+            self.assertIn(f'__("{noun}")', self.js)
+        self.assertGreaterEqual(self.js.count("this.whereHtml()"), 2)       # approve and schedule dialogs
+        self.assertIn(", true),", self.js)                                  # post-now confirm asks for the page line
+
+    def test_the_new_words_are_translated(self):
+        rows = list(csv.reader((APP / "translations" / "content_bn.csv").open(encoding="utf-8")))
+        have = {r[0] for r in rows if len(r) > 1 and r[1].strip()}
+        for word in ("Choose where to post", "This will post to the {0}: {1}", "{0}: choose where to post.", "Facebook Page"):
+            self.assertIn(word, have)
+
+
 if __name__ == "__main__":
     unittest.main()

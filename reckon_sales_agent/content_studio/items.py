@@ -388,6 +388,9 @@ class ContentService:
     # ------------------------------------------------------------------ approval
     def _blocking(self, variants: list[dict]) -> str | None:
         for v in variants:
+            rule = cr.rule(v["channel"])
+            if rule.account_platform and not (v.get("account") or ""):
+                return f"{rule.label}: choose where to post (which connected page or account) before this goes on."
             issues = [i for i in cr.check_variant(
                 v["channel"], caption=v.get("caption", ""), hashtags=v.get("hashtags") or [], link=v.get("link", ""),
                 title=v.get("title", ""), summary=v.get("summary", ""),
@@ -505,6 +508,9 @@ class ContentService:
             if row["status"] in wf.FINAL:
                 raise ContentError("This post is finished.", "content_final")
             self._assert_current(row, variants)
+            problem = self._blocking(variants)         # an account may have been cleared since the approval
+            if problem:
+                raise ContentError(problem, "content_blocking_issues")
             updates = self.bridge.start(company, user, row, variants, at)
             if not updates:
                 raise ContentError("There is nothing left to send for this post.", "content_not_approved")
