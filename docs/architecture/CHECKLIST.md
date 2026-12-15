@@ -119,7 +119,8 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] SC3: AI skills (ideas, per-channel captions, hashtags, repurposer, tone and facts check, weekly plan, replies), Content Metric, best times, `api_v1_content_ai.py`
 - [x] SC4: channel adapters (Facebook, Instagram, LinkedIn, X, TikTok, YouTube Shorts), insights, token refresh, plain failures; stubs where app review is needed
 - [x] Lead registrations: COMPANY_DOCTYPES, ALLOWED_PAGES, sidebar group, scheduler (`content_studio.items.sync_all`), social account platform options
-- [ ] Open: scheduled job that pulls channel insights into Content Metric (CSV import works today), real-channel and browser checks, sandbox acceptance, owner app reviews and keys
+- [x] Hourly job `content_studio.insights_sync.run_all` pulls channel insights into Content Metric (fake-tested, no real platform called)
+- [ ] Open: real-channel and browser checks, sandbox acceptance, owner app reviews and keys
 - Gate: sandbox migrate and smoke run on erpdev.reckon.tech after the owner says yes
 
 ## Log

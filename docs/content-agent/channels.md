@@ -91,6 +91,15 @@ caller maps it to its Content Variant and stores the row (adapters never touch t
 `agents.social_agent.register_ports()` once at startup to register `channel_insights`. Short-lived tokens (X, TikTok, YouTube) are
 refreshed before each fetch. Comment text is untrusted: wrap with `untrusted()` before any model sees it.
 
+### 7.1 Scheduled pull
+
+`content_studio.insights_sync.run_all()` runs hourly (hooks.py). It reads Published Content Variants that have a platform post id
+and an account, asks each account only for its own posts (batches of 20), and writes Content Metric rows with source `api`.
+How often a post is read: every 3 hours for 2 days, daily up to 14 days, weekly up to 30 days, then never. `captured_at` is cut
+to the hour, so a rerun in the same hour overwrites instead of adding. A channel without insights support is skipped; a failing
+account is recorded as one plain sentence (never a token or URL) and does not stop the others. Pure logic is tested in
+`tests/test_content_insights_sync.py`; no real platform has been called.
+
 ## 8. Not done / unverified
 
 * No call has been made to a real platform. Meta retired several Page post metrics in 2025; the adapter uses the current names

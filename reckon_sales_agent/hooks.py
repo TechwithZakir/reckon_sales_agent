@@ -174,6 +174,7 @@ scheduler_events = {
         "reckon_sales_agent.jobs.recover_stuck_jobs",
         "reckon_sales_agent.jobs.run_scheduled_discovery",
         "reckon_sales_agent.agents.social_agent.publish_due_posts",
+        "reckon_sales_agent.content_studio.insights_sync.run_all",  # Social Content: pull channel insights into Content Metric
         "reckon_sales_agent.agents.orchestrator.run_all",
         "reckon_sales_agent.agents.meetings.send_reminders",
         "reckon_sales_agent.leads_bridge.sync_linkedin_leads",  # LinkedIn Lead Gen form responses
