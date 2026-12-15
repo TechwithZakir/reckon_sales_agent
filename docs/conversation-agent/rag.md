@@ -66,7 +66,7 @@ Retrieved text (a page, a PDF, a pasted FAQ) is data. Layers: (1) at index time 
 * Scheduler: `reckon_sales_agent.conversations.assistant.knowledge.refresh_web_sources` (daily).
 * Patch (add to `patches.txt`): `reckon_sales_agent.patches.add_help_unique_indexes`.
 * DocType fields are in the two JSON files; run `bench migrate`. Optional `pypdf` for PDFs.
-* The embedding key is the owner's to add in the AI settings; no code or session handles it.
+* There is no separate Conversation AI key. The assistant, suggest-reply, summaries, data skills and embeddings all use the common platform AI integration (`providers/factory.py`: the platform setting or the Company override). Embeddings need an embeddings model the common integration can serve; until then the assistant answers from the lexical search. If the platform provider cannot give embeddings, ask the lead before building anything special.
 
 ### Support assistant page
 `api_v1_conversations_ai.get_knowledge_summary` (GET, rate limited, needs `manage_assistant`, no Company argument: it is resolved on the server) returns `knowledge.plain_summary(...)`: `headline`, `sources`, `passages`, `last_refresh`, `stale`, `failed`, `embedding_on`, `embedding_text`, `attention[{source,title,problem}]`. The Knowledge tab shows it as a card above the source list. The card is hidden for anyone refused (the page still works).
