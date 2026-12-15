@@ -120,6 +120,7 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] SC4: channel adapters (Facebook, Instagram, LinkedIn, X, TikTok, YouTube Shorts), insights, token refresh, plain failures; stubs where app review is needed
 - [x] Lead registrations: COMPANY_DOCTYPES, ALLOWED_PAGES, sidebar group, scheduler (`content_studio.items.sync_all`), social account platform options
 - [x] Hourly job `content_studio.insights_sync.run_all` pulls channel insights into Content Metric (fake-tested, no real platform called)
+- [x] Mobile width check (390 px, all six Content pages on erpdev.reckon.tech, 2026-12-15): no horizontal overflow; Bangla checked by string length only (calendar chips truncate with an ellipsis, other labels wrap); a native speaker has not read it
 - [ ] Open: real-channel and browser checks, sandbox acceptance, owner app reviews and keys
 - Gate: sandbox migrate and smoke run on erpdev.reckon.tech after the owner says yes
 
