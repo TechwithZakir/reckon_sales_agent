@@ -74,6 +74,12 @@ function mk(tag, text, cls) {
 
 // ---------------------------------------------------------------- connect
 
+/** A short technical tail for support, for example " (code 401)". It never contains the token or the answer body. */
+function technical(res) {
+  const code = res && res.code ? ' ' + String(res.code).replace(/[^a-z0-9_]/gi, '').slice(0, 40) : '';
+  return ' (code ' + (res && Number.isFinite(res.status) ? res.status : 0) + code + ')';
+}
+
 async function onConnect(ev) {
   ev.preventDefault();
   setStatus('');
@@ -104,10 +110,10 @@ async function onConnect(ev) {
     } catch (e) {
       // Chrome may refuse; nothing else is stored.
     }
-    return setStatus(t('msgTokenRejected'), 'error');
+    return setStatus(t('msgTokenRejected') + technical(res), 'error');
   }
   if (kind === 'rate_limited') return setStatus(t('msgRateLimited', [minutes(res.retryAfterMs)]), 'error');
-  if (kind === 'retry' || kind === 'reject') return setStatus(t('msgCannotReach'), 'error');
+  if (kind === 'retry' || kind === 'reject') return setStatus(t('msgCannotReach') + technical(res), 'error');
   // feature_off, quota, not_entitled, scope: the token is real, so keep it and explain on the next screen.
 
   await saveConnection({ origin: site.origin, token, remember });
@@ -145,7 +151,7 @@ async function handleFailure(res) {
     await wipeCredentialsAndQueue();
     state.conn = null;
     show('connect');
-    setStatus(t('msgSessionEnded'), 'error');
+    setStatus(t('msgSessionEnded') + technical(res), 'error');
     return true;
   }
   if (BLOCKING_KINDS.includes(kind)) {
