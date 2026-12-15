@@ -11,8 +11,11 @@ Operations, limits and owner decisions: `leadcapture.md`.
   themselves with a header:
 
   ```
-  Authorization: Bearer rsl_<token_id>.<secret>
+  X-Reckon-Token: rsl_<token_id>.<secret>
   ```
+
+  Not `Authorization`: Frappe v16 answers 401 `AuthenticationError` to any two-part `Authorization` header it does not
+  recognise (Bearer or token) before our code runs. Found on erpdev 2026-12-15; fixed in 6c170a3 (extension 0.1.1).
 
   They **ignore session cookies completely**: a logged-in browser, another user's cookie or a missing cookie changes nothing.
   The extension must call with `credentials: "omit"`. Never send cookies, never send a CSRF token.

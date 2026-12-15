@@ -111,3 +111,18 @@ The unpacked extension was loaded in a **real Chromium browser** (Microsoft Edge
 | Permission prompt (`permissions.request`): in a headless browser it never resolves, so for these runs a **test copy** of the manifest listed the mock host under `host_permissions` | Not exercised for real |
 
 Still not verified: the real permission prompt wording and flow, `activeTab` granted by clicking the toolbar icon, the toolbar popup size, branded Chrome, the Chrome Web Store checks, a real bench, a real Places key.
+
+## Real sandbox run (erpdev, real Chrome, 2026-12-15)
+
+| Case | Result |
+|---|---|
+| Unpacked 0.1.1 loaded in the owner's Chrome; Connect with an erpdev token | Pass (after the header fix below) |
+| First attempt with `Authorization: Bearer`: every call 401 `AuthenticationError` from Frappe core | **Defect, fixed** in 6c170a3: token now in `X-Reckon-Token` |
+| `me`, `lists`, `lookup` (by name+city and by domain), `capture` and an idempotent replay with the token | Pass (200; replay returned the same prospect) |
+| Save from a business page (Singer Bangladesh Limited) arrived as Pending in Review new leads | Pass |
+| Save from the erpdev settings page saved its page title as a business (PROS-001541) | **Defect, fixed** in 0.1.4: the popup refuses to save from the connected site |
+| `resolve` for a Maps page without a Places key | Expected 409 `no_places_key` |
+| Connection list shows use counts and last use (24 uses on the live connection) | Pass |
+
+Added in 0.1.2: a short status code on connect failures. 0.1.3: no "keep me signed in" box (the token always stays until sign-out).
+Still not verified: the real Places key, the Chrome Web Store checks.

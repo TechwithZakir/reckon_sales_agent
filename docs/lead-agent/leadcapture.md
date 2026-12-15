@@ -33,7 +33,7 @@ Status: backend built 2026-12-14. Contract: `leadcapture-api.md`. Design and leg
 * Token: `rsl_<16 hex>.<43 url-safe>`; only HMAC-SHA-256(pepper, secret) is stored. The pepper is `leadcapture_token_pepper` in
   site config; if it is missing it is derived from the site `encryption_key`; with neither, token issue and sign-in fail closed.
   Rotating the pepper signs every extension out (acceptable and documented).
-* Extension functions are guest-allowed and authenticate only by the `Authorization` header. They never read the session user;
+* Extension functions are guest-allowed and authenticate only by the `X-Reckon-Token` header (never `Authorization`, see below). They never read the session user;
   each call runs as the token's user (`acting_as`) and the previous session user is restored afterwards, so a logged-in browser
   of another Company cannot influence the Company, the permissions or the audit actor.
 * One uniform 401 for missing, malformed, unknown, wrong, expired, revoked and no-longer-allowed tokens. Failed sign-ins are
@@ -56,8 +56,8 @@ Status: backend built 2026-12-14. Contract: `leadcapture-api.md`. Design and leg
 ## Checks to make on a real bench (the unit tests use an in-memory stand-in for Frappe)
 
 * `ci_smoke._leadcapture_check` exercises token issue, sign-in, capture, replay, duplicate and revoke on MariaDB (CI migrate job).
-* Frappe's own handling of an `Authorization: Bearer ...` header it does not recognise: v15 ignores it and continues as Guest;
-  confirm the same on v16 with one real HTTP call (`GET /api/method/reckon_sales_agent.api_v1_leadcapture.me`).
+* Frappe's own handling of an `Authorization: Bearer ...` header it does not recognise: **v16 rejects it with 401 `AuthenticationError`**
+  (`frappe.auth.validate_auth`, confirmed on the sandbox bench). That is why the token travels in `X-Reckon-Token`.
 * CORS: not needed (the extension uses host permission with `credentials: "omit"`); do not add `Access-Control-Allow-Origin`.
 
 ## Not done here (other lanes)
