@@ -27,3 +27,35 @@ chats,চ্যাট
 interested,আগ্রহী
 min,মিনিট
 reached,যোগাযোগ হয়েছে
+Google Maps,গুগল ম্যাপস
+Recommended,প্রস্তাবিত
+Web,ওয়েব
+Web Search,ওয়েব সার্চ
+Your data,আপনার তথ্য
+"Apify's Google Maps scraper; slower, very detailed.","Apify-এর গুগল ম্যাপস স্ক্র্যাপার; ধীর, কিন্তু খুব বিস্তারিত।"
+Business websites from Brave's search results.,Brave-এর সার্চ ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via ScrapingBee.,ScrapingBee-র মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via Scrapingdog.,Scrapingdog-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via SerpAPI.,SerpAPI-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Crawl a business directory you may use.,আপনি যে ব্যবসায়িক ডিরেক্টরি ব্যবহার করতে পারেন তা ক্রল করুন।
+"Every active lead source in one search: Brave Places, LLM Context and more.","একটি অনুসন্ধানে সব চালু লিড সোর্স: Brave Places, LLM Context ও আরও।"
+Experimental headless browser on google.com.,google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
+Experimental headless browser on maps.google.com.,maps.google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
+Fictional businesses for training. No network.,প্রশিক্ষণের জন্য কাল্পনিক ব্যবসা। কোনো নেটওয়ার্ক লাগে না।
+Google's official Places API.,গুগলের অফিসিয়াল Places API।
+"Local businesses with phone, website and address (official API).","ফোন, ওয়েবসাইট ও ঠিকানাসহ স্থানীয় ব্যবসা (অফিসিয়াল API)।"
+Maps search through Scrapingdog's API.,Scrapingdog-এর API দিয়ে ম্যাপ অনুসন্ধান।
+Maps search through SerpAPI.,SerpAPI দিয়ে ম্যাপ অনুসন্ধান।
+Reliable Maps search through ScrapingBee's API.,ScrapingBee-র API দিয়ে নির্ভরযোগ্য ম্যাপ অনুসন্ধান।
+Search results with page text: phones and emails from the page.,পেজের লেখাসহ সার্চ ফলাফল: পেজ থেকে ফোন ও ইমেইল।
+Upload your own list of businesses.,নিজের ব্যবসার তালিকা আপলোড করুন।
+CSV Import,CSV ইমপোর্ট
+Demo Data,ডেমো ডেটা
+Directory Crawler,ডিরেক্টরি ক্রলার
+Google Maps · Apify,গুগল ম্যাপস · Apify
+Google Search · ScrapingBee,গুগল সার্চ · ScrapingBee
+Google Search · Scrapingdog,গুগল সার্চ · Scrapingdog
+Google Search · SerpAPI,গুগল সার্চ · SerpAPI
+Search Browser Bot,সার্চ ব্রাউজার বট
+Rows per page,প্রতি পাতায় সারি
+{0} per page,প্রতি পাতায় {0}টি

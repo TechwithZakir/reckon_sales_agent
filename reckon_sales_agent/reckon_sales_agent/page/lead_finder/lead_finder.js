@@ -324,16 +324,16 @@
 			Object.entries(groups).forEach(([group, items]) => {
 				if (!show_all && !SIMPLE(group)) return;
 				const $group = $('<div class="lfs-group"></div>').appendTo(SIMPLE(group) ? $row : panel);
-				$group.append(`<div class="lfs-group-title">${e(group)}</div>`);
+				$group.append(`<div class="lfs-group-title">${e(__(group))}</div>`);
 				const grid = $('<div class="lfs-cards"></div>').appendTo($group);
 				items.forEach((c) => {
 					const badge = !c.available ? `<span class="lfs-badge off">${__("Not enabled")}</span>`
 						: c.ready ? `<span class="lfs-badge ready">${__("Ready")}</span>`
 							: c.experimental ? `<span class="lfs-badge exp">${__("Experimental")}</span>` : "";
 					const card = $(`<button type="button" class="lfs-card ${c.available ? "" : "disabled"} ${this.state.connectorType === c.type ? "selected" : ""}"
-						title="${e(c.available ? c.subtitle : c.reason)}">
+						title="${e(c.available ? __(c.subtitle) : c.reason)}">
 						${badge}<div class="icon">${lfs_icon(c.icon)}</div>
-						<div class="title">${e(c.title)}</div><div class="sub">${e(c.available ? c.subtitle : c.reason)}</div></button>`).appendTo(grid);
+						<div class="title">${e(__(c.title))}</div><div class="sub">${e(c.available ? __(c.subtitle) : c.reason)}</div></button>`).appendTo(grid);
 					card.on("click", () => c.available && this.pick_source(c));
 				});
 			});
@@ -342,8 +342,8 @@
 			if (smart) {
 				const inc = smart.includes || [];
 				$(`<div class="lfs-includes"><div class="lfs-group-title">${__("Smart Sources searches these for you")}</div>
-					${inc.length ? `<div class="lfs-inc-list">${inc.map((s) => `<div class="lfs-inc" title="${e(s.subtitle)}"><span class="icon">${lfs_icon(s.icon, 18)}</span>
-						<span class="t">${e(s.title)}</span></div>`).join("")}</div>`
+					${inc.length ? `<div class="lfs-inc-list">${inc.map((s) => `<div class="lfs-inc" title="${e(__(s.subtitle))}"><span class="icon">${lfs_icon(s.icon, 18)}</span>
+						<span class="t">${e(__(s.title))}</span></div>`).join("")}</div>`
 						: `<div class="lfs-note warn">${__("No lead source is switched on yet. Ask your system provider to enable one.")}</div>`}</div>`).appendTo(panel);
 			}
 			if (!show_all) {
