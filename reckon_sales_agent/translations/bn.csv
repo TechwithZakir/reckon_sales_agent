@@ -4739,3 +4739,15 @@ The day they agreed.,যেদিন তিনি রাজি হয়েছ�
 Save only details that the business shows publicly for business contact.,শুধু সেই তথ্য সংরক্ষণ করুন যা ব্যবসাটি ব্যবসায়িক যোগাযোগের জন্য প্রকাশ্যে দেখায়।
 Check where this contact came from before you approve a first message.,প্রথম বার্তা অনুমোদনের আগে দেখুন এই যোগাযোগের তথ্য কোথা থেকে এসেছে।
 "These are your own rules, not legal advice. Ask your lawyer to check them.","এগুলো আপনার নিজের নিয়ম, আইনি পরামর্শ নয়। আইনজীবীকে দিয়ে যাচাই করিয়ে নিন।"
+Which source is worth keeping,কোন উৎস রাখা সার্থক
+"Counts only. Cost is in plan usage units, not money; a dash means no usage was recorded.","শুধু সংখ্যা। খরচ টাকায় নয়, প্ল্যানের ব্যবহার-ইউনিটে দেখানো হয়েছে; ড্যাশ মানে কোনো ব্যবহার নথিভুক্ত হয়নি।"
+Valid email,সঠিক ইমেইল
+Has phone,ফোন আছে
+Approval rate,অনুমোদনের হার
+Units per approved lead,প্রতি অনুমোদিত লিডে ইউনিট
+Our advice,আমাদের পরামর্শ
+"Too few leads to judge yet ({0} so far, at least {1} needed).","বিচার করার মতো লিড এখনও কম (এখন পর্যন্ত {0}টি, কমপক্ষে {1}টি দরকার)।"
+No leads reviewed yet. Review some to see if this source is worth keeping.,এখনও কোনো লিড পর্যালোচনা হয়নি। এই উৎস রাখা সার্থক কি না দেখতে কিছু লিড পর্যালোচনা করুন।
+Worth keeping: {0}% of reviewed leads were approved.,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে।
+"Mixed results: {0}% of reviewed leads were approved. Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে। রাখুন, তবে নজর রাখুন।"
+Not worth keeping at the moment: only {0}% of reviewed leads were approved.,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে।
