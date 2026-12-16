@@ -634,7 +634,9 @@ def handle_whatsapp(doc, method=None) -> None:
     """
     if doc.get("type") != "Incoming":
         return
-    company = _account_company(doc.get("whatsapp_account"))
+    from reckon_sales_agent.conversations import wa_routing
+
+    company = wa_routing.company_for_doc(doc)
     phone = normalize_phone(doc.get("from"))
     if not company or not phone:
         return
@@ -667,14 +669,10 @@ def handle_whatsapp_status(doc, method=None) -> None:
 
 
 def _account_company(account: str | None) -> str | None:
-    """The Company that uses this WhatsApp account (one Company per account)."""
-    if not account:
-        return None
-    from reckon_sales_agent.conversations.channels.whatsapp import resolve_company
+    """The Company that uses this WhatsApp account: exactly one, else None (see conversations/wa_routing.py)."""
+    from reckon_sales_agent.conversations import wa_routing
 
-    return resolve_company(
-        account, frappe.get_all("Sales Agent Settings", filters={"whatsapp_account": account}, pluck="name", limit=5)
-    )
+    return wa_routing.company_for_account(account)
 
 
 def _whatsapp_conversation(company: str, phone: str, doc) -> None:
