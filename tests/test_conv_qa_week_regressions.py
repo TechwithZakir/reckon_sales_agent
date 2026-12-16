@@ -391,5 +391,22 @@ class FakeFlagGuard(unittest.TestCase):
         self.assertIn("prod_config_check.py", text)
 
 
+class SettingsScreenSendsTheNamesTheServerReads(unittest.TestCase):
+    """Found in the erpdev integration test: Delete on a quick reply failed with
+    "delete_canned_response() missing 1 required positional argument: 'id'"."""
+
+    def test_every_delete_and_edit_uses_the_id_argument(self):
+        js = read(ROOT / "reckon_sales_agent/public/js/conv/conv_settings.js")
+        self.assertIn("rc.api.call(s.del, { id: item.name })", js)
+        self.assertNotIn("s.del, { name:", js)
+        self.assertIn("{ data, id: this.state.editing.name }", js)
+
+    def test_the_server_delete_endpoints_all_take_id(self):
+        tree = ast.parse(read(ROOT / "reckon_sales_agent/api_v1_conversations_config.py"))
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("delete_"):
+                self.assertEqual([a.arg for a in node.args.args], ["id"], node.name)
+
+
 if __name__ == "__main__":
     unittest.main()

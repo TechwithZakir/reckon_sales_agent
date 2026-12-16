@@ -331,7 +331,7 @@
 			if (act === "csat-edit") return this.csatEdit(this.refs.inboxes[Number(el.dataset.i)]);
 			if (act === "delete") {
 				return rsa_ui.confirm(__("Delete this?"), __("“{0}” will be removed. This cannot be undone.", [plain(s.title_of(item), 60)]), __("Delete"), () => {
-					rc.api.call(s.del, { name: item.name }).then(() => { frappe.show_alert({ message: __("Deleted"), indicator: "green" }, 3); this.load(); }, (err) => frappe.show_alert({ message: e(err.message), indicator: "red" }, 6));
+					rc.api.call(s.del, { id: item.name }).then(() => { frappe.show_alert({ message: __("Deleted"), indicator: "green" }, 3); this.load(); }, (err) => frappe.show_alert({ message: e(err.message), indicator: "red" }, 6));
 				});
 			}
 			return null;
@@ -347,7 +347,7 @@
 			if (this.state.editing.name) data.name = this.state.editing.name;
 			if (s.id === "hours") data.holidays_json = JSON.stringify(String(data.holidays_json || "").split(/\s+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
 			this.state.saving = true;
-			rc.api.call(s.save, { data }).then(() => { this.state.saving = false; this.state.editing = null; frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.load(); },
+			rc.api.call(s.save, this.state.editing.name ? { data, id: this.state.editing.name } : { data }).then(() => { this.state.saving = false; this.state.editing = null; frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.load(); },
 				(err) => { this.state.saving = false; this.$root.find('[data-role="err"]').text(err.message).prop("hidden", false); });
 		}
 		saveNotify(form) {
