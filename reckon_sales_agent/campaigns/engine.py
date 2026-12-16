@@ -670,7 +670,11 @@ def _account_company(account: str | None) -> str | None:
     """The Company that uses this WhatsApp account (one Company per account)."""
     if not account:
         return None
-    return frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": account}, "name")
+    from reckon_sales_agent.conversations.channels.whatsapp import resolve_company
+
+    return resolve_company(
+        account, frappe.get_all("Sales Agent Settings", filters={"whatsapp_account": account}, pluck="name", limit=5)
+    )
 
 
 def _whatsapp_conversation(company: str, phone: str, doc) -> None:
