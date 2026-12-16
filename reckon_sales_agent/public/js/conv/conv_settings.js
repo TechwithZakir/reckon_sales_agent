@@ -9,7 +9,8 @@
 	const rc = (window.rsa_conv = window.rsa_conv || {});
 	const { e, icon, plain } = rc;
 
-	const WEEKDAYS = () => [[0, __("Monday")], [1, __("Tuesday")], [2, __("Wednesday")], [3, __("Thursday")], [4, __("Friday")], [5, __("Saturday")], [6, __("Sunday")]];
+	// The server names the day ("Monday"), so the value is the name, not a number.
+	const WEEKDAYS = () => ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d) => [d, __(d)]);
 	const EVENTS = () => [["Conversation created", __("A new conversation starts")], ["Conversation updated", __("A conversation changes")], ["Message created", __("A message arrives")],
 		["Conversation reopened", __("A conversation is reopened")], ["SLA breached", __("The answer is late")], ["Idle for N hours", __("Nobody has written for a while")]];
 	const COND_FIELDS = () => [["channel", __("Channel")], ["inbox", __("Inbox")], ["status", __("Status")], ["priority", __("Priority")], ["label", __("Label")], ["assignee", __("Assigned person")],
@@ -191,7 +192,7 @@
 				if (action === "set_attribute") params.value = q(".r-p2") ? q(".r-p2").value : "";
 				rows.push({ action, params }); // the server reads `params` (an object); it makes params_json itself
 			} else if (kind === "conditions") rows.push({ field: q(".r-f").value, operator: q(".r-o").value, value: q(".r-v").value });
-			else rows.push({ weekday: Number(q(".r-w").value), open_time: q(".r-open").value, close_time: q(".r-close").value, closed: q(".r-cl").checked ? 1 : 0 });
+			else rows.push({ weekday: q(".r-w").value, open_time: q(".r-open").value, close_time: q(".r-close").value, closed: q(".r-cl").checked ? 1 : 0 });
 		});
 		return rows;
 	}
@@ -345,7 +346,7 @@
 			const missing = (s.fields || []).find((f) => f.req && (data[f.key] == null || data[f.key] === ""));
 			if (missing) { if (tabs && missing.tab !== (this.state.tab || tabs[0][0])) { this.state.tab = missing.tab; this.drawBody(); this.$root.find('[data-role="err"]').text(__("Please fill in “{0}”.", [missing.label])).prop("hidden", false); return; } $err.text(__("Please fill in “{0}”.", [missing.label])).prop("hidden", false); return; }
 			if (this.state.editing.name) data.name = this.state.editing.name;
-			if (s.id === "hours") data.holidays_json = JSON.stringify(String(data.holidays_json || "").split(/\s+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+			if (s.id === "hours") { data.holidays = String(data.holidays_json || "").split(/\s+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)); delete data.holidays_json; }
 			this.state.saving = true;
 			rc.api.call(s.save, this.state.editing.name ? { data, id: this.state.editing.name } : { data }).then(() => { this.state.saving = false; this.state.editing = null; frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.load(); },
 				(err) => { this.state.saving = false; this.$root.find('[data-role="err"]').text(err.message).prop("hidden", false); });

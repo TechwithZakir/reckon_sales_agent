@@ -463,5 +463,19 @@ class MacroAndRuleStepsSendParams(unittest.TestCase):
             self.assertIn('.get("params")', read(ROOT / f"reckon_sales_agent/conversations/{module}.py"), module)
 
 
+class WorkingHoursSendWhatTheServerReads(unittest.TestCase):
+    """Found by reading the settings code during the integration test: the server wants the weekday by name and the
+    days off as `holidays` (a list); the screen sent a number and `holidays_json`."""
+
+    def test_weekday_by_name_and_holidays_list(self):
+        js = read(ROOT / "reckon_sales_agent/public/js/conv/conv_settings.js")
+        self.assertNotIn('weekday: Number(', js)
+        self.assertIn('weekday: q(".r-w").value', js)
+        self.assertIn("data.holidays = String(data.holidays_json", js)
+        py = read(ROOT / "reckon_sales_agent/conversations/hours.py")
+        self.assertIn('row.get("weekday") not in WEEKDAYS', py)
+        self.assertIn('data.get("holidays")', py)
+
+
 if __name__ == "__main__":
     unittest.main()
