@@ -125,3 +125,19 @@ injection per later step), `test_conv_messages`, `test_conv_assignment`, `test_c
 `test_conv_csat`, `test_conv_reports`, `test_conv_api_v1`, `test_conv_migration`; helper `tests/conv_ca1_support.py`.
 Real bugs the tests found and that are fixed: list paging dropped the last row when rows shared a timestamp (list and
 `changes_since`), and the CSV export did not neutralise a leading tab or return.
+
+## Follow-up 2026-12-16 (open audit items)
+
+- **O-3 done: the survey send re-checks the kill switch.** `csat.request` already skips a survey when the switch is on, but
+  the survey is queued first and sent by a worker later. `messages.deliver` now treats a message as automatic when its sender
+  is Assistant or Rule **or** it carries the survey link marker, and fails it with "Automatic messages are paused by the
+  Company's kill switch." when the switch is on at send time. Test: `test_conv_messages` kill-switch survey test.
+- **O-1 done earlier (commit `7b5661c`):** the download is `get_attachment` (GET, through `respond()`, rate limited, role
+  `view`); Company, conversation, private-note (Viewer) and scan state are checked, and the file is read from Drive on
+  demand, never kept on the server. It is served as a download (attachment), not displayed. The `nosniff` header is
+  Frappe's own default response header; the stored mime is not used because Frappe derives the type from the file name.
+- **Drive attachment path checked end to end with fakes:** inbound `storage.service.upload_inbound_attachment` (temporary
+  copy removed, idempotent by content), read back by `messages.read_file` (what `get_attachment` uses) and by
+  `storage.conversation_files.open_attachment`; another Company, a missing id and a trashed file are all refused.
+  Test: `test_drive_conversation_files` (6 tests). Not proven here: the real Google API (needs the owner's Drive account).
+- No new screen text, so no Bangla rows were needed.

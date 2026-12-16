@@ -47,3 +47,5 @@ job still has to run. Pure tables (assignment, SLA, hours, rules, permissions) n
 - A function another module calls by name (`storage.service.upload_inbound_attachment`) can be missing and still pass every
   test that fakes the caller. Grep for callers of any `getattr(module, "name")` seam before calling a feature done.
 - Static tests name reads by prefix (`get_`, `list_`, `export_`, ...): a download endpoint is `get_attachment`, not `download_...`.
+
+- Every automatic message (assistant, rule, **survey**) re-checks the Company kill switch in `messages.deliver`, not only when it is queued: the switch can be turned on while a message waits for a worker.

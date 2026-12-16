@@ -547,9 +547,12 @@ def deliver(company: str, message: str) -> SendResult:
     reason = _blocked_reason(company, conv.prospect)
     if reason:
         return _fail(message, reason)
-    if msg.sender_type in ("Assistant", "Rule") and policy_context(company, conv.prospect)["kill_switch"]:
-        return _fail(message, "Automatic messages are paused by the Company's kill switch.")
     text = msg.body_text or msg.text or ""
+    # A satisfaction survey is an automatic message too (sender "System", queued by csat.request): the kill switch can be
+    # turned on between queueing and sending, so it is re-checked here like for the assistant and the rules.
+    automatic = msg.sender_type in ("Assistant", "Rule") or RATE_LINK_MARKER in text
+    if automatic and policy_context(company, conv.prospect)["kill_switch"]:
+        return _fail(message, "Automatic messages are paused by the Company's kill switch.")
     if RATE_LINK_MARKER in text:
         link = csat.link_for_message(company, message)
         if not link:

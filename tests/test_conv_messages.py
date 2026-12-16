@@ -309,6 +309,18 @@ class AssistantAndRules(Base):
         self.assertFalse(self.messages.deliver(CO, queued).ok)
         self.assertEqual(self.adapter.sent, [])
 
+    def test_kill_switch_also_blocks_a_survey_queued_before_it_was_turned_on(self):
+        """O-3: a satisfaction survey is automatic (sender System); the switch is re-checked at send time."""
+        survey = self.w.add("Sales Chat Message", company=CO, conversation=self.c, prospect="P1", message_type="Outgoing",
+                            sender_type="System", delivery_status="Queued", private=0,
+                            body_text=f"How did we do? {self.messages.RATE_LINK_MARKER}",
+                            text=f"How did we do? {self.messages.RATE_LINK_MARKER}")["name"]
+        self.w.row("Sales Agent Settings", CO)["kill_switch"] = 1
+        result = self.messages.deliver(CO, survey)
+        self.assertFalse(result.ok)
+        self.assertIn("kill switch", result.error)
+        self.assertEqual(self.adapter.sent, [])
+
     def test_suppressed_contact_never_gets_an_assistant_message_unseen(self):
         self.messages.policy_context = lambda company, prospect: {"suppressed": True, "consent": None, "kill_switch": False,
                                                                   "channel_allows": True}

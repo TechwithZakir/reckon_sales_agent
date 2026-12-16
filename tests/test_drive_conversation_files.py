@@ -66,6 +66,23 @@ class Files(Base):
         self.assertTrue(self.drives["acme"].files[ref.drive_file_id].get("trashed"))
         self.assertTrue(storage.trash_file("acme", ref.drive_file_id))   # already gone counts as done
 
+    def test_a_saved_file_is_read_back_end_to_end_and_only_by_its_own_company(self):
+        """Inbound upload -> Drive -> the reader the download endpoint uses (``messages.read_file``) and the channel fallback."""
+        from reckon_sales_agent.conversations import messages
+        from reckon_sales_agent.storage import conversation_files
+
+        ref = storage.upload_inbound_attachment("acme", "a.pdf", "application/pdf", DATA)
+        self.assertEqual(messages.read_file("acme", ref.drive_file_id), DATA)
+        self.assertEqual(b"".join(conversation_files.open_attachment("acme", ref.drive_file_id, service=self.service)), DATA)
+        for read in (lambda: messages.read_file("beta", ref.drive_file_id),
+                     lambda: messages.read_file("acme", "no-such-file")):
+            with self.assertRaises(Exception) as caught:  # noqa: B017 - the exact class is the Drive layer's choice
+                read()
+            self.assertNotIn(DATA.decode("latin-1")[:10], str(caught.exception))
+        storage.trash_file("acme", ref.drive_file_id)
+        with self.assertRaises(Exception):  # noqa: B017
+            messages.read_file("acme", ref.drive_file_id)
+
 
 if __name__ == "__main__":
     unittest.main()
