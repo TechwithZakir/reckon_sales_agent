@@ -118,7 +118,14 @@ def channel_options() -> dict:
 def list_inboxes() -> list[dict]:
     company = current_company()
     names = frappe.get_all("Conv Inbox", filters={"company": company}, pluck="name", order_by="creation asc", limit=200)
-    return [_row(get_tenant_doc("Conv Inbox", n)) for n in names]
+    out = []
+    for n in names:
+        doc = get_tenant_doc("Conv Inbox", n)
+        row = _row(doc)
+        # The Customer rating settings screen reads these two from the list (it showed "Does not ask" for every inbox).
+        row.update({"csat_enabled": 1 if doc.get("csat_enabled") else 0, "csat_message": doc.get("csat_message") or ""})
+        out.append(row)
+    return out
 
 
 @frappe.whitelist(methods=["GET"])

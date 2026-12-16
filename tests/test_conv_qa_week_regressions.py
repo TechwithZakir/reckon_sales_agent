@@ -488,5 +488,16 @@ class WorkingHoursTimesFillTheTimeField(unittest.TestCase):
         self.assertIn('padStart(2, "0")', js)
 
 
+class InboxListCarriesTheRatingSetting(unittest.TestCase):
+    """Found in the second erpdev pass: Customer rating always said "Does not ask" (the list left out csat_enabled),
+    and saving the dialog untouched would have switched rating off."""
+
+    def test_list_inboxes_adds_both_fields(self):
+        py = read(ROOT / "reckon_sales_agent/api_v1_conversations_inboxes.py")
+        body = py.split("def list_inboxes()", 1)[1].split("@frappe.whitelist", 1)[0]
+        self.assertIn('"csat_enabled"', body)
+        self.assertIn('"csat_message"', body)
+
+
 if __name__ == "__main__":
     unittest.main()
