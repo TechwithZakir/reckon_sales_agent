@@ -125,6 +125,12 @@ class Offline(unittest.TestCase):
         with mock.patch.dict(os.environ, {"RSA_EVAL_COOKIE": ""}), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(src.main(["load", self.url, str(self.file)]), 2)
 
+    def test_the_ready_file_has_nine_sources_with_languages(self):
+        entries = src.read_entries(str(ROOT / "scripts" / "data" / "conv_rag_live_sources.json"))
+        self.assertEqual(len(entries), 9)
+        self.assertEqual({e["language"] for e in entries}, {"en", "bn"})
+        self.assertIn("Refund policy", [e["question"] for e in entries])
+
     def test_entry_formats(self):
         self.file.write_text(json.dumps({"faqs": [{"question": "A?", "answer": "B"}, {"question": "", "answer": "x"}, 5]}),
                              encoding="utf-8")

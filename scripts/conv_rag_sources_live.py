@@ -5,7 +5,8 @@ Usage (sandbox only, never production; same rules and environment as conv_rag_ev
     RSA_EVAL_COOKIE='sid=...' python scripts/conv_rag_sources_live.py remove https://erpdev.example.tech ev.json
 
 ``ev.json`` is a list of FAQ entries, each {"question": ..., "answer": ...} (``title``/``q`` and ``text``/``a`` are accepted
-too), or an object with that list under ``faqs``, ``sources`` or ``items``. A FAQ source is titled with its question, so
+too), or an object with that list under ``faqs``, ``kb``, ``sources`` or ``items`` (an optional ``language``/``l`` of en or bn is
+kept). A ready file is scripts/data/conv_rag_live_sources.json (the 9 Acme help rows of the test fakes). A FAQ source is titled with its question, so
 ``remove`` deletes only the sources of the signed-in Company whose type is FAQ and whose title matches a question in the
 file: nothing else is touched. ``load`` skips questions that already exist. The cookie is never printed. Stdlib only.
 """
@@ -30,7 +31,7 @@ def read_entries(path: str) -> list[dict]:
     """The FAQ entries of the file as [{"question", "answer"}]. Pure apart from reading the file."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if isinstance(raw, dict):
-        raw = next((raw[k] for k in ("faqs", "sources", "items") if isinstance(raw.get(k), list)), [])
+        raw = next((raw[k] for k in ("faqs", "kb", "sources", "items") if isinstance(raw.get(k), list)), [])
     entries = []
     for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict):
@@ -38,7 +39,11 @@ def read_entries(path: str) -> list[dict]:
         question = " ".join(str(item.get("question") or item.get("title") or item.get("q") or "").split())
         answer = str(item.get("answer") or item.get("text") or item.get("a") or "").strip()
         if question and answer:
-            entries.append({"question": question, "answer": answer})
+            entry = {"question": question, "answer": answer}
+            language = item.get("language") or item.get("l")
+            if language in ("en", "bn"):
+                entry["language"] = language
+            entries.append(entry)
     return entries
 
 

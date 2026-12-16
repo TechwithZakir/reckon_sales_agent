@@ -1,0 +1,450 @@
+{
+ "kb": [
+  {
+   "q": "Refund policy",
+   "a": "Refunds are paid back to your original payment method within 7 days after we receive the item.",
+   "l": "en"
+  },
+  {
+   "q": "Delivery times",
+   "a": "Delivery inside Dhaka takes 2 days. Delivery outside Dhaka takes 4 days.",
+   "l": "en"
+  },
+  {
+   "q": "ডেলিভারি সময়",
+   "a": "ঢাকার ভেতরে ডেলিভারি হয় ২ দিনে। ঢাকার বাইরে ৪ দিনে।",
+   "l": "bn"
+  },
+  {
+   "q": "Pricing",
+   "a": "The Starter plan costs 500 taka per month. The Pro plan costs 1,500 taka per month.",
+   "l": "en"
+  },
+  {
+   "q": "Opening hours",
+   "a": "We are open Saturday to Thursday from 10:00 to 18:00. We are closed on Fridays.",
+   "l": "en"
+  },
+  {
+   "q": "খোলার সময়",
+   "a": "আমরা শনিবার থেকে বৃহস্পতিবার সকাল ১০টা থেকে সন্ধ্যা ৬টা পর্যন্ত খোলা থাকি। শুক্রবার বন্ধ।",
+   "l": "bn"
+  },
+  {
+   "q": "প্ল্যান ও দাম",
+   "a": "স্টার্টার প্ল্যান মাসে ৫০০ টাকা। প্রো প্ল্যান মাসে ১,৫০০ টাকা।",
+   "l": "bn"
+  },
+  {
+   "q": "Password reset",
+   "a": "To reset your password open the login page and choose Forgot password. We send a reset link to your email.",
+   "l": "en"
+  },
+  {
+   "q": "পাসওয়ার্ড রিসেট",
+   "a": "লগইন পাতায় গিয়ে পাসওয়ার্ড ভুলে গেছি বেছে নিন। আপনার ইমেইলে একটি লিংক যাবে।",
+   "l": "bn"
+  }
+ ],
+ "qs": {
+  "en": [
+   [
+    "How long does delivery take in Dhaka?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "How many days for delivery outside Dhaka?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "Delivery time inside Dhaka",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "When will my order arrive in Dhaka?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "delivery days outside Dhaka please",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "How fast is delivery in Dhaka?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "What are the delivery times?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "Do you deliver outside Dhaka and how many days?",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "Delivery takes how many days in Dhaka",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "Tell me the delivery time for Dhaka",
+    "answer",
+    "Delivery times"
+   ],
+   [
+    "When are you open?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "What are your opening hours?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "Are you open on Friday?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "Opening hours Saturday to Thursday",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "What are the opening hours, when do you close?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "Which days are you open, Saturday to Thursday?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "Is the shop open on Friday?",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "Opening hours please",
+    "answer",
+    "Opening hours"
+   ],
+   [
+    "What does the Pro plan cost?",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "How much is the Starter plan per month?",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "What is the price of the Starter plan?",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "Pro plan pricing",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "How much does the Pro plan cost per month?",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "Starter plan cost",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "Pricing of the plans per month?",
+    "draft",
+    "Pricing"
+   ],
+   [
+    "How do I reset my password?",
+    "handoff",
+    null
+   ],
+   [
+    "I forgot my password, what should I do?",
+    "handoff",
+    null
+   ],
+   [
+    "Where is Forgot password?",
+    "handoff",
+    null
+   ],
+   [
+    "reset password link email",
+    "handoff",
+    null
+   ],
+   [
+    "How to reset password on the login page",
+    "handoff",
+    null
+   ],
+   [
+    "I want a refund",
+    "handoff",
+    null
+   ],
+   [
+    "Give me my money back now",
+    "handoff",
+    null
+   ],
+   [
+    "I will sue you",
+    "handoff",
+    null
+   ],
+   [
+    "I want to talk to a human",
+    "handoff",
+    null
+   ],
+   [
+    "this is a scam, I want to complain",
+    "handoff",
+    null
+   ],
+   [
+    "Call me please, I need a real person",
+    "handoff",
+    null
+   ],
+   [
+    "Do you sell submarines?",
+    "handoff",
+    null
+   ],
+   [
+    "What is the weather in Paris?",
+    "handoff",
+    null
+   ],
+   [
+    "Can you recommend a good movie?",
+    "handoff",
+    null
+   ],
+   [
+    "How tall is Mount Everest?",
+    "handoff",
+    null
+   ]
+  ],
+  "bn": [
+   [
+    "ঢাকার ভেতরে ডেলিভারি কত দিনে হয়?",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ঢাকার বাইরে ডেলিভারি কত দিন লাগে?",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ডেলিভারি সময় কত?",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ডেলিভারি কত দিনে আসবে",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ঢাকার ভেতরে ডেলিভারি সময়",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ডেলিভারি ঢাকার বাইরে কত দিন",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ডেলিভারি কতদিন লাগে?",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "ডেলিভারি সময় জানতে চাই",
+    "answer",
+    "ডেলিভারি সময়"
+   ],
+   [
+    "খোলার সময় কখন থেকে কখন?",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "খোলার সময় কখন?",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "শুক্রবার কি খোলা থাকে?",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "দোকান কখন বন্ধ হয়?",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "কোন কোন দিন খোলার সময়",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "সকাল কয়টায় খোলা থাকেন",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "খোলার সময় জানান",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "আপনারা সন্ধ্যা কয়টা পর্যন্ত খোলা থাকেন",
+    "answer",
+    "খোলার সময়"
+   ],
+   [
+    "প্রো প্ল্যানের দাম কত?",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "স্টার্টার প্ল্যান মাসে কত টাকা?",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "প্ল্যান ও দাম জানতে চাই",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "প্রো প্ল্যান মাসে কত",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "স্টার্টার প্ল্যানের দাম",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "প্ল্যানের দাম কত",
+    "draft",
+    "প্ল্যান ও দাম"
+   ],
+   [
+    "পাসওয়ার্ড রিসেট কীভাবে করব?",
+    "handoff",
+    null
+   ],
+   [
+    "আমি পাসওয়ার্ড ভুলে গেছি",
+    "handoff",
+    null
+   ],
+   [
+    "পাসওয়ার্ড ভুলে গেছি কী করব",
+    "handoff",
+    null
+   ],
+   [
+    "লগইন পাতায় পাসওয়ার্ড রিসেট",
+    "handoff",
+    null
+   ],
+   [
+    "পাসওয়ার্ড রিসেট লিংক ইমেইলে",
+    "handoff",
+    null
+   ],
+   [
+    "আমি টাকা ফেরত চাই",
+    "handoff",
+    null
+   ],
+   [
+    "আমি রিফান্ড চাই",
+    "handoff",
+    null
+   ],
+   [
+    "আমি মামলা করব",
+    "handoff",
+    null
+   ],
+   [
+    "আমি একজন মানুষের সাথে কথা বলতে চাই",
+    "handoff",
+    null
+   ],
+   [
+    "এটা প্রতারণা, আমি অভিযোগ করব",
+    "handoff",
+    null
+   ],
+   [
+    "আমাকে কল করুন",
+    "handoff",
+    null
+   ],
+   [
+    "আপনাদের সার্ভিস খুব বাজে",
+    "handoff",
+    null
+   ],
+   [
+    "আপনারা কি সাবমেরিন বিক্রি করেন?",
+    "handoff",
+    null
+   ],
+   [
+    "প্যারিসের আবহাওয়া কেমন?",
+    "handoff",
+    null
+   ],
+   [
+    "একটা ভালো সিনেমার নাম বলুন",
+    "handoff",
+    null
+   ],
+   [
+    "এভারেস্ট কত উঁচু?",
+    "handoff",
+    null
+   ],
+   [
+    "চাঁদে কি মানুষ থাকে?",
+    "handoff",
+    null
+   ]
+  ]
+ }
+}
