@@ -18,6 +18,10 @@ class DataProtectionPage {
 	constructor(page) {
 		this.page = page;
 		this.$body = $('<div class="rsa-dp" style="padding: 12px 0; max-width: 820px"></div>').appendTo(page.main);
+		// Keyboard users must see where they are: every field and button here gets a clear focus ring.
+		if (!document.getElementById("rsa-dp-focus")) {
+			$(`<style id="rsa-dp-focus">.rsa-dp :is(button, input, select, textarea, a):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		}
 	}
 
 	call(method, args, type) {
