@@ -148,6 +148,56 @@ def set_consent(company: str, actor: str, prospect: str, state: str) -> bool:
     return record_consent(company, prospect, state, None, actor)
 
 
+def _folded_profile(keep: dict, drop: dict) -> dict:
+    """Pure: the profile fields a merged person ends with. Anything that limits contact wins (asked to stop, blocked);
+    details the kept person lacks are filled from the other."""
+    def load(raw):
+        try:
+            data = json.loads(raw or "{}")
+        except ValueError:
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    attrs = {**load(drop.get("attributes_json")), **load(keep.get("attributes_json"))}
+    values = {"attributes_json": json.dumps(attrs, sort_keys=True)}
+    if "Withdrawn" in (keep.get("consent_state"), drop.get("consent_state")):
+        values["consent_state"] = "Withdrawn"
+    elif keep.get("consent_state") in (None, "", "Unknown") and drop.get("consent_state") == "Given":
+        values["consent_state"] = "Given"
+    if drop.get("blocked") and not keep.get("blocked"):
+        values["blocked"] = 1
+        values["block_reason"] = drop.get("block_reason")
+    if not keep.get("preferred_language") and drop.get("preferred_language"):
+        values["preferred_language"] = drop.get("preferred_language")
+    return values
+
+
+def merge_contacts(company: str, actor: str, prospect: str, into: str) -> dict:
+    """Join one person (``prospect``, the duplicate) into another (``into``, the one kept): their conversations, messages,
+    notes and surveys move over, and nothing is deleted. A person who asked us to stop, or was blocked, stays that way."""
+    import frappe
+
+    from reckon_sales_agent import crm_sync
+
+    service.authorize(company, actor, "erase_contact")
+    service.own(company, "Sales Prospect", prospect)
+    service.own(company, "Sales Prospect", into)
+    if prospect == into:
+        raise ValidationFailed("Choose a different person to merge with.")
+    fields = ["name", "attributes_json", "consent_state", "blocked", "block_reason", "preferred_language"]
+    mine = frappe.db.get_value("Conv Contact Profile", {"company": company, "prospect": prospect}, fields, as_dict=True)
+    kept = frappe.db.get_value("Conv Contact Profile", {"company": company, "prospect": into}, fields, as_dict=True)
+    try:
+        log = crm_sync.merge_prospects(frappe._dict(name=prospect), into)
+    except frappe.ValidationError as exc:
+        raise ValidationFailed(str(exc)) from exc
+    if mine and kept:  # both had a profile: one person must end with one
+        frappe.db.set_value("Conv Contact Profile", kept.name, _folded_profile(kept, mine))
+        frappe.delete_doc("Conv Contact Profile", mine.name, force=True, ignore_permissions=True)
+    service.audit(company, None, "contacts_merged", actor, service.actor_type_of(actor), {"into": into, "from": prospect})
+    return {"into": into, "moved": {k: len(v) for k, v in (log.get("moved") or {}).items()}}
+
+
 def get_attributes(company: str, prospect: str) -> dict:
     import frappe
 

@@ -333,6 +333,16 @@ def delete_conversation(id: str):
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=60)
 @_require_role("erase_contact")
+def merge_contacts(prospect: str, into: str):
+    """(M) Join a duplicate person into the one kept; their conversations, notes and surveys move over."""
+    from reckon_sales_agent.conversations import attributes
+
+    return _write(_company(), lambda c: attributes.merge_contacts(c.company, c.user, name_arg(prospect, "contact"), name_arg(into, "contact")))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=60)
+@_require_role("erase_contact")
 def erase_contact(prospect: str):
     """(M) Privacy erase of one contact's conversation data."""
     return _write(_company(), lambda c: service.erase_contact(c.company, name_arg(prospect, "contact"), c.user))

@@ -141,3 +141,11 @@ Real bugs the tests found and that are fixed: list paging dropped the last row w
   `storage.conversation_files.open_attachment`; another Company, a missing id and a trashed file are all refused.
   Test: `test_drive_conversation_files` (6 tests). Not proven here: the real Google API (needs the owner's Drive account).
 - No new screen text, so no Bangla rows were needed.
+
+## Follow-up 2026-12-16 (Merge had no server function)
+Browser QA on erpdev found the Merge button called `merge_contacts`, which the server did not have (the screen said "not
+ready yet"). Added `api_v1_conversations.merge_contacts` (manager and admin, same role as erase) and
+`attributes.merge_contacts`, which reuses `crm_sync.merge_prospects` (conversations, messages, notes, surveys move; nothing
+is deleted; the duplicate is marked Merged and can be undone from the CRM merge log). If both people had a contact
+profile they are folded into one: asked-to-stop and blocked win, missing details are filled. Needs the next deploy; no
+migration. Tests: `tests/test_conv_merge.py`.
