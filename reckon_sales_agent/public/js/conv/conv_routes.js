@@ -25,9 +25,34 @@
 	};
 	const has = (r) => !!(frappe.user && frappe.user.has_role && frappe.user.has_role(r));
 
+	// Platform staff keep the old Desk list of conversations and messages; a note on top points them to Conversations.
+	const OLD_LISTS = ["Sales Conversation", "Sales Chat Message"];
+	function pointer(tries) {
+		try {
+			const route = frappe.get_route && frappe.get_route();
+			if (!route || route[0] !== "List" || OLD_LISTS.indexOf(route[1]) < 0) return;
+			const main = document.querySelector(".page-container:not([style*='display: none']) .layout-main-section, .layout-main-section");
+			if (!main) { if (tries > 0) setTimeout(() => pointer(tries - 1), 300); return; }
+			if (main.querySelector(".rsa-moved")) return;
+			const box = document.createElement("div");
+			box.className = "rsa-moved"; box.setAttribute("role", "note");
+			box.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border-color,#e3e5ea);border-radius:8px;background:var(--control-bg,#f6f7f9)";
+			const t = document.createElement("span");
+			t.style.cssText = "flex:1 1 240px;min-width:0;overflow-wrap:anywhere";
+			t.textContent = __("Conversations has moved: WhatsApp, Messenger, website chat and email now arrive in Conversations");
+			const b = document.createElement("button");
+			b.type = "button"; b.className = "btn btn-primary btn-sm"; b.style.minHeight = "36px";
+			b.textContent = __("Open Conversations");
+			b.addEventListener("click", () => frappe.set_route("sales-inbox"));
+			box.appendChild(t); box.appendChild(b);
+			main.insertBefore(box, main.firstChild);
+		} catch (err) { /* never break a page */ }
+	}
+
 	function check() {
 		try {
 			const route = frappe.get_route && frappe.get_route();
+			if (route && route[0] === "List" && OLD_LISTS.indexOf(route[1]) >= 0 && STAFF.some(has)) pointer(12);
 			if (!route || (route[0] !== "List" && route[0] !== "Form") || !MAP[route[1]]) return;
 			if (STAFF.some(has) || !BUSINESS.some(has)) return;
 			const target = MAP[route[1]].slice();

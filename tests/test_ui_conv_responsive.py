@@ -197,3 +197,10 @@ class OrdersBlockTests(unittest.TestCase):
         self.assertIn('rel="noopener noreferrer"', src)
         body = src.split("function ordersBody")[1].split("function notesBody")[0]
         self.assertNotIn("address", body.lower())
+
+
+class OldListPointerTests(unittest.TestCase):
+    def test_staff_who_keep_the_old_lists_see_a_pointer_to_conversations(self):
+        src = (Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / "js" / "conv" / "conv_routes.js").read_text(encoding="utf-8")
+        for needle in ("Conversations has moved", "Open Conversations", 'frappe.set_route("sales-inbox")', '"Sales Chat Message"'):
+            self.assertIn(needle, src)
