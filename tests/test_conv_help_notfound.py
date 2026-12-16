@@ -1,8 +1,11 @@
 """A missing help page on a real help center is a friendly 404 with the way back, in both languages (CA4)."""
+import sys
 import unittest
 from pathlib import Path
 
-from reckon_sales_agent.conversations.helpcenter.strings import STRINGS, strings_for
+sys.path.insert(0, str(Path(__file__).parents[1]))
+
+from reckon_sales_agent.conversations.helpcenter.strings import STRINGS, strings_for  # noqa: E402
 
 ROOT = Path(__file__).parents[1] / "reckon_sales_agent" / "www" / "help"
 
