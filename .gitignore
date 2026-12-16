@@ -9,3 +9,6 @@ build/
 .coverage
 coverage.xml
 release_manifest.json
+
+# Python wheels are build artifacts, never source
+*.whl
