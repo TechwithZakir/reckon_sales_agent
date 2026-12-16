@@ -143,6 +143,7 @@ def receive(company: str, sender: str, text: str, message_id: str) -> str | None
     import frappe
 
     from reckon_sales_agent.agents.chat import receive_chat
+    from reckon_sales_agent.campaigns.eligibility_refresh import refresh_quietly
     from reckon_sales_agent.campaigns.suppression import suppress
     from reckon_sales_agent.discovery.normalize import normalize_phone
 
@@ -152,6 +153,7 @@ def receive(company: str, sender: str, text: str, message_id: str) -> str | None
         for name in frappe.get_all("Sales Prospect", filters={"company": company, "normalized_phone": phone},
                                    pluck="name"):
             frappe.db.set_value("Sales Prospect", name, "do_not_contact", 1, update_modified=False)
+            refresh_quietly(name)   # a direct write skips the doc_events hook
         return None
     name = receive_chat(company, "SMS", "sms", phone, text, f"sms:{message_id}"[:140], phone=phone)
     prospect = frappe.db.get_value("Sales Chat Message", name, "prospect") if name else None

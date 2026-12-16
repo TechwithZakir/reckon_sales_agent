@@ -70,6 +70,7 @@ export function createClient({ origin, token, fetchImpl, now = Date.now }) {
     resolve: (body) => call('resolve', { method: 'POST', body }),
     capture: (body, key) => call('capture', { method: 'POST', body, idempotencyKey: key }),
     lists: () => call('lists'),
+    consentWording: () => call('consent_wording'),
   };
 }
 
@@ -115,6 +116,11 @@ export function normalizeLists(data) {
   const rawTags = (data && data.tags) || [];
   const tags = (Array.isArray(rawTags) ? rawTags : []).slice(0, 50).map((x) => safeText(x)).filter(Boolean);
   return { lists, tags };
+}
+
+/** `consent_wording` answer to {text, note}: the note is shown near Save; empty when the call failed. */
+export function normalizeWording(data) {
+  return { text: safeText(data && data.extension), note: safeText(data && data.disclaimer) };
 }
 
 /** `capture` answer to {result, name, flagged, replayed}. */

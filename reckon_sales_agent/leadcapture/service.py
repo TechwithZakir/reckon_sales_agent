@@ -289,6 +289,15 @@ def lists(caller: Caller) -> dict:
             "campaigns": [{"id": c["name"], "title": c.get("campaign_name") or c["name"]} for c in campaigns]}
 
 
+def consent_wording(caller: Caller) -> dict:
+    """The short note the extension shows near Save: what the business may save, and that it is not legal advice."""
+    from reckon_sales_agent.dataprotection.wording import consent_wording as texts
+
+    guard(caller, "consent_wording")
+    all_texts = texts()
+    return {"extension": all_texts["extension"], "disclaimer": all_texts["disclaimer"]}
+
+
 # --------------------------------------------------------------------------- capture
 
 

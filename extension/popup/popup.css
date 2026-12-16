@@ -26,3 +26,6 @@ button.link { border: 0; background: none; color: #1d6fd1; padding: 2px 4px; tex
 .chip.suggest { background: #fff; border-style: dashed; cursor: pointer; }
 footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e4e7eb; display: flex; justify-content: space-between; align-items: center; }
 [hidden] { display: none !important; }
+
+details { margin: 8px 0; font-size: 12px; }
+summary { cursor: pointer; color: #52606d; }

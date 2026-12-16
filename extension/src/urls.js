@@ -148,7 +148,7 @@ export function normalizeSiteAddress(input) {
 }
 
 export const API_MODULE = 'reckon_sales_agent.api_v1_leadcapture';
-export const API_FUNCTIONS = ['me', 'lookup', 'resolve', 'capture', 'lists'];
+export const API_FUNCTIONS = ['me', 'lookup', 'resolve', 'capture', 'lists', 'consent_wording'];
 
 export function apiUrl(origin, fn) {
   if (!API_FUNCTIONS.includes(fn)) throw new Error('unknown api function');

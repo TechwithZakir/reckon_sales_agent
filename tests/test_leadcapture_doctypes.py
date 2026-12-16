@@ -85,7 +85,7 @@ class ApiSourceGuards(unittest.TestCase):
 
     def test_extension_functions_are_guest_allowed_and_desk_functions_are_not(self):
         guest = set(re.findall(r"allow_guest=True[^\n]*\)\ndef (\w+)\(", self.api))
-        self.assertEqual(guest, {"me", "lookup", "resolve", "capture", "lists"})
+        self.assertEqual(guest, {"me", "lookup", "resolve", "capture", "lists", "consent_wording"})
         desk = set(re.findall(r"@frappe\.whitelist\(methods=\[[^\]]*\]\)\ndef (\w+)\(", self.api))
         self.assertEqual(desk, {"status", "issue_token", "list_tokens", "revoke_token", "revoke_all"})
 

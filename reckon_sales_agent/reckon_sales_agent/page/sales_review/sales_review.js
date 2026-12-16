@@ -13,6 +13,7 @@ frappe.pages["sales-review"].on_page_show = function (wrapper) {
 
 const RSA_QUEUE_API = "reckon_sales_agent.api_v1_leadqueue.";
 const RSA_MERGE_API = "reckon_sales_agent.api_v1_leadmerge.";
+const RSA_WORDING_API = "reckon_sales_agent.api_v1_dataprotection.";
 const RSA_REVIEW_TABS = ["Pending", "Deferred", "Approved", "Rejected"];
 const RSA_SORT_LABELS = {
 	best: __("Best chance first"),
@@ -44,6 +45,25 @@ class ProspectReview {
 			this.loadViews();
 			this.load();
 		});
+		this.loadWording();
+	}
+
+	// A short, collapsible note on what we tell people. If the call fails the note simply does not show.
+	loadWording() {
+		frappe.call({ method: RSA_WORDING_API + "get_consent_wording", type: "GET" }).then((r) => {
+			this.wording = r.message || null;
+			this.showWording();
+		}, () => {});
+	}
+
+	showWording() {
+		const w = this.wording;
+		const $box = this.$body.find(".rsa-wording");
+		if (!w || !w.review_queue) return $box.empty();
+		const e = frappe.utils.escape_html;
+		$box.html(`<details style="margin-bottom:8px"><summary class="text-muted small" style="cursor:pointer">${e(__("What we tell people when we contact them"))}</summary>
+			<p class="text-muted small" style="margin:6px 0 0">${e(w.review_queue)}</p>
+			<p class="text-muted small" style="margin:4px 0 0">${e(w.disclaimer || "")}</p></details>`);
 	}
 
 	// ---------------------------------------------------------------- loading
@@ -110,6 +130,7 @@ class ProspectReview {
 
 	render() {
 		this.$body.html(`
+			<div class="rsa-wording"></div>
 			${this.tabsHtml()}
 			${this.tab === "queue" ? this.filtersHtml() : ""}
 			<div class="rsa-bulk"></div>
@@ -128,6 +149,7 @@ class ProspectReview {
 		}
 		this.renderBulk();
 		this.renderPager();
+		this.showWording();
 	}
 
 	tabsHtml() {

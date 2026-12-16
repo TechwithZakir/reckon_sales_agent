@@ -121,6 +121,12 @@ def lists():
     return _run("GET", service.lists)
 
 
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
+def consent_wording():
+    """The short note the extension shows near the Save button."""
+    return _run("GET", service.consent_wording)
+
+
 # --------------------------------------------------------------------------- Desk functions (session)
 
 

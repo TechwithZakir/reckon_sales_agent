@@ -27,6 +27,7 @@ from frappe import _
 from reckon_sales_agent.api_studio import _can_manage
 from reckon_sales_agent.campaigns import people, person_store, segment_service
 from reckon_sales_agent.campaigns import tags as tag_rules
+from reckon_sales_agent.campaigns.eligibility_refresh import refresh_quietly
 from reckon_sales_agent.campaigns.suppression import suppress
 from reckon_sales_agent.campaigns.tag_service import add_tags, remove_tags
 from reckon_sales_agent.discovery.normalize import normalize_email, normalize_phone
@@ -121,6 +122,7 @@ def person_unsubscribe(email: str) -> dict:
     suppress(company, "Email", address, "Unsubscribed", "api")
     for name in frappe.get_all("Sales Prospect", filters={"company": company, "email": address}, pluck="name"):
         frappe.db.set_value("Sales Prospect", name, "do_not_contact", 1, update_modified=False)
+        refresh_quietly(name)   # a direct write skips the doc_events hook, so re-check its campaign members here
     return {"unsubscribed": True, "email": address}
 
 

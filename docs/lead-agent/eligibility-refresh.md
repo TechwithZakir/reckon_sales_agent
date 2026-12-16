@@ -19,5 +19,13 @@ doc_events["Sales Prospect"]["on_update"] = "reckon_sales_agent.campaigns.eligib
 ```
 (If `doc_events["Sales Prospect"]` does not exist yet, use `doc_events["Sales Prospect"] = {"on_update": "..."}`.) The hook queues a short background job only when review status, do-not-contact, email, phone, website, SMS/WhatsApp consent or contactability changed. Writes made with `db_set` / `frappe.db.set_value` skip doc events; call `refresh_quietly(prospect_name)` from those paths if they must refresh too.
 
+### Direct `do_not_contact` writes now refresh (done)
+Each place that sets `do_not_contact` with a direct write calls `refresh_quietly(prospect)` right after it, so the member of an open campaign is made Ineligible at once instead of waiting for the next save:
+- `api_public.person_unsubscribe` (public API unsubscribe),
+- `providers/sms.receive` (the lead texts STOP),
+- `api_conversations.block` (Block or unblock a lead in Conversations),
+- `agents/compliance` daily fix (a lead found on the suppression list).
+`tests/test_dnc_refresh_and_wording.py` checks the order (write, then refresh) and that no direct `do_not_contact` write is left without a refresh. `discovery/runner.py` sets the flag on a document before its first save and `dataprotection/erasure.py` rejects the prospect, so they are not direct-write paths.
+
 ## Security
 Members are matched on the prospect's own Company; the campaign Company must match. Failures are logged and never block the caller. No provider call, no send, no new permission.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getConnection, saveConnection, wipeAll, wipeCredentialsAndQueue, saveQueue, loadQueue } from '../src/storage.js';
-import { createClient, normalizeCandidates, normalizeLookup, normalizeLists, normalizeCapture, TOKEN_RE } from '../src/api.js';
+import { createClient, normalizeCandidates, normalizeLookup, normalizeLists, normalizeCapture, normalizeWording, TOKEN_RE } from '../src/api.js';
 
 function area() {
   const data = {};
@@ -140,4 +140,10 @@ test('server text is reduced to one short plain line', async () => {
   const r = await c.me();
   assert.ok(r.message.length <= 200);
   assert.ok(!r.message.includes('\n'));
+});
+
+test('the consent wording note is read safely and is empty when the call failed', () => {
+  assert.deepEqual(normalizeWording({ extension: ' Save only  public details. ', disclaimer: 'Not legal advice.' }), { text: 'Save only public details.', note: 'Not legal advice.' });
+  assert.deepEqual(normalizeWording(null), { text: '', note: '' });
+  assert.deepEqual(normalizeWording({ extension: { x: 1 } }), { text: '', note: '' });
 });

@@ -307,16 +307,28 @@
 				this.imp = { text: "", file_name: "", p: null };
 				this.$body.html(`<div class="cap-card cap-form"><h3>${__("Import people and businesses")}</h3>
 					<div class="cap-muted">${__("Use a CSV file or a Google Sheet. The first row holds the column names. You will see what would happen before anything is saved, and you say where these people came from; that is saved with each one.")}</div>
+					<div class="cap-wording"></div>
 					${can_manage() ? `<div class="cap-two" style="margin-top:10px">
 						<div><label>${__("CSV file")}</label><input type="file" class="cap-file" accept=".csv,.tsv,.txt,text/csv"></div>
 						<div><label>${__("Or a Google Sheet link")}</label><div style="display:flex;gap:6px"><input class="form-control cap-sheet" placeholder="${__("Paste the sheet link here")}"><button class="btn btn-default btn-sm cap-sheet-go">${__("Read sheet")}</button></div>
 						<div class="cap-muted">${__("Share the sheet as 'Anyone with the link' (Viewer) first. Only the link is used; nothing is changed in your sheet.")}</div></div></div>` : `<div class="cap-muted">${__("Ask a manager to import people.")}</div>`}
 					<div class="cap-import"></div></div>
 					<div class="cap-card"><h3>${__("Recent imports")}</h3>${jobs.length ? `<table class="cap-table"><tr><th>${__("Name")}</th><th>${__("Status")}</th><th>${__("New")}</th><th>${__("Known")}</th><th>${__("Skipped")}</th><th>${__("Opted out")}</th><th></th></tr>${jobs.map((j) => `<tr><td>${e(j.label)}<div class="cap-muted">${when(j.started_on)}</div></td><td><span class="cap-badge ${e(j.status)}">${e(j.status)}</span></td><td>${num(j.created)}</td><td>${num(j.updated)}</td><td>${num(j.skipped)}</td><td>${num(j.suppressed)}</td><td><a href="#" class="cap-job" data-job="${e(j.name)}">${__("Details")}</a></td></tr>`).join("")}</table>` : `<div class="cap-muted">${__("No imports yet.")}</div>`}<div class="cap-job-view" style="margin-top:12px"></div></div>`);
+				this.show_wording();
 				this.$body.find(".cap-file").on("change", (ev) => this.read_file(ev.target.files[0]));
 				this.$body.find(".cap-sheet-go").on("click", () => this.read_sheet(this.$body.find(".cap-sheet").val()));
 				this.$body.find(".cap-job").on("click", (ev) => { ev.preventDefault(); this.$body.find(".cap-job-view").html(`<div class="cap-result"></div>`); this.watch(ev.currentTarget.dataset.job); });
 			});
+		}
+
+		// A short, collapsible note on what we tell people. If the call fails the note simply does not show.
+		show_wording() {
+			frappe.call({ method: "reckon_sales_agent.api_v1_dataprotection.get_consent_wording", type: "GET" }).then((r) => {
+				const w = r.message || {};
+				if (!w.import_statement) return;
+				this.$body.find(".cap-wording").html(`<details style="margin-top:8px"><summary class="cap-muted" style="cursor:pointer">${__("What we tell people when we contact them")}</summary>
+					<div class="cap-muted" style="margin-top:6px">${e(w.import_statement)}</div><div class="cap-muted">${e(w.disclaimer || "")}</div></details>`);
+			}, () => {});
 		}
 
 		read_file(file) {

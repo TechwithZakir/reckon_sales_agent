@@ -104,6 +104,9 @@ def _run(company: str, fix: bool) -> dict:
             marked += 1
             if fix:
                 frappe.db.set_value("Sales Prospect", row.name, "do_not_contact", 1, update_modified=False)
+                from reckon_sales_agent.campaigns.eligibility_refresh import refresh_quietly
+
+                refresh_quietly(row.name)   # a direct write skips the doc_events hook
         if not blocked:
             continue
         for member in frappe.get_all("Sales Campaign Member", filters={"prospect": row.name, "status": "Active"},

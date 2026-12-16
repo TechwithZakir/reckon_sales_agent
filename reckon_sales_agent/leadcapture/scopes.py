@@ -13,6 +13,7 @@ FUNCTION_SCOPES = {
     "lookup": (SCOPE_LOOKUP,),
     "resolve": (SCOPE_LOOKUP,),
     "lists": (SCOPE_LOOKUP,),
+    "consent_wording": ALL_SCOPES,
     "capture": (SCOPE_CAPTURE,),
 }
 

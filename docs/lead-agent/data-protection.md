@@ -24,8 +24,15 @@ This is configurable policy with plain-language labels, **not legal advice or a 
 * CRM Leads/Contacts are not touched here (the count says how many prospects are linked); delete them in the CRM.
 * `get_consent_wording` returns the plain-language texts for the consent source and date, the import statement, the extension and the review queue. Bangla is in `translations/leaddp_bn.csv`.
 
-## For the lead (wording to place in shared or other-owned files)
-Use `get_consent_wording` texts as the description of `consent_source` and `consent_date` on Sales Prospect (shared DocType JSON), the import confirmation line, the extension capture screen and the review queue hint. No DocType field is missing.
+## Where the wording is shown (done)
+The texts live in `dataprotection/wording.py`; `get_consent_wording` (GET, viewer) returns them. Each screen shows a short collapsible note, "What we tell people when we contact them", and shows nothing if the call fails:
+- **Import** (Capture Studio, Import tab): the import statement and the disclaimer.
+- **Review queue** (`sales_review.js`): the review-queue hint and the disclaimer.
+- **Chrome extension**: the popup shows the extension text and the disclaimer above the Save button. The extension cannot use a Desk session, so it asks a token function `api_v1_leadcapture.consent_wording` (GET, either scope, counts as one request) that returns only `extension` and `disclaimer`. The manifest version is unchanged; the extension files changed (`popup`, `src/api.js`, `src/urls.js`, both locales), so the package must be rebuilt for the store or the sideloaded copy to show the note.
+Bangla for the new heading is in `translations/leadconsent_bn.csv`; the extension heading is in its own `_locales`.
+
+## For the lead (wording still to place in shared files)
+Use `get_consent_wording` texts as the description of `consent_source` and `consent_date` on Sales Prospect (shared DocType JSON). No DocType field is missing.
 
 ## Rules the code follows
 * The Company comes from the logged-in user. Reading needs a Sales Agent role; saving the policy and erasing need admin or manager.

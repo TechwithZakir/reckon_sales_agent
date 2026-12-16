@@ -15,7 +15,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from reckon_sales_agent.constants import APPROVER_ROLES
-from reckon_sales_agent.dataprotection import person, service
+from reckon_sales_agent.dataprotection import person, service, wording
 from reckon_sales_agent.dataprotection.policy import NOTICE_BN, NOTICE_EN
 from reckon_sales_agent.tenant import current_company
 
@@ -113,16 +113,7 @@ def get_consent_wording() -> dict:
     """Plain-language texts for the places that record where a person's details came from. Not legal advice."""
     _require_viewer()
     current_company()  # the wording is the same for everyone, but only a user with a Company may read it
-    return {
-        "consent_source": _("Where did this person agree to hear from us? For example: filled in our website form, "
-                            "replied YES to our message, or told us in the shop."),
-        "consent_date": _("The day they agreed."),
-        "import_statement": _("I confirm these people shared their contact details with us, or have a real business "
-                              "reason to hear from us, and they can ask us to stop at any time."),
-        "extension": _("Save only details that the business shows publicly for business contact."),
-        "review_queue": _("Check where this contact came from before you approve a first message."),
-        "disclaimer": _("These are your own rules, not legal advice. Ask your lawyer to check them."),
-    }
+    return wording.consent_wording()
 
 
 @frappe.whitelist(methods=["GET"])

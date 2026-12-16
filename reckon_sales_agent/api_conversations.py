@@ -197,6 +197,9 @@ def block(prospect: str, blocked: int = 1) -> dict:
     """Stop messaging this lead, or undo it. Reversible: it only sets the lead's do-not-contact flag."""
     get_tenant_doc("Sales Prospect", prospect, "write")
     frappe.db.set_value("Sales Prospect", prospect, "do_not_contact", 1 if int(blocked) else 0)
+    from reckon_sales_agent.campaigns.eligibility_refresh import refresh_quietly
+
+    refresh_quietly(prospect)   # a direct write skips the doc_events hook
     return _changed(prospect)
 
 

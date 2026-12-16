@@ -169,6 +169,9 @@
       }
     }
   },
+  "wordingTitle": {
+    "message": "What we tell people when we contact them"
+  },
   "msgOfflineNote": {
     "message": "Could not reach your site. You can still save; it will be sent later."
   },

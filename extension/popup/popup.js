@@ -4,7 +4,7 @@ import { normalizeSiteAddress, describeTab } from '../src/urls.js';
 import { buildCapturePayload, buildLookupParams, validateDraft, normalizeTags, LIMITS } from '../src/validate.js';
 import { prefillFromPage } from '../src/jsonld.js';
 import { readPage } from '../src/page_reader.js';
-import { createClient, TOKEN_RE, normalizeCandidates, normalizeLookup, normalizeLists, normalizeCapture } from '../src/api.js';
+import { createClient, TOKEN_RE, normalizeCandidates, normalizeLookup, normalizeLists, normalizeCapture, normalizeWording } from '../src/api.js';
 import { classifyStatus, waitAfterFailure, BLOCKING_KINDS } from '../src/retry.js';
 import { enqueue, newKey, updateItem } from '../src/queue.js';
 import { getConnection, saveConnection, loadQueue, saveQueue, loadPrefs, savePrefs, wipeAll, wipeCredentialsAndQueue } from '../src/storage.js';
@@ -182,6 +182,20 @@ async function enter(meResult) {
   if (await handleFailure(lr)) return;
   if (lr.ok) lists = normalizeLists(lr.data);
   await startSave(lists, company, !me.ok);
+  showWording();
+}
+
+/** The short "what we tell people" note near Save. Asked after the screen is up; if the call fails nothing shows. */
+async function showWording() {
+  try {
+    const res = await state.client.consentWording();
+    const w = res.ok ? normalizeWording(res.data) : { text: '', note: '' };
+    $('wording-text').textContent = w.text;
+    $('wording-note').textContent = w.note;
+    $('wording').hidden = !w.text;
+  } catch (e) {
+    $('wording').hidden = true;
+  }
 }
 
 // ---------------------------------------------------------------- the Save screen
