@@ -67,6 +67,25 @@ class SignupModuleTests(unittest.TestCase):
         self.assertLess(agent.index("_account_token_is_encrypted():\n        frappe.throw"), agent.index("check_ids(code, waba_id"))
 
 
+class BanglaTests(unittest.TestCase):
+    def test_every_sentence_a_customer_can_read_has_bangla(self):
+        import csv
+        import re
+
+        have = set()
+        for path in (APP / "translations").glob("*bn*.csv"):
+            with path.open(encoding="utf-8", newline="") as f:
+                have |= {r[0] for r in csv.reader(f) if len(r) >= 2 and r[1].strip()}
+        agent, provider = read("agents", "whatsapp_signup.py"), read("providers", "whatsapp_signup.py")
+        found = set(re.findall(r'\b_\(\s*"((?:[^"\\]|\\.)*)"', agent))
+        found |= set(re.findall(r'SignupError\(\s*"((?:[^"\\]|\\.)*)"', provider))
+        found |= set(re.findall(r'SignupError\(\s*\n?\s*"((?:[^"\\]|\\.)*)"', provider))
+        js = read("reckon_sales_agent", "page", "sales_channels", "sales_channels.js")
+        found |= {x for x in re.findall(r'__\("((?:[^"\\]|\\.)*)"', js) if x in ("Check now", "Disconnect", "Connect again", "Your WhatsApp number")}
+        self.assertGreater(len(found), 15)
+        self.assertEqual(sorted(x for x in found if x not in have), [])
+
+
 class StateTests(unittest.TestCase):
     NOW = datetime(2026, 12, 16, 12, 0)
 

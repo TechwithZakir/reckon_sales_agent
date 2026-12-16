@@ -257,7 +257,7 @@ def overview() -> dict:
         "publish_switches": publish_switches(),
         "meta_ready": bool(platform.get("meta_app_id") and platform.get("meta_app_secret")),
         "linkedin_ready": bool(platform.get("linkedin_client_id") and platform.get("linkedin_client_secret")),
-        "whatsapp": {"installed": "frappe_whatsapp" in frappe.get_installed_apps(),
+        "whatsapp": {"installed": "frappe_whatsapp" in frappe.get_installed_apps(), "connection": _wa_connection(company),
                      "enabled": bool(settings.get("whatsapp_enabled")), "account": settings.get("whatsapp_account") or "",
                      "accounts": _wa_accounts(company), "provider": settings.get("whatsapp_provider") or "frappe_whatsapp",
                      "webhook": frappe.utils.get_url("/api/method/frappe_whatsapp.utils.webhook.webhook")},
@@ -365,6 +365,17 @@ def check_account(account: str) -> dict:
         frappe.clear_messages()
     frappe.db.commit()
     return overview()
+
+
+def _wa_connection(company: str) -> dict | None:
+    """This Company's own WhatsApp connection (Embedded Signup) in plain words; None before the record type exists."""
+    from reckon_sales_agent.agents.whatsapp_signup import status
+
+    try:
+        return status(company)
+    except Exception:
+        frappe.clear_messages()
+        return None
 
 
 def _widget_pointer(company: str) -> dict:

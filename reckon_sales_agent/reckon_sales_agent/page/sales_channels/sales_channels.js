@@ -413,6 +413,18 @@ function social(d, platforms, onText) {
 			});
 		}
 
+		// This Company's own WhatsApp number (Embedded Signup): its state in plain words, with Check and Disconnect.
+		wa_connection(c) {
+			if (!c) return "";
+			const colour = { on: "var(--green-600, #0ca30c)", warn: "var(--orange-600, #c2410c)", off: "var(--text-muted, #6b7280)" }[c.tone] || "inherit";
+			return this.section(__("Your WhatsApp number"), `<div class="sch-note" style="color:${colour}">${e(c.text)}</div>
+				${c.number ? `<div class="sch-muted">${e(c.number)}${c.name ? " · " + e(c.name) : ""}</div>` : ""}
+				${c.problem ? `<div class="sch-note small">${e(c.problem)}</div>` : ""}
+				${this.data.can_manage ? `<div class="sch-actions">
+					${c.state === "connected" ? `<button class="btn btn-default btn-sm sch-wa-check">${__("Check now")}</button>` : ""}
+					${c.can_disconnect ? `<button class="btn btn-default btn-sm sch-wa-disconnect">${__("Disconnect")}</button>` : ""}</div>` : ""}`);
+		}
+
 		wa_signup() {
 			const pending = { code: null, waba: null, phone: null, busy: false };
 			const onMessage = (event) => {
@@ -802,8 +814,9 @@ function social(d, platforms, onText) {
 						${this.copy_row(__("Script tag"), `<script src="${d.webchat.script}" data-site="${d.webchat.site}" data-key="${d.webchat.key}" defer><\/script>`)}`) : "") + `</div>`;
 			case "whatsapp":
 				if (!d.whatsapp.installed) return `<div class="sch-note small">${__("Install the Frappe WhatsApp app (frappe_whatsapp) on this site to use WhatsApp.")}</div>`;
-				return this.section(__("Connect"), `<button class="btn btn-primary btn-sm sch-wa-signup">${__("Connect WhatsApp with Facebook")}</button>`
-					+ `<div class="sch-note small">${__("Sign in, pick or create your number in Meta, then return here. Each customer connects its own number.")}</div>`)
+				return this.wa_connection(d.whatsapp.connection)
+					+ (d.whatsapp.connection && !d.whatsapp.connection.can_connect ? "" : this.section(__("Connect"), `<button class="btn btn-primary btn-sm sch-wa-signup">${d.whatsapp.connection && ["token_expired", "disconnected"].includes(d.whatsapp.connection.state) ? __("Connect again") : __("Connect WhatsApp with Facebook")}</button>`
+					+ `<div class="sch-note small">${__("Sign in, pick or create your number in Meta, then return here. Each customer connects its own number.")}</div>`))
 					+ this.section(__("Account"), this.fields([
 					{ f: "whatsapp_enabled", type: "check", label: __("Send and receive WhatsApp messages") },
 					{ f: "whatsapp_account", type: "link", label: __("WhatsApp account"), options: d.whatsapp.accounts.map((a) => a.name), create: "/desk/whatsapp-account/new", create_label: __("New WhatsApp Account") },
@@ -943,6 +956,10 @@ function social(d, platforms, onText) {
 
 		bind(p, key, d) {
 			p.find(".sch-wa-signup").on("click", () => this.wa_signup());
+			p.find(".sch-wa-check").on("click", () => this.call("whatsapp_check").then(() => this.load()));
+			p.find(".sch-wa-disconnect").on("click", () => frappe.confirm(
+				__("Disconnect this WhatsApp number? Your conversations are kept."),
+				() => this.call("whatsapp_disconnect").then(() => this.load())));
 			p.find(".sch-open-chat-channels").on("click", (ev) => { ev.preventDefault(); frappe.set_route("conversation-inboxes"); });
 			p.find(".sch-show-old-chat").on("click", (ev) => { ev.preventDefault(); p.find(".sch-old-chat").toggle(); });
 			p.find(".sch-copy-url").on("click", (ev) => frappe.utils.copy_to_clipboard(ev.currentTarget.dataset.url));

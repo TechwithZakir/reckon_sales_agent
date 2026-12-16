@@ -29,3 +29,6 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
   (`whatsapp.canonical_phone` "+880...", `external_id` "wa:<id>") so nothing is filed twice; Outgoing and our own echoes are ignored
   (`is_customer_message`); `verify_webhook_signature` is the raw-body Meta check (a `before_request` hook must call it for the provider
   app's webhook); `ensure_whatsapp_inbox` makes the inbox for the chosen account. Inbox health reads `whatsapp_account` or `external_ref`.
+- **Per-Company WhatsApp (ES1)**: Graph calls only in `providers/whatsapp_signup.py` (fake transport); `agents/whatsapp_signup.py`
+  orchestrates and keeps the pure `connection_state`; token and PIN live in `Sales WhatsApp Connection` Password fields and never in audit
+  rows, logs or replies; routing asks `connection_for_account(account)`; the shared account is never written.

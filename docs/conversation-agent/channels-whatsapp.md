@@ -43,3 +43,30 @@ before_request = ["reckon_sales_agent.desk_guard.restrict_sales_agent_desk_reque
 
 4. After a deploy, in Meta's console send the test event; a message must still arrive. A forged POST without a signature must get 401.
 Rollback: remove the second entry (no data change).
+
+## ES1: each Company connects its own number (Meta Embedded Signup)
+
+We are a Meta Tech Provider with one shared app. A customer Company signs in with Facebook, picks or creates its own number, and we
+store its connection in its own record (`Sales WhatsApp Connection`, schema in `es1-schema.md`; needs one migrate). Tenant = Company.
+
+| Piece | Where |
+|---|---|
+| Every Graph call (code exchange, number info, register with a two-step PIN, subscribe/unsubscribe the WABA) | `providers/whatsapp_signup.py` (`MetaSignup`, fake transport in tests, token only in the Authorization header, no Meta text passed on) |
+| Orchestration, states, disconnect, check, `connection_for_account(account)` for webhook routing | `agents/whatsapp_signup.py` |
+| Endpoints (managers only) | `api_channels`: `whatsapp_connection`, `whatsapp_signup_setup`, `whatsapp_signup_finish`, `whatsapp_disconnect`, `whatsapp_check` |
+| Page | Sales Channels, WhatsApp panel ("Your WhatsApp number"); the Conversations settings card is CA2's `conv_settings.js` and calls the same endpoints |
+
+States (pure `connection_state`): Not connected, Waiting for Meta approval (only when Platform Settings `whatsapp_app_status` is "Not live";
+"Unknown", the default, assumes nothing), Connected, Token expired, Disconnected. A working connection is never hidden by the setting.
+Connect refuses a number another Company holds. Disconnect unsubscribes (best effort), deletes our token and PIN, keeps every
+conversation. Audit rows (`Conv Audit Event`): `whatsapp_connected`, `whatsapp_token_refreshed`, `whatsapp_disconnected`,
+`whatsapp_token_expired`, `whatsapp_connect_failed`: ids only, never a token or PIN. The PIN is generated on the server, stored
+encrypted and reused for the same number; it is never shown. The shared account ("Default WhatsApp - RTL") is never written: a
+WhatsApp Account is only written when it is this Company's own (a regression test pins this). The provider app's `WhatsApp Account.token`
+must be a Password field, checked at run time; if not, the connection is refused with a plain message.
+
+Owner questions (not verifiable without Meta or the bench): (1) token lifetime: we store `expires_in` when Meta gives one and otherwise
+treat the token as not expiring until Meta answers error 190 (then "Token expired"); (2) whether the app is live for Embedded Signup
+(set `whatsapp_app_status`); (3) the register endpoint's behaviour when a number already has a PIN (we reuse the stored PIN for the same
+number; a number with an unknown PIN from elsewhere needs the owner to reset it in Meta). The research note
+`whatsapp-embedded-signup-research.md` will settle (1) and (3) when it lands.
