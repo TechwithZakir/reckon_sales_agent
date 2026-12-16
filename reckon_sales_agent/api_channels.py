@@ -234,6 +234,7 @@ def overview() -> dict:
                               order_by="platform asc, account_name asc")
     count = lambda channel: frappe.db.count("Sales Chat Message", {"company": company, "channel": channel,  # noqa: E731
                                                                    "direction": "In"})
+    from reckon_sales_agent.agents.social_agent import publish_switches
     from reckon_sales_agent.providers.factory import ai_setup
 
     ai = ai_setup(company)
@@ -253,6 +254,7 @@ def overview() -> dict:
                   "asterisk": bool(settings.get("ari_url"))},
         "can_manage": _can_manage(),
         "accounts": accounts,
+        "publish_switches": publish_switches(),
         "meta_ready": bool(platform.get("meta_app_id") and platform.get("meta_app_secret")),
         "linkedin_ready": bool(platform.get("linkedin_client_id") and platform.get("linkedin_client_secret")),
         "whatsapp": {"installed": "frappe_whatsapp" in frappe.get_installed_apps(),

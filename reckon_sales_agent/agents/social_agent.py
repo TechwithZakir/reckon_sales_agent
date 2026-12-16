@@ -255,6 +255,13 @@ def publish_flag(platform: str) -> bool:
     return bool(frappe.conf.get(f"rsa_social_publish_{slug_for(platform)}"))
 
 
+def publish_switches() -> dict:
+    """For the Integrations page: is real posting switched on for X, TikTok and YouTube Shorts (site config only)."""
+    from reckon_sales_agent.providers.social.registry import publish_switches as switches
+
+    return switches(frappe.conf)
+
+
 def account_for_variant(company: str, account: str, platform: str | None = None):
     """The Sales Social Account a variant chose. Never a default: a missing, disabled, other-Company or wrong-platform
     account stops the post, so a Company with several Pages can never post to the wrong one."""

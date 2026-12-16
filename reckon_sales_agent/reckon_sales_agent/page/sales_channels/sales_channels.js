@@ -74,6 +74,9 @@
 		facebook: [__("Admin access to the Facebook Page"), __("Someone who can sign in to Facebook and tick the Pages to connect")],
 		instagram: [__("An Instagram professional account linked to a Facebook Page"), __("Admin access to that Facebook Page")],
 		linkedin: [__("Admin access to the LinkedIn company page"), __("Someone who can sign in to LinkedIn and approve the connection")],
+		x: [__("An X developer account on a paid plan that allows posting"), __("Someone who can sign in to the company X account and approve the connection")],
+		tiktok: [__("A TikTok developer app approved for posting videos"), __("Someone who can sign in to the company TikTok account and approve the connection")],
+		youtube: [__("A Google Cloud project with the YouTube API turned on and the app verified by Google"), __("Someone who can sign in to the company YouTube channel and approve the connection")],
 		meta_leads: [__("Admin access to the Facebook Page that runs the lead ads"), __("Permission to read leads on that Page")],
 		linkedin_leads: [__("Admin access to the LinkedIn ad account"), __("Approval from LinkedIn for lead form access")],
 		twilio: [__("The Twilio Account SID and Auth Token"), __("A Twilio phone number (and a Messaging Service ID if you want RCS)"), __("Someone to paste our web addresses into the Twilio console")],
@@ -138,6 +141,15 @@
 		{ key: "linkedin_leads", cat: "social", name: __("LinkedIn lead forms"), glyph: "form", color: "#0a66c2",
 			desc: __("Lead Gen form answers every hour, with a call task"),
 			state: (d) => d.linkedin_ready ? social(d, ["LinkedIn Lead Gen"]) : ["na", __("Waiting for the system provider")] },
+		{ key: "x", cat: "social", name: "X", mark: "X", color: "#111827",
+			desc: __("Posts to your company X account, once X has approved the app"),
+			state: (d) => own_social(d, ["X"]) },
+		{ key: "tiktok", cat: "social", name: "TikTok", mark: "tt", color: "#fe2c55",
+			desc: __("Short videos to your company TikTok account, once TikTok has approved the app"),
+			state: (d) => own_social(d, ["TikTok"]) },
+		{ key: "youtube", cat: "social", name: __("YouTube Shorts"), mark: "yt", color: "#dc2626",
+			desc: __("Short videos to your YouTube channel, once Google has approved the app"),
+			state: (d) => own_social(d, ["YouTube Shorts"]) },
 		{ key: "twilio", cat: "voice", name: "Twilio", glyph: "wave", color: "#e11d48",
 			desc: __("Calls, recordings, SMS and RCS from one account"),
 			state: (d) => d.twilio.ready ? ["on", [d.twilio.calls && __("Calls"), d.twilio.sms && "SMS/RCS", d.twilio.voice_ai && __("Voice AI")].filter(Boolean).join(" · ") || __("Connected")] : ["off", __("Not connected")] },
@@ -252,6 +264,12 @@ function tile_state(i, d) {
 	} catch (err) { console.error("Integration extension state failed", i.key, err); }
 	return ["na", __("Unavailable")];
 }
+
+// X, TikTok and YouTube Shorts: no sign-in yet; posts go out by hand until the owner turns publishing on.
+function own_social(d, platforms) {
+		const live = d.accounts.filter((a) => platforms.includes(a.platform) && a.enabled);
+		return live.length ? ["on", live.length === 1 ? live[0].account_name : __("{0} accounts", [live.length])] : ["off", __("Not connected")];
+	}
 
 function social(d, platforms, onText) {
 		const rows = d.accounts.filter((a) => platforms.includes(a.platform));
@@ -578,6 +596,15 @@ function social(d, platforms, onText) {
 				${this.data.can_manage ? `<button class="btn btn-default btn-xs sch-test">${__("Test")}</button>` : ""}</div>`).join("")}</div>`;
 		}
 
+		own_card(d, key, name, reason, platforms, steps) {
+			const on = !!(d.publish_switches && d.publish_switches[key]);
+			return this.section(__("Posting"), `<div class="sch-fields"><label class="sch-switch"><input type="checkbox" class="sch-publish-switch" disabled ${on ? "checked" : ""}><span></span>${__("Post for me")}</label>
+				<small class="sch-muted">${on ? __("On: approved posts to {0} go out by themselves.", [e(name)]) : e(reason)}</small></div>`)
+				+ this.section(__("What has to happen first"), this.steps(steps.map((t) => [false, t])))
+				+ this.section(__("Connected accounts"), d.accounts.some((a) => platforms.includes(a.platform)) ? this.accounts(platforms, false)
+					: `<div class="sch-muted">${__("Not connected yet. The sign-in button appears here once the steps above are done.")}</div>`);
+		}
+
 		connect_button(provider, label, ready) {
 			if (!ready) return `<div class="sch-note small">${__("Your system provider has not set up this app yet.")}</div>`;
 			return this.data.can_manage ? `<button class="btn btn-primary btn-sm sch-connect" data-provider="${provider}">${e(label)}</button>` : "";
@@ -816,6 +843,27 @@ function social(d, platforms, onText) {
 						[d.accounts.some((a) => a.platform === "LinkedIn Lead Gen"), __("Connect your lead forms")]])
 						+ this.connect_button("linkedin_leads", __("Connect lead forms"), d.linkedin_ready))
 					+ this.section(__("Connected"), this.accounts(["LinkedIn Lead Gen"], false));
+			case "x":
+				return this.own_card(d, "x", "X", __("Posts go out by hand until the owner turns this on after X approves the app."), ["X"], [
+					__("Your system provider creates the X app (it needs a paid X plan that allows posting)."),
+					__("The app and its two secret codes are saved in the server settings."),
+					__("Someone signs in to the company X account and approves the connection."),
+					__("X approves the app."),
+					__("Your system provider turns on posting for X. Until then every X post is a task for a person.")]);
+			case "tiktok":
+				return this.own_card(d, "tiktok", "TikTok", __("Posts go out by hand until the owner turns this on after TikTok approves the app."), ["TikTok"], [
+					__("Your system provider creates the TikTok app and adds the video posting product."),
+					__("The app’s key and secret are saved in the server settings."),
+					__("Someone signs in to the company TikTok account and approves the connection."),
+					__("TikTok checks the app. Until it does, every video is private."),
+					__("Your system provider turns on posting for TikTok. Until then every TikTok post is a task for a person.")]);
+			case "youtube":
+				return this.own_card(d, "youtube", __("YouTube Shorts"), __("Posts go out by hand until the owner turns this on after Google approves the app."), ["YouTube Shorts"], [
+					__("Your system provider creates a Google Cloud project and turns on the YouTube API."),
+					__("The project’s client ID and secret are saved in the server settings."),
+					__("Someone signs in to the company YouTube channel and approves the connection."),
+					__("Google verifies the app. Until it does, every video is private."),
+					__("Your system provider turns on posting for YouTube Shorts. Until then every Short is a task for a person.")]);
 			case "twilio":
 				return this.section(__("Account"), this.fields([
 						{ f: "twilio_account_sid", label: __("Account SID"), placeholder: "AC…" },

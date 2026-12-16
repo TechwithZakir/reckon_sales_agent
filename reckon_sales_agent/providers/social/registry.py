@@ -31,3 +31,9 @@ def adapter_for(platform: str, account_id: str, token: str, *, transport=None, m
 def slug_for(platform: str) -> str:
     cls = CHANNELS.get(platform)
     return cls.slug if cls else ""
+
+
+def publish_switches(conf) -> dict[str, bool]:
+    """Owner switches (site config ``rsa_social_publish_<slug>``) for the channels that stay by hand until approval."""
+    return {cls.slug: bool(conf.get(f"rsa_social_publish_{cls.slug}"))
+            for cls in CHANNELS.values() if cls.platform in ("X", "TikTok", "YouTube Shorts")}

@@ -1,0 +1,32 @@
+A Google Cloud project with the YouTube API turned on and the app verified by Google,"YouTube API চালু করা একটি Google Cloud প্রজেক্ট, যার অ্যাপ Google যাচাই করেছে"
+A TikTok developer app approved for posting videos,ভিডিও পোস্ট করার জন্য অনুমোদিত একটি TikTok ডেভেলপার অ্যাপ
+An X developer account on a paid plan that allows posting,পোস্ট করার অনুমতি আছে এমন পেইড প্ল্যানের একটি X ডেভেলপার অ্যাকাউন্ট
+"Google verifies the app. Until it does, every video is private.",Google অ্যাপটি যাচাই করে। যাচাই না হওয়া পর্যন্ত প্রতিটি ভিডিও প্রাইভেট থাকে।
+Not connected yet. The sign-in button appears here once the steps above are done.,এখনও যুক্ত করা হয়নি। উপরের ধাপগুলো শেষ হলে এখানে সাইন-ইন বাটন দেখা যাবে।
+On: approved posts to {0} go out by themselves.,চালু: {0}-এ অনুমোদিত পোস্ট নিজে থেকেই চলে যাবে।
+Post for me,আমার হয়ে পোস্ট করুন
+Posting,পোস্ট করা
+Posts go out by hand until the owner turns this on after Google approves the app.,Google অ্যাপ অনুমোদন করার পর মালিক এটি চালু না করা পর্যন্ত পোস্ট হাতে করতে হবে।
+Posts go out by hand until the owner turns this on after TikTok approves the app.,TikTok অ্যাপ অনুমোদন করার পর মালিক এটি চালু না করা পর্যন্ত পোস্ট হাতে করতে হবে।
+Posts go out by hand until the owner turns this on after X approves the app.,X অ্যাপ অনুমোদন করার পর মালিক এটি চালু না করা পর্যন্ত পোস্ট হাতে করতে হবে।
+"Posts to your company X account, once X has approved the app",X অ্যাপ অনুমোদন করলে আপনার কোম্পানির X অ্যাকাউন্টে পোস্ট করে
+"Short videos to your YouTube channel, once Google has approved the app",Google অ্যাপ অনুমোদন করলে আপনার YouTube চ্যানেলে ছোট ভিডিও পোস্ট করে
+"Short videos to your company TikTok account, once TikTok has approved the app",TikTok অ্যাপ অনুমোদন করলে আপনার কোম্পানির TikTok অ্যাকাউন্টে ছোট ভিডিও পোস্ট করে
+Someone signs in to the company TikTok account and approves the connection.,একজন কোম্পানির TikTok অ্যাকাউন্টে সাইন-ইন করে সংযোগ অনুমোদন করেন।
+Someone signs in to the company X account and approves the connection.,একজন কোম্পানির X অ্যাকাউন্টে সাইন-ইন করে সংযোগ অনুমোদন করেন।
+Someone signs in to the company YouTube channel and approves the connection.,একজন কোম্পানির YouTube চ্যানেলে সাইন-ইন করে সংযোগ অনুমোদন করেন।
+Someone who can sign in to the company TikTok account and approve the connection,কোম্পানির TikTok অ্যাকাউন্টে সাইন-ইন করে সংযোগ অনুমোদন করতে পারেন এমন একজন
+Someone who can sign in to the company X account and approve the connection,কোম্পানির X অ্যাকাউন্টে সাইন-ইন করে সংযোগ অনুমোদন করতে পারেন এমন একজন
+Someone who can sign in to the company YouTube channel and approve the connection,কোম্পানির YouTube চ্যানেলে সাইন-ইন করে সংযোগ অনুমোদন করতে পারেন এমন একজন
+The app and its two secret codes are saved in the server settings.,অ্যাপ এবং এর দুটি গোপন কোড সার্ভারের সেটিংসে রাখা হয়।
+The app’s key and secret are saved in the server settings.,অ্যাপের কী ও সিক্রেট সার্ভারের সেটিংসে রাখা হয়।
+The project’s client ID and secret are saved in the server settings.,প্রজেক্টের ক্লায়েন্ট আইডি ও সিক্রেট সার্ভারের সেটিংসে রাখা হয়।
+"TikTok checks the app. Until it does, every video is private.",TikTok অ্যাপটি যাচাই করে। যাচাই না হওয়া পর্যন্ত প্রতিটি ভিডিও প্রাইভেট থাকে।
+What has to happen first,আগে যা যা হতে হবে
+X approves the app.,X অ্যাপটি অনুমোদন করে।
+Your system provider creates a Google Cloud project and turns on the YouTube API.,আপনার সিস্টেম প্রদানকারী একটি Google Cloud প্রজেক্ট খুলে YouTube API চালু করেন।
+Your system provider creates the TikTok app and adds the video posting product.,আপনার সিস্টেম প্রদানকারী TikTok অ্যাপ খুলে ভিডিও পোস্ট করার সুবিধা যোগ করেন।
+Your system provider creates the X app (it needs a paid X plan that allows posting).,আপনার সিস্টেম প্রদানকারী X অ্যাপ খোলেন (পোস্ট করার অনুমতি আছে এমন পেইড X প্ল্যান লাগে)।
+Your system provider turns on posting for TikTok. Until then every TikTok post is a task for a person.,আপনার সিস্টেম প্রদানকারী TikTok-এ পোস্ট করা চালু করেন। তার আগে প্রতিটি TikTok পোস্ট একজন মানুষের কাজ হিসেবে থাকে।
+Your system provider turns on posting for X. Until then every X post is a task for a person.,আপনার সিস্টেম প্রদানকারী X-এ পোস্ট করা চালু করেন। তার আগে প্রতিটি X পোস্ট একজন মানুষের কাজ হিসেবে থাকে।
+Your system provider turns on posting for YouTube Shorts. Until then every Short is a task for a person.,আপনার সিস্টেম প্রদানকারী YouTube Shorts-এ পোস্ট করা চালু করেন। তার আগে প্রতিটি Short একজন মানুষের কাজ হিসেবে থাকে।

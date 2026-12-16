@@ -136,3 +136,10 @@ Upload addresses that a vendor's answer returns are used only when they are `htt
 "the first enabled one") and refuses a missing, disabled, other-Company or wrong-platform account. `publish_with_adapter` and
 `SocialChannelInsights` use only that account's Page id and token. The Facebook adapter refuses to post with no Page id and
 uploads pictures as bytes (no public URL).
+
+### Integrations page cards (X, TikTok, YouTube Shorts)
+
+The Integrations page lists X, TikTok and YouTube Shorts with the state "Not connected", a read-only "Post for me" switch that
+shows OFF (it reads `rsa_social_publish_<x|tiktok|youtube>` through `overview().publish_switches`, a yes or no only), the plain
+reason "Posts go out by hand until the owner turns this on after <platform> approves the app", and the five owner steps above in
+plain words. There is no sign-in button yet and the cards show no token, key or address. Bangla rows: `translations/social_channels_bn.csv`.
