@@ -10,6 +10,10 @@ python scripts/prepush_check.py          # about 20 seconds
 python scripts/prepush_check.py --full   # also the whole unit suite (about 4 minutes); use after wide changes
 ```
 
+**Commit first, then run it.** It checks a clean `git archive` of HEAD, i.e. exactly the commit you are about to push, not the
+files on disk. The checkout is shared by several sessions, so the files on disk hold other people's uncommitted edits
+(and your own unstaged ones); a check on those passes while the pushed commit fails. `--worktree` checks the disk instead.
+
 It runs what the CI "Lint and unit tests" job fails on: `ruff check .`, JSON validity, `node --check` on every `.js`
 file, the guard and release tests, and every test file you changed or added. Use a venv that has the CI packages
 (`requests beautifulsoup4 ruff pyyaml tomli anthropic pydantic langgraph google-api-python-client google-auth-oauthlib
@@ -29,6 +33,16 @@ If a Link points at a Frappe, ERPNext, CRM or platform DocType that is not in `E
 there (this is the only reason to touch the list).
 
 When you add a module to a reviewed inventory (SSRF outbound, tenant matrix, licence allowlist), add it in the same commit.
+
+### The pattern behind the red runs of 15–16 December
+
+Runs #395, #405 and #406 (commits 275685d, 1f43307, 3624d32) failed only the Python unit step: ruff was clean and one test
+failed on a clean archive of each commit: `test_ui_conv_static.TestLabels.test_every_label_has_bangla` and
+`test_leadqueue_api.PageFilesTests.test_every_page_string_has_a_bangla_row`. Every time, a page string was pushed
+without its row in `translations/bn.csv`. `bn.csv` is edited by every session and sits uncommitted in the shared
+checkout, so the rows existed on the pusher's disk but were not in the commit. A later commit added them. Run #396 failed
+at "Install bench" (a network or package problem on the runner, not the code).
+Prevention: commit your `bn.csv` rows with the strings, and use the clean-archive check above.
 
 ## After you push
 
