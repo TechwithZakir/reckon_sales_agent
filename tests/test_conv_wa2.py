@@ -51,7 +51,9 @@ class Pure(unittest.TestCase):
         for name in ("bn.csv", "conv_ca1_bn.csv"):
             if (root / name).exists():
                 with open(root / name, encoding="utf-8", newline="") as fh:
-                    have |= {r[0] for r in csv.reader(fh) if len(r) >= 2 and r[1].strip()}
+                    rows = list(csv.reader(fh))
+                self.assertEqual([r for r in rows if len(r) != 2], [], f"{name}: every row needs exactly two columns")
+                have |= {r[0] for r in rows if r[1].strip()}
         self.assertEqual([t for t in W.REASONS if t not in have], [])
 
     def test_template_values(self):
