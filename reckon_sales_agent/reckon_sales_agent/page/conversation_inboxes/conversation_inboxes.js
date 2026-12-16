@@ -21,6 +21,33 @@
 			this.refresh();
 		}
 
+		// Every dialog here: role=dialog and aria-modal, Escape closes it, Tab stays inside it, and focus goes back to the
+		// button that opened it (or to the page's main button when that button has been redrawn).
+		remember() { if (document.activeElement && document.activeElement !== document.body) this.opener = document.activeElement; }
+
+		present(dialog) {
+			const opener = this.opener;
+			dialog.show();
+			const $wrap = dialog.$wrap;
+			const box = $wrap.find(".modal-dialog").attr({ role: "dialog", "aria-modal": "true", "aria-label": dialog.title || "" });
+			const focusables = () => $wrap.find("a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])").filter(":visible").toArray();
+			$wrap.off("keydown.rsaDialog").on("keydown.rsaDialog", (ev) => {
+				if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); dialog.hide(); return; }
+				if (ev.key !== "Tab") return;
+				const items = focusables();
+				if (!items.length) return;
+				const first = items[0], last = items[items.length - 1];
+				if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+				else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+				else if (!$wrap[0].contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+			});
+			$wrap.one("hidden.bs.modal", () => {
+				const target = opener && document.body.contains(opener) ? opener : this.page.btn_primary && this.page.btn_primary[0];
+				if (target && target.focus) target.focus();
+			});
+			if (box.length && !$wrap[0].contains(document.activeElement)) { const first = focusables()[0]; if (first) first.focus(); }
+		}
+
 		refresh() {
 			this.body.empty().append($("<p class='text-muted'></p>").text(__("Loading…")));
 			return Promise.all([call("list_inboxes"), call("channel_options")]).then(([rows, options]) => {
@@ -55,6 +82,7 @@
 		}
 
 		add() {
+			this.remember();
 			const channels = this.options.channels;
 			const dialog = new frappe.ui.Dialog({
 				title: __("Add a channel"),
@@ -86,16 +114,17 @@
 				const info = (channels.find((c) => c.type === type) || {}).help || "";
 				dialog.fields_dict.hint.$wrapper.empty().append($("<p class='text-muted'></p>").text(info));
 			};
-			dialog.show();
+			this.present(dialog);
 			dialog.fields_dict.channel_type.df.onchange = sync;
 			dialog.set_value("channel_type", "Website");
 			sync();
 		}
 
 		heldMessages(row) {
+			this.remember();
 			const dialog = new frappe.ui.Dialog({ title: __("Held messages: {0}", [row.title || row.name]), size: "large",
 				fields: [{ fieldtype: "HTML", fieldname: "list" }] });
-			dialog.show();
+			this.present(dialog);
 			const holder = dialog.fields_dict.list.$wrapper;
 			const load = () => call("list_held_messages", { inbox: row.name }).then((items) => {
 				holder.empty().append($("<p class='text-muted'></p>").text(__("These messages looked like spam, so they were not added to Conversations. The visitor was not told. Approve a message that is real, or dismiss it to delete it.")));
@@ -115,6 +144,7 @@
 		}
 
 		settings(row) {
+			this.remember();
 			call("get_inbox", { inbox: row.name }).then((inbox) => {
 				if (inbox.channel_type === "Website") return this.websiteSettings(inbox);
 				if (inbox.channel_type === "API") return this.apiSettings(inbox);
@@ -134,7 +164,7 @@
 				primary_action_label: __("Save"),
 				primary_action: (v) => post("save_inbox", { data: JSON.stringify({ name: inbox.name, title: v.title, enabled: v.enabled }) }).then(() => { dialog.hide(); this.refresh(); }),
 			});
-			dialog.show();
+			this.present(dialog);
 			this.removeButton(dialog, inbox);
 		}
 
@@ -196,7 +226,7 @@
 						.then(() => { dialog.hide(); this.refresh(); });
 				},
 			});
-			dialog.show();
+			this.present(dialog);
 			const paint = () => {
 				const colour = HEX[dialog.get_value("colour")] || HEX.blue;
 				const p = dialog.fields_dict.preview.$wrapper.empty();
@@ -238,7 +268,7 @@
 						.then(() => { dialog.hide(); this.refresh(); });
 				},
 			});
-			dialog.show();
+			this.present(dialog);
 			dialog.fields_dict.state.$wrapper.empty().append($("<p></p>").text(t.connected
 				? __("Connected to {0}. Paste a new token to replace it.", [t.bot || __("your bot")]) : __("Not connected yet.")));
 			this.removeButton(dialog, inbox);
@@ -265,7 +295,7 @@
 						});
 				},
 			});
-			dialog.show();
+			this.present(dialog);
 			const holder = dialog.fields_dict.key.$wrapper.empty();
 			holder.append($("<p></p>").text(api.key_set ? __("Your key ends with {0}.", [api.key_hint]) : __("No key yet.")));
 			$("<button class='btn btn-default btn-sm'></button>").text(api.key_set ? __("Make a new key") : __("Make a key")).appendTo(holder).on("click", () => {
