@@ -1,15 +1,7 @@
 """A shared phone number alone must not fold a new record into an existing prospect (switchboard case)."""
-import sys
-import types
 import unittest
 
-if "frappe" not in sys.modules:
-    try:
-        import frappe  # noqa: F401
-    except Exception:
-        sys.modules["frappe"] = types.ModuleType("frappe")
-
-from reckon_sales_agent.discovery import dedup  # noqa: E402
+from reckon_sales_agent.discovery import entity as dedup
 
 
 def row(name, business, phone="+8801711000000", email=None):

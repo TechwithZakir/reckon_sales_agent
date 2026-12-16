@@ -352,6 +352,14 @@ def score_pair(a: dict, b: dict) -> PairScore:
     return PairScore(round(max(0.0, min(score, 0.99)), 4), FUZZY if score >= FLAG_THRESHOLD else "none", reasons)
 
 
+def phone_exact_match(fields: dict, rows: list[dict]) -> str | None:
+    """Name of the first row that shares the phone AND is the same business by ``score_pair`` (pure)."""
+    for row in rows:
+        if score_pair(fields, row).level == EXACT:
+            return row["name"]
+    return None
+
+
 @dataclass
 class Candidate:
     name: str
