@@ -1,0 +1,17 @@
+Which source is worth keeping,কোন উৎস রাখা সার্থক
+"Counts only. Cost is in plan usage units, not money; a dash means no usage was recorded.","শুধু সংখ্যা। খরচ টাকায় নয়, প্ল্যানের ব্যবহার-ইউনিটে দেখানো হয়েছে; ড্যাশ মানে কোনো ব্যবহার নথিভুক্ত হয়নি।"
+No leads in this period yet.,এই সময়ে এখনও কোনো লিড নেই।
+Found,পাওয়া গেছে
+Approved,অনুমোদিত
+Rejected,প্রত্যাখ্যাত
+Duplicates,ডুপ্লিকেট
+Valid email,সঠিক ইমেইল
+Has phone,ফোন আছে
+Approval rate,অনুমোদনের হার
+Units per approved lead,প্রতি অনুমোদিত লিডে ইউনিট
+Our advice,আমাদের পরামর্শ
+"Too few leads to judge yet ({0} so far, at least {1} needed).","বিচার করার মতো লিড এখনও কম (এখন পর্যন্ত {0}টি, কমপক্ষে {1}টি দরকার)।"
+No leads reviewed yet. Review some to see if this source is worth keeping.,এখনও কোনো লিড পর্যালোচনা হয়নি। এই উৎস রাখা সার্থক কি না দেখতে কিছু লিড পর্যালোচনা করুন।
+Worth keeping: {0}% of reviewed leads were approved.,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে।
+"Mixed results: {0}% of reviewed leads were approved. Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে। রাখুন, তবে নজর রাখুন।"
+Not worth keeping at the moment: only {0}% of reviewed leads were approved.,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে।

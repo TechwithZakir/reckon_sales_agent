@@ -173,6 +173,26 @@
 			if (window.rsa_tables) this.$root.find("table.t").each((_, tbl) => window.rsa_tables.enhance($(tbl), { size: 10 }));
 		}
 
+		render_quality(q) {
+			const el = this.$root.find(".sad-quality");
+			const pct = (v) => (v == null ? "–" : `${v}%`);
+			const units = (v) => (v == null ? "–" : Number(v).toFixed(v < 10 ? 1 : 0));
+			el.html(`<h3>${__("Which source is worth keeping")}</h3>
+				<div class="sub">${__("Counts only. Cost is in plan usage units, not money; a dash means no usage was recorded.")}</div>`);
+			if (!q.rows.length) {
+				el.append(`<div class="sad-empty">${__("No leads in this period yet.")}</div>`);
+				return;
+			}
+			el.append(`<div class="tw"><table class="t"><thead><tr><th>${__("Source")}</th><th>${__("Found")}</th><th>${__("Approved")}</th>
+				<th>${__("Rejected")}</th><th>${__("Duplicates")}</th><th>${__("Valid email")}</th><th>${__("Has phone")}</th>
+				<th>${__("Approval rate")}</th><th>${__("Units per approved lead")}</th><th>${__("Our advice")}</th></tr></thead><tbody>
+				${q.rows.map((r) => `<tr><td>${e(SOURCES[r.source] || r.source)}</td><td>${num(r.found)}</td><td>${num(r.approved)}</td>
+					<td>${num(r.rejected)}</td><td>${num(r.duplicates)}</td><td>${num(r.valid_email)}</td><td>${num(r.has_phone)}</td>
+					<td>${pct(r.approval_rate)}</td><td>${units(r.units_per_approved)}</td><td>${e(__(r.verdict_text, r.verdict_args))}</td></tr>`).join("")}
+				</tbody></table></div>`);
+			if (window.rsa_tables) el.find("table.t").each((_, tbl) => window.rsa_tables.enhance($(tbl), { size: 10 }));
+		}
+
 		// ------------------------------------------------------------ stat tiles
 		render_kpis(k) {
 			const tiles = [

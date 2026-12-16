@@ -99,6 +99,8 @@ class TabStaticTests(unittest.TestCase):
     def test_every_new_screen_string_has_bangla(self):
         with (APP / "translations" / "leadstats_bn.csv").open(encoding="utf-8", newline="") as fh:
             known = {row[0] for row in csv.reader(fh) if row}
+        with (APP / "translations" / "leadana_bn.csv").open(encoding="utf-8", newline="") as fh:
+            known |= {row[0] for row in csv.reader(fh) if row}
         start = self.js.index("Source Analytics tab")
         end = self.js.index("stat tiles")
         strings = set(re.findall(r'__\("((?:[^"\\]|\\.)*)"', self.js[start:end]))

@@ -51,6 +51,18 @@ def get_overview(days: int = 30, by: str = "source") -> dict:
 
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=60, seconds=300)
+def get_source_quality(days: int = 30) -> dict:
+    """Per source: found, approved, rejected, duplicate, valid-email and phone counts, approval rate, ledger units per
+    approved lead and a plain "worth keeping" sentence. Counts only: no lead details are returned."""
+    from reckon_sales_agent.leadstats import report
+
+    _require_viewer()
+    company = current_company()
+    return report.source_quality_report(company, _days(days))
+
+
+@frappe.whitelist(methods=["GET"])
+@rate_limit(limit=60, seconds=300)
 def get_queries(campaign: str) -> list[dict]:
     """The campaign's planned searches and what each returned."""
     from reckon_sales_agent.leadstats import report

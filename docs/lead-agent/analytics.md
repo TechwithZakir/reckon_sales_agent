@@ -80,3 +80,20 @@ attention notes (paused source, yield drop, failed searches), the yield table an
 * Optional: `Sales Planned Query.created_count / duplicate_count / error_code` for per-query yield and a stored failure reason;
   Platform Settings `provider_unit_costs` table so the vendor can edit unit costs in the UI instead of site config.
 * No patch or migration is required for this sprint (no DocType changed). `hooks.py` already schedules `alerts.check`.
+
+## 7. Source quality and "worth keeping" (LA-ANA)
+
+`api_v1_leadstats.get_source_quality(days)` (GET, Sales Agent role, Company from the session, counts only) returns one row
+per source (connector type) from `leadstats/sourcequality.py` (pure) and `report.source_quality_report`:
+
+| Column | Meaning |
+|---|---|
+| found | prospects created in the period, not counting ones merged into another |
+| approved / rejected | `review_status` Approved / Rejected |
+| duplicates | prospects merged into another plus duplicates the discovery jobs skipped |
+| valid email / has phone | `email_status = Valid` with an email / a phone number is stored (only counts leave the server) |
+| approval rate | approved / (approved + rejected); a dash when nothing was reviewed |
+| units, units per approved | Sales Usage Ledger `Discovery Result` units for the period, traced job -> campaign -> connector type; per approved lead. Units, never currency. A dash when there are no ledger rows or no approved lead |
+| verdict | plain sentence per source. Fewer than 20 found: "Too few leads to judge yet". Then none reviewed: say so. Otherwise approval rate 50% or more "Worth keeping", 20% to under 50% "Mixed", below 20% "Not worth keeping at the moment" |
+
+Shown as a card on the Source Analytics tab. Bangla: `translations/leadana_bn.csv` (to be merged into `bn.csv` by the lead).

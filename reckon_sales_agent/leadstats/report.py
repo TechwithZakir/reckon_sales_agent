@@ -5,7 +5,8 @@ from __future__ import annotations
 import frappe
 from frappe.utils import add_days, nowdate
 
-from reckon_sales_agent.leadstats import aggregate
+from reckon_sales_agent.constants import USAGE_DISCOVERY
+from reckon_sales_agent.leadstats import aggregate, sourcequality
 from reckon_sales_agent.leadstats.metrics import (
     JobYield,
     parse_unit_costs,
@@ -101,3 +102,30 @@ def health(company: str) -> dict:
         if flag:
             dropped.append({"source": source, "baseline": baseline})
     return {"dead_letters": count_failed(company), "yield_drops": dropped}
+
+
+def source_quality_report(company: str, days: int = 30) -> dict:
+    """Per source counts (found, approved, rejected, duplicates, valid email, phone) and ledger units. Counts only."""
+    since = add_days(nowdate(), -days)
+    prospects = frappe.get_all(
+        "Sales Prospect", filters={"company": company, "creation": [">=", since]},
+        fields=["source_connector", "source_type", "review_status", "email", "email_status", "phone"], limit=MAX_ROWS)
+    types, campaigns = _connector_types(company), _campaigns(company)
+    ledger = frappe.get_all(
+        "Sales Usage Ledger",
+        filters={"company": company, "usage_type": USAGE_DISCOVERY, "creation": [">=", since],
+                 "reference_doctype": "Sales Discovery Job"},
+        fields=["reference_name", "quantity"], limit=MAX_ROWS)
+    names = list({r.reference_name for r in ledger if r.reference_name})
+    jobs = frappe.get_all("Sales Discovery Job", filters={"company": company, "name": ["in", names]},
+                          fields=["name", "discovery_campaign", "duplicate_count"], limit=MAX_ROWS) if names else []
+    campaign_source = {n: types.get(c.get("source_connector") or "") or aggregate.UNKNOWN for n, c in campaigns.items()}
+    units = sourcequality.units_by_source(ledger, {j.name: j.discovery_campaign for j in jobs}, campaign_source)
+    skipped: dict[str, int] = {}
+    for j in jobs:
+        source = campaign_source.get(j.discovery_campaign or "")
+        if source:
+            skipped[source] = skipped.get(source, 0) + int(j.duplicate_count or 0)
+    rows = sourcequality.build_quality(prospects, types, units, skipped)
+    return {"rows": rows, "totals": sourcequality.totals(rows), "days": days, "min_sample": sourcequality.MIN_SAMPLE,
+            "unit_label": "usage units"}
