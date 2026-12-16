@@ -258,6 +258,13 @@
    "fieldtype": "Long Text",
    "label": "Mentions json",
    "read_only": 1
+  },
+  {
+   "fieldname": "template_json",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Template"
   }
  ],
  "field_order": [
@@ -289,6 +296,7 @@
   "reply_to_message",
   "attachments_json",
   "ai_answer",
-  "mentions_json"
+  "mentions_json",
+  "template_json"
  ]
 }
