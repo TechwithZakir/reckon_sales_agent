@@ -177,3 +177,23 @@ class WhatsAppInboxTests(unittest.TestCase):
         i18n = self._read("js/conv/conv_i18n.js")
         self.assertIn("WhatsApp:", i18n)
         self.assertIn("ch-whatsapp", i18n)
+
+
+class OrdersBlockTests(unittest.TestCase):
+    """WA5: orders in the contact panel are lazy, read-only and never show addresses."""
+
+    def _read(self, rel):
+        return (Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / rel).read_text(encoding="utf-8")
+
+    def test_orders_call_and_lazy_load(self):
+        self.assertIn("get_contact_orders", self._read("js/conv/conv_api.js"))
+        app = self._read("js/conv/conv_app.js")
+        self.assertIn("ensureOrders", app)
+        self.assertIn("detailsVisible", app)
+
+    def test_orders_block_links_to_sales_order_and_has_no_address(self):
+        src = self._read("js/conv/conv_contact.js")
+        self.assertIn("/desk/sales-order/", src)
+        self.assertIn('rel="noopener noreferrer"', src)
+        body = src.split("function ordersBody")[1].split("function notesBody")[0]
+        self.assertNotIn("address", body.lower())

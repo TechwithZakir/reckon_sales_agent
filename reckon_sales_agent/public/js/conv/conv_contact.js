@@ -115,6 +115,24 @@
 		return `<ul class="cv-prev">${prev.map((x) => `<li><button type="button" class="cv-prevbtn" data-open="${e(x.name)}"><b>#${e(x.display_id)}</b> <span class="cv-chip cv-st-${e(String(x.status || "").toLowerCase())}">${e(rc.statusLabel(x.status))}</span><small>${e(relTime(x.last_activity_at))}</small><span class="cv-prevt">${e(plain(x.preview, 80))}</span></button></li>`).join("")}</ul>`;
 	}
 
+	// Recent sales orders of this customer: a link, date, status, delivery and total. No addresses are ever shown.
+	function money(total, cur) {
+		const n = Number(total); if (!isFinite(n)) return "";
+		try { return new Intl.NumberFormat(undefined, { style: "currency", currency: String(cur || "BDT") }).format(n); } catch (err) { return `${cur ? cur + " " : ""}${n.toLocaleString()}`; }
+	}
+	function ordersBody(o) {
+		if (!o || o.state === "loading") return `<p class="cv-muted" role="status">${e(__("Loading"))}</p>`;
+		if (o.state === "error" || o.state === "denied" || o.state === "empty" || !(o.rows || []).length) {
+			return `<p class="cv-muted" role="status">${e(plain(o && o.message, 200) || (o && o.state === "denied" ? __("You do not have access to orders.") : o && o.state === "error" ? __("Orders could not be loaded right now.") : __("No orders found for this customer.")))}</p>`;
+		}
+		return `<ul class="cv-orders" aria-label="${e(__("Orders"))}">${o.rows.slice(0, 10).map((r) => {
+			const d = r.date && window.frappe && frappe.datetime && frappe.datetime.str_to_user ? frappe.datetime.str_to_user(r.date) : (r.date || "");
+			const pct = r.delivered_percent != null && r.delivered_percent !== "" ? `${Math.round(Number(r.delivered_percent) || 0)}%` : "";
+			return `<li><a class="cv-order" href="/desk/sales-order/${encodeURIComponent(r.order)}" target="_blank" rel="noopener noreferrer"><b>${e(plain(r.order, 40))}</b><span class="cv-order-t">${e(money(r.total, r.currency))}</span>
+				<span class="cv-order-m">${e(plain(d, 30))}${r.status ? ` · ${e(plain(r.status, 30))}` : ""}${r.delivery ? ` · ${e(plain(r.delivery, 30))}` : ""}${pct ? ` · ${e(__("Delivered {0}", [pct]))}` : ""}</span></a></li>`;
+		}).join("")}</ul>`;
+	}
+
 	function notesBody(panel, perm) {
 		const notes = rc.arr(panel && panel.notes);
 		return `${notes.length ? `<ul class="cv-plain">${notes.slice(0, 20).map((n) => `<li><div>${rc.formatText(n.note)}</div><small class="cv-muted">${e(plain(n.author_name || n.author, 40))} · ${e(relTime(n.creation))}</small></li>`).join("")}</ul>` : `<p class="cv-muted">${e(__("No notes about this person yet."))}</p>`}
@@ -146,11 +164,12 @@
 			${section("macros", __("Macros"), macrosBody(model.macros), ui)}
 			${section("people", __("People in this conversation"), participantsBody(conv, panel, model), ui)}
 			${section("attrs", __("About this person"), attributesBody(panel, ui, perm), ui)}
+			${section("orders", __("Orders"), ordersBody(ui.orders), ui)}
 			${section("notes", __("Notes about this person"), notesBody(panel, perm), ui)}
 			${section("info", __("Conversation information"), infoBody(conv, model), ui)}
 			${section("prev", __("Earlier conversations"), previousBody(panel, conv.name), ui)}</div>`;
 	}
 
-	rc.contact = { cardHtml, detailsHtml, copilotHtml, actionsBody, attributesBody, previousBody, notesBody, copyRow };
+	rc.contact = { ordersBody, cardHtml, detailsHtml, copilotHtml, actionsBody, attributesBody, previousBody, notesBody, copyRow };
 	if (typeof module === "object" && module.exports) module.exports = rc.contact;
 })();

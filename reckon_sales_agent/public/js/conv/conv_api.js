@@ -10,7 +10,7 @@
 	const rc = (window.rsa_conv = window.rsa_conv || {});
 
 	const CORE = "api_v1_conversations", MSG = "api_v1_conversations_messages", CFG = "api_v1_conversations_config",
-		REP = "api_v1_conversations_reports", INB = "api_v1_conversations_inboxes", AI = "api_v1_conversations_ai";
+		REP = "api_v1_conversations_reports", DATA = "api_v1_conversations_data", INB = "api_v1_conversations_inboxes", AI = "api_v1_conversations_ai";
 	const G = "GET", P = "POST";
 
 	// key: [module, function, http method, optional flag]
@@ -32,6 +32,8 @@
 		runMacro: [MSG, "run_macro", P],
 		listWhatsappTemplates: [MSG, "list_whatsapp_templates", G, "soon"], sendWhatsappTemplate: [MSG, "send_whatsapp_template", P, "soon"], listCanned: [MSG, "list_canned", G],
 		requestUpload: [MSG, "request_attachment_upload", P], confirmUpload: [MSG, "confirm_attachment", P],
+		// the customer's sales orders (read only)
+		getContactOrders: [DATA, "get_contact_orders", G, "soon"],
 		// settings (config)
 		listAgents: [CFG, "list_agents", G], setMyStatus: [CFG, "set_my_status", P],
 		listLabels: [CFG, "list_labels", G], saveLabel: [CFG, "save_label", P], deleteLabel: [CFG, "delete_label", P],

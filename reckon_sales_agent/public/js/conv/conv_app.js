@@ -26,7 +26,7 @@
 			this.f = { view: "my", status: "Open", tab: "mine", text: "", sort: SORT_DEFAULT, extra: {}, counts: {}, model: null };
 			this.model = { inboxes: [], teams: [], labels: [], views: [], agents: [], macros: [], counts: {}, me: {}, companyName: "" };
 			this.rows = []; this.cursor = null; this.more = false; this.loading = false; this.error = "";
-			this.conv = null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null;
+			this.conv = null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null; this.orders = null;
 			this.current = null;
 			this.ui = Object.assign({ listHidden: false, detailsHidden: false, railFolded: false, open: {}, closedGroups: {} }, rc.pref.get(PREFS, {}));
 			this.ui.tab = "messages"; this.ui.dtab = "details"; this.ui.editAttrs = false; this.ui.copilot = {};
@@ -140,7 +140,7 @@
 		select(id) {
 			if (!id) return;
 			this.composer.unmount();
-			this.current = id; this.conv = this.rows.find((r) => r.name === id) || null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null;
+			this.current = id; this.conv = this.rows.find((r) => r.name === id) || null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null; this.orders = null;
 			this.ui.tab = "messages"; this.ui.editAttrs = false; this.ui.copilot = {};
 			this.setPane("thread");
 			this.renderListBody(); this.renderThreadShell(true); this.renderDetails();
@@ -180,7 +180,7 @@
 		}
 		loadPanel() {
 			const id = this.current;
-			return rc.api.call("contactPanel", { id }).then((d) => { if (id === this.current) { this.panel = flatPanel(d); this.renderDetails(); if (this.ui.tab === "dash") this.renderMessages(); } }, () => {
+			return rc.api.call("contactPanel", { id }).then((d) => { if (id === this.current) { this.panel = flatPanel(d); this.renderDetails(); this.ensureOrders(); if (this.ui.tab === "dash") this.renderMessages(); } }, () => {
 				if (id === this.current) { this.panel = this.panel || {}; this.renderDetails(); }
 			});
 		}
@@ -256,7 +256,24 @@
 			if (scroll === "keep") body.scrollTop = body.scrollHeight - prevH + prevTop;
 			else if (scroll === "bottom" || nearBottom) body.scrollTop = body.scrollHeight;
 		}
-		detailsUi() { return { tab: this.ui.dtab, open: this.ui.open, editAttrs: this.ui.editAttrs, copilot: this.ui.copilot }; }
+		detailsUi() { return { tab: this.ui.dtab, open: this.ui.open, editAttrs: this.ui.editAttrs, copilot: this.ui.copilot, orders: this.orders }; }
+		// Orders load only when the details pane can be seen, and never hold up the thread.
+		detailsVisible() {
+			const narrow = window.matchMedia && matchMedia("(max-width: 1279px)").matches;
+			return narrow ? this.pane === "details" : !this.ui.detailsHidden;
+		}
+		ensureOrders() {
+			const id = this.current;
+			if (!id || !this.detailsVisible() || (this.orders && this.orders.for === id)) return;
+			this.orders = { for: id, state: "loading", rows: [] };
+			this.renderDetailsQuiet();
+			rc.api.call("getContactOrders", { conversation: id }).then((d) => {
+				if (id !== this.current) return;
+				const st = (d && d.status) || "ok";
+				this.orders = { for: id, state: st, message: (d && d.message) || "", rows: rc.arr(d, "orders", "rows") };
+				this.renderDetailsQuiet();
+			}, () => { if (id === this.current) { this.orders = { for: id, state: "error", rows: [] }; this.renderDetailsQuiet(); } });
+		}
 		renderDetails() {
 			const $d = this.q("details");
 			if (!this.conv) { $d.html(`<div class="cv-state" role="status"><p>${e(__("Details of the customer appear here."))}</p></div>`); return; }
@@ -267,7 +284,7 @@
 		renderComposerBannerOnly() { this.renderComposerBanner(); }
 
 		// ---- layout ----------------------------------------------------------------------------------------------------
-		applyLayout() {
+		applyLayout() { setTimeout(() => this.ensureOrders(), 0);
 			this.$root.toggleClass("no-list", !!this.ui.listHidden).toggleClass("no-details", !!this.ui.detailsHidden).toggleClass("rail-folded", !!this.ui.railFolded);
 		}
 		keepAboveKeyboard() {
@@ -275,7 +292,7 @@
 			const fit = () => { const small = window.matchMedia && matchMedia("(max-width: 767px)").matches; this.$root[0].style.setProperty("--cv-vvh", small ? `${Math.round(vv.height)}px` : ""); };
 			vv.addEventListener("resize", fit); fit();
 		}
-		setPane(p) { this.pane = p; this.$root.attr("data-pane", p); this.$root.find(".cv-bb").each(function () { const on = this.getAttribute("data-bb") === p; if (on) this.setAttribute("aria-current", "true"); else this.removeAttribute("aria-current"); }); }
+		setPane(p) { this.pane = p; if (p === "details") setTimeout(() => this.ensureOrders(), 0); this.$root.attr("data-pane", p); this.$root.find(".cv-bb").each(function () { const on = this.getAttribute("data-bb") === p; if (on) this.setAttribute("aria-current", "true"); else this.removeAttribute("aria-current"); }); }
 		attachmentsAllowed() { const c = this.conv || {}; const i = this.info || {}; return !!(i.allow_attachments || (rc.list.inboxMap(this.model)[c.inbox] || {}).allow_attachments); }
 		get canReply() { return this.perm.reply && (this.conv ? this.conv.can_reply !== false : true); }
 		variables() { return { "contact.name": (this.conv && this.conv.contact_name) || "", "agent.name": (this.model.me && this.model.me.name) || "", "conversation.id": this.conv ? this.conv.display_id : "" }; }

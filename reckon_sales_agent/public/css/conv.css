@@ -497,3 +497,9 @@
 	.cv-wa-form .cv-field input { min-height: 44px; font-size: 16px; }
 	.cv-wa-form .cv-form-actions { display: flex; gap: 8px; } .cv-wa-form .cv-form-actions .cv-btn { flex: 1; }
 }
+
+/* WA5: recent orders in the customer panel. */
+.cv-orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cv-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--cv-line); border-radius: 8px; color: var(--cv-text); text-decoration: none; min-height: 44px; }
+.cv-order:hover { background: var(--cv-accent-soft); } .cv-order b, .cv-order-t, .cv-order-m { overflow-wrap: anywhere; line-height: 1.5; }
+.cv-order-t { text-align: end; font-weight: 600; } .cv-order-m { grid-column: 1 / -1; color: var(--cv-muted); font-size: 12px; }

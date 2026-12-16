@@ -42,3 +42,8 @@ the nginx `location /socket.io` points at that port. Not touched (no deploy).
 - WhatsApp already had an icon in the list and a Channel filter entry.
 - Both endpoints are marked "soon" in `conv_api.js`: if the server lacks them the screen simply stays a normal composer. Waiting for CA1 to push them.
 - Bangla rows: `translations/conv_ca6_bn.csv` (9 rows) to be merged into bn.csv by the lead.
+
+## Orders in the customer panel (WA5, 2026-12-17)
+- "Orders" section in the details pane: up to 10 recent sales orders from `get_contact_orders(conversation)`, each a link to `/desk/sales-order/<order>` (new tab) with date, status, delivery, delivered percent and total. No addresses are shown or requested.
+- Loaded lazily: only when the details pane can be seen (wide screen, or the phone/tablet details pane opened), once per conversation, never blocking the thread. `empty`, `denied` and errors show the server's plain message or a plain fallback.
+- Bangla rows in `conv_ca6_bn.csv`. Not yet seen with real orders or on a real phone.

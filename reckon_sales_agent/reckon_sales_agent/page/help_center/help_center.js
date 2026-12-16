@@ -3,7 +3,7 @@
 (() => {
 	const API = "reckon_sales_agent.api_v1_conversations_help.";
 	const e = frappe.utils.escape_html;
-	const V = "?v=20261217c";
+	const V = "?v=20261217d";
 	const EDITOR = "/assets/reckon_sales_agent/js/conv/help_article_editor.js" + V + ".js";
 
 	// One call helper: the API answers {ok, data | error}; an error is shown as a plain message.
