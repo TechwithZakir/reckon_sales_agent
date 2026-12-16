@@ -3,6 +3,8 @@
 (() => {
 	const API = "reckon_sales_agent.api_v1_conversations_help.";
 	const e = frappe.utils.escape_html;
+	const V = "?v=20261217a";
+	const EDITOR = "/assets/reckon_sales_agent/js/conv/help_article_editor.js" + V + ".js";
 
 	// One call helper: the API answers {ok, data | error}; an error is shown as a plain message.
 	function call(method, args, type) {
@@ -21,7 +23,13 @@
 		wrapper.help_center = new HelpCenter(page);
 	};
 	frappe.pages["help-center"].on_page_show = function (wrapper) {
-		wrapper.help_center && wrapper.help_center.load();
+		const hc = wrapper.help_center;
+		if (!hc) return;
+		const route = frappe.get_route();
+		const options = frappe.route_options || {};
+		frappe.route_options = null;
+		// #/help-center/article/<id> or /new is the writing screen; anything else is the list.
+		if (route[1] === "article" && route[2]) hc.write(route[2], options.portal || null); else hc.load();
 	};
 
 	class HelpCenter {
@@ -34,9 +42,46 @@
 			page.add_inner_button(__("New help center"), () => this.edit_portal(null));
 			page.add_inner_button(__("New topic"), () => this.edit_category(null));
 			this.$body = $('<div class="hc-desk" style="padding: 12px 0"></div>').appendTo(page.main);
+			this.$write = $('<div class="hc-write" style="display: none"></div>').appendTo(page.main);
+			this.editor = null;
+		}
+
+		// The writing screen for one article (or "new"), shown in place of the list.
+		write(id, portal) {
+			this.$body.hide();
+			this.$write.show();
+			this.page.clear_primary_action();
+			this.page.clear_inner_toolbar();
+			this.page.add_inner_button(__("Back to articles"), () => frappe.set_route("help-center"));
+			const ready = this.portals.length ? Promise.resolve() : call("list_portals").then((d) => { this.portals = d.items || []; });
+			return ready.then(() => new Promise((resolve) => frappe.require([EDITOR], resolve))).then(() => {
+				if (!this.editor) {
+					this.editor = new window.rsa_help_editor.Editor(this.page, this.$write, {
+						locales: [],
+						leave: () => frappe.set_route("help-center"),
+						open: (to) => frappe.set_route("help-center", "article", to),
+						current_id: () => (frappe.get_route() || [])[2],
+					});
+				}
+				const wanted = portal || this.portal || (this.portals[0] && this.portals[0].id) || null;
+				const known = this.portals.find((p) => p.id === wanted);
+				this.editor.opts.locales = known && known.locales && known.locales.length ? known.locales : [(known && known.default_locale) || "en"];
+				return this.editor.open(id, wanted);
+			});
+		}
+
+		show_list() {
+			this.$write.hide();
+			this.$body.show();
+			this.page.set_title(__("Help Center"));
+			this.page.clear_inner_toolbar();
+			this.page.set_primary_action(__("New article"), () => this.new_article(), "add");
+			this.page.add_inner_button(__("New help center"), () => this.edit_portal(null));
+			this.page.add_inner_button(__("New topic"), () => this.edit_category(null));
 		}
 
 		load() {
+			this.show_list();
 			return call("list_portals").then((d) => {
 				this.portals = d.items || [];
 				if (!this.portal || !this.portals.find((p) => p.id === this.portal)) {
@@ -151,7 +196,7 @@
 					<td>${(r.helpful_yes || 0)} / ${(r.helpful_no || 0)}</td>
 					<td class="text-muted small">${e(frappe.datetime.str_to_user((r.modified || "").slice(0, 10)))}</td></tr>`).join("")}</tbody></table>
 					<div class="text-muted small">${__("Showing {0} of {1}", [rows.length, d.total])}</div>`);
-				$box.find(".hc-open").on("click", (ev) => { ev.preventDefault(); frappe.set_route("help-article", ev.currentTarget.dataset.id); });
+				$box.find(".hc-open").on("click", (ev) => { ev.preventDefault(); frappe.set_route("help-center", "article", ev.currentTarget.dataset.id); });
 			});
 		}
 
@@ -161,7 +206,7 @@
 				return;
 			}
 			frappe.route_options = { portal: this.portal };
-			frappe.set_route("help-article");
+			frappe.set_route("help-center", "article", "new");
 		}
 
 		edit_portal(p) {

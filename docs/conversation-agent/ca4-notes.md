@@ -31,3 +31,15 @@ Not done: Desk pages as a signed-in user (the pane was not signed in and passwor
 - Article editor (draft, publish, categories, English and Bangla, live preview, SEO fields), sitemap and SEO tags were already built and are unchanged.
 - Still needs the owner: wildcard DNS suffix for portals, making a help center public for a customer, real-company article content.
 - Not edited here (other lanes): retrieval, knowledge and embeddings (CA7), data skills (CA8). Their in-progress tests currently fail in the full conversations run (`test_conv_rag_pipeline`, `test_conv_ca5_recheck`, `test_conv_stubs`); not caused by this change.
+
+## Plain article editor (2026-12-17)
+- Integration test on erpdev: **New article** opened Frappe's raw Help Article form. Cause: Frappe reads the Desk route `help-article` as the
+  *Help Article* record (route names match doctype names), so our page of that name never opened.
+- The editor now lives under the Help Center page: `#/help-center/article/<id>` (or `/new`). Code: `public/js/conv/help_article_editor.js`
+  (loaded on demand by `page/help_center/help_center.js`). The old `help-article` page is a redirect stub only.
+- Screen: Title, Language (the help center's languages), Topic, Text with live preview, **Save draft** / **Publish** (a new article is
+  saved first, then published after a confirmation), more options folded away (summary, single Q&A, hide from search, search title).
+  The web address is made by the server from the title and is never shown or sent.
+- Bangla rows: `translations/conv_ca4_bn.csv` (4 rows). Tests: `tests/test_conv_help_editor.py`.
+- For the lead: `public/js/conv/conv_routes.js` could send `Form/Help Article/<id>` to `help-center/article/<id>` (today it goes to the list).
+  The stale `help-article` Page record on erpdev can stay; nothing links to it.
