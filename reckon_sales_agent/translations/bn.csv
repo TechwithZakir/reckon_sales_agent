@@ -4405,3 +4405,113 @@ Finds articles by meaning. It only works when someone adds a separate embeddings
 "No embeddings provider is added, so keyword search is used instead.","কোনো এমবেডিং প্রোভাইডার যোগ করা নেই, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
 Reset layout,লেআউট আগের মতো করুন
 The screen layout was reset.,স্ক্রিনের লেআউট আগের মতো করা হয়েছে।
+Customer rating over time,সময়ের সাথে গ্রাহকের রেটিং
+Busiest hours,সবচেয়ে ব্যস্ত সময়
+"No conversations in this time, so there is no busy hour to show.","এই সময়ে কোনো কথোপকথন নেই, তাই ব্যস্ত সময় দেখানোর কিছু নেই।"
+Conversations by hour of the day. The busiest hour is {0}.,দিনের প্রতি ঘণ্টায় কথোপকথন। সবচেয়ে ব্যস্ত ঘণ্টা {0}।
+"Each bar is one hour of the day, from 00:00 to 23:00. Busiest: {0} ({1} conversations).","প্রতিটি দণ্ড দিনের এক ঘণ্টা, ০০:০০ থেকে ২৩:০০। সবচেয়ে ব্যস্ত: {0} ({1}টি কথোপকথন)।"
+No customer ratings yet in this time.,এই সময়ে এখনো কোনো গ্রাহক রেটিং নেই।
+"Customer rating per day, out of 5. Latest: {0}.","প্রতিদিনের গ্রাহক রেটিং, ৫-এর মধ্যে। সর্বশেষ: {0}।"
+Each bar is one day. A full bar is 5 out of 5.,প্রতিটি দণ্ড এক দিন। পূর্ণ দণ্ড মানে ৫-এর মধ্যে ৫।
+"Results by person, team, label or channel","ব্যক্তি, টিম, লেবেল বা চ্যানেল অনুযায়ী ফল"
+Edit {0},{0} সম্পাদনা করুন
+Delete {0},{0} মুছুন
+Held messages,আটকে রাখা বার্তা
+Held messages ({0}),আটকে রাখা বার্তা ({0})
+Held messages: {0},আটকে রাখা বার্তা: {0}
+"These messages looked like spam, so they were not added to Conversations. The visitor was not told. Approve a message that is real, or dismiss it to delete it.","এই বার্তাগুলো স্প্যাম মনে হয়েছে, তাই কথোপকথনে যোগ করা হয়নি। দর্শককে জানানো হয়নি। আসল বার্তা হলে অনুমোদন করুন, না হলে বাতিল করে মুছে দিন।"
+Nothing is waiting. Messages that look like spam will appear here.,কিছু অপেক্ষায় নেই। স্প্যাম মনে হওয়া বার্তা এখানে দেখা যাবে।
+Almost certainly spam.,প্রায় নিশ্চিতভাবে স্প্যাম।
+This might be spam.,এটি স্প্যাম হতে পারে।
+This message was already handled or is no longer there.,এই বার্তাটি আগেই দেখা হয়েছে বা আর নেই।
+Choose approve or dismiss.,অনুমোদন বা বাতিল বেছে নিন।
+Check that visitors are people,দর্শকরা যে মানুষ তা যাচাই করুন
+Ask visitors to prove they are a person,দর্শকদের মানুষ প্রমাণ করতে বলুন
+Only when a message looks like spam,শুধু যখন বার্তা স্প্যাম মনে হয়
+Before every visitor's first message,প্রতিটি দর্শকের প্রথম বার্তার আগে
+"Uses Cloudflare Turnstile, which is free. Create a Turnstile widget in your Cloudflare account, then paste its two keys here.","Cloudflare Turnstile ব্যবহার করে, যা বিনামূল্যে। আপনার Cloudflare অ্যাকাউন্টে একটি Turnstile তৈরি করে এর দুটি কী এখানে পেস্ট করুন।"
+Turnstile site key,Turnstile সাইট কী
+Turnstile secret key,Turnstile সিক্রেট কী
+"A secret key is saved. Leave this empty to keep it, or paste a new one to replace it.","একটি সিক্রেট কী সংরক্ষিত আছে। রাখতে খালি রাখুন, বদলাতে নতুনটি পেস্ট করুন।"
+Saved safely and never shown again.,"নিরাপদে সংরক্ষিত হবে, আর দেখানো হবে না।"
+The Turnstile site key does not look right. Copy it again from Cloudflare.,Turnstile সাইট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
+The Turnstile secret key does not look right. Copy it again from Cloudflare.,Turnstile সিক্রেট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
+Add your Turnstile site key and secret key before turning the human check on.,মানুষ যাচাই চালু করার আগে Turnstile সাইট কী ও সিক্রেট কী দিন।
+"A key for Anthropic, OpenAI or a local server","Anthropic, OpenAI বা লোকাল সার্ভারের একটি কী"
+A phone to connect callers to,কলারদের যুক্ত করার জন্য একটি ফোন
+AI turned on for this Company,এই কোম্পানির জন্য AI চালু
+API key or token,API কী বা টোকেন
+API keys,API কী
+ARI address (HTTPS),ARI ঠিকানা (HTTPS)
+An outgoing Email Account to send from,যে ইমেইল অ্যাকাউন্ট থেকে পাঠানো হবে (আউটগোয়িং)
+Anthropic docs,Anthropic নির্দেশিকা
+Apify docs,Apify নির্দেশিকা
+Apify token,Apify টোকেন
+App review,অ্যাপ রিভিউ
+Asterisk ARI,Asterisk ARI
+BulkSMSBD,BulkSMSBD
+Business verification,ব্যবসা যাচাই
+Checked: this connection works.,যাচাই হয়েছে: এই সংযোগ কাজ করছে।
+Choose the WhatsApp account,WhatsApp অ্যাকাউন্ট বেছে নিন
+Connect a Page for lead ads,লিড বিজ্ঞাপনের জন্য একটি পেজ যুক্ত করুন
+Connect your Facebook Page,আপনার Facebook পেজ যুক্ত করুন
+Connect your Instagram account,আপনার Instagram অ্যাকাউন্ট যুক্ত করুন
+Connect your LinkedIn page,আপনার LinkedIn পেজ যুক্ত করুন
+Default places provider chosen,ডিফল্ট স্থান প্রদানকারী বাছাই করা হয়েছে
+Done.,সম্পন্ন।
+Enter a tracking domain and save it first.,আগে একটি ট্র্যাকিং ডোমেইন লিখে সংরক্ষণ করুন।
+Facebook Login,Facebook লগইন
+"Fill this in the panel, then press Save. The reference links below show where to find it.",প্যানেলে এটি পূরণ করে সংরক্ষণ চাপুন। কোথায় পাবেন তা নিচের রেফারেন্স লিংকে দেখুন।
+Frappe documentation,Frappe নির্দেশিকা
+Google Maps Platform terms,Google Maps Platform শর্তাবলী
+Google Places key,Google Places কী
+Google Search terms accepted,Google Search শর্তাবলী গ্রহণ করা হয়েছে
+Google terms,Google শর্তাবলী
+Graph API,Graph API
+Instagram platform,Instagram প্ল্যাটফর্ম
+Lead ads,লিড বিজ্ঞাপন
+LinkedIn developer docs,LinkedIn ডেভেলপার নির্দেশিকা
+Local server address,লোকাল সার্ভারের ঠিকানা
+Messaging services,মেসেজিং সার্ভিস
+Messenger platform,Messenger প্ল্যাটফর্ম
+No setup steps for this integration.,এই ইন্টিগ্রেশনের জন্য কোনো সেটআপ ধাপ নেই।
+Ollama,Ollama
+Open Chat and channels,চ্যাট ও চ্যানেল খুলুন
+OpenAI docs,OpenAI নির্দেশিকা
+OpenAI key,OpenAI কী
+Places API overview,Places API পরিচিতি
+SSL Wireless,SSL Wireless
+ScrapingBee docs,ScrapingBee নির্দেশিকা
+Scrapingdog docs,Scrapingdog নির্দেশিকা
+SendGrid docs,SendGrid নির্দেশিকা
+SendGrid event webhook,SendGrid ইভেন্ট ওয়েবহুক
+Sender ID,প্রেরকের আইডি
+SerpAPI docs,SerpAPI নির্দেশিকা
+Show the chat on your website,আপনার ওয়েবসাইটে চ্যাট দেখান
+Signed event webhook key,স্বাক্ষরিত ইভেন্ট ওয়েবহুক কী
+Speech to text (OpenAI),কথা থেকে লেখা (OpenAI)
+"The service did not accept the saved key or sign-in. Check it in this panel, or sign in again.","সেবাটি সংরক্ষিত কী বা সাইন-ইন গ্রহণ করেনি। এই প্যানেলে যাচাই করুন, অথবা আবার সাইন ইন করুন।"
+The service had a problem on its side. Try again in a few minutes.,সেবাটির নিজের দিকে সমস্যা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+"There is a newer website chat with more options (look and feel, spam review, human check, files).","আরও অপশনসহ নতুন ওয়েবসাইট চ্যাট আছে (চেহারা, স্প্যাম পর্যালোচনা, মানুষ যাচাই, ফাইল)।"
+Turn AI on,AI চালু করুন
+Turn Apify on,Apify চালু করুন
+Turn Brave Search on,Brave Search চালু করুন
+Turn Google Places on,Google Places চালু করুন
+Turn SMS on,SMS চালু করুন
+Turn WhatsApp on,WhatsApp চালু করুন
+Turn publishing on,প্রকাশ চালু করুন
+Turn the voice assistant on,ভয়েস সহকারী চালু করুন
+Turn transcription on,ট্রান্সক্রিপশন চালু করুন
+Twilio SMS and RCS,Twilio SMS ও RCS
+Twilio Voice,Twilio Voice
+Twilio docs,Twilio নির্দেশিকা
+Verified from address,যাচাইকৃত প্রেরকের ঠিকানা
+WhatsApp Cloud API,WhatsApp Cloud API
+WhatsApp Embedded Signup,WhatsApp Embedded Signup
+Your website addresses,আপনার ওয়েবসাইটের ঠিকানা
+frappe_whatsapp configuration,frappe_whatsapp কনফিগারেশন
+vLLM,vLLM
+"{0} answered, but not as this site. Point the domain at this server and add it to the site.","{0} সাড়া দিয়েছে, কিন্তু এই সাইট হিসেবে নয়। ডোমেইনটি এই সার্ভারে নির্দেশ করুন এবং সাইটে যোগ করুন।"
+{0} could not be reached over https. Check its DNS record and certificate.,{0} https দিয়ে পাওয়া যায়নি। এর DNS রেকর্ড ও সার্টিফিকেট দেখুন।
+{0} of {1} steps done.,{1}টির মধ্যে {0}টি ধাপ সম্পন্ন।
+{0} reaches this site over https. Links in new emails will use it.,{0} https দিয়ে এই সাইটে পৌঁছায়। নতুন ইমেইলের লিংক এটি ব্যবহার করবে।

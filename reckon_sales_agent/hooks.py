@@ -190,6 +190,7 @@ scheduler_events = {
         "reckon_sales_agent.conversations.widget.abuse.purge_old_sessions",  # Conversations (stub until CA3)
         "reckon_sales_agent.leadcapture.service.purge",  # Save to Reckon: old receipts, expired tokens
         "reckon_sales_agent.conversations.assistant.knowledge.refresh_web_sources",  # Support assistant: re-read web page sources
+        "reckon_sales_agent.leadimport.service.purge_stale_payloads",  # Lead import: drop the saved file of imports stopped over 7 days ago
     ],
     "cron": {
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long
