@@ -569,7 +569,11 @@ class WhatsAppWebhookGuardTests(unittest.TestCase):
         return "sha256=" + hmac.new(secret.encode(), body or self.BODY, hashlib.sha256).hexdigest()
 
     def test_with_a_secret_a_good_signature_is_accepted_and_everything_else_is_rejected(self):
-        from reckon_sales_agent.conversations.channels.whatsapp import ACCEPT, REJECT, signature_decision
+        from reckon_sales_agent.conversations.channels.whatsapp import (
+            ACCEPT,
+            REJECT,
+            signature_decision,
+        )
 
         self.assertEqual(signature_decision("s3cret", self.BODY, self.sign("s3cret")), ACCEPT)
         for bad in (None, "", "sha256=", "sha256=abc", self.sign("other"), self.sign("s3cret", b"{}"),
@@ -589,7 +593,7 @@ class WhatsAppWebhookGuardTests(unittest.TestCase):
         self.assertIn('request.method != "POST"', body)
         self.assertIn("WEBHOOK_PATH", body)
         self.assertIn("raise frappe.AuthenticationError", body)
-        for line in (l for l in body.splitlines() if "log_error" in l or "message=" in l):
+        for line in (ln for ln in body.splitlines() if "log_error" in ln or "message=" in ln):
             for forbidden in ("secret)", "get_data", "header", "signature)"):
                 self.assertNotIn(forbidden, line)
 
