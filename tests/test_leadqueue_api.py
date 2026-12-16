@@ -620,8 +620,10 @@ class PageFilesTests(unittest.TestCase):
     def test_every_page_string_has_a_bangla_row(self):
         import csv
         base = ROOT / "reckon_sales_agent"
-        with open(base / "translations" / "bn.csv", encoding="utf8") as fh:
-            have = {r[0] for r in csv.reader(fh) if r}
+        have = set()
+        for name in ("bn.csv", "leadconsent_bn.csv"):
+            with open(base / "translations" / name, encoding="utf8") as fh:
+                have |= {r[0] for r in csv.reader(fh) if r}
         js = (base / "reckon_sales_agent" / "page" / "sales_review" / "sales_review.js").read_text(encoding="utf8")
         missing = [m for m in re.findall(r'__\(\s*"((?:[^"\\]|\\.)*)"', js) if m.replace('\\"', '"') not in have]
         self.assertEqual(missing, [])
