@@ -90,14 +90,19 @@ Same erpdev site, Administrator, Claude in Chrome. Deploy state at the start: 79
 | 33 | Widget at phone width (frame 386 px) | PASS | Chat takes the whole frame (386x776), message sent, appears in the inbox. Desktop panel 400x640 (row 24). |
 | 34 | Data and privacy: export of a throwaway visitor | PASS | `export_contact` returns conversations, notes, surveys, sessions and a note on what is left out; no token or secret in it. Checked in the page, no file was downloaded. |
 | 35 | Data and privacy: delete a throwaway visitor | PASS | After Delete this person's data the inbox shows "No messages yet" and the visitor's own chat (same browser) is empty. |
-| 36 | Merge on a throwaway contact | BLOCKED, needs deploy | Dialog opens and searches contacts (it lists real customers, so only the throwaway was chosen). Saving fails: `api_v1_conversations has no attribute 'merge_contacts'`. c090d6d adds it; needs a restart. |
-| 37 | Rating flow end to end | BLOCKED, needs deploy | The survey reaches the visitor with `{{rate_link}}` until 7d91801 is live; the setting also shows wrong until 04c3631. Not re-run. |
+| 36 | Merge on a throwaway contact | PASS (after deploy 3815a73) | Two throwaway visitors; Merge dialog found the other by its short name, merged A into B; both conversations then show contact B. Erasing B afterwards removed both conversations' messages (2 conversations, 4 messages, 1 survey). |
+| 37 | Rating flow end to end | PASS (after deploy 3815a73) | Customer rating screen shows the saved state ("Asks for a rating"). Resolving sent the survey with a real one-use link in the website chat; the page opened, score 4 plus comment saved ("Thank you. We got your rating."), the address lost its token. Using the same link again: "This link is no longer valid." and no second rating. Reports CSAT: count 1, average 4. After erase: 0. Minor: the page shows the empty form again when an used link is opened. |
 | 38 | Bangla (Administrator to `bn`, back to `en`) | PASS | Help Center, article editor, rules, hours, channels, Customer rating, macros, inbox, reports all Bangla; `(NONE)` is fixed. One English paragraph on the Support assistant page ("The assistant knows nothing yet. Add a source and it will start...", B-18). Language restored to `en` and read back. |
 | 39 | Keyboard only | PASS | 30 Tab presses on the inbox: every stop is a named button or input, order follows the screen (header, menu, search, folders, labels, channels, list tabs, conversations), every stop shows a focus ring, no trap. |
 | 40 | 390 px: Help Center, article editor, hours, reports, channels | PASS | No sideways page scroll on any; article editor stacks with the preview below. |
 | 41 | Automatic rules, reports | PASS | Rules: second pass (rows 12). Reports: first pass rows 17, still loading in Bangla and English. |
 
 New observations: **B-17** (CA4) the public search page returned an archived article for a query that had been run just before archiving, while new queries did not find it: public pages are cached (5 to 15 minutes), so archived or private content can stay visible that long. **B-18** (CA4 or CA6) one English paragraph on the Support assistant page in Bangla. The Help Center has no way to delete an article (Archive only); the test article stays archived in "QA Help Center" (private).
+
+Fourth step (after deploy 3815a73, which carries a39bccb, 04c3631, 7d91801, c090d6d): rows 36 and 37 pass; working-hours
+edit (B-14) shows 09:00 and 17:00 after a fresh load. **B-19:** the browser kept the old `conv_settings.js` and
+`rsa_widget_frame.js` because the `?v=` in the page scripts was not bumped (the edit screen still showed the old blank
+time until the file was reloaded with a cache refresh). Bump the `?v=` on every deploy that changes a front-end file.
 
 Cleanup: portal made private again, article archived, throwaway visitors erased (two empty conversation shells remain as the deletion record), widget key removed from the browser, language `en`, no setting left changed.
 
