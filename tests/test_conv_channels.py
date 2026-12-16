@@ -557,3 +557,79 @@ class WhatsAppSharedAccountAndInboxTests(unittest.TestCase):
         self.assertIn("if rows:\n        return rows[0].name", intake)         # an existing inbox is always reused
         ensure = self.read("api_v1_conversations_inboxes.py").split("def ensure_whatsapp_inbox()", 1)[1].split("@frappe.whitelist", 1)[0]
         self.assertIn("inbox_needed(account, existing)", ensure)
+
+
+class WhatsAppWebhookGuardTests(unittest.TestCase):
+    BODY = b'{"entry":[{"changes":[{"value":{"messages":[{"id":"wamid.1"}]}}]}]}'
+
+    def sign(self, secret, body=None):
+        import hashlib
+        import hmac
+
+        return "sha256=" + hmac.new(secret.encode(), body or self.BODY, hashlib.sha256).hexdigest()
+
+    def test_with_a_secret_a_good_signature_is_accepted_and_everything_else_is_rejected(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import ACCEPT, REJECT, signature_decision
+
+        self.assertEqual(signature_decision("s3cret", self.BODY, self.sign("s3cret")), ACCEPT)
+        for bad in (None, "", "sha256=", "sha256=abc", self.sign("other"), self.sign("s3cret", b"{}"),
+                    self.sign("s3cret").replace("sha256=", "sha1=")):
+            self.assertEqual(signature_decision("s3cret", self.BODY, bad), REJECT, bad)
+
+    def test_with_no_secret_the_request_goes_through_and_is_flagged(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import UNSET, signature_decision
+
+        for empty in (None, ""):
+            self.assertEqual(signature_decision(empty, self.BODY, None), UNSET)
+            self.assertEqual(signature_decision(empty, self.BODY, self.sign("x")), UNSET)
+
+    def test_the_hook_only_acts_on_a_post_to_the_webhook_path_and_never_logs_secrets(self):
+        src = (Path(__file__).parents[1] / "reckon_sales_agent/conversations/channels/whatsapp.py").read_text(encoding="utf-8")
+        body = src.split("def enforce_webhook_signature()", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn('request.method != "POST"', body)
+        self.assertIn("WEBHOOK_PATH", body)
+        self.assertIn("raise frappe.AuthenticationError", body)
+        for line in (l for l in body.splitlines() if "log_error" in l or "message=" in l):
+            for forbidden in ("secret)", "get_data", "header", "signature)"):
+                self.assertNotIn(forbidden, line)
+
+    def test_a_fake_request_is_rejected_and_a_fake_unrelated_request_is_ignored(self):
+        import types
+
+        from reckon_sales_agent.conversations.channels import whatsapp
+
+        class Req:
+            def __init__(self, method, path, header=None):
+                self.method, self.path, self.headers = method, path, ({"X-Hub-Signature-256": header} if header else {})
+
+            def get_data(self):
+                return WhatsAppWebhookGuardTests.BODY
+
+        errors = []
+        frappe = types.SimpleNamespace(
+            local=types.SimpleNamespace(request=None), AuthenticationError=type("AuthenticationError", (Exception,), {}),
+            log_error=lambda **kw: errors.append(kw["title"]))
+        platform = types.SimpleNamespace(get=lambda k: "set", get_password=lambda k, raise_exception=False: "s3cret")
+        usage = types.SimpleNamespace(platform_settings=lambda: platform)
+        saved = {k: sys.modules.get(k) for k in ("frappe", "reckon_sales_agent.usage")}
+        sys.modules["frappe"], sys.modules["reckon_sales_agent.usage"] = frappe, usage
+        try:
+            frappe.local.request = Req("GET", whatsapp.WEBHOOK_PATH)
+            whatsapp.enforce_webhook_signature()                        # a GET (Meta's handshake) is never touched
+            frappe.local.request = Req("POST", "/api/method/other")
+            whatsapp.enforce_webhook_signature()                        # another path is never touched
+            frappe.local.request = Req("POST", whatsapp.WEBHOOK_PATH, self.sign("s3cret"))
+            whatsapp.enforce_webhook_signature()                        # good signature passes
+            self.assertEqual(errors, [])
+            frappe.local.request = Req("POST", whatsapp.WEBHOOK_PATH)
+            with self.assertRaises(frappe.AuthenticationError):
+                whatsapp.enforce_webhook_signature()                    # missing signature with a secret: 401
+            platform.get = lambda k: ""
+            whatsapp.enforce_webhook_signature()                        # no secret: through, with a warning
+            self.assertEqual(errors, ["WhatsApp webhook rejected", "WhatsApp webhook not verified"])
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    sys.modules.pop(k, None)
+                else:
+                    sys.modules[k] = v

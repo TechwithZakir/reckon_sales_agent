@@ -58,6 +58,45 @@ def is_customer_message(data: dict, own_numbers=()) -> bool:
     return sender not in mine
 
 
+WEBHOOK_PATH = "/api/method/frappe_whatsapp.utils.webhook.webhook"  # confirm on the bench before wiring (docs/.../channels-whatsapp.md)
+UNSET, ACCEPT, REJECT = "unset", "accept", "reject"
+
+
+def signature_decision(app_secret, raw_body: bytes, header) -> str:
+    """What to do with a POST to the provider app's WhatsApp webhook (pure).
+
+    ``unset``: no Meta app secret is stored, so the check cannot run: let it through (the caller logs a warning).
+    ``accept``: a secret is stored and the signature matches the raw body.
+    ``reject``: a secret is stored and the signature is missing or wrong: fail closed."""
+    if not str(app_secret or ""):
+        return UNSET
+    return ACCEPT if verify_webhook_signature(app_secret, raw_body, header) else REJECT
+
+
+def enforce_webhook_signature() -> None:
+    """``before_request`` hook. Does nothing except for a POST to the WhatsApp webhook path; there it checks Meta's
+    ``X-Hub-Signature-256`` on the raw body against Platform Settings ``meta_app_secret``. With no secret stored it logs a
+    warning (no body, no secret) and lets the request through; with a secret, a missing or wrong signature raises 401.
+    Never logs or returns the secret, the signature or the body."""
+    import frappe
+
+    request = getattr(frappe.local, "request", None)
+    if request is None or request.method != "POST" or request.path.rstrip("/") != WEBHOOK_PATH:
+        return
+    from reckon_sales_agent.usage import platform_settings
+
+    platform = platform_settings()
+    secret = platform.get_password("meta_app_secret", raise_exception=False) if platform.get("meta_app_secret") else ""
+    outcome = signature_decision(secret, request.get_data() or b"", request.headers.get(SIGNATURE_HEADER))
+    if outcome == UNSET:
+        frappe.log_error(title="WhatsApp webhook not verified",
+                         message="No Meta app secret is saved in Sales Agent Platform Settings, so the WhatsApp webhook "
+                                 "signature was not checked.")
+    elif outcome == REJECT:
+        frappe.log_error(title="WhatsApp webhook rejected", message="The signature does not match the Meta app secret.")
+        raise frappe.AuthenticationError("invalid signature")
+
+
 def resolve_company(account, companies_using_it) -> str | None:
     """The Company for a WhatsApp account, from the settings on the server (never from the message or the request).
 
