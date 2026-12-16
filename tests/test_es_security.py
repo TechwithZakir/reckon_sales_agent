@@ -41,6 +41,7 @@ class FakeMeta:
         self.calls = []
         self.by_code = {CODE_A: (TOKEN_A, PH_A, "Acme Shop", "+880 1700-000001"),
                         CODE_B: (TOKEN_B, PH_B, "Other Shop", "+880 1700-000002")}
+        self.owns = {}          # token -> set of phone number ids and WABA ids that token may use (Meta's own rule)
         self.fail = {}          # path fragment -> (status, body)
         self.token_ok = True    # False: every call with a token answers code 190
 
@@ -54,14 +55,26 @@ class FakeMeta:
             code = (options.get("params") or {}).get("code")
             if code not in self.by_code:
                 return 400, {"error": {"code": 100, "message": f"bad code {code} for token {TOKEN_A}"}}
-            return 200, {"access_token": self.by_code[code][0], "token_type": "bearer"}
+            token = self.by_code[code][0]
+            self.owns.setdefault(token, set()).add(self.by_code[code][1])
+            return 200, {"access_token": token, "token_type": "bearer"}
         auth = (options.get("headers") or {}).get("Authorization", "")
         if not self.token_ok and auth:
             return 400, {"error": {"code": 190, "message": f"token {auth} has expired"}}
+        target = re.sub(r"^https://graph\.facebook\.com/v[\d.]+/", "", url).split("/", 1)[0]
+        known = {PH_A, PH_B, WABA_A, WABA_B}
+        if auth and target in known and target not in self._allowed(auth, target):
+            return 403, {"error": {"code": 200, "message": f"{auth} may not use {target}"}}
         if method == "GET" and url.rsplit("/", 1)[-1] in (PH_A, PH_B):
             who = [v for v in self.by_code.values() if v[1] == url.rsplit("/", 1)[-1]][0]
             return 200, {"display_phone_number": who[3], "verified_name": who[2], "quality_rating": "GREEN"}
         return 200, {"success": True}
+
+    def _allowed(self, auth, target):
+        token = auth.replace("Bearer ", "")
+        granted = self.owns.get(token, set())
+        wabas = {PH_A: WABA_A, PH_B: WABA_B}
+        return granted | {wabas[p] for p in granted if p in wabas}
 
     def registered_pins(self):
         return [c[3].get("pin") for c in self.calls if c[1].endswith("/register")]
@@ -217,11 +230,34 @@ class NumberHeldElsewhere(Base):
         self.assertEqual(self.w.row("WhatsApp Account", SHARED), self.shared_before)
         self.assertEqual(self.w.rows("Sales WhatsApp Connection"), [])
 
-    def test_a_number_b_disconnected_is_still_not_handed_to_a(self):
+    def test_a_number_b_disconnected_is_not_taken_by_a_company_that_does_not_own_it(self):
+        """Ownership is Meta's call: A's code gives A's token access to A's own number only, so asking for B's number fails
+        at Meta and nothing is written for A."""
         account_b = self.connect_b()
         self.SU.disconnect(CO_B, client=self.client)
-        self.meta.by_code["code-a-takes-b"] = (TOKEN_A, PH_B, "Acme Shop", "+880 1700-000002")
-        self.assert_refused_quietly(CO_A, "code-a-takes-b", PH_B, WABA_B, CO_B, account_b)
+        self.meta.by_code["code-a-own"] = (TOKEN_A, PH_A, "Acme Shop", "+880 1700-000001")
+        with self.assertRaises(self.frappe.ValidationError) as ctx:
+            self.connect(CO_A, "code-a-own", PH_B, WABA_B)
+        self.assertNotIn(CO_B, str(ctx.exception))
+        self.assertEqual([r["company"] for r in self.w.rows("Sales WhatsApp Connection")], [CO_B])
+        self.assertNotEqual(self.w.row("Sales Agent Settings", CO_A).get("whatsapp_account"), account_b)
+        self.assertEqual(self.w.row("Sales WhatsApp Connection", self.w.rows("Sales WhatsApp Connection")[0]["name"])["company"], CO_B)
+
+    @unittest.expectedFailure
+    def test_DEFECT_ES4_5_a_number_b_released_can_move_to_the_company_that_really_owns_it(self):
+        """ES4-5 (CA3): ``refusal`` and a code comment say a number another Company disconnected can be taken over, but
+        ``finish`` still refuses it with "already connected to another Company" because the old Company's Sales Agent
+        Settings keep ``whatsapp_account`` after a disconnect. Either clear it on disconnect or drop the takeover promise.
+        (Safety is fine either way: nothing of B's is touched.)"""
+        self.connect_b()
+        self.SU.disconnect(CO_B, client=self.client)
+        self.meta.by_code["code-a-owns-b-number"] = (TOKEN_A, PH_B, "Acme Shop", "+880 1700-000002")
+        self.connect(CO_A, "code-a-owns-b-number", PH_B, WABA_B)
+        self.assertEqual(self.SU.status(CO_A)["state"], "connected")
+        self.assertIsNone(self.w.row("Sales Agent Settings", CO_B).get("whatsapp_account") and
+                          self.w.row("Sales Agent Settings", CO_A).get("whatsapp_account") ==
+                          self.w.row("Sales Agent Settings", CO_B).get("whatsapp_account") or None,
+                          "both Companies would now claim one account and its messages would be dropped")
 
     def test_the_same_company_may_reconnect_its_own_number_and_keeps_its_pin(self):
         account = self.connect_a()
