@@ -204,3 +204,15 @@ class OldListPointerTests(unittest.TestCase):
         src = (Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / "js" / "conv" / "conv_routes.js").read_text(encoding="utf-8")
         for needle in ("Conversations has moved", "Open Conversations", 'frappe.set_route("sales-inbox")', '"Sales Chat Message"'):
             self.assertIn(needle, src)
+
+
+class WhatsAppReconnectTests(unittest.TestCase):
+    def test_reconnect_banner_blocks_sending_and_opens_the_settings_card(self):
+        base = Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / "js" / "conv"
+        comp = (base / "conv_composer.js").read_text(encoding="utf-8")
+        app = (base / "conv_app.js").read_text(encoding="utf-8")
+        api = (base / "conv_api.js").read_text(encoding="utf-8")
+        for needle in ("needsReconnect", "WhatsApp is disconnected. Reconnect it to send messages.", "Reconnect WhatsApp", 'data-c="tpl-refresh"'):
+            self.assertIn(needle, comp)
+        self.assertIn('frappe.set_route("conversation-settings", "whatsapp")', app)
+        self.assertIn("refresh_whatsapp_templates", api)

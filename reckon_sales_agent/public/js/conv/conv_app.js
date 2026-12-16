@@ -224,7 +224,7 @@
 			this.composer.mount($c, this.current);
 		}
 		renderComposerBanner() {
-			const locked = this.wa && this.wa.window_open === false;
+			const locked = this.composer && this.composer.isLocked && (this.wa && this.wa.window_open === false || this.composer.needsReconnect());
 			this.q("comp").find('[data-role="banner"]').html(locked ? "" : rc.thread.windowHtml(this.info));
 			if (this.composer && this.composer.applyWindow) this.composer.applyWindow();
 		}
@@ -234,10 +234,11 @@
 			if (!id || c.channel !== "WhatsApp" || this.canReply === false) { this.wa = null; return Promise.resolve(); }
 			return rc.api.call("listWhatsappTemplates", { id }).then((d) => {
 				if (id !== this.current) return;
-				this.wa = { window_open: !d || d.window_open !== false, reason: (d && d.reason) || "", items: rc.arr(d, "items", "rows", "templates") };
+				this.wa = { window_open: !d || d.window_open !== false, reason: (d && d.reason) || "", items: rc.arr(d, "items", "rows", "templates"), connection: (d && d.connection) || null };
 				this.renderComposerBanner();
 			}, () => { if (id === this.current) { this.wa = null; this.renderComposerBanner(); } });
 		}
+		openWhatsappSettings() { if (window.frappe && frappe.set_route) frappe.set_route("conversation-settings", "whatsapp"); }
 		windowClosed(reason) {
 			this.wa = Object.assign({ items: [] }, this.wa, { window_open: false, reason: reason || (this.wa && this.wa.reason) || "" });
 			this.renderComposerBanner();

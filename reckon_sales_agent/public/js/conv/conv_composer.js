@@ -140,6 +140,8 @@
 			if (act === "send") return this.send();
 			if (act === "tpl-open") return this.templateOpen();
 			if (act === "tpl-cancel") return this.templateClose();
+			if (act === "tpl-refresh") return this.templateRefresh();
+			if (act === "wa-reconnect") return this.app.openWhatsappSettings();
 		}
 		insert(text) {
 			const t = this.$t[0], s = t.selectionStart, en = t.selectionEnd;
@@ -333,19 +335,35 @@
 		// ---- WhatsApp: the 24-hour window and templates ------------------------------------------------------------------
 		// `app.wa` is {window_open, reason, items} from list_whatsapp_templates. While the window is closed a free reply is not
 		// allowed: the text box is switched off, the reason is shown and a template can be sent instead. Notes stay open.
-		isLocked() { const w = this.app.wa; return !!(w && w.window_open === false && this.mode === "reply"); }
+		// The company's own WhatsApp number is disconnected or its token expired: nothing can be sent until it is reconnected.
+		needsReconnect() {
+			const c = this.app.conv || {}, w = this.app.wa || {};
+			return !!((c.whatsapp && c.whatsapp.reconnect) || (w.connection && w.connection.reconnect));
+		}
+		isLocked() { const w = this.app.wa; return this.mode === "reply" && (this.needsReconnect() || !!(w && w.window_open === false)); }
 		applyWindow() {
 			if (!this.$c) return;
-			const locked = this.isLocked();
+			const locked = this.isLocked(), recon = this.needsReconnect();
 			const $w = this.$c.find('[data-role="wa"]');
 			this.$c.toggleClass("wa-locked", locked);
 			this.$t.prop("disabled", locked);
 			this.$c.find('[data-c="send"]').prop("disabled", locked || this.busy);
-			if (!locked) { $w.prop("hidden", true).empty(); return; }
-			if ($w.find("[data-wa-form]").length) return;
-			const w = this.app.wa;
-			$w.prop("hidden", false).html(`<p class="cv-wa-why" role="status">${icon("alert")}<span>${e(plain(w.reason, 200) || __("More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now."))}</span></p>
-				<button type="button" class="cv-btn cv-btn-primary" data-c="tpl-open" aria-expanded="false">${icon("send")}${e(__("Send a template"))}</button>`);
+			if (!locked) { $w.prop("hidden", true).removeAttr("data-kind").empty(); return; }
+			const key = recon ? "conn" : "window";
+			if ($w.attr("data-kind") === key && ($w.find("[data-wa-form]").length || recon)) return;
+			const w = this.app.wa || {};
+			const closed = w.window_open === false ? `<p class="cv-wa-why" role="status">${icon("alert")}<span>${e(plain(w.reason, 200) || __("More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now."))}</span></p>` : "";
+			$w.attr("data-kind", key).prop("hidden", false).html(recon
+				? `<p class="cv-wa-why" role="alert">${icon("alert")}<span>${e(__("WhatsApp is disconnected. Reconnect it to send messages."))}</span></p>${closed}
+					<button type="button" class="cv-btn cv-btn-primary" data-c="wa-reconnect">${e(__("Reconnect WhatsApp"))}</button>`
+				: `${closed}<button type="button" class="cv-btn cv-btn-primary" data-c="tpl-open" aria-expanded="false">${icon("send")}${e(__("Send a template"))}</button>`);
+		}
+		templateRefresh() {
+			if (this.busy) return;
+			this.busy = true;
+			return rc.api.call("refreshWhatsappTemplates", { id: this.id }).then(() => { this.busy = false; return this.app.loadWhatsapp(); }).then(() => {
+				this.$c.find('[data-role="wa"]').removeAttr("data-kind").empty(); this.applyWindow(); this.app.toast(__("Templates refreshed"), "ok");
+			}, (err) => { this.busy = false; this.error(err && err.message ? err.message : __("Something went wrong. Please try again.")); });
 		}
 		templateClose() {
 			this.tpl = null;
@@ -366,7 +384,7 @@
 			this.tpl = { items, i: 0 };
 			$w.find('[data-c="tpl-open"]').attr("aria-expanded", "true");
 			$w.find("[data-wa-form]").remove();
-			$w.append(`<form class="cv-wa-form" data-wa-form><fieldset><legend>${e(__("Choose a template"))}</legend>
+			$w.append(`<form class="cv-wa-form" data-wa-form><fieldset><legend>${e(__("Choose a template"))} <button type="button" class="cv-linkbtn" data-c="tpl-refresh">${e(__("Refresh"))}</button></legend>
 				${items.map((t, i) => `<label class="cv-wa-opt"><input type="radio" name="tpl" value="${i}"${i === 0 ? " checked" : ""}> <span><b>${e(plain(t.name, 60))}</b> <small>${e(plain(t.language || "", 12))}</small></span></label>`).join("")}</fieldset>
 				<div data-role="wa-fields"></div>
 				<p class="cv-wa-prev" data-role="wa-prev" aria-live="polite"></p>

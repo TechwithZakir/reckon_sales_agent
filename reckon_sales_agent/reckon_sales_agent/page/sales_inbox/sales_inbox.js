@@ -3,7 +3,7 @@
 // Desk evaluates page scripts in the global scope. The ?v= number changes with every release so a browser never keeps
 // an old copy of a script. The previous page is kept as sales_inbox_classic.js for one release and is not loaded.
 (() => {
-	const V = "?v=20261217g";
+	const V = "?v=20261217h";
 	const A = "/assets/reckon_sales_agent/";
 	const FILES = [
 		A + "js/rsa_ui.js" + V + ".js", A + "css/rsa_ui.css" + V + ".css", A + "css/conv.css" + V + ".css",

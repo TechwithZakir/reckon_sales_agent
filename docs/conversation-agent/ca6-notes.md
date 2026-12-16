@@ -47,3 +47,7 @@ the nginx `location /socket.io` points at that port. Not touched (no deploy).
 - "Orders" section in the details pane: up to 10 recent sales orders from `get_contact_orders(conversation)`, each a link to `/desk/sales-order/<order>` (new tab) with date, status, delivery, delivered percent and total. No addresses are shown or requested.
 - Loaded lazily: only when the details pane can be seen (wide screen, or the phone/tablet details pane opened), once per conversation, never blocking the thread. `empty`, `denied` and errors show the server's plain message or a plain fallback.
 - Bangla rows in `conv_ca6_bn.csv`. Not yet seen with real orders or on a real phone.
+
+## WhatsApp connection state (ES3-UI, 2026-12-17)
+- `get_conversation` returns `whatsapp: {state, reconnect, own}`. When `reconnect` is true (or the template list says so) the composer shows "WhatsApp is disconnected. Reconnect it to send messages." with a "Reconnect WhatsApp" button that opens Conversations settings, WhatsApp card (`conversation-settings/whatsapp`), and the reply box and Send are disabled. Notes still work. A closed 24-hour window reason is shown under it; templates are not offered while disconnected.
+- The template picker has a small "Refresh" link (`refresh_whatsapp_templates`).

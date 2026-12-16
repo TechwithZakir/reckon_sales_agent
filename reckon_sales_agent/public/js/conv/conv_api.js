@@ -30,7 +30,7 @@
 		sendReply: [MSG, "send_reply", P], addNote: [MSG, "add_note", P], approveDraft: [MSG, "approve_draft", P],
 		editDraft: [MSG, "edit_draft", P], discardDraft: [MSG, "discard_draft", P], retryDelivery: [MSG, "retry_delivery", P],
 		runMacro: [MSG, "run_macro", P],
-		listWhatsappTemplates: [MSG, "list_whatsapp_templates", G, "soon"], sendWhatsappTemplate: [MSG, "send_whatsapp_template", P, "soon"], listCanned: [MSG, "list_canned", G],
+		listWhatsappTemplates: [MSG, "list_whatsapp_templates", G, "soon"], sendWhatsappTemplate: [MSG, "send_whatsapp_template", P, "soon"], refreshWhatsappTemplates: [MSG, "refresh_whatsapp_templates", P, "soon"], listCanned: [MSG, "list_canned", G],
 		requestUpload: [MSG, "request_attachment_upload", P], confirmUpload: [MSG, "confirm_attachment", P],
 		// the customer's sales orders (read only)
 		getContactOrders: [DATA, "get_contact_orders", G, "soon"],
