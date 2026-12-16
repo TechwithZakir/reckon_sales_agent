@@ -137,6 +137,20 @@ Take a backup first (`backup-restore.md`). If a conversation was hidden by mista
 3. Messages that arrived between the backup and the restore are lost from the database. Website visitors' browsers keep their chat open and will resend unsent messages; WhatsApp and email providers retry for a while; ask staff to check the last hours of each channel.
 4. Run the sandbox acceptance steps 1, 3 and 8 on the restored site before reopening the chats.
 
+## Test-only switches must be off on production (before and after every release)
+
+A site config key with "fake" in its name (`rsa_support_fake_llm`, `rsa_fake_embeddings`, `rsa_publish_allow_fake`,
+`rsa_content_allow_fake`, `rsa_media_allow_fake`, `rsa_video_fake_*`) makes a fake provider answer. On production that would show
+customers invented answers or mark a post as published that never went out. Check on the server, read-only; it prints key names, never values:
+
+```
+python3 scripts/prod_config_check.py sites/common_site_config.json sites/<site>/site_config.json
+python3 scripts/smoke_test.py --base-url https://<site> --site-config sites/common_site_config.json --site-config sites/<site>/site_config.json
+```
+
+Exit 0 = clean, 1 = a flag is set (remove it with `bench --site <site> set-config <flag> 0`), 2 = a file could not be read. Add
+`--sandbox` on a sandbox site, where the flags are allowed and only listed.
+
 ## Load test (sandbox only)
 
 `scripts/conv_load_test.py widget|inbox ...` (see the file header and `load-test.md`). It refuses the production host,

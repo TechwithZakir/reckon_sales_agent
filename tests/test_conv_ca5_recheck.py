@@ -250,7 +250,7 @@ class DataSkillApiIsCompanyBound(unittest.TestCase):
                 self.assertFalse(any("allow_guest" in ast.unparse(d) for d in node.decorator_list), node.name)
                 self.assertTrue(any(ast.unparse(d).startswith("rate_limit") for d in node.decorator_list), node.name)
                 self.assertIn("_require_user(", ast.get_source_segment(_source("api_v1_conversations_data.py"), node), node.name)
-        self.assertEqual(sorted(names), ["list_data_skills", "save_data_skill", "try_data_question"])
+        self.assertEqual(sorted(names), ["list_data_lookups", "list_data_skills", "save_data_skill", "try_data_question"])
 
 
 if __name__ == "__main__":

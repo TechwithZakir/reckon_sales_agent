@@ -33,7 +33,7 @@ All eleven are **done**. The expected-failure markers were removed by the owning
 | O-1 | Low | `api_v1_conversations_messages.download_attachment` (CA1, uncommitted when read) | Reviewed: Company, conversation and the private-note rule (Viewer) are checked; blocked scan state is refused. `tests/test_conv_api_v1.Wiring` (2 tests) fails on it because a download does not go through `respond()` and is a GET with a file response. | **Open, CA1.** Fix: add `download_attachment` to the two allow-lists in `test_conv_api_v1` (a file download cannot return `{ok, data}`), or the owning session says otherwise. Hardening to add at the same time: set `X-Content-Type-Options: nosniff` and serve the stored mime, not a guess from the file name. |
 | O-2 | Low | `FrappeCounters` (rate limits) | Fail-open when Redis is down (a visitor is not locked out, but the per-address limit is gone for that time). Same as the first audit. | Accepted, written in the runbook. |
 | O-3 | Low | CSAT survey send | Skips the kill-switch re-check that the other outbound paths do. Same as the first audit. | Open, CA1 (small). |
-| O-4 | Info | `rsa_support_fake_llm` site-config key | If set on a production site the assistant answers from the fake model. | Open: add to the `prepush`/smoke check that production config does not carry it (devops). |
+| O-4 | Info | `rsa_support_fake_llm` site-config key | If set on a production site the assistant answers from the fake model. | **Done (2026-12-16):** `scripts/prod_config_check.py` fails on any site-config key with "fake" in its name that is switched on; `scripts/smoke_test.py --site-config FILE` runs it; the runbook says when. |
 | O-5 | Info | Catalogue data skills (owner `company`) | An anonymous visitor may read a catalogue skill. Safe only when the DocType holds nothing per customer. The shipped registry has none; an extension author must know. | Documented in `docs/conversation-agent/data-skills.md` by CA8; the load check now also refuses a skill without a Company field. |
 
 ## 3. Checklist you asked for
@@ -81,5 +81,18 @@ All eleven are **done**. The expected-failure markers were removed by the owning
 | Owner | Item |
 |---|---|
 | CA1 core | O-1 (`download_attachment` test allow-list, `nosniff`), O-3 (CSAT kill-switch re-check) |
-| Devops | O-4 (reject `rsa_support_fake_llm` on a production site) |
+| Owner | Run `scripts/prod_config_check.py` on the production server once (read-only) |
 | Owner (the person) | Section 5, items 1 to 5 |
+
+## 7. Week of 2026-12-14 to 2026-12-16: regression tests added
+
+`tests/test_conv_qa_week_regressions.py` (33 tests): the `X-Reckon-Key` header of the customer-message API (case, spaces, 200-character
+cut, empty header falling back, a wrong key not rescued by a second header, same denial for every failure); the "all articles to
+Claude" retrieval mode (another Company's passages and passages without a Company never sent, a Company's huge neighbour cannot push
+it over the 12000-token cap, spent budget and provider errors fall back to keywords, instruction-like article text removed, scores in
+range); the plain Facebook error (the raw text is never written to the page, each provider code maps to a sentence, run in Node on the
+page's own function, every sentence translated); the folded menu strip (wide screens only, button and label, Reset layout clears all
+three flags, strings in Bangla, asset version moved); the fake-flag guard (every `*fake*` switch the code reads is caught, off-words,
+unreadable file is not clean, values never printed).
+The integration-test steps for the end are in `docs/conversation-agent/acceptance-checklist.md` sections 10 and 11; steps that need
+the owner's credentials are marked **[OWNER]**.

@@ -9,6 +9,8 @@ Checks, each printed as PASS/FAIL:
   * the operations dashboard endpoint exists and refuses anonymous callers (401/403, never 500)
   * the media webhook receiver refuses an unsigned request (never 2xx, never 500)
   * no response body contains a secret-shaped value
+With ``--site-config FILE`` (repeatable; the bench's common_site_config.json and the site's site_config.json, read on the
+server) it also fails when a fake provider flag is set (``scripts/prod_config_check.py``); add ``--sandbox`` on a sandbox site.
 With ``--token`` (an API key of a System Manager on a SANDBOX site) it also loads the dashboard and fails when a core
 section (runtime, database) does not answer. The token is read from the argument or ``RSA_SMOKE_TOKEN`` and is never printed.
 Exit status 0 = all passed.
@@ -86,15 +88,33 @@ def run_checks(base: str, token: str = "", fetcher=fetch) -> list[tuple[str, boo
     return results
 
 
+def config_check(paths: list[str], sandbox: bool) -> tuple[str, bool, str]:
+    """One more result line: no test-only flag in the given site config files (names only, never values)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("prod_config_check", os.path.join(os.path.dirname(__file__), "prod_config_check.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    found, unreadable = module.check_files(paths)
+    if unreadable:
+        return "site config has no fake provider flags", False, f"cannot read {', '.join(unreadable)}"
+    flags = sorted({f for fl in found.values() for f in fl})
+    return "site config has no fake provider flags", sandbox or not flags, f"set: {', '.join(flags)}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--token", default=os.environ.get("RSA_SMOKE_TOKEN", ""))
+    parser.add_argument("--site-config", action="append", default=[], help="a site config file on this machine (repeatable)")
+    parser.add_argument("--sandbox", action="store_true", help="the site is a sandbox: fake provider flags are allowed")
     args = parser.parse_args(argv)
     if not args.base_url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         print("Refusing a non-HTTPS base URL.")
         return 2
     results = run_checks(args.base_url, args.token)
+    if args.site_config:
+        results.append(config_check(args.site_config, args.sandbox))
     for name, ok, detail in results:
         print(("PASS " if ok else "FAIL ") + name + (f" ({detail})" if detail and not ok else ""))
     failed = [r for r in results if not r[1]]
