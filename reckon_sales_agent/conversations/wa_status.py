@@ -102,6 +102,31 @@ def update_from_doc(doc) -> WaUpdate | None:
                     text[:OUTSIDE_TEXT_LIMIT], ours)
 
 
+def updates_from_payload(payload) -> list[tuple[str | None, str | None, WaUpdate]]:
+    """Pure: the delivery receipts in a webhook POST, as (waba id, phone id, update). Meta sends them as
+    ``changes[].value.statuses[]``: ``{id, status, errors: [{code, title}]}``. The account is filled in by the caller."""
+    out = []
+    entries = payload.get("entry") if isinstance(payload, dict) else None
+    for entry in entries if isinstance(entries, list) else []:
+        changes = entry.get("changes") if isinstance(entry, dict) else None
+        for change in changes if isinstance(changes, list) else []:
+            value = change.get("value") if isinstance(change, dict) and change.get("field") in (None, "messages") else None
+            if not isinstance(value, dict):
+                continue
+            meta = value.get("metadata") if isinstance(value.get("metadata"), dict) else {}
+            for item in value.get("statuses") if isinstance(value.get("statuses"), list) else []:
+                state = state_from(item.get("status")) if isinstance(item, dict) else None
+                mid = str(item.get("id") or "")[:200] if isinstance(item, dict) else ""
+                if not state or not mid:
+                    continue
+                errors = item.get("errors") if isinstance(item.get("errors"), list) else []
+                first = errors[0] if errors and isinstance(errors[0], dict) else {}
+                out.append((str(entry.get("id") or "") or None, str(meta.get("phone_number_id") or "") or None,
+                            WaUpdate(None, (mid,), state, str(first.get("code") or "") or None,
+                                     str(first.get("title") or "")[:200] or None)))
+    return out
+
+
 def apply(update: WaUpdate) -> bool:
     """Apply one receipt to the Conversation message. Returns whether anything changed."""
     import frappe

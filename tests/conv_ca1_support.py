@@ -266,7 +266,7 @@ class World:
 
         db = types.SimpleNamespace(
             get_value=get_value, exists=exists, set_value=set_value, count=count, commit=lambda: None,
-            has_column=lambda doctype, column: True, savepoint=lambda name: None, rollback=lambda save_point=None: None, escape=lambda v: "'" + str(v) + "'",
+            has_column=lambda doctype, column: True, table_exists=lambda doctype: doctype in world.tables, savepoint=lambda name: None, rollback=lambda save_point=None: None, escape=lambda v: "'" + str(v) + "'",
             sql=lambda *a, **k: [], delete=lambda doctype, filters=None: [
                 world.tables.get(doctype, {}).pop(r["name"]) for r in world._find(doctype, filters)] and None)
         frappe.db = db

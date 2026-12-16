@@ -10,8 +10,9 @@ from __future__ import annotations
 import json
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
+from reckon_sales_agent.conversations import wa_connection
+from reckon_sales_agent.conversations.errors import ChannelError
 from reckon_sales_agent.providers.whatsapp_templates import (
-    FrappeWhatsAppTemplates,
     TemplateSource,
     WhatsAppTemplate,
     clean_param,
@@ -45,9 +46,34 @@ def list_templates(company: str, conversation: str, actor: str, source: Template
     service.authorize(company, actor, "view", conversation)
     conv, inbox, account, _service = _context(company, conversation)
     window = messages._window(company, conv, inbox, service.utcnow())
+    info = wa_connection.connection_info(company)
+    try:
+        approved = (source or wa_connection.CompanyTemplates(company)).approved(account)
+    except ChannelError as exc:  # the connection needs to be made again, or Meta said no: the thread explains it
+        if not info["reconnect"]:
+            raise ValidationFailed(exc.message_for_user) from None
+        approved = []
+        info = wa_connection.connection_info(company)
     items = [{"name": t.name, "language": t.language, "category": t.category, "body": t.body, "params": t.params,
-              "preview": t.preview()} for t in (source or FrappeWhatsAppTemplates()).approved(account)]
-    return {"items": items, "window_open": bool(window.open), "reason": window.reason}
+              "preview": t.preview()} for t in approved]
+    return {"items": items, "window_open": bool(window.open), "reason": window.reason, "connection": info}
+
+
+def refresh_templates(company: str, conversation: str, actor: str, source: TemplateSource | None = None) -> dict:
+    """"Refresh" in the template picker: read this Company's approved templates from Meta again."""
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "reply", conversation)
+    _context(company, conversation)
+    if source is None:
+        try:
+            wa_connection.forget_templates(company)
+            if wa_connection.route_for(company).kind == wa_connection.OWN:
+                wa_connection.refresh_templates(company)
+        except ChannelError as exc:
+            if not wa_connection.connection_info(company)["reconnect"]:
+                raise ValidationFailed(exc.message_for_user) from None
+    return list_templates(company, conversation, actor, source)
 
 
 def send_template(company: str, conversation: str, actor: str, template: str, params, source: TemplateSource | None = None):
@@ -65,8 +91,11 @@ def send_template(company: str, conversation: str, actor: str, template: str, pa
         raise ValidationFailed(reason)
     if not frappe.get_meta("Sales Chat Message").has_field("template_json"):
         raise ValidationFailed("Template messages will work after the next update.")
-    chosen: WhatsAppTemplate | None = next(
-        (t for t in (source or FrappeWhatsAppTemplates()).approved(account) if t.name == str(template or "")), None)
+    try:
+        approved = (source or wa_connection.CompanyTemplates(company)).approved(account)
+    except ChannelError as exc:
+        raise ValidationFailed(exc.message_for_user) from None
+    chosen: WhatsAppTemplate | None = next((t for t in approved if t.name == str(template or "")), None)
     if not chosen:
         raise ValidationFailed("This template is not approved for your WhatsApp number. Choose another one.")
     if isinstance(params, str):

@@ -145,7 +145,12 @@ def get_conversation(id: str):
                                     fields=["name", "title", "colour"], limit=100)
         contact = frappe.db.get_value("Sales Prospect", doc.prospect, ["business_name", "email", "phone"], as_dict=True) \
             if doc.prospect else None
-        return {"id": doc.name, "number": doc.display_id, "title": doc.title, "inbox": doc.inbox, "status": doc.status,
+        whatsapp = None
+        if doc.inbox and frappe.db.get_value("Conv Inbox", doc.inbox, "channel_type") == "WhatsApp":
+            from reckon_sales_agent.conversations import wa_connection
+
+            whatsapp = wa_connection.connection_info(c.company)  # {state, reconnect, own}: "Reconnect WhatsApp" when reconnect
+        return {"whatsapp": whatsapp, "id": doc.name, "number": doc.display_id, "title": doc.title, "inbox": doc.inbox, "status": doc.status,
                 "priority": doc.priority or "None", "assigned_to": doc.assigned_to, "team": doc.team,
                 "snoozed_until": service.iso(doc.snoozed_until), "ai_mode": doc.ai_mode, "handoff_reason": doc.handoff_reason,
                 "labels": [dict(r) for r in label_rows], "created": service.iso(doc.creation),

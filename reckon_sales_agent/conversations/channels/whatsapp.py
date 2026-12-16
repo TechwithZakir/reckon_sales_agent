@@ -133,9 +133,20 @@ def inbound_from_doc(doc, inbox: str) -> RawInbound:
 class TemplateOutbound(OutboundMessage):
     """An outbound message that is an approved template with its filled-in values (WhatsApp only)."""
     template_params: tuple[str, ...] = ()
+    template_language: str = "en"
 
 
-def default_send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = ()) -> str | None:
+def default_send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = (),
+                 language: str = "en") -> str | None:
+    """Send with the Company's own connection when it has one (ES3), else through the shared provider account."""
+    from reckon_sales_agent.conversations import wa_connection
+
+    if wa_connection.route_for(company).kind != wa_connection.SHARED:
+        return wa_connection.send(company, recipient, text, template, params, language)
+    return shared_send(company, recipient, text, template, params)
+
+
+def shared_send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = ()) -> str | None:
     from reckon_sales_agent.providers import channels as provider
     from reckon_sales_agent.usage import get_settings
 
@@ -191,7 +202,9 @@ class WhatsAppAdapter:
         try:
             params = tuple(getattr(message, "template_params", ()) or ())
             args = (inbox.company, recipient, message.text[:4000], message.template)
-            external = self._sender(*args, params) if params else self._sender(*args)
+            language = getattr(message, "template_language", "en")
+            extra = ((params,) if params or language != "en" else ()) + ((language,) if language != "en" else ())
+            external = self._sender(*args, *extra)
         except ChannelError as exc:
             return SendResult(ok=False, external_id=None, error=exc.message_for_user, retryable=False)
         return SendResult(ok=True, external_id=external, error=None)

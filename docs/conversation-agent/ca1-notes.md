@@ -187,3 +187,23 @@ and changes. Unknown ids are dropped and logged as `unknown_account …last4 #ha
 `wa_status.apply` uses the same lookup. The shared account "Default WhatsApp - RTL" resolves exactly as before.
 **Lead-owned edit (campaigns/engine.py):** `handle_whatsapp`: `company = wa_routing.company_for_doc(doc)` and
 `_account_company(account)` returns `wa_routing.company_for_account(account)`. Tests: `tests/test_conv_wa_routing.py`.
+
+## ES3: sending and templates per Company (2026-12-17)
+- **Own number** (`providers/whatsapp_cloud.py`, `conversations/wa_connection.py`): a Company with a `Sales WhatsApp Connection`
+  sends text and templates with ITS token and phone number id (Authorization header only; Graph version from site config
+  `whatsapp_graph_version`, default the signup module's). `route_for(company)` is Shared (no connection: the provider
+  app's account, unchanged), Connected, Token expired or Disconnected. A Company with its own connection that is not
+  Connected never falls back to the shared account: the send fails with "WhatsApp needs to be connected again. Use
+  Reconnect WhatsApp.". Graph 190, 0 or HTTP 401 marks the connection Token expired once (CA3's `mark_token_expired`) and is
+  never retried; other Meta codes become the plain sentences of `wa_status`.
+- **Templates**: each Company reads approved templates from its own WABA (`GET /{waba}/message_templates`, paged), cached
+  for an hour per Company; `refresh_whatsapp_templates(id)` (POST) reads them again. A `message_template_*` event names the
+  WABA in `entry[].id`; the owning Company forgets its cache (unknown WABA: dropped, logged without the body).
+- **Receipts for own-number sends** arrive as `statuses[]` in the webhook POST (no provider record exists), so
+  `wa_routing.apply_statuses` files them by the number they name, forward-only.
+- **API for the thread (CA6)**: `get_conversation` returns `whatsapp: {state: Shared|Connected|"Token expired"|Disconnected,
+  reconnect: bool, own: bool}` for a WhatsApp inbox (null otherwise); `list_whatsapp_templates` returns the same as
+  `connection`. Show "Reconnect WhatsApp" when `reconnect` is true. Nothing about price is shown or promised.
+- **Needs wiring (lead-owned)**: `wa_routing.note_webhook_targets` as a `before_request` hook (after the signature check).
+  Without it, template events and own-number receipts do not arrive. No DocType change, no migrate of mine (CA3's
+  `Sales WhatsApp Connection` must exist; until then every Company is on the shared path).

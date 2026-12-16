@@ -115,6 +115,23 @@ def route_payload(payload) -> tuple[list[tuple[Target, str]], int]:
     return routed, dropped
 
 
+def apply_statuses(payload) -> int:
+    """Delivery receipts in a webhook POST, filed onto the Company that owns the number they name. Returns how many changed
+    a message. An unknown number is dropped (logged without the body)."""
+    import dataclasses
+
+    from reckon_sales_agent.conversations import wa_status
+
+    changed = 0
+    for waba, phone, update in wa_status.updates_from_payload(payload):
+        account = account_for(waba, phone)
+        if not account or not company_for_account(account):
+            _drop("unknown_account", phone or waba)
+            continue
+        changed += 1 if wa_status.apply(dataclasses.replace(update, account=account)) else 0
+    return changed
+
+
 def note_webhook_targets() -> None:
     """``before_request`` hook (wire it with the signature check): remember which ids this POST names, so the record the
     provider app saves can be cross-checked. Never raises, never logs the body."""
@@ -126,7 +143,12 @@ def note_webhook_targets() -> None:
         request = getattr(frappe.local, "request", None)
         if request is None or request.method != "POST" or request.path.rstrip("/") != WEBHOOK_PATH:
             return
-        frappe.local.rsa_wa_targets = extract_targets(json.loads((request.get_data() or b"{}").decode("utf-8")))
+        data = json.loads((request.get_data() or b"{}").decode("utf-8"))
+        frappe.local.rsa_wa_targets = extract_targets(data)
+        from reckon_sales_agent.conversations import wa_connection
+
+        wa_connection.on_template_event(data)  # a template's new status: that Company reads its templates again
+        apply_statuses(data)  # receipts for messages we sent with a Company's own number
     except Exception:
         frappe.local.rsa_wa_targets = []
 

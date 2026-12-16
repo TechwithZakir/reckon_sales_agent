@@ -611,7 +611,8 @@ def deliver(company: str, message: str) -> SendResult:
 
         outbound = TemplateOutbound(message=message, conversation=msg.conversation, text=text, attachments=(),
                                     reply_to_external_id=None, template=template["name"],
-                                    template_params=tuple(str(v) for v in template.get("params") or ()))
+                                    template_params=tuple(str(v) for v in template.get("params") or ()),
+                                    template_language=str(template.get("language") or "en"))
     # Written before the channel is called (and committed), so a worker killed after the send can never send it twice.
     frappe.db.set_value("Sales Chat Message", message, "delivery_status", "Sending")
     frappe.db.commit()

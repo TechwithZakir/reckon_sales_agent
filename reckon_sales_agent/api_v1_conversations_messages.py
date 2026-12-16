@@ -50,6 +50,18 @@ def list_whatsapp_templates(id: str):
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=60)
+@_require_role("reply")
+def refresh_whatsapp_templates(id: str):
+    """Read this Company's approved templates from Meta again (the "Refresh" link in the template picker)."""
+    def run():
+        c = _company()
+        return wa_templates.refresh_templates(c.company, name_arg(id), c.user)
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
 @_require_role("reply")
 def send_whatsapp_template(id: str, template: str, params: Any = None):

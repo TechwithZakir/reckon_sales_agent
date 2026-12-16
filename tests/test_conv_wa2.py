@@ -54,7 +54,8 @@ class Pure(unittest.TestCase):
                     rows = list(csv.reader(fh))
                 self.assertEqual([r for r in rows if len(r) != 2], [], f"{name}: every row needs exactly two columns")
                 have |= {r[0] for r in rows if r[1].strip()}
-        self.assertEqual([t for t in W.REASONS if t not in have], [])
+        from reckon_sales_agent.conversations import wa_connection
+        self.assertEqual([t for t in (*W.REASONS, wa_connection.RECONNECT) if t not in have], [])
 
     def test_template_values(self):
         from reckon_sales_agent.providers.whatsapp_templates import (
@@ -88,7 +89,7 @@ class Base(MsgBase):
         self.idem = idem_key
         self.sent = []
 
-        def sender(company, recipient, text, template, params=()):
+        def sender(company, recipient, text, template, params=(), language="en"):
             self.sent.append((company, recipient, text, template, tuple(params)))
             return "wamid.1"
 
@@ -255,6 +256,17 @@ class Templates(Base):
         closed = T.list_templates(CO, old, "ag@x.com", self.templates)
         self.assertFalse(closed["window_open"])
         self.assertIn("approved template", closed["reason"])
+
+    def test_an_expired_connection_shows_reconnect_and_no_templates(self):
+        from reckon_sales_agent.conversations import wa_templates as T
+        self.w.add("Sales WhatsApp Connection", "C-1", company=CO, status="Token expired", phone_number_id="1",
+                   waba_id="2", whatsapp_account="WA-1")
+        out = T.list_templates(CO, self.wc, "ag@x.com")
+        self.assertEqual(out["items"], [])
+        self.assertEqual(out["connection"], {"state": "Token expired", "reconnect": True, "own": True})
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        with self.assertRaises(ValidationFailed):
+            T.send_template(CO, self.wc, "ag@x.com", "hello", [])
 
     def test_text_is_refused_when_the_window_is_closed_and_a_template_goes(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
