@@ -64,3 +64,14 @@ and marks the later row `possible_duplicate_of` with a reason such as "likely sa
 ## Security
 Every query filters on Company; another Company's prospect looks missing; permission is checked on both prospects; logs hold
 ids and field values already visible to the user, no tokens or signed URLs; the merge never sends or publishes anything.
+
+## Edge-case hardening (LA-ENR, 2026-12-16)
+Tests: `tests/test_entity_enrichment_edge.py`.
+- `normalize_domain` returns "" for platforms and every subdomain (facebook, fb.com, x.com, tiktok, linktr.ee, `web.`/`bd.` hosts) and for the
+  bare root of marketplaces and site builders (daraz, wixsite, blogspot, myshopify ...), so two businesses on one platform never count as
+  "same website". A subdomain of a builder (`acme.wixsite.com`) is still one business. `www.www.`, trailing dots, ports and junk hosts are folded.
+- `normalize_phone` reads Bangla digits, drops an extension (`ext 5`, `x5`) and uses only the first of several numbers.
+- `normalize_email` drops a `mailto:` prefix and a trailing dot on the domain.
+- Names: Cyrillic and Greek look-alike letters read as Latin; zero-width joiners no longer split a Bangla word.
+- The stored `domain` field is folded the same way as the website before comparing and blocking.
+- `plan_merge` no longer writes an empty provenance or copies blank text; merge then undo is covered.

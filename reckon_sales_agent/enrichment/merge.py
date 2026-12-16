@@ -36,14 +36,19 @@ def canonical(field_name: str, value: str) -> str:
     """Comparison key: two spellings of the same thing share one key."""
     text = normalize_space(value)
     if field_name == "email":
-        return normalize_email(text)
+        mail = normalize_email(text)
+        local, at, domain = mail.rpartition("@")
+        return f"{local.split('+')[0]}@{domain}" if at else ""   # a+tag@x.com and a@x.com are one mailbox
     if field_name == "phone":
         return normalize_phone(text)
     if field_name == "website":
         return normalize_domain(text)
     if field_name == "social_links":
         parts = urlsplit(text if "://" in text else "https://" + text)
-        return ((parts.hostname or "").removeprefix("www.") + parts.path.rstrip("/")).lower()
+        host = (parts.hostname or "").lower().strip(".")
+        for prefix in ("www.", "m.", "mobile.", "web.", "mbasic."):
+            host = host.removeprefix(prefix)
+        return (host + parts.path.rstrip("/")).lower()
     return re.sub(r"[^\w]+", " ", text.lower()).strip()
 
 

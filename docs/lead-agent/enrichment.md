@@ -46,3 +46,8 @@ Follow-ups for the lead and runner call sites: `docs/lead-agent/en1-lead-request
 * New read API `api_v1_provenance.get_field_origins(prospect)` and a "Where this came from" link in the review queue.
 * Still open (lead): JSON-LD and `tel:`/`mailto:` observations need the raw HTML in the crawl result; sitemap contact pages; MX email
   checks in a background job; a paid-provider usage type. See `en1-lead-requests.md` points 2 to 5.
+
+## LA-ENR edge cases (2026-12-16)
+`merge.canonical`: `a+tag@x.com` and `a@x.com` are one mailbox for comparison (the stored value stays as typed); social links ignore
+`www.`, `m.`, `web.`, `mbasic.` hosts; a website on a platform (facebook ...) has no key, and Bangla-digit phones compare equal to Latin ones.
+Tests: `tests/test_entity_enrichment_edge.py`.

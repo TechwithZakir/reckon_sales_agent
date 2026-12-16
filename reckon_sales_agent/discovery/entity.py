@@ -108,9 +108,24 @@ def _fold_latin(token: str) -> str:
     return t
 
 
+# Look-alike Cyrillic and Greek letters read as the Latin letter (a spoofed or mis-keyed name still matches).
+_CONFUSABLES = str.maketrans({
+    "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c", "т": "t", "у": "y",
+    "х": "x", "і": "i", "ѕ": "s", "ј": "j", "α": "a", "β": "b", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o",
+    "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "η": "n",
+})
+_JOINERS = dict.fromkeys(map(ord, "\u200c\u200d\u2060\ufeff\u00ad"))   # invisible: inside a Bangla word, not a space
+
+
 def _clean(text: str) -> str:
     """Lower case, punctuation and symbols to spaces; Bangla vowel signs and virama are kept."""
-    return "".join(" " if unicodedata.category(c)[0] in "PSZC" else c for c in text.lower())
+    text = text.lower().translate(_JOINERS).translate(_CONFUSABLES)
+    return "".join(" " if unicodedata.category(c)[0] in "PSZC" else c for c in text)
+
+
+def _domain(record: dict) -> str:
+    """Business domain of a record: website first, else the stored domain, both folded (www, case, trailing dot)."""
+    return normalize_domain(record.get("website")) or normalize_domain(record.get("domain"))
 
 
 def name_tokens(name: str | None) -> list[str]:
@@ -235,7 +250,7 @@ def geohash(lat, lng, precision: int = 6) -> str:
 def blocking_keys(record: dict) -> set[str]:
     """Buckets a record belongs to. Two records can only be candidates if they share a bucket."""
     keys: set[str] = set()
-    domain = normalize_domain(record.get("website")) or record.get("domain") or ""
+    domain = _domain(record)
     if domain:
         keys.add(f"domain:{domain}")
     phone = record.get("normalized_phone") or normalize_phone(record.get("phone"))
@@ -285,8 +300,7 @@ def score_pair(a: dict, b: dict) -> PairScore:
     if a.get("source_connector") and a.get("external_id") and (
             a.get("source_connector"), a.get("external_id")) == (b.get("source_connector"), b.get("external_id")):
         return PairScore(1.0, EXACT, ["Same source record"])
-    da = normalize_domain(a.get("website")) or a.get("domain") or ""
-    db = normalize_domain(b.get("website")) or b.get("domain") or ""
+    da, db = _domain(a), _domain(b)
     name_sim = name_similarity(a.get("business_name"), b.get("business_name"))
     if da and da == db:
         reasons.append(f"Same website ({da})")
@@ -400,6 +414,10 @@ def combine_notes(survivor_notes: str | None, loser_notes: str | None, loser_nam
     return f"{survivor_notes}\n{block}".strip()
 
 
+def _blank(value) -> bool:
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
 def plan_merge(survivor: dict, loser: dict) -> dict:
     """What a merge changes on the survivor: {"set": {field: new}, "before": {field: old}}.
 
@@ -409,14 +427,14 @@ def plan_merge(survivor: dict, loser: dict) -> dict:
     """
     changes: dict = {}
     for f in FILL_FIELDS:
-        if not survivor.get(f) and loser.get(f):
+        if _blank(survivor.get(f)) and not _blank(loser.get(f)):
             changes[f] = loser[f]
     for f in LINE_FIELDS:
         merged = union_lines(survivor.get(f), loser.get(f), sep="\n" if f == "sources_seen" else ", ")
         if merged != (survivor.get(f) or ""):
             changes[f] = merged
     prov = merge_provenance(survivor.get("provenance_json"), loser.get("provenance_json"))
-    if prov != (survivor.get("provenance_json") or ""):
+    if prov != "{}" and prov != (survivor.get("provenance_json") or ""):
         changes["provenance_json"] = prov
     for f in ("review_notes", "identity_notes"):
         merged = combine_notes(survivor.get(f), loser.get(f), loser.get("name") or "duplicate")

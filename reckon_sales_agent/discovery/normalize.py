@@ -33,6 +33,17 @@ def normalize_name(name: str | None) -> str:
     return " ".join(words)
 
 
+# Platforms: the host and every subdomain (m., web., l., bd. ...) say nothing about which business it is.
+PLATFORM_HOSTS = {"facebook.com", "fb.com", "fb.me", "instagram.com", "linkedin.com", "google.com", "goo.gl",
+                  "bit.ly", "wa.me", "youtube.com", "youtu.be", "twitter.com", "x.com", "t.co", "tiktok.com",
+                  "linktr.ee", "g.page", "maps.app.goo.gl", "pinterest.com", "t.me", "messenger.com"}
+PLATFORM_SUFFIXES = tuple("." + h for h in PLATFORM_HOSTS)
+# Marketplaces and site builders: the bare host is shared by many businesses; a subdomain (shop.wixsite.com) is one.
+SHARED_ROOT_HOSTS = {"daraz.com.bd", "daraz.com", "wixsite.com", "wordpress.com", "blogspot.com", "sites.google.com",
+                     "business.site", "myshopify.com", "weebly.com", "amazon.com", "ebay.com", "alibaba.com",
+                     "aliexpress.com", "olx.com.bd", "bikroy.com", "github.io", "netlify.app", "vercel.app"}
+
+
 def normalize_domain(url_or_domain: str | None) -> str:
     value = normalize_space(url_or_domain).lower()
     if not value:
@@ -44,11 +55,12 @@ def normalize_domain(url_or_domain: str | None) -> str:
     except ValueError:
         return ""
     host = host.strip(".")
-    if host.startswith("www."):
+    while host.startswith("www."):
         host = host[4:]
+    if not host or host == "www" or not re.fullmatch(r"[^\s/@:]+", host):
+        return ""
     # Social and directory hosts identify a platform, not the business.
-    if host in {"facebook.com", "m.facebook.com", "instagram.com", "linkedin.com", "google.com",
-                "maps.google.com", "goo.gl", "bit.ly", "wa.me", "youtube.com"}:
+    if host in PLATFORM_HOSTS or host.endswith(PLATFORM_SUFFIXES) or host in SHARED_ROOT_HOSTS:
         return ""
     return host
 
@@ -76,6 +88,9 @@ def calling_code(country: str | None, fallback: str = "880") -> str:
     return COUNTRY_CALLING_CODES.get(text, fallback)
 
 
+_BN_DIGIT_TABLE = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+
 def normalize_phone(phone: str | None, default_country: str = "880") -> str:
     """E.164-style digits: '01711-123456' -> '+8801711123456'.
 
@@ -83,7 +98,8 @@ def normalize_phone(phone: str | None, default_country: str = "880") -> str:
     ('Bangladesh', 'IN'); it tells us how to read a number written without a country code. A number with
     '+' or '00' in front is already international and is never reinterpreted.
     """
-    raw = str(phone or "").strip()
+    raw = str(phone or "").strip().translate(_BN_DIGIT_TABLE)
+    raw = re.split(r"[,;|\n/]|\b(?:ext|extn|x)\b\.?", raw, maxsplit=1, flags=re.I)[0].strip()  # first number; no extension
     digits = re.sub(r"\D", "", raw)
     if not digits:
         return ""
@@ -156,7 +172,9 @@ def email_status(email: str | None, website: str | None = None) -> str:
 
 
 def normalize_email(email: str | None) -> str:
-    value = normalize_space(email).lower()
+    value = normalize_space(email).lower().removeprefix("mailto:")
+    local, at, domain = value.rpartition("@")
+    value = f"{local}{at}{domain.rstrip('.')}"
     return value if re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", value) else ""
 
 
