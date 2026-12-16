@@ -15,17 +15,39 @@ const RSA_MAP_API = "reckon_sales_agent.api_v1_prospectmap.";
 // One hue, light to dark: readable by colour-blind people, and every cell also shows its number.
 const RSA_HEAT = ["#f4f6f8", "#d6e6f5", "#9cc4e8", "#5a9bd5", "#2b6cb0"];
 
+const RSA_MAP_CSS = `
+.rsa-coverage { padding: 12px 0; max-width: 100%; }
+.rsa-coverage .cov-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rsa-coverage .cov-bar .form-control { width: auto; max-width: 100%; min-height: 40px; }
+.rsa-coverage .btn { min-height: 40px; min-width: 40px; }
+.rsa-coverage .cov-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.rsa-coverage .cov-scroll table { width: auto; }
+.rsa-coverage .cov-cell-btn { min-height: 40px; min-width: 48px; color: inherit; font-weight: 600; }
+.rsa-coverage button:focus-visible, .rsa-coverage select:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+.rsa-coverage .cov-empty { padding: 24px 12px; text-align: center; }
+.rsa-coverage .cov-empty p { max-width: 460px; margin: 0 auto 12px; }
+`;
+
 class CoveragePage {
 	constructor(page) {
 		this.page = page;
 		this.status = "";
-		this.$body = $('<div class="rsa-coverage" style="padding: 12px 0"></div>').appendTo(page.main);
+		if (!document.getElementById("rsa-map-css")) {
+			$('<style id="rsa-map-css"></style>').text(RSA_MAP_CSS).appendTo(document.head);
+		}
+		this.$body = $('<div class="rsa-coverage" aria-live="polite"></div>').appendTo(page.main);
 		this.$body.on("click", "[data-city]", (ev) => this.openQueue($(ev.currentTarget)));
 		this.$body.on("change", ".cov-status", (ev) => {
 			this.status = $(ev.currentTarget).val();
 			this.load();
 		});
 		this.$body.on("click", ".cov-csv", () => this.downloadCsv());
+		this.$body.on("click", ".cov-find", () => frappe.set_route("lead-finder"));
+		this.$body.on("click", ".cov-all", () => {
+			this.status = "";
+			this.load();
+		});
+		this.$body.on("click", ".cov-retry", () => this.load());
 	}
 
 	esc(v) {
@@ -33,21 +55,41 @@ class CoveragePage {
 	}
 
 	load() {
-		frappe.call({ method: RSA_MAP_API + "get_coverage", type: "GET", args: { review_status: this.status || null } }).then((r) => {
-			this.data = r.message;
-			this.render();
-		});
+		this.$body.html(`<p class="text-muted" role="status">${__("Loading your prospects...")}</p>`);
+		frappe
+			.call({ method: RSA_MAP_API + "get_coverage", type: "GET", args: { review_status: this.status || null }, silent: true })
+			.then((r) => {
+				this.data = r.message || { total: 0, cities: [], categories: [], gaps: [] };
+				this.render();
+			})
+			.catch(() => this.renderError());
+	}
+
+	renderError() {
+		this.$body.html(`<div class="cov-empty" role="alert"><p>${__("We could not load the map right now. Please try again in a moment.")}</p>
+			<button type="button" class="btn btn-primary cov-retry">${__("Try again")}</button></div>`);
+	}
+
+	selectHtml() {
+		const statuses = ["", "Pending", "Approved", "Deferred", "Rejected"];
+		const label = { "": __("All prospects"), Pending: __("Waiting for review"), Approved: __("Approved"), Deferred: __("Deferred"), Rejected: __("Rejected") };
+		return `<select class="form-control input-sm cov-status" aria-label="${this.esc(__("Show"))}">${statuses
+			.map((s) => `<option value="${s}" ${s === this.status ? "selected" : ""}>${this.esc(label[s])}</option>`)
+			.join("")}</select>`;
 	}
 
 	render() {
 		const d = this.data;
-		const statuses = ["", "Pending", "Approved", "Deferred", "Rejected"];
-		const label = { "": __("All prospects"), Pending: __("Waiting for review"), Approved: __("Approved"), Deferred: __("Deferred"), Rejected: __("Rejected") };
-		const select = `<select class="form-control input-sm cov-status" style="width:auto;display:inline-block" aria-label="${__("Show")}">${statuses
-			.map((s) => `<option value="${s}" ${s === this.status ? "selected" : ""}>${this.esc(label[s])}</option>`)
-			.join("")}</select>`;
+		const select = this.selectHtml();
 		if (!d.total) {
-			this.$body.html(`<div>${select}</div><p class="text-muted" style="margin-top:12px">${__("No prospects yet. Run a search from Who to find, and they will appear here by city and business type.")}</p>`);
+			const filtered = !!this.status;
+			const text = filtered
+				? __("No prospects match this filter. Show all prospects to see everything you have.")
+				: __("No prospects yet. Run a search to find customers, and they will appear here by city and business type.");
+			const button = filtered
+				? `<button type="button" class="btn btn-primary cov-all">${__("Show all prospects")}</button>`
+				: `<button type="button" class="btn btn-primary cov-find">${__("Find customers")}</button>`;
+			this.$body.html(`<div class="cov-bar">${select}</div><div class="cov-empty"><p class="text-muted">${text}</p>${button}</div>`);
 			return;
 		}
 		const head = d.categories.map((c) => `<th scope="col" style="font-weight:600;max-width:120px">${this.esc(c)}</th>`).join("");
@@ -57,9 +99,9 @@ class CoveragePage {
 					.map((c) => {
 						const dark = c.level >= 3;
 						const style = `background:${RSA_HEAT[c.level]};color:${dark ? "#fff" : "#1a202c"};text-align:center;min-width:56px`;
-						if (!c.total) return `<td style="${style}"><span class="text-muted">0</span></td>`;
+						if (!c.total) return `<td style="${style}"><span class="${dark ? "" : "text-muted"}">0</span></td>`;
 						const tip = `${line.city} / ${c.category}: ${c.total}`;
-						return `<td style="${style}"><button type="button" class="btn btn-link btn-sm" style="color:inherit;font-weight:600"
+						return `<td style="${style}"><button type="button" class="btn btn-link btn-sm cov-cell-btn"
 							data-city="${this.esc(line.city)}" data-cat="${this.esc(c.category)}" title="${this.esc(tip)}"
 							aria-label="${this.esc(tip + ". " + __("Open these prospects"))}">${c.total}</button></td>`;
 					})
@@ -71,16 +113,17 @@ class CoveragePage {
 			? `<h4 style="margin-top:20px">${__("Cities you search with few prospects")}</h4><ul>${d.gaps
 					.map((g) => `<li>${this.esc(g.place)}: ${g.count}</li>`)
 					.join("")}</ul>`
-			: "";
+			: `<p class="text-muted" style="margin-top:16px">${__("You have not named the cities you want to cover yet. Choose your cities in Find customers to see where you are thin.")}
+				<button type="button" class="btn btn-default btn-sm cov-find">${__("Choose cities")}</button></p>`;
 		const notes = [];
 		if (d.hidden_cities) notes.push(__("{0} smaller cities are not shown.", [d.hidden_cities]));
 		if (d.capped) notes.push(__("Only the first 20,000 prospects were counted."));
 		this.$body.html(`
-			<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${select}
-				<button class="btn btn-default btn-sm cov-csv">${__("Download as CSV")}</button>
+			<div class="cov-bar">${select}
+				<button type="button" class="btn btn-default btn-sm cov-csv">${__("Download as CSV")}</button>
 				<span class="text-muted">${__("{0} prospects", [d.total])}</span></div>
 			<p class="text-muted" style="margin:8px 0">${__("Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.")}</p>
-			<div style="overflow:auto"><table class="table table-bordered table-sm" style="width:auto"><caption class="sr-only">${__("Prospects by city and business type")}</caption>
+			<div class="cov-scroll" tabindex="0" role="region" aria-label="${this.esc(__("Prospects by city and business type"))}"><table class="table table-bordered table-sm"><caption class="sr-only">${__("Prospects by city and business type")}</caption>
 				<thead><tr><th scope="col">${__("City")}</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
 			${notes.length ? `<p class="text-muted">${this.esc(notes.join(" "))}</p>` : ""}${gaps}`);
 	}
@@ -94,15 +137,18 @@ class CoveragePage {
 	}
 
 	downloadCsv() {
-		frappe.call({ method: RSA_MAP_API + "get_coverage_csv", type: "GET", args: { review_status: this.status || null } }).then((r) => {
-			const blob = new Blob(["﻿" + (r.message || "")], { type: "text/csv;charset=utf-8" });
-			const a = document.createElement("a");
-			a.href = URL.createObjectURL(blob);
-			a.download = "coverage.csv";
-			document.body.appendChild(a);
-			a.click();
-			a.remove();
-			URL.revokeObjectURL(a.href);
-		});
+		frappe
+			.call({ method: RSA_MAP_API + "get_coverage_csv", type: "GET", args: { review_status: this.status || null }, silent: true })
+			.then((r) => {
+				const blob = new Blob(["\ufeff" + (r.message || "")], { type: "text/csv;charset=utf-8" });
+				const a = document.createElement("a");
+				a.href = URL.createObjectURL(blob);
+				a.download = "coverage.csv";
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				URL.revokeObjectURL(a.href);
+			})
+			.catch(() => frappe.show_alert({ message: __("We could not prepare the file. Please try again."), indicator: "orange" }));
 	}
 }

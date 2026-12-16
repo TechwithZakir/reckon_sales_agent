@@ -15,3 +15,11 @@ where the territory is covered and where it is thin.
 
 Files: `prospectmap/aggregate.py` (pure), `api_v1_prospectmap.py` (`get_coverage`, `get_coverage_csv`), `page/prospect_map`.
 For the lead: add a workspace shortcut to `prospect-map` in `workspace_sidebar/sales_agent.json`.
+
+## Polish (LA-MAP)
+* Empty states: no prospects (button "Find customers" opens `lead-finder`), a filter with no match (button "Show all prospects"), and no
+  named cities (button "Choose cities"). There are no stored coordinates and no map tiles, so there is no "no coordinates" state.
+* Loading text, and a plain error with "Try again" (the server's error is never shown). CSV failure shows a short alert.
+* Phone width (390px): the filter row wraps, the table scrolls sideways inside its own focusable region, buttons are at least 40px,
+  visible keyboard focus. Bangla strings are in `translations/leadmap_bn.csv`.
+* The territory picker lives inside `page/lead_finder` (not changed here).
