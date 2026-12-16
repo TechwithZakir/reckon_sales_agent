@@ -34,7 +34,7 @@
 			<div class="cv-cactions">
 				<button type="button" class="cv-btn" data-act="c-start">${icon("compose")}${e(__("New conversation"))}</button>
 				<button type="button" class="cv-btn" data-act="c-edit">${icon("edit")}${e(__("Edit"))}</button>
-				${perm.manage ? `<button type="button" class="cv-btn" data-act="c-merge">${icon("merge")}${e(__("Merge"))}</button>
+				${perm.manager ? `<button type="button" class="cv-btn" data-act="c-merge">${icon("merge")}${e(__("Merge"))}</button>
 				${p.consent_state === "Withdrawn" ? "" : `<button type="button" class="cv-btn" data-act="c-stop">${icon("lock")}${e(__("They asked us to stop"))}</button>`}
 				<button type="button" class="cv-btn" data-act="c-export">${icon("download")}${e(__("Download their data"))}</button>
 				<button type="button" class="cv-btn" data-act="c-block">${icon("lock")}${e(p.blocked ? __("Unblock") : __("Block"))}</button>
