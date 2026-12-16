@@ -17,3 +17,5 @@ Lessons
 - New DocTypes must be in `constants` before they ship, or `test_services` fails: stage them under `docs/` until the lead registers them.
 - The audit view reads `Conv Audit Event` rows named `data_skill*` through the ORM, Company-filtered, and shows only codes and counts: never add an argument or record value to the audit detail, the screen would then show it.
 - Add any new lookup to the matrix test automatically: `tests/test_conv_dataskills_matrix.py` loops over the whole registry, so a lookup without a Company field, contact key or neutralised rendering fails there.
+- Matching a contact to an ERP customer is by `pick_customer`: never take "the first match". Ambiguity is a hand-over, not a guess; phone matching compares the last 10 digits in Python after a loose `like` on the last four digits.
+- A panel for people (`get_contact_orders`) uses the same `build_query` and allowlist as the assistant: never write a second query for the same data.

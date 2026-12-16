@@ -40,6 +40,7 @@ from reckon_sales_agent.conversations.assistant.skill_runner import (
     SupportSkillRunner,
     neutralise,
 )
+from reckon_sales_agent.conversations.assistant.whatsapp import WhatsAppFacts, apply_whatsapp_policy
 from reckon_sales_agent.conversations.helpcenter.search import query_terms
 from reckon_sales_agent.conversations.types import AssistantAnswer, Passage, SendDecision, SendFacts
 
@@ -72,6 +73,7 @@ class Context:
     unanswered: int = 0
     allowed_hosts: frozenset[str] = frozenset()
     base_url: str = ""
+    whatsapp: WhatsAppFacts | None = None      # only on a WhatsApp inbox: the extra gates of conversations/assistant/whatsapp.py
 
 
 class Ports(Protocol):
@@ -291,6 +293,8 @@ def decide(state: State) -> State:
         citations=len(state.citations), min_citations=int(s.get("auto_reply_min_citations") or 1),
         ai_turns_used=c.ai_turns_used, ai_turns_max=int(s.get("max_ai_turns_per_conversation") or 8), quota_ok=True)
     decision = apply_data_policy(decide_send(facts), data_sensitive(state))
+    if c.whatsapp is not None:
+        decision = apply_whatsapp_policy(decision, c.whatsapp)
     if decision.outcome == "auto" and state.self_check != "Supported":
         decision = SendDecision("draft", ("model_partly_sure",))      # the model's doubt can only make this stricter
     state.decision = decision

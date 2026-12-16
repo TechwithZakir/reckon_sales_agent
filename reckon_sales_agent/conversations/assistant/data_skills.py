@@ -130,7 +130,7 @@ def _lookup(backend: DataBackend, runner: SupportSkillRunner, question: str, his
         shared = [s for s in skills if s.owner == "company"]
         if own and not shared:
             # Decided before any model call: an unverified visitor never reaches a lookup, whatever they ask.
-            return _end(backend, out, "denied", "", guard.UNVERIFIED if identity.prospect else guard.NO_CONTACT, 0, [])
+            return _end(backend, out, "denied", "", identity.blocked or (guard.UNVERIFIED if identity.prospect else guard.NO_CONTACT), 0, [])
         skills = shared
         if not skills:
             return out
@@ -222,14 +222,53 @@ class FrappeDataBackend:
             self._identity = Identity(self.company, self.conversation)
             return self._identity
         channel = frappe.db.get_value("Conv Inbox", conv["inbox"], "channel_type") if conv.get("inbox") else None
-        verified = guard.is_verified(channel, bool(row.get("confirmed_at")), bool(conv.get("visitor_session")) and
-                                     (channel or "Website") == "Website") and not row.get("do_not_contact")
-        customer = None
-        phone = frappe.db.get_value("Sales Prospect", prospect, "phone") if verified else None
-        if verified and row.get("email") and frappe.db.exists("DocType", "Customer"):
-            customer = frappe.db.get_value("Customer", {"email_id": row["email"]}, "name")
-        self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), customer, bool(verified), phone)
+        proven = guard.is_verified(channel, bool(row.get("confirmed_at")), bool(conv.get("visitor_session")) and
+                                   (channel or "Website") == "Website")
+        opted_out = bool(row.get("do_not_contact"))
+        verified = proven and not opted_out
+        if not verified:
+            self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), None, False,
+                                      blocked=guard.OPTED_OUT if proven and opted_out else "")
+            return self._identity
+        phone = frappe.db.get_value("Sales Prospect", prospect, "phone")
+        customer, blocked = self._customer(row.get("email"), phone)
+        self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), customer, True, phone, blocked)
         return self._identity
+
+    def _customer(self, email: str | None, phone: str | None) -> tuple[str | None, str]:
+        """The one ERP customer this verified contact is (by email, by phone), or none, or ambiguous. Never a guess."""
+        import frappe
+
+        if not frappe.db.exists("DocType", "Customer"):
+            return None, ""
+        by_email = frappe.get_all("Customer", filters={"email_id": email}, pluck="name", limit=3) if email else []
+        return guard.pick_customer(by_email, guard.customers_matching_phone(phone, self._phone_candidates(phone)))
+
+    @staticmethod
+    def _phone_candidates(phone: str | None) -> list[tuple[str, str]]:
+        """Customers (and the contacts linked to them) whose stored phone ends with the same four digits; the exact match is
+        decided in Python by ``customers_matching_phone``."""
+        import frappe
+
+        key = guard.phone_key(phone)
+        if not key:
+            return []
+        tail = f"%{key[-4:]}%"
+        out = [(r["name"], r["mobile_no"]) for r in frappe.get_all(
+            "Customer", filters=[["Customer", "mobile_no", "like", tail]], fields=["name", "mobile_no"], limit=50) if r.get("mobile_no")]
+        if frappe.db.exists("DocType", "Contact Phone"):
+            numbers = frappe.get_all("Contact Phone", filters=[["Contact Phone", "phone", "like", tail]],
+                                     fields=["parent", "phone"], parent_doctype="Contact", limit=50)
+            parents = sorted({n["parent"] for n in numbers})
+            if parents:
+                links = frappe.get_all("Dynamic Link", filters=[["Dynamic Link", "parent", "in", parents],
+                                                                ["Dynamic Link", "link_doctype", "=", "Customer"]],
+                                       fields=["parent", "link_name"], parent_doctype="Contact", limit=200)
+                owner = {}
+                for link in links:
+                    owner.setdefault(link["parent"], []).append(link["link_name"])
+                out += [(c, n["phone"]) for n in numbers for c in owner.get(n["parent"], [])]
+        return out
 
     def fetch(self, query: Query) -> list[dict]:
         import frappe

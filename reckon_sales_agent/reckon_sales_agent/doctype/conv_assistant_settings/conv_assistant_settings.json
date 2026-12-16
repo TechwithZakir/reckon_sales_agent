@@ -38,7 +38,8 @@
   "synonyms",
   "allowed_link_domains",
   "web_allowed_domains",
-  "daily_ai_cap"
+  "daily_ai_cap",
+  "whatsapp_json"
  ],
  "fields": [
   {
@@ -174,6 +175,14 @@
    "fieldname": "daily_ai_cap",
    "fieldtype": "Int",
    "label": "Daily AI call cap"
+  },
+  {
+   "fieldname": "whatsapp_json",
+   "fieldtype": "Long Text",
+   "label": "WhatsApp switches",
+   "hidden": 1,
+   "read_only": 1,
+   "description": "Per WhatsApp inbox: automatic replies on or off, trusting new contacts, test mode. Changed only from the Support assistant page."
   }
  ],
  "permissions": [

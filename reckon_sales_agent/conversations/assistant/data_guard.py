@@ -48,6 +48,7 @@ class Identity:
     erp_customer: str | None = None
     verified: bool = False
     phone: str | None = None            # the contact's phone as stored; only used through ``phone_key``
+    blocked: str = ""                   # why no lookup may run although the channel proves who it is: OPTED_OUT or AMBIGUOUS
 
     def key_for(self, owner: str) -> str | None:
         if owner == "company":
@@ -55,6 +56,25 @@ class Identity:
         if owner == "prospect_phone":
             return phone_key(self.phone)
         return {"prospect": self.prospect, "crm_lead": self.crm_lead, "erp_customer": self.erp_customer}.get(owner)
+
+
+OPTED_OUT, AMBIGUOUS = "opted_out", "ambiguous"
+
+
+def customers_matching_phone(phone: str | None, candidates) -> set[str]:
+    """The ERP customers whose stored phone has the same last 10 digits as ``phone``. ``candidates`` are (customer, stored
+    phone) pairs read by the caller. A phone too short to identify anyone matches nothing."""
+    key = phone_key(phone)
+    return {str(name) for name, stored in candidates if key and phone_key(stored) == key}
+
+
+def pick_customer(*groups) -> tuple[str | None, str]:
+    """One ERP customer from every way the contact was matched (email, phone). Exactly one distinct customer is used; two
+    different customers, from one way or from two ways that disagree, is ambiguous and nobody is chosen."""
+    found = {str(n) for g in groups for n in (g or ()) if n}
+    if len(found) == 1:
+        return next(iter(found)), ""
+    return None, AMBIGUOUS if found else ""
 
 
 def phone_key(phone: str | None) -> str | None:
@@ -136,6 +156,8 @@ def build_query(spec: DataSkill, config: SkillConfig, identity: Identity, args: 
     if spec.owner != "company":
         if not identity.prospect:
             raise Denied(NO_CONTACT)
+        if identity.blocked:
+            raise Denied(identity.blocked)
         if not identity.verified:
             raise Denied(UNVERIFIED)
         key = identity.key_for(spec.owner)

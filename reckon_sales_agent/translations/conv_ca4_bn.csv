@@ -15,3 +15,12 @@ Off: the assistant finds answers by the words in your question.,বন্ধ: �
 Needs a look: the meaning index could not be built. The assistant still answers by words.,দেখা দরকার: অর্থ-সূচি তৈরি করা যায়নি। সহকারী এখনো শব্দ ধরে উত্তর দেয়।
 Delete this article for good? It was never published. This cannot be undone.,এই লেখাটি চিরতরে মুছে ফেলবেন? এটি কখনো প্রকাশিত হয়নি। এটি আর ফেরানো যাবে না।
 The article was deleted.,লেখাটি মুছে ফেলা হয়েছে।
+"Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to ""Replies by itself"" and on WhatsApp inboxes you switch on yourself, and only when its answer passes every safety check. Everything else waits for your team.","শুধু কোম্পানির অ্যাডমিন এটি চালু করতে পারেন। এটি শুধু আপনার কাজের সময়ের মধ্যে, আপনি যে ওয়েবসাইট, মেসেঞ্জার ও ইনস্টাগ্রাম ইনবক্সকে ""নিজে থেকে উত্তর দেয়"" করেছেন সেগুলোতে এবং আপনি নিজে চালু করেছেন এমন হোয়াটসঅ্যাপ ইনবক্সে, আর উত্তর সব নিরাপত্তা যাচাই পাস করলেই উত্তর দেয়। বাকি সব আপনার দলের জন্য অপেক্ষা করে।"
+Answer on WhatsApp by itself,হোয়াটসঅ্যাপে নিজে থেকে উত্তর দিন
+"Only inside the 24 hours after the customer's last message, only from your approved sources, and never on topics you keep for people. Anything else goes to your team.","শুধু গ্রাহকের শেষ বার্তার ২৪ ঘণ্টার মধ্যে, শুধু আপনার অনুমোদিত উৎস থেকে, এবং আপনি যে বিষয়গুলো মানুষের জন্য রাখেন সেগুলোতে কখনো নয়। বাকি সব আপনার দলের কাছে যায়।"
+Test mode,পরীক্ষামূলক অবস্থা
+The assistant writes its replies but does not send them. You read them in the conversation and approve them yourself.,সহকারী উত্তর লেখে কিন্তু পাঠায় না। আপনি কথোপকথনে সেগুলো পড়ে নিজে অনুমোদন দেন।
+Trust new contacts,নতুন যোগাযোগকে বিশ্বাস করুন
+"Without this, the first reply to someone you have never written to always waits for your approval.","এটি না থাকলে, যাকে আপনি কখনো লেখেননি তাকে প্রথম উত্তর সবসময় আপনার অনুমোদনের জন্য অপেক্ষা করে।"
+"Let the assistant answer customers on this WhatsApp number by itself? It starts in test mode, so nothing is sent until you turn test mode off.","সহকারী কি এই হোয়াটসঅ্যাপ নম্বরে গ্রাহকদের নিজে থেকে উত্তর দেবে? এটি পরীক্ষামূলক অবস্থায় শুরু হয়, তাই পরীক্ষামূলক অবস্থা বন্ধ না করা পর্যন্ত কিছুই পাঠানো হয় না।"
+Turn off test mode? The assistant will then send its replies on WhatsApp without a person reading them first.,পরীক্ষামূলক অবস্থা বন্ধ করবেন? তখন সহকারী কোনো মানুষ আগে না পড়েই হোয়াটসঅ্যাপে উত্তর পাঠাবে।

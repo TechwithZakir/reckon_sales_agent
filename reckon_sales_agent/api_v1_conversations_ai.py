@@ -144,6 +144,18 @@ def set_inbox_mode(inbox: str, mode: str):
     return respond(run)
 
 
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
+def set_whatsapp_inbox(inbox: str, auto: int = 0, trust_new: int = 0, dry_run: int = 1):
+    """The owner's WhatsApp switches for one inbox: reply by itself, trust new contacts, test mode."""
+    def run():
+        c = _require_user()
+        flag = lambda v: str(v).lower() in ("1", "true", "yes")  # noqa: E731
+        return _admin().set_whatsapp_inbox(_company(c), c, name_arg(inbox, "inbox"), flag(auto), flag(trust_new), flag(dry_run))
+
+    return respond(run)
+
+
 # --------------------------------------------------------------------------- knowledge
 
 

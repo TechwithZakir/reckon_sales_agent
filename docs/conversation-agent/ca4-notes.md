@@ -56,3 +56,25 @@ Not done: Desk pages as a signed-in user (the pane was not signed in and passwor
 - **Delete:** a draft or in-review article that was never published (`published_at` empty) can be deleted for good from the editor (Delete button,
   plain confirmation). Managers only, Company-checked on the server, one audit entry `help_article_deleted` (ids only). Anything that was ever public is
   archived instead. API: `delete_article`; rule: `admin.can_delete_article`.
+
+## WhatsApp automatic replies (WA4, 2026-12-17)
+Extends the existing decision path; nothing forked. `policy.decide_send` runs first (approved sources only, hand over for "must hand over" topics and
+when unsure, opt-outs, budget, turn cap, working hours). On a WhatsApp inbox `graph.decide` then applies `assistant/whatsapp.apply_whatsapp_policy`,
+which can only make the result stricter. Facts are read fresh by the worker in `FrappePorts._whatsapp_facts` (Company-filtered); `usage.run_for_message`
+still re-checks the subscription, Company ownership and the message, and the AI budget is reserved as before.
+| Gate | Result |
+|---|---|
+| Owner has not switched the inbox on (default) | draft, reason `whatsapp_auto_off` |
+| 24-hour window closed | hand over to a person with an internal note; no free text and **never a template** (`window_closed`) |
+| Hourly limit (3 per conversation, 100 per Company) | hand over (`rate_limited`) |
+| Test mode (dry run, default on when switched on) | draft, written not sent (`dry_run`) |
+| First reply to a contact nobody has written to, and "Trust new contacts" is off | draft (`new_contact`) |
+| Contact opted out, blocked or do-not-contact | block (existing rule) |
+- Switches are per inbox, stored in the hidden `whatsapp_json` field of Conv Assistant Settings (**new column: needs a migrate**, no deploy done).
+  Page: Support assistant, "Where it answers", a box under each WhatsApp inbox. API `set_whatsapp_inbox`; only the owner right `enable_auto_reply`
+  can turn on auto, trust new contacts, or turn test mode off. The plain mode list cannot set "Auto reply" on WhatsApp. Turning the Company switch off
+  clears every WhatsApp switch. Each change is audited (`whatsapp_auto_reply_switches`).
+- Audit: `assistant_whatsapp_reply` per assistant reply (answer id, `sent` / `dry_run` / `waiting_for_approval`, source ids, reasons; no text).
+- The fixed hand-over and away texts go through the same overlay (no unseen send in test mode, none outside the window).
+- Identity for data lookups is unchanged: a WhatsApp phone counts as verified only through `data_guard` (CA8).
+- Tests: `tests/test_conv_whatsapp_auto.py`. Bangla rows in `translations/conv_ca4_bn.csv` for the lead to merge.

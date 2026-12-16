@@ -9,3 +9,9 @@ Records,রেকর্ড
 Found records,রেকর্ড পাওয়া গেছে
 Could not be done,করা যায়নি
 A lookup,একটি খোঁজ
+"This customer asked not to be contacted, so their records are not looked up.","এই গ্রাহক যোগাযোগ না করতে বলেছেন, তাই তাঁর রেকর্ড খোঁজা হয়নি।"
+"This phone number matches more than one customer, so a person has to check.","এই ফোন নম্বর একাধিক গ্রাহকের সাথে মেলে, তাই একজন ব্যক্তিকে যাচাই করতে হবে।"
+The customer's recent orders and delivery status.,গ্রাহকের সাম্প্রতিক অর্ডার ও ডেলিভারির অবস্থা।
+This customer has no orders yet.,এই গ্রাহকের এখনও কোনো অর্ডার নেই।
+"This contact does not match a customer with orders, so there is nothing to show. A person can check.","এই যোগাযোগ কোনো অর্ডারধারী গ্রাহকের সাথে মেলেনি, তাই দেখানোর কিছু নেই। একজন ব্যক্তি যাচাই করে দেখতে পারেন।"
+"This contact is not verified (for example a website visitor), so their orders are not shown.","এই যোগাযোগ যাচাই করা নয় (যেমন ওয়েবসাইটের দর্শক), তাই তাঁর অর্ডার দেখানো হচ্ছে না।"

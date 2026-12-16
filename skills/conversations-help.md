@@ -29,3 +29,9 @@ Lessons
 Frappe turns a route such as `help-article` into the *Help Article* doctype (List/Form), so a Page with that name never opens and users see the raw
 form. Put the screen under a page whose name matches no doctype (the article editor is `#/help-center/article/<id>`, code in
 `public/js/conv/help_article_editor.js`). Test any new Page name against the doctype list.
+
+## WhatsApp automatic replies
+Recipe for a stricter channel: keep `policy.decide_send` as the one decision, then add a channel overlay that can only tighten
+(`assistant/whatsapp.py`, `apply_whatsapp_policy`). Read the channel facts fresh in the worker (`FrappePorts._whatsapp_facts`), keep the owner's
+per-inbox switches off by default (test mode on), make "outside the reply window" a hand-over with a note (never a template), and write one audit entry
+per reply with ids only. Apply the same overlay to fixed texts (hand-over, away) or they leak past test mode.

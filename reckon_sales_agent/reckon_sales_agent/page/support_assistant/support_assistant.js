@@ -178,7 +178,7 @@
 					{ fieldname: "auto_resolve_after_hours", fieldtype: "Int", label: __("Close after this many quiet hours"), default: s.auto_resolve_after_hours },
 					{ fieldname: "col3", fieldtype: "Section Break", label: __("Automatic replies") },
 					{ fieldname: "auto_reply_enabled", fieldtype: "Check", label: __("Allow the assistant to reply to customers by itself"), default: s.auto_reply_enabled,
-						description: __("Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to \"Replies by itself\", and only when its answer passes every safety check. Everything else waits for your team.") },
+						description: __("Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to \"Replies by itself\" and on WhatsApp inboxes you switch on yourself, and only when its answer passes every safety check. Everything else waits for your team.") },
 					{ fieldname: "col4", fieldtype: "Section Break", label: __("Search") },
 					{ fieldname: "retrieval_mode", fieldtype: "Select", label: __("How the assistant finds articles"), default: s.retrieval_mode || "Keyword and Claude",
 						options: [{ value: "Keyword and Claude", label: __("Keyword search, with Claude's help (usual choice)") },
@@ -208,14 +208,39 @@
 				(c) => send(c.confirm), __("Turn on automatic replies?"), __("Turn on"));
 		}
 
+		// The owner's three WhatsApp switches for one inbox. Everything starts off; test mode starts on.
+		whatsapp_box(r) {
+			const w = r.whatsapp;
+			const box = (k, label, help, on, off) => `<div class="checkbox" style="margin: 6px 0 0"><label><input type="checkbox" class="sa-wa" data-k="${k}" ${on ? "checked" : ""} ${off ? "disabled" : ""}> ${label}</label>
+				<div class="text-muted small" style="margin-left: 20px">${help}</div></div>`;
+			return `<div class="sa-wa-box" data-id="${e(r.id)}" style="margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; max-width: 520px">
+				${box("auto", __("Answer on WhatsApp by itself"), __("Only inside the 24 hours after the customer's last message, only from your approved sources, and never on topics you keep for people. Anything else goes to your team."), w.auto, false)}
+				${box("dry_run", __("Test mode"), __("The assistant writes its replies but does not send them. You read them in the conversation and approve them yourself."), w.dry_run, !w.auto)}
+				${box("trust_new", __("Trust new contacts"), __("Without this, the first reply to someone you have never written to always waits for your approval."), w.trust_new, !w.auto)}
+			</div>`;
+		}
+
 		// ---- inboxes
 		pane_inboxes($p) {
 			return call("list_inbox_modes").then((d) => {
 				const rows = d.items || [];
 				$p.html(rows.length ? `<p class="text-muted">${__("Choose what the assistant does in each inbox.")}</p><table class="table table-sm"><tbody>
 					${rows.map((r) => `<tr><td>${e(r.title)} <span class="text-muted small">${e(r.channel)}</span></td><td>
-					<select class="form-control input-sm sa-mode" data-id="${e(r.id)}" style="max-width: 320px">${Object.keys(MODES).filter((m) => m !== "Auto reply" || r.auto_possible).map((m) => `<option value="${e(m)}" ${m === r.mode ? "selected" : ""}>${e(MODES[m])}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>
+					<select class="form-control input-sm sa-mode" data-id="${e(r.id)}" style="max-width: 320px">${Object.keys(MODES).filter((m) => m !== "Auto reply" || r.auto_possible || m === r.mode).map((m) => `<option value="${e(m)}" ${m === r.mode ? "selected" : ""}>${e(MODES[m])}</option>`).join("")}</select>${r.whatsapp ? this.whatsapp_box(r) : ""}</td></tr>`).join("")}</tbody></table>
 					<p class="text-muted small">${__("Working hours for automatic replies are set in Conversation settings.")}</p>` : `<p class="text-muted">${__("You have no inboxes yet.")}</p>`);
+				$p.find(".sa-wa").on("change", (ev) => {
+					const $box = $(ev.currentTarget).closest(".sa-wa-box");
+					const on = (k) => ($box.find(`[data-k="${k}"]`).is(":checked") ? 1 : 0);
+					const send = () => call("set_whatsapp_inbox", { inbox: $box.data("id"), auto: on("auto"), trust_new: on("trust_new"), dry_run: on("dry_run") }, "POST")
+						.then(() => { frappe.show_alert({ message: __("Saved"), indicator: "green" }); this.render(); }).catch(() => this.render());
+					if (ev.currentTarget.dataset.k === "auto" && on("auto")) {
+						frappe.confirm(__("Let the assistant answer customers on this WhatsApp number by itself? It starts in test mode, so nothing is sent until you turn test mode off."), send, () => this.render());
+					} else if (ev.currentTarget.dataset.k === "dry_run" && !on("dry_run")) {
+						frappe.confirm(__("Turn off test mode? The assistant will then send its replies on WhatsApp without a person reading them first."), send, () => this.render());
+					} else {
+						send();
+					}
+				});
 				$p.find(".sa-mode").on("change", (ev) => {
 					const el = ev.currentTarget;
 					call("set_inbox_mode", { inbox: el.dataset.id, mode: el.value }, "POST").then(() => frappe.show_alert({ message: __("Saved"), indicator: "green" })).catch(() => this.render());

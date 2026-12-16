@@ -8,6 +8,7 @@ in the graph, and can never turn a refusal here into a send.
 from __future__ import annotations
 
 from reckon_sales_agent.agents.policy import ALLOW, BLOCKED, decide
+from reckon_sales_agent.conversations.assistant.whatsapp import REASONS as WHATSAPP_REASONS
 from reckon_sales_agent.conversations.helpcenter.search import normalise
 from reckon_sales_agent.conversations.types import SendDecision, SendFacts
 
@@ -41,6 +42,8 @@ REASONS = {
     "data_rate_limited": "The limit for looking up customer records is used up for now.",
     "data_sensitive": "The answer contains the customer's own money or personal details, so a person approves it first.",
 }
+
+REASONS.update(WHATSAPP_REASONS)
 
 # data skill denial codes (data_guard) -> hand-over reason
 _DATA_REASONS = {"data_unverified": "data_unverified", "data_no_contact": "data_unverified",

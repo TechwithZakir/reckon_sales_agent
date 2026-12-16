@@ -201,8 +201,11 @@ def send_static(company: str, conversation: str, text: str, ports, language: str
     """Queue one of the Company's fixed texts if the policy lets anything go out here. Returns the message name or None."""
     from reckon_sales_agent.conversations import messages
     from reckon_sales_agent.conversations.assistant.policy import decide_send
+    from reckon_sales_agent.conversations.assistant.whatsapp import apply_whatsapp_policy
 
     decision = decide_send(static_facts(company, ports.ctx))
+    if ports.ctx.whatsapp is not None:      # WhatsApp: the same extra gates apply to the fixed texts (test mode, window, new contact)
+        decision = apply_whatsapp_policy(decision, ports.ctx.whatsapp)
     if decision.outcome not in ("auto", "draft") or not text:
         return None
     note = AssistantAnswer(answer_id="", text=text, citations=(), decision=decision, language=language, handoff_reason=None)
@@ -254,6 +257,18 @@ def send_away_message(company: str, conversation: str, ports, language: str) -> 
         frappe.cache.set_value(key, "1", expires_in_sec=AWAY_REPEAT_HOURS * 3600)
 
 
+def audit_whatsapp_reply(company: str, conversation: str, answer: AssistantAnswer, decision: SendDecision, status: str, ports) -> None:
+    """One audit entry per assistant reply on WhatsApp: what answered, from which sources, and whether it was sent, kept as a
+    dry run, or is waiting for approval. Ids and codes only, never the message text."""
+    from reckon_sales_agent.conversations import service
+    from reckon_sales_agent.conversations.assistant.whatsapp import reply_mode
+
+    sources = sorted({f"{p.ref_doctype}:{p.ref_name}" for p in getattr(ports, "last_passages", [])})[:5]
+    service.audit(company, conversation, "assistant_whatsapp_reply", ACTOR, "Assistant",
+                  {"answer": answer.answer_id, "mode": reply_mode(status, decision), "sources": sources,
+                   "reasons": list(decision.reasons)[:5]})
+
+
 def run_for_message(company: str, conversation: str, message: str) -> None:
     """Worker entry for one customer message. Re-checks Company ownership, the customer message itself, budget and policy;
     then answers, drafts or hands over. Safe to run twice for the same message (the second run does nothing)."""
@@ -285,6 +300,8 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
                       decision_reason=(outcome.reason or ", ".join(decision.reasons))[:140])
         if "outside_business_hours" in decision.reasons:
             send_away_message(company, conversation, ports, answer.language)
+        if ctx.whatsapp is not None:
+            audit_whatsapp_reply(company, conversation, answer, decision, outcome.status, ports)
     elif decision.outcome == "handoff":
         hand_over(company, conversation, answer.handoff_reason or "needs_human", ports, answer, answer.language)
     # "block": the assistant stays quiet (kill switch, off, copilot only, human only, contact blocked)

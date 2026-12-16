@@ -46,6 +46,8 @@ MSG_FOUND_SEND = "Found records for this customer. The answer may be sent by its
 WHY = {
     guard.UNVERIFIED: "This customer has not been verified, so their records are not looked up.",
     guard.NO_CONTACT: "This conversation has no customer contact to look up.",
+    guard.OPTED_OUT: "This customer asked not to be contacted, so their records are not looked up.",
+    guard.AMBIGUOUS: "This phone number matches more than one customer, so a person has to check.",
     guard.NOT_ENABLED: "That lookup is switched off for your company.",
     guard.BAD_SKILL: "That lookup is switched off for your company.",
     guard.BAD_ARGS: "The assistant asked for something the lookup does not allow.",
@@ -215,6 +217,78 @@ def save_skill(company: str, ctx, skill: str, data: dict, confirm: str | None = 
             raise ValidationFailed(f"To send answers without approval, type {CONFIRM_PHRASE} to confirm.")
     store.save(company, spec.name, new)
     return _view(spec, new, store.calls_today(company, spec.name))
+
+
+# --------------------------------------------------------------------------- the conversation side panel
+
+PANEL_EVENT = "data_skill_panel"
+PANEL_LIMIT = 10
+MSG_PANEL_OK = "The customer's recent orders and delivery status."
+MSG_PANEL_EMPTY = "This customer has no orders yet."
+MSG_PANEL_NO_CUSTOMER = "This contact does not match a customer with orders, so there is nothing to show. A person can check."
+MSG_PANEL_UNVERIFIED = "This contact is not verified (for example a website visitor), so their orders are not shown."
+
+
+def contact_orders(company: str, ctx, conversation: str, backend=None) -> dict:
+    """Recent orders and delivery status of the conversation's verified contact, for the side panel next to the chat.
+
+    The same identity rule and the same forced Company and customer filters as the assistant's ``my_orders`` lookup, the same
+    detail allowlist (no address, no cost, no notes), read only. The person must be allowed to see the conversation. Switching
+    the assistant's lookup on or off does not matter here: a person reads it, nothing is sent to the customer."""
+    import dataclasses
+
+    from reckon_sales_agent.conversations import permissions
+
+    permissions.assert_can(ctx, "reply", str(conversation)[:140])
+    spec = registry.get("my_orders")
+    if spec is None:
+        return {"status": "none", "message": MSG_PANEL_NO_CUSTOMER, "orders": []}
+    backend = backend or data_skills.FrappeDataBackend(company, str(conversation)[:140])
+    identity = backend.identity()
+    if identity.blocked or not identity.verified or not identity.prospect:
+        why = identity.blocked or (guard.UNVERIFIED if identity.prospect else guard.NO_CONTACT)
+        _panel_audit(backend, "denied", why, 0)
+        return {"status": "denied", "reason": why, "orders": [],
+                "message": WHY.get(why, MSG_PANEL_UNVERIFIED) if identity.blocked else MSG_PANEL_UNVERIFIED}
+    config = guard.SkillConfig(spec.name, True)
+    try:
+        query = guard.build_query(spec, config, identity, guard.parse_args(spec, {"status": "any"}), backend.now_iso())
+    except guard.Denied as denied:
+        _panel_audit(backend, "denied", denied.code, 0)
+        return {"status": "denied", "reason": denied.code, "orders": [], "message": MSG_PANEL_NO_CUSTOMER}
+    rows = backend.fetch(dataclasses.replace(query, limit=PANEL_LIMIT))[:PANEL_LIMIT]
+    orders = [{"order": str(r.get("name") or ""), "date": str(r.get("transaction_date") or ""), "status": str(r.get("status") or ""),
+               "delivery": str(r.get("delivery_status") or ""), "delivered_percent": _percent(r.get("per_delivered")),
+               "currency": str(r.get("currency") or ""), "total": _money(r.get("grand_total"))} for r in rows]
+    _panel_audit(backend, "ok" if orders else "empty", "" if orders else "no_rows", len(orders))
+    return {"status": "ok" if orders else "empty", "orders": orders, "message": MSG_PANEL_OK if orders else MSG_PANEL_EMPTY}
+
+
+def _percent(value: Any) -> float:
+    try:
+        return round(max(0.0, min(100.0, float(value))), 1)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _money(value: Any) -> float:
+    try:
+        return round(float(value), 2)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _panel_audit(backend, outcome: str, reason: str, rows: int) -> None:
+    """One audit row per panel read: codes and counts only. A failed audit never changes what is shown."""
+    try:
+        from reckon_sales_agent.conversations import service
+
+        service.audit(backend.company, backend.conversation, PANEL_EVENT, None, "User",
+                      {"skill": "my_orders", "outcome": outcome, "reason": reason, "rows": rows})
+    except Exception:  # noqa: BLE001
+        import logging
+
+        logging.getLogger(__name__).warning("data skill panel audit row failed")
 
 
 # --------------------------------------------------------------------------- the test box

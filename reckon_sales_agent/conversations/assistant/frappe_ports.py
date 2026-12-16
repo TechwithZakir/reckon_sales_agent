@@ -15,13 +15,14 @@ from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 from reckon_sales_agent.conversations.assistant.graph import Context
 from reckon_sales_agent.conversations.assistant.skill_runner import SupportSkillRunner
 from reckon_sales_agent.conversations.assistant.usage import SupportMeter, record_answer
+from reckon_sales_agent.conversations.assistant.whatsapp import WhatsAppFacts, parse_config
 from reckon_sales_agent.media.skills import SkillRegistry
 
-AUTO_CHANNELS = ("Website", "Messenger", "Instagram")        # email and WhatsApp never answer on their own (decision D5)
+AUTO_CHANNELS = ("Website", "Messenger", "Instagram")        # email never answers on its own (decision D5); WhatsApp only through its own switch (WA4)
 HISTORY_ROWS = 8
 _registry: SkillRegistry | None = None
 
-SETTINGS_FIELDS = ["enabled", "name_shown", "tone", "guidelines", "blocked_topics", "handoff_message",
+SETTINGS_FIELDS = ["whatsapp_json", "enabled", "name_shown", "tone", "guidelines", "blocked_topics", "handoff_message",
                    "auto_reply_enabled", "auto_reply_inside_business_hours_only", "auto_reply_min_citations",
                    "max_ai_turns_per_conversation", "auto_resolve_enabled", "auto_resolve_after_hours", "copilot_enabled",
                    "languages", "banglish_reply", "retrieval_floor", "retrieval_mode", "synonyms", "allowed_link_domains",
@@ -128,20 +129,46 @@ class FrappePorts:
         do_not_contact = bool(conv.get("prospect") and frappe.db.get_value("Sales Prospect", conv["prospect"],
                                                                            "do_not_contact"))
         history = self._history()
+        whatsapp = self._whatsapp_facts(conv, inbox, settings) if inbox.get("channel_type") == "WhatsApp" else None
         turns = frappe.db.count("Conv AI Answer", {"company": self.company, "conversation": self.conversation,
                                                    "mode": ["!=", "Copilot"], "decision": ["in", ["Sent", "Drafted"]]})
         self.ctx = Context(
             settings=settings, inbox_mode=inbox.get("assistant_mode") or "Draft for approval",
             conversation_ai_mode=conv.get("ai_mode") or "Company default", channel=inbox.get("channel_type") or "Website",
-            channel_allows_auto=(inbox.get("channel_type") or "Website") in AUTO_CHANNELS, inside_business_hours=inside,
+            channel_allows_auto=(inbox.get("channel_type") or "Website") in AUTO_CHANNELS or bool(whatsapp and whatsapp.config.auto),
+            inside_business_hours=inside,
             require_business_hours=True, kill_switch=bool(policy.get("kill_switch")),
             contact_blocked=bool(profile and profile.get("blocked")), suppressed=bool(policy.get("suppressed")) or do_not_contact,
             consent_withdrawn=bool(profile and profile.get("consent_state") == "Withdrawn"),
             question=(msg.body_text or msg.text or "")[:2000], history=history, ai_turns_used=turns,
             unanswered=self._trailing_incoming(history), allowed_hosts=allowed_hosts(self.company, settings),
-            base_url=https_url(get_url()))
+            base_url=https_url(get_url()), whatsapp=whatsapp)
         usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
         return self.ctx
+
+    def _whatsapp_facts(self, conv: dict, inbox: dict, settings: dict) -> WhatsAppFacts:
+        """The WhatsApp gates read fresh from the database in the worker: the owner's switches, the reply window, whether this
+        contact has ever been written to, and the hourly counts. A missing or unreadable value always means the stricter answer."""
+        import frappe
+        from frappe.utils import add_to_date, now_datetime
+
+        from reckon_sales_agent.conversations import messages, service
+
+        config = parse_config(settings.get("whatsapp_json"), conv["inbox"])
+        try:
+            record, box = messages._conv(self.company, self.conversation), messages._inbox(self.company, conv["inbox"])
+            window_open = bool(messages._window(self.company, record, box, service.utcnow()).open)
+        except Exception:  # noqa: BLE001 - an unreadable window counts as closed
+            window_open = False
+        delivered = ["Queued", "Sent", "Delivered", "Read"]
+        base = {"company": self.company, "message_type": "Outgoing", "delivery_status": ["in", delivered]}
+        written = frappe.db.count("Sales Chat Message", {**base, "prospect": conv["prospect"]} if conv.get("prospect")
+                                  else {**base, "conversation": self.conversation})
+        hour_ago = add_to_date(now_datetime(), hours=-1)
+        sent = {"company": self.company, "decision": "Sent", "mode": ["!=", "Copilot"], "creation": [">=", hour_ago]}
+        return WhatsAppFacts(config=config, is_new_contact=not written, window_open=window_open,
+                             auto_last_hour_conversation=frappe.db.count("Conv AI Answer", {**sent, "conversation": self.conversation}),
+                             auto_last_hour_company=frappe.db.count("Conv AI Answer", sent))
 
     def _history(self) -> list[tuple[str, str]]:
         import frappe

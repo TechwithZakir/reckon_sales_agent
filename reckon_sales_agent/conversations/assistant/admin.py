@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
+from reckon_sales_agent.conversations.assistant import whatsapp
 
 CONFIRM_PHRASE = "AUTO REPLY"
 SOURCE_KINDS = ("Uploaded document", "Web page", "FAQ", "Knowledge item", "Help articles")
@@ -124,6 +125,7 @@ def save_settings(company: str, ctx, data: dict, confirm: str | None = None) -> 
         for inbox in frappe.get_all("Conv Inbox", filters={"company": company, "assistant_mode": "Auto reply"}, pluck="name",
                                     limit=500):
             frappe.db.set_value("Conv Inbox", inbox, "assistant_mode", "Draft for approval")
+        frappe.db.set_value("Conv Assistant Settings", doc.name, "whatsapp_json", "")      # every WhatsApp switch goes back to off
     return get_settings(company)
 
 
@@ -132,10 +134,51 @@ def save_settings(company: str, ctx, data: dict, confirm: str | None = None) -> 
 
 def list_inbox_modes(company: str) -> list[dict]:
     frappe = _frappe()
-    return [{"id": r["name"], "title": r["title"], "channel": r["channel_type"], "mode": r["assistant_mode"] or "Off",
-             "auto_possible": r["channel_type"] in AUTO_CHANNELS}
-            for r in frappe.get_all("Conv Inbox", filters={"company": company},
-                                    fields=["name", "title", "channel_type", "assistant_mode"], limit=200)]
+    raw = frappe.db.get_value("Conv Assistant Settings", {"company": company}, "whatsapp_json")
+    out = []
+    for r in frappe.get_all("Conv Inbox", filters={"company": company},
+                            fields=["name", "title", "channel_type", "assistant_mode"], limit=200):
+        item = {"id": r["name"], "title": r["title"], "channel": r["channel_type"], "mode": r["assistant_mode"] or "Off",
+                "auto_possible": r["channel_type"] in AUTO_CHANNELS}
+        if r["channel_type"] == "WhatsApp":      # WhatsApp has its own switches (WA4); the mode list never offers "Auto reply" here
+            cfg = whatsapp.parse_config(raw, r["name"])
+            item["whatsapp"] = {"auto": int(cfg.auto), "trust_new": int(cfg.trust_new), "dry_run": int(cfg.dry_run)}
+        out.append(item)
+    return out
+
+
+def set_whatsapp_inbox(company: str, ctx, inbox: str, auto: bool, trust_new: bool, dry_run: bool) -> dict:
+    """The owner's switches for automatic replies on one WhatsApp inbox. Turning ``auto`` on needs the owner's right to enable
+    automatic replies and the Company switch to be on; turning it off puts the inbox back to drafts for approval."""
+    from reckon_sales_agent.conversations import permissions
+
+    frappe = _frappe()
+    permissions.assert_can(ctx, "manage_assistant")
+    row = frappe.db.get_value("Conv Inbox", inbox, ["company", "channel_type"], as_dict=True)
+    if not row or row["company"] != company:
+        raise PermissionDenied("You do not have access to that inbox.")
+    if row["channel_type"] != "WhatsApp":
+        raise ValidationFailed("These switches are only for WhatsApp inboxes.")
+    name = frappe.db.get_value("Conv Assistant Settings", {"company": company}, "name")
+    raw = frappe.db.get_value("Conv Assistant Settings", name, "whatsapp_json") if name else ""
+    before = whatsapp.parse_config(raw, inbox)
+    after = whatsapp.InboxConfig(auto=bool(auto), trust_new=bool(trust_new) and bool(auto), dry_run=bool(dry_run))
+    if (after.auto and not before.auto) or (after.trust_new and not before.trust_new) or (before.dry_run and not after.dry_run):
+        permissions.assert_can(ctx, "enable_auto_reply")      # anything that makes it freer is the owner's call
+    if after.auto:
+        if not frappe.db.get_value("Conv Assistant Settings", {"company": company}, "auto_reply_enabled"):
+            raise ValidationFailed("Turn on automatic replies in the assistant settings first.")
+    if not name:
+        doc = frappe.new_doc("Conv Assistant Settings")
+        doc.company = company
+        doc.flags.ignore_permissions = True
+        doc.insert()
+        name = doc.name
+    frappe.db.set_value("Conv Assistant Settings", name, "whatsapp_json", whatsapp.dump_config(raw, inbox, after))
+    frappe.db.set_value("Conv Inbox", inbox, "assistant_mode", "Auto reply" if after.auto else "Draft for approval")
+    _audit(company, ctx, "whatsapp_auto_reply_switches", {"inbox": inbox, "auto": int(after.auto), "trust_new": int(after.trust_new),
+                                                          "dry_run": int(after.dry_run)})
+    return {"auto": int(after.auto), "trust_new": int(after.trust_new), "dry_run": int(after.dry_run)}
 
 
 def set_inbox_mode(company: str, ctx, inbox: str, mode: str) -> None:
@@ -150,10 +193,19 @@ def set_inbox_mode(company: str, ctx, inbox: str, mode: str) -> None:
         raise PermissionDenied("You do not have access to that inbox.")
     if mode == "Auto reply":
         permissions.assert_can(ctx, "enable_auto_reply")
+        if row["channel_type"] == "WhatsApp":
+            raise ValidationFailed("Use the WhatsApp switches under this inbox to turn on automatic replies.")
         if row["channel_type"] not in AUTO_CHANNELS:
             raise ValidationFailed("Automatic replies are not available on this kind of inbox. Use drafts for approval.")
         if not frappe.db.get_value("Conv Assistant Settings", {"company": company}, "auto_reply_enabled"):
             raise ValidationFailed("Turn on automatic replies in the assistant settings first.")
+    if row["channel_type"] == "WhatsApp" and mode != "Auto reply":      # leaving Auto reply switches the WhatsApp reply-by-itself off too
+        name = frappe.db.get_value("Conv Assistant Settings", {"company": company}, "name")
+        if name:
+            raw = frappe.db.get_value("Conv Assistant Settings", name, "whatsapp_json")
+            cfg = whatsapp.parse_config(raw, inbox)
+            frappe.db.set_value("Conv Assistant Settings", name, "whatsapp_json",
+                                whatsapp.dump_config(raw, inbox, whatsapp.InboxConfig(False, False, cfg.dry_run)))
     frappe.db.set_value("Conv Inbox", inbox, "assistant_mode", mode)
     _audit(company, ctx, "inbox_assistant_mode", {"inbox": inbox, "mode": mode})
 

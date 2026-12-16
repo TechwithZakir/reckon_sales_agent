@@ -32,6 +32,19 @@ ROWS = {
         {"company": "Acme", "prospect": "P-ann", "display_id": "C-3", "title": "Old question", "status": "Resolved",
          "last_activity_at": "2026-10-01 10:00:00", "resolved_on": "2026-10-02 10:00:00", "deleted_on": None, "labels_text": ""},
     ],
+    "Sales Order": [
+        {"company": "Acme", "customer": "CUST-ann", "name": "SO-1", "transaction_date": "2026-12-05", "status": "To Deliver",
+         "delivery_status": "Partly Delivered", "per_delivered": 40, "currency": "BDT", "grand_total": 2500, "docstatus": 1,
+         "shipping_address_name": "Ann home, 12 Road 5", "total_cost": 900},
+        {"company": "Acme", "customer": "CUST-ann", "name": "SO-0", "transaction_date": "2026-10-05", "status": "Completed",
+         "delivery_status": "Fully Delivered", "per_delivered": 100, "currency": "BDT", "grand_total": 800, "docstatus": 1},
+        {"company": "Acme", "customer": "CUST-bob", "name": "SO-9", "transaction_date": "2026-12-06", "status": "To Deliver",
+         "delivery_status": "Not Delivered", "per_delivered": 0, "currency": "BDT", "grand_total": 8888, "docstatus": 1},
+        {"company": "Rival", "customer": "CUST-ann", "name": "SO-R", "transaction_date": "2026-12-06", "status": "To Deliver",
+         "delivery_status": "Not Delivered", "per_delivered": 0, "currency": "BDT", "grand_total": 6666, "docstatus": 1},
+        {"company": "Acme", "customer": "CUST-ann", "name": "SO-D", "transaction_date": "2026-12-07", "status": "Draft",
+         "delivery_status": "", "per_delivered": 0, "currency": "BDT", "grand_total": 1, "docstatus": 0},
+    ],
     "Sales Invoice": [
         {"company": "Acme", "customer": "CUST-ann", "name": "INV-1", "posting_date": "2026-12-01", "due_date": "2026-12-31",
          "status": "Unpaid", "currency": "BDT", "grand_total": 1500, "outstanding_amount": 1500, "docstatus": 1,
@@ -71,10 +84,10 @@ class FakeData:
     """Implements data_skills.DataBackend over ROWS. ``queries`` records every query so tests can assert on them."""
 
     def __init__(self, company="Acme", conversation="C1", prospect="P-ann", verified=True, crm_lead="LEAD-ann",
-                 customer="CUST-ann", enable=("my_meetings", "my_conversations", "my_orders", "my_invoices", "my_lead_status"),
+                 customer="CUST-ann", blocked="", enable=("my_meetings", "my_conversations", "my_orders", "my_invoices", "my_lead_status"),
                  configs=None, today=0, in_conversation=0, fail=False):
         self.company, self.conversation = company, conversation
-        self._identity = Identity(company, conversation, prospect, crm_lead, customer, verified)
+        self._identity = Identity(company, conversation, prospect, crm_lead, customer, verified, blocked=blocked)
         self._configs = configs if configs is not None else {n: SkillConfig(n, True) for n in enable}
         self.today, self.in_conversation, self.fail = today, in_conversation, fail
         self.queries: list[Query] = []

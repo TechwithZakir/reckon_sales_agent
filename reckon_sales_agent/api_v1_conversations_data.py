@@ -96,6 +96,18 @@ def list_data_lookups(limit: int = 30):
     return respond(run)
 
 
+@frappe.whitelist(methods=["GET"])
+@rate_limit(**READ_LIMIT)
+def get_contact_orders(conversation: str):
+    """Recent orders and delivery status of a conversation's verified contact, for the conversation side panel.
+    Read only, at most 10 orders, no address, nothing about another customer or Company."""
+    def run():
+        c = _require_user("reply")
+        return _admin().contact_orders(_company(c), c, name_arg(conversation, "conversation"))
+
+    return respond(run)
+
+
 @frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
 def save_data_skill(skill: str, data: Any = None, confirm: str | None = None):
