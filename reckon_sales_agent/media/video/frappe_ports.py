@@ -130,7 +130,8 @@ def build() -> VideoStudioService:
 
     conf = frappe.conf
     settings = VideoSettings(default_monthly_budget=float(conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET),
-                             allow_fake=bool(conf.get("rsa_media_allow_fake")))
+                             allow_fake=bool(conf.get("rsa_media_allow_fake")),
+                             google_video_ready=bool(conf.get("rsa_google_ai_api_key")))
     real_media = settings.allow_fake and bool(conf.get("rsa_video_fake_real_media"))    # sandbox only
     use_fake_runner = settings.allow_fake and bool(conf.get("rsa_video_fake_ffmpeg")) and not real_media
     lock = FrappeCacheRenderLock()

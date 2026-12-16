@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from reckon_sales_agent.contracts.errors import ProviderRejected
 
-MESSAGE = "No video provider is set up yet. Ask your administrator to choose one."
+MESSAGE = "Video is ready when a Google key is added. Ask your administrator."
 
 
 class UnconfiguredVideoProvider:

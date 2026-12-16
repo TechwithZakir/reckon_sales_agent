@@ -153,7 +153,7 @@ class StoryboardAndApprovalGateTests(Base):
         self.w.repo.registry = []
         with self.assertRaises(ValidationFailed) as ctx:
             self.create()
-        self.assertIn("No video service is set up yet", ctx.exception.message_for_user)
+        self.assertIn("Video is ready when a Google key is added", ctx.exception.message_for_user)
 
     def test_bangla_voiceover_fails_plainly_but_silent_bangla_works(self):
         self.w.repo.registry.append({"capability": "tts", "provider": "fake", "model": "fake-tts-1", "unit_price": 0,

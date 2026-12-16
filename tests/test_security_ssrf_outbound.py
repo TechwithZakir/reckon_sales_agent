@@ -21,7 +21,7 @@ HTTP_CALLS = {"requests.get", "requests.post", "requests.put", "requests.delete"
 # Modules whose outbound URL is a fixed vendor host (or a vendor-configured base URL), never taken from a customer
 # or from page content. Reviewed 2026-12-13; docs/security/ssrf.md lists the reason for each.
 FIXED_HOST = {
-    "providers/tts_google.py", "providers/social/http.py",   # fixed vendor hosts only (social channel adapters)
+    "providers/tts_google.py", "providers/video_google.py", "providers/social/http.py",   # fixed vendor hosts only (social channel adapters)
     "agents/chat.py", "agents/deliverability.py", "agents/social.py", "agents/social_connect.py",
     "connectors/apify_maps.py", "connectors/google_places.py", "connectors/places_lookup.py", "connectors/scrapingbee_maps.py",
     "connectors/scrapingdog_maps.py", "connectors/search_api.py", "connectors/serpapi_maps.py",

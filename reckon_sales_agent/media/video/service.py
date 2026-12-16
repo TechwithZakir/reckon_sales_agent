@@ -84,8 +84,12 @@ PNG_MAGIC, JPEG_MAGIC = b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff"
 class VideoSettings:
     default_monthly_budget: float = bud.DEFAULT_MONTHLY_BUDGET
     allow_fake: bool = False
+    google_video_ready: bool = False        # a Google key is set: only then is the Google video model routed
     stale_running_seconds: int = 3600
     stale_queued_seconds: int = 300
+
+
+GOOGLE_VIDEO_KEY = "google/gemini-omni-1.2-flash"
 
 
 def _lines(text: str | None) -> list[str]:
@@ -148,6 +152,7 @@ class VideoStudioService:
         return route_video(merge_video_registry(self.media.registry_rows()), VideoRouteRequest(
             company=company, capability=capability, tier=tier, language=language, max_unit_price=max_unit_price,
             allowed_providers=frozenset(listed) if listed else None, allow_fake=self.settings.allow_fake,
+            exclude=frozenset() if self.settings.google_video_ready else frozenset({GOOGLE_VIDEO_KEY}),
             allow_cross_retention=bool(brand.get("allow_cross_retention"))))
 
     @staticmethod

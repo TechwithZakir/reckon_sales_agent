@@ -2,8 +2,8 @@
 
 An entry is the same shape as an image entry (``ImageModelEntry``: spec, tier, languages, priority, enabled) with one
 price whose unit depends on the capability: video per ``second``, text-to-speech per ``character``, speech-to-text per
-``minute``. The seed prices are planning estimates the owner must confirm on the vendors' price pages. No real video
-vendor is chosen yet, so the only seeded video entry is the test one (allowed only with ``rsa_media_allow_fake``).
+``minute``. The seed prices are planning estimates the owner must confirm on the vendors' price pages. The video vendor is Google (Gemini API, ``gemini-omni-1.2-flash``); it is routed only when ``rsa_google_ai_api_key`` is
+set (see ``media/video/service.py``). The test entry needs ``rsa_media_allow_fake``.
 
 Routing filters by capability, availability, language, tenant allowlist (model list and the Company's allowed
 providers) and a per-unit price limit; it orders by the asked tier first, then cheaper, then dearer, then priority.
@@ -61,6 +61,10 @@ RETIRES_ON: dict[str, date] = {
 SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
     _entry("fake", "fake-video-1", "Test video maker", ProviderCapability.VIDEO, 0.0, "none", "economy", BOTH, 900,
            ["text"], ["video"]),
+    # Google video through the Gemini API (Veo 3.1 preview ids were shut down 2026-10-22; this is Google's named
+    # replacement). $12 per 1M video tokens = about $0.07 a second at 720p (read 2026-12-16). Off until the key is set.
+    _entry("google", "gemini-omni-1.2-flash", "Google video (Gemini Omni Flash)", ProviderCapability.VIDEO, 0.07,
+           "google-ai-default", "standard", ["English", "Bangla"], 20, ["text", "image"], ["video"]),
     _entry("fake", "fake-tts-1", "Test voice", ProviderCapability.TTS, 0.0, "none", "economy", BOTH, 900,
            ["text"], ["audio"]),
     _entry("fake", "fake-stt-1", "Test transcription", ProviderCapability.STT, 0.0, "none", "economy", BOTH, 900,
@@ -162,7 +166,7 @@ def route_video(registry: list[VideoModelEntry], req: VideoRouteRequest) -> Rout
     candidates = [e for e in registry if _eligible(e, req)]
     if not candidates:
         if req.capability == ProviderCapability.VIDEO:
-            raise ValidationFailed("No video service is set up yet. Ask your administrator.", "no eligible video model")
+            raise ValidationFailed("Video is ready when a Google key is added. Ask your administrator.", "no eligible video model")
         if req.capability == ProviderCapability.TTS and req.language != "English":
             raise ValidationFailed(f"Voiceover is not available in {req.language} yet. Turn the voiceover off or "
                                    "use English.", f"no tts for {req.language}")

@@ -38,6 +38,10 @@ def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str],
     if provider == "openai" and cap == ProviderCapability.VIDEO:
         from reckon_sales_agent.providers.video_openai import OpenAIVideoProvider
         return OpenAIVideoProvider(conf_get(OPENAI_KEY), entry.spec.model, price)
+    if provider == "google" and cap == ProviderCapability.VIDEO:
+        from reckon_sales_agent.providers.video_google import CONFIG_KEY as GOOGLE_AI_KEY
+        from reckon_sales_agent.providers.video_google import GoogleVideoProvider
+        return GoogleVideoProvider(conf_get(GOOGLE_AI_KEY), entry.spec.model, price)
     if cap == ProviderCapability.VIDEO:
         return UnconfiguredVideoProvider()          # a vendor was named in the registry but no adapter exists yet
     raise ValidationFailed("That service is not supported.", f"provider {provider!r} {cap.value}")

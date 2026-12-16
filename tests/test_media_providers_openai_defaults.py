@@ -47,9 +47,9 @@ class VoiceRetirementTests(unittest.TestCase):
         models = {e.spec.model for e in vr.SEED_VIDEO_MODELS if e.key not in vr.RETIRES_ON or date(2027, 2, 26) < vr.RETIRES_ON[e.key]}
         self.assertNotIn("whisper-1", models)
 
-    def test_no_video_vendor_is_seeded_besides_the_test_one(self):
+    def test_the_only_video_vendors_are_the_test_one_and_google(self):
         video = [e for e in vr.SEED_VIDEO_MODELS if e.capability == ProviderCapability.VIDEO]
-        self.assertEqual([e.spec.provider for e in video], ["fake"])
+        self.assertEqual(sorted(e.spec.provider for e in video), ["fake", "google"])
 
 
 class KeyLookupTests(unittest.TestCase):

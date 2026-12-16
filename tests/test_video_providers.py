@@ -28,6 +28,7 @@ V, T, S = ProviderCapability.VIDEO, ProviderCapability.TTS, ProviderCapability.S
 
 
 def req(cap, **kw):
+    kw.setdefault("exclude", frozenset({"google/gemini-omni-1.2-flash"}))     # Google video needs its key
     return VideoRouteRequest(company="acme", capability=cap, allow_fake=True, **kw)
 
 
@@ -60,15 +61,15 @@ class FakeProviderTests(unittest.TestCase):
     def test_unconfigured_video_stub_says_so_plainly(self):
         with self.assertRaises(ProviderRejected) as ctx:
             UnconfiguredVideoProvider().generate_scene("x", 3, "9:16", [])
-        self.assertIn("No video provider is set up yet", ctx.exception.message_for_user)
+        self.assertIn("Video is ready when a Google key is added", ctx.exception.message_for_user)
 
 
 class RoutingTests(unittest.TestCase):
     def test_fake_only_with_allow_fake(self):
         reg = merge_video_registry([])
         with self.assertRaises(ValidationFailed) as ctx:
-            route_video(reg, VideoRouteRequest("acme", V))
-        self.assertIn("No video service is set up yet", ctx.exception.message_for_user)
+            route_video(reg, VideoRouteRequest("acme", V, exclude=frozenset({"google/gemini-omni-1.2-flash"})))
+        self.assertIn("Video is ready when a Google key is added", ctx.exception.message_for_user)
         self.assertEqual(route_video(reg, req(V)).primary.spec.provider, "fake")
 
     def test_real_voice_preferred_over_fake_even_when_fake_allowed(self):
