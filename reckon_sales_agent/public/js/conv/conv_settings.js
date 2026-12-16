@@ -290,6 +290,7 @@
 				<p class="cvs-wa-state"><span class="cvs-pill cvs-${tone}" role="status">${e(plain(w.text, 200))}</span></p>
 				${rows ? `<ul class="cv-plain">${rows}</ul>` : ""}
 				${w.problem ? `<p class="cv-err" role="alert">${e(plain(w.problem, 300))}</p>` : ""}
+				${w.can_connect ? `<p class="cv-muted">${e(__("Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it)."))}</p>` : ""}
 				<p class="cv-err" data-role="err" role="alert" hidden></p>
 				<div class="cv-form-actions">
 					${w.can_connect ? `<button type="button" class="cv-btn cv-btn-primary" data-go="sales-channels">${e(again ? __("Reconnect") : __("Connect WhatsApp"))}</button>` : ""}
