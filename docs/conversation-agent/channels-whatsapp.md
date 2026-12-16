@@ -58,7 +58,7 @@ store its connection in its own record (`Sales WhatsApp Connection`, schema in `
 
 States (pure `connection_state`): Not connected, Waiting for Meta approval (only when Platform Settings `whatsapp_app_status` is "Not live";
 "Unknown", the default, assumes nothing), Connected, Token expired, Disconnected. A working connection is never hidden by the setting.
-Connect refuses a number another Company holds. Disconnect unsubscribes (best effort), deletes our token (keeps the encrypted PIN, which Meta needs if the same number is registered again), keeps every
+Connect refuses a number another Company holds. Disconnect unsubscribes (best effort), deletes our token and PIN, keeps every
 conversation. Audit rows (`Conv Audit Event`): `whatsapp_connected`, `whatsapp_token_refreshed`, `whatsapp_disconnected`,
 `whatsapp_token_expired`, `whatsapp_connect_failed`: ids only, never a token or PIN. The PIN is generated on the server, stored
 encrypted and reused for the same number; it is never shown. The shared account ("Default WhatsApp - RTL") is never written: a
@@ -81,8 +81,9 @@ number; a number with an unknown PIN from elsewhere needs the owner to reset it 
   show a plain sentence. `FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING` (a number used in the WhatsApp Business app, "coexistence") is
   recognised and answered "cannot be connected yet": the research says that flow differs and is unverified, so it is an owner question.
 - The Graph version (`VERSION`) and the FB.login extras (`SIGNUP_EXTRAS`) are set once in `providers/whatsapp_signup.py`.
-- Disconnect keeps the encrypted PIN: Meta needs the same two-step PIN if the number is registered again (10 register calls per number
-  per 72 hours; error 133016 gets its own plain message). A token refresh does not register again.
+- Disconnect deletes the token and the PIN (security rule). Owner question: Meta needs the existing two-step PIN when a number that
+  already has one is registered again, so reconnecting the same number after a disconnect may need the PIN reset in WhatsApp Manager
+  (10 register calls per number per 72 hours; error 133016 has its own plain message). A token refresh does not register again.
 - The connect step tells the customer that Meta bills them directly and that they add their own payment method in WhatsApp Manager.
 Owner questions kept from the research: token lifetime and refresh (none documented; 190/0 means reconnect), Bangladesh billing
 currency, whether the app has Advanced Access for `whatsapp_business_management` and `whatsapp_business_messaging`, coexistence numbers.

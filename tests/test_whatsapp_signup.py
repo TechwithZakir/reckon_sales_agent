@@ -55,10 +55,10 @@ class SignupModuleTests(unittest.TestCase):
         self.assertEqual(pick_row(rows[:1])["n"], 1)
         self.assertIsNone(pick_row([]))
 
-    def test_disconnect_keeps_the_encrypted_pin_for_a_later_reconnect(self):
+    def test_disconnect_deletes_the_token_and_the_pin(self):
         disconnect = read("agents", "whatsapp_signup.py").split("def disconnect(")[1].split("\ndef ")[0]
         self.assertIn('"access_token": ""', disconnect)
-        self.assertNotIn('"register_pin"', disconnect)
+        self.assertIn('"register_pin": ""', disconnect)
 
     def test_every_graph_call_lives_in_the_provider_adapter(self):
         agent = read("agents", "whatsapp_signup.py")

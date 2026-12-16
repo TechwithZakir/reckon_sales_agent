@@ -268,8 +268,7 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
 
 
 def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
-    """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token (the encrypted two-step PIN is kept for a later reconnect), keep every
-    conversation. Returns False when there was nothing to disconnect."""
+    """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token and PIN, keep every conversation. Returns False when there was nothing to disconnect."""
     import frappe
     from frappe.utils import now_datetime
 
@@ -286,8 +285,8 @@ def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
     except SignupError:
         pass  # an expired token cannot unsubscribe; we still stop using it and delete it
     doc = frappe.get_doc(DOCTYPE, row["name"])
-    # The token goes; the PIN stays (encrypted): Meta needs the same two-step PIN if this number is registered again.
-    doc.update({"status": "Disconnected", "access_token": "", "disconnected_on": now, "token_expires_on": None})
+    doc.update({"status": "Disconnected", "access_token": "", "register_pin": "", "disconnected_on": now,
+                "token_expires_on": None})
     doc.save(ignore_permissions=True)
     account = row.get("whatsapp_account")
     if account and frappe.db.exists("WhatsApp Account", account) and _account_token_is_encrypted():

@@ -565,7 +565,7 @@ class ApiSurface(unittest.TestCase):
         self.assertNotIn("secret", body)
         self.assertNotIn("verify_token", body)
         self.assertNotIn("get_password", body)
-        self.assertEqual(set(re.findall(r'"(\w+)":', body.split("return", 1)[1])), {"app_id", "config_id", "version"})
+        self.assertEqual(set(re.findall(r'"(\w+)":', body.split("return", 1)[1])), {"app_id", "config_id", "version", "extras"})  # extras: the FB.login options, not a secret
 
     def test_the_manager_role_check_is_admin_or_an_approver_role(self):
         studio = read("api_studio.py")
