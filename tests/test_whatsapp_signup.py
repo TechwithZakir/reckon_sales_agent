@@ -46,6 +46,11 @@ class SignupModuleTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertIn("new_pin()", finish)
 
+    def test_a_number_that_only_needs_a_new_token_is_not_registered_again(self):
+        finish = read("agents", "whatsapp_signup.py").split("def finish(")[1].split("\ndef ")[0]
+        self.assertIn('existing.get("status") == "Token expired"', finish)
+        self.assertLess(finish.index('existing.get("status") == "Token expired"'), finish.index("meta.register("))
+
     def test_audit_rows_and_state_text_never_hold_a_token_or_pin(self):
         agent = read("agents", "whatsapp_signup.py")
         for call in [line for line in agent.splitlines() if "_audit(" in line and "def _audit" not in line]:
@@ -169,6 +174,7 @@ class ProviderTests(unittest.TestCase):
         cases = [((400, {"error": {"code": 190, "message": "Invalid OAuth access token TOKEN-123"}}), "token"),
                  ((400, {"error": {"code": 10, "message": "x"}}), "permission"),
                  ((400, {"error": {"code": 613, "message": "x"}}), "limit"),
+                 ((400, {"error": {"code": 0}}), "token"), ((400, {"error": {"code": 133016}}), "limit"),
                  ((500, {}), "server"), ((400, {"error": {"code": 100, "message": "x"}}), "bad_request"),
                  ((200, {"error": {"code": 190}}), "token")]
         for reply, kind in cases:

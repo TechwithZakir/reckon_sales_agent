@@ -65,7 +65,7 @@ encrypted and reused for the same number; it is never shown. The shared account 
 WhatsApp Account is only written when it is this Company's own (a regression test pins this). The provider app's `WhatsApp Account.token`
 must be a Password field, checked at run time; if not, the connection is refused with a plain message.
 
-Owner questions (not verifiable without Meta or the bench): (1) token lifetime: we store `expires_in` when Meta gives one and otherwise
+Owner questions (not verifiable without Meta or the bench): (1) token lifetime (research: Meta states none; error 190 or 0 means reconnect): we store `expires_in` when Meta gives one and otherwise
 treat the token as not expiring until Meta answers error 190 (then "Token expired"); (2) whether the app is live for Embedded Signup
 (set `whatsapp_app_status`); (3) the register endpoint's behaviour when a number already has a PIN (we reuse the stored PIN for the same
 number; a number with an unknown PIN from elsewhere needs the owner to reset it in Meta). The research note

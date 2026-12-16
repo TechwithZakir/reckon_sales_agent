@@ -58,7 +58,7 @@ def state_text(code: str) -> str:
     return {
         NOT_CONNECTED: _("Not connected. Connect your own WhatsApp number to chat with customers here."),
         WAITING: _("Waiting for Meta approval. WhatsApp connection opens as soon as Meta approves our app. Nothing to do."),
-        CONNECTED: _("Connected. Customer messages arrive in Conversations."),
+        CONNECTED: _("Connected. Customer messages arrive in Conversations. To reply, add a payment method to your WhatsApp account in Meta's WhatsApp Manager."),
         EXPIRED: _("The connection has expired. Connect WhatsApp again; your conversations are kept."),
         DISCONNECTED: _("Disconnected. Your conversations are kept. Connect again whenever you like."),
     }[code]
@@ -198,7 +198,9 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
         info = meta.phone_info(grant.token, phone_number_id)
         pin = _stored_pin(existing["name"]) if existing and existing.get("phone_number_id") == phone_number_id else ""
         pin = pin or new_pin()
-        meta.register(grant.token, phone_number_id, pin)
+        # Meta allows 10 register calls per number per 72 hours: a number we registered that only needs a new token is not registered again.
+        if not (existing and existing.get("phone_number_id") == phone_number_id and existing.get("status") == "Token expired"):
+            meta.register(grant.token, phone_number_id, pin)
         meta.subscribe(grant.token, waba_id)
     except SignupError as exc:
         _audit(company, "whatsapp_connect_failed", {"kind": exc.kind, "code": exc.code})

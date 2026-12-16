@@ -1,6 +1,5 @@
 Not connected. Connect your own WhatsApp number to chat with customers here.,যুক্ত নেই। গ্রাহকদের সাথে এখানে চ্যাট করতে আপনার নিজের WhatsApp নম্বর যুক্ত করুন।
 Waiting for Meta approval. WhatsApp connection opens as soon as Meta approves our app. Nothing to do.,Meta-র অনুমোদনের অপেক্ষায়। Meta আমাদের অ্যাপ অনুমোদন করলেই WhatsApp সংযোগ চালু হবে। আপনার কিছু করার নেই।
-Connected. Customer messages arrive in Conversations.,যুক্ত আছে। গ্রাহকের বার্তা কনভারসেশনসে আসবে।
 The connection has expired. Connect WhatsApp again; your conversations are kept.,সংযোগের মেয়াদ শেষ। আবার WhatsApp যুক্ত করুন; আপনার কথোপকথন থেকে যাবে।
 Disconnected. Your conversations are kept. Connect again whenever you like.,সংযোগ বিচ্ছিন্ন। আপনার কথোপকথন থেকে গেছে। যখন খুশি আবার যুক্ত করুন।
 The last check did not pass. Connect again.,সর্বশেষ যাচাই সফল হয়নি। আবার যুক্ত করুন।
@@ -18,3 +17,5 @@ Meta had a problem on its side. Try again in a few minutes.,Meta-র নিজ�
 Meta could not be reached. Try again in a few minutes.,Meta-র সাথে যোগাযোগ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
 The two-step PIN is not valid.,দুই ধাপের পিন সঠিক নয়।
 This address is not allowed.,এই ঠিকানা অনুমোদিত নয়।
+"Connected. Customer messages arrive in Conversations. To reply, add a payment method to your WhatsApp account in Meta's WhatsApp Manager.",যুক্ত আছে। গ্রাহকের বার্তা কনভারসেশনসে আসবে। উত্তর দিতে Meta-র WhatsApp Manager-এ আপনার WhatsApp অ্যাকাউন্টে একটি পেমেন্ট পদ্ধতি যোগ করুন।
+This number was set up too many times in a short while. Try again in three days.,এই নম্বরটি অল্প সময়ে অনেকবার সেট আপ করা হয়েছে। তিন দিন পরে আবার চেষ্টা করুন।

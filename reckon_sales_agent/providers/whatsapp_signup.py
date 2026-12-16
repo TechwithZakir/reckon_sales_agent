@@ -83,7 +83,9 @@ def explain(status: int, body: dict) -> SignupError:
     """A plain error from Meta's reply: only the numeric code is read, never the text."""
     error = body.get("error") if isinstance(body.get("error"), dict) else {}
     code = error.get("code") if isinstance(error.get("code"), int) else None
-    if status == 401 or code == 190:
+    if code == 133016:  # Meta allows 10 register / deregister calls per number per 72 hours
+        return SignupError("This number was set up too many times in a short while. Try again in three days.", "limit", code)
+    if status == 401 or code in (190, 0):
         return SignupError("Meta no longer accepts this connection. Connect WhatsApp again.", "token", code)
     if code in (10, 200, 299, 3) or status == 403:
         return SignupError("Meta did not allow this. Check that the WhatsApp number and account are yours and try again.",
