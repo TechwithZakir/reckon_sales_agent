@@ -4862,3 +4862,74 @@ Off: the assistant finds answers by the words in your question.,বন্ধ: �
 Needs a look: the meaning index could not be built. The assistant still answers by words.,দেখা দরকার: অর্থ-সূচি তৈরি করা যায়নি। সহকারী এখনো শব্দ ধরে উত্তর দেয়।
 Delete this article for good? It was never published. This cannot be undone.,এই লেখাটি চিরতরে মুছে ফেলবেন? এটি কখনো প্রকাশিত হয়নি। এটি আর ফেরানো যাবে না।
 The article was deleted.,লেখাটি মুছে ফেলা হয়েছে।
+"The 24-hour window is closed, send a template.","২৪ ঘণ্টার সময় শেষ, একটি টেমপ্লেট পাঠান।"
+WhatsApp does not accept this kind of message.,হোয়াটসঅ্যাপ এই ধরনের বার্তা গ্রহণ করে না।
+The number is not on WhatsApp.,নম্বরটি হোয়াটসঅ্যাপে নেই।
+The number is the same as ours.,নম্বরটি আমাদের নিজেদের নম্বরের মতোই।
+"WhatsApp paused sending, try later.","হোয়াটসঅ্যাপ পাঠানো সাময়িক বন্ধ রেখেছে, পরে চেষ্টা করুন।"
+This person cannot be messaged on WhatsApp right now.,এই ব্যক্তিকে এখন হোয়াটসঅ্যাপে বার্তা পাঠানো যাবে না।
+The WhatsApp number needs attention. Ask the person who set it up to reconnect it.,হোয়াটসঅ্যাপ নম্বরটিতে মনোযোগ দরকার। যিনি এটি সেট করেছেন তাঁকে আবার সংযুক্ত করতে বলুন।
+This template is not approved or is paused. Choose another one.,এই টেমপ্লেটটি অনুমোদিত নয় বা বন্ধ আছে। অন্যটি বেছে নিন।
+WhatsApp could not deliver this message.,হোয়াটসঅ্যাপ এই বার্তাটি পৌঁছে দিতে পারেনি।
+This conversation is not on WhatsApp.,এই কথোপকথনটি হোয়াটসঅ্যাপে নেই।
+Choose the WhatsApp number for this inbox first (Integrations, WhatsApp).,"আগে এই ইনবক্সের জন্য হোয়াটসঅ্যাপ নম্বর বেছে নিন (ইন্টিগ্রেশন, হোয়াটসঅ্যাপ)।"
+Template messages will work after the next update.,টেমপ্লেট বার্তা পরবর্তী আপডেটের পর কাজ করবে।
+This template is not approved for your WhatsApp number. Choose another one.,এই টেমপ্লেটটি আপনার হোয়াটসঅ্যাপ নম্বরের জন্য অনুমোদিত নয়। অন্যটি বেছে নিন।
+The template values do not look right.,টেমপ্লেটের মানগুলো ঠিক মনে হচ্ছে না।
+This template has no values to fill in.,এই টেমপ্লেটে পূরণ করার মতো কোনো মান নেই।
+Pick the place your team works from. It starts with the time zone of this computer.,আপনার টিম যেখান থেকে কাজ করে সেই জায়গাটি বেছে নিন। শুরুতে এই কম্পিউটারের টাইম জোন দেওয়া থাকে।
+"Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to ""Replies by itself"" and on WhatsApp inboxes you switch on yourself, and only when its answer passes every safety check. Everything else waits for your team.","শুধু কোম্পানির অ্যাডমিন এটি চালু করতে পারেন। এটি শুধু আপনার কাজের সময়ের মধ্যে, আপনি যে ওয়েবসাইট, মেসেঞ্জার ও ইনস্টাগ্রাম ইনবক্সকে ""নিজে থেকে উত্তর দেয়"" করেছেন সেগুলোতে এবং আপনি নিজে চালু করেছেন এমন হোয়াটসঅ্যাপ ইনবক্সে, আর উত্তর সব নিরাপত্তা যাচাই পাস করলেই উত্তর দেয়। বাকি সব আপনার দলের জন্য অপেক্ষা করে।"
+Answer on WhatsApp by itself,হোয়াটসঅ্যাপে নিজে থেকে উত্তর দিন
+"Only inside the 24 hours after the customer's last message, only from your approved sources, and never on topics you keep for people. Anything else goes to your team.","শুধু গ্রাহকের শেষ বার্তার ২৪ ঘণ্টার মধ্যে, শুধু আপনার অনুমোদিত উৎস থেকে, এবং আপনি যে বিষয়গুলো মানুষের জন্য রাখেন সেগুলোতে কখনো নয়। বাকি সব আপনার দলের কাছে যায়।"
+Test mode,পরীক্ষামূলক অবস্থা
+The assistant writes its replies but does not send them. You read them in the conversation and approve them yourself.,সহকারী উত্তর লেখে কিন্তু পাঠায় না। আপনি কথোপকথনে সেগুলো পড়ে নিজে অনুমোদন দেন।
+Trust new contacts,নতুন যোগাযোগকে বিশ্বাস করুন
+"Without this, the first reply to someone you have never written to always waits for your approval.","এটি না থাকলে, যাকে আপনি কখনো লেখেননি তাকে প্রথম উত্তর সবসময় আপনার অনুমোদনের জন্য অপেক্ষা করে।"
+"Let the assistant answer customers on this WhatsApp number by itself? It starts in test mode, so nothing is sent until you turn test mode off.","সহকারী কি এই হোয়াটসঅ্যাপ নম্বরে গ্রাহকদের নিজে থেকে উত্তর দেবে? এটি পরীক্ষামূলক অবস্থায় শুরু হয়, তাই পরীক্ষামূলক অবস্থা বন্ধ না করা পর্যন্ত কিছুই পাঠানো হয় না।"
+Turn off test mode? The assistant will then send its replies on WhatsApp without a person reading them first.,পরীক্ষামূলক অবস্থা বন্ধ করবেন? তখন সহকারী কোনো মানুষ আগে না পড়েই হোয়াটসঅ্যাপে উত্তর পাঠাবে।
+Read,পড়া হয়েছে
+Send a template,টেমপ্লেট পাঠান
+Value {0},মান {0}
+Please fill in every value.,অনুগ্রহ করে প্রতিটি মান লিখুন।
+Template sent,টেমপ্লেট পাঠানো হয়েছে
+No templates are ready yet. Ask your manager to add one.,এখনো কোনো টেমপ্লেট প্রস্তুত নেই। আপনার ম্যানেজারকে একটি যোগ করতে বলুন।
+More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now.,গ্রাহক শেষ লেখার পর ২৪ ঘণ্টার বেশি সময় পার হয়েছে। এখন হোয়াটসঅ্যাপে মুক্ত উত্তর দেওয়া যাবে না।
+Agent (sent outside the inbox),এজেন্ট (ইনবক্সের বাইরে থেকে পাঠানো)
+"This customer asked not to be contacted, so their records are not looked up.","এই গ্রাহক যোগাযোগ না করতে বলেছেন, তাই তাঁর রেকর্ড খোঁজা হয়নি।"
+"This phone number matches more than one customer, so a person has to check.","এই ফোন নম্বর একাধিক গ্রাহকের সাথে মেলে, তাই একজন ব্যক্তিকে যাচাই করতে হবে।"
+The customer's recent orders and delivery status.,গ্রাহকের সাম্প্রতিক অর্ডার ও ডেলিভারির অবস্থা।
+This customer has no orders yet.,এই গ্রাহকের এখনও কোনো অর্ডার নেই।
+"This contact does not match a customer with orders, so there is nothing to show. A person can check.","এই যোগাযোগ কোনো অর্ডারধারী গ্রাহকের সাথে মেলেনি, তাই দেখানোর কিছু নেই। একজন ব্যক্তি যাচাই করে দেখতে পারেন।"
+"This contact is not verified (for example a website visitor), so their orders are not shown.","এই যোগাযোগ যাচাই করা নয় (যেমন ওয়েবসাইটের দর্শক), তাই তাঁর অর্ডার দেখানো হচ্ছে না।"
+Google Maps,গুগল ম্যাপস
+Recommended,প্রস্তাবিত
+Web,ওয়েব
+Web Search,ওয়েব সার্চ
+Your data,আপনার তথ্য
+"Apify's Google Maps scraper; slower, very detailed.","Apify-এর গুগল ম্যাপস স্ক্র্যাপার; ধীর, কিন্তু খুব বিস্তারিত।"
+Business websites from Brave's search results.,Brave-এর সার্চ ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via ScrapingBee.,ScrapingBee-র মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via Scrapingdog.,Scrapingdog-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via SerpAPI.,SerpAPI-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Crawl a business directory you may use.,আপনি যে ব্যবসায়িক ডিরেক্টরি ব্যবহার করতে পারেন তা ক্রল করুন।
+"Every active lead source in one search: Brave Places, LLM Context and more.","একটি অনুসন্ধানে সব চালু লিড সোর্স: Brave Places, LLM Context ও আরও।"
+Experimental headless browser on google.com.,google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
+Experimental headless browser on maps.google.com.,maps.google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
+Fictional businesses for training. No network.,প্রশিক্ষণের জন্য কাল্পনিক ব্যবসা। কোনো নেটওয়ার্ক লাগে না।
+Google's official Places API.,গুগলের অফিসিয়াল Places API।
+"Local businesses with phone, website and address (official API).","ফোন, ওয়েবসাইট ও ঠিকানাসহ স্থানীয় ব্যবসা (অফিসিয়াল API)।"
+Maps search through Scrapingdog's API.,Scrapingdog-এর API দিয়ে ম্যাপ অনুসন্ধান।
+Maps search through SerpAPI.,SerpAPI দিয়ে ম্যাপ অনুসন্ধান।
+Reliable Maps search through ScrapingBee's API.,ScrapingBee-র API দিয়ে নির্ভরযোগ্য ম্যাপ অনুসন্ধান।
+Search results with page text: phones and emails from the page.,পেজের লেখাসহ সার্চ ফলাফল: পেজ থেকে ফোন ও ইমেইল।
+Upload your own list of businesses.,নিজের ব্যবসার তালিকা আপলোড করুন।
+CSV Import,CSV ইমপোর্ট
+Demo Data,ডেমো ডেটা
+Directory Crawler,ডিরেক্টরি ক্রলার
+Google Maps · Apify,গুগল ম্যাপস · Apify
+Google Search · ScrapingBee,গুগল সার্চ · ScrapingBee
+Google Search · Scrapingdog,গুগল সার্চ · Scrapingdog
+Google Search · SerpAPI,গুগল সার্চ · SerpAPI
+Search Browser Bot,সার্চ ব্রাউজার বট
+Rows per page,প্রতি পাতায় সারি
+{0} per page,প্রতি পাতায় {0}টি
