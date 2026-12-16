@@ -21,21 +21,21 @@ Legend: **PASS**, **FAIL** (a defect; fix commit named, not yet deployed), **BLO
 | 7 | Resolve, reopen | PASS (resolve) | "Status changed to Resolved"; list count updated. |
 | 8 | Delete person's data | PASS | Plain dialog ("messages, notes and chat history will be removed for good. We keep a short record"); conversation gone, "Deleted". The test record is removed. |
 | 9 | Quick replies (canned): add | PASS | Saved, shown as `/qatest`. |
-| 10 | Quick replies: delete | **FAIL** B-4 | Server error: `delete_canned_response() missing 1 required positional argument: 'id'`. Test record removed with the correct call afterwards. |
-| 11 | Macros: add with a step | **FAIL** B-5 | "Fill in 'label' for this action." with a label chosen. Not saved. |
-| 12 | Automatic rules: add | BLOCKED by B-5 | Same step editor and same defect, by code. |
-| 13 | Working hours (SLA calendar) | **FAIL by code** B-6 | Not run live. Code sends weekday as a number and `holidays_json`; server reads the weekday name and `holidays`. |
+| 10 | Quick replies: delete | PASS (second pass, after deploy 798bc17) | Added then deleted through the screen; list shows 0. |
+| 11 | Macros: add with a step | PASS (second pass) | "Add a label" step saved; edit shows the saved step; saving the edit made no duplicate; delete works. Minor: list says "1 steps". |
+| 12 | Automatic rules: add | PASS (second pass) | Rule added switched off with an "Add a label" step, saved (1 action), deleted through the screen. |
+| 13 | Working hours (SLA calendar) | PASS (second pass) with B-14 | Saved with Monday 09:00-17:00, a day off and Asia/Dhaka; API returned the weekday by name and the holiday list. Edit showed the opening time blank (B-14, fixed in a39bccb, not deployed yet). The time zone field shows a grey "Asia/Dhaka" hint but is empty, so saving fails until it is typed (sent to CA2). Delete works. |
 | 14 | Answer time (SLA policy) | PASS | Added "QA test SLA" (30 / 240 min), saved, listed. Deleted by the API (UI delete broken, B-4). |
-| 15 | Customer rating (CSAT) settings page | PASS (page loads) | Lists the inbox. The survey and rating flow were **not run** (see 22). |
+| 15 | Customer rating (CSAT) settings page | PASS after fix B-15 | The page said "Does not ask" for every inbox and a saved setting was not shown, because the inbox list left out `csat_enabled` (fixed in 04c3631). Switch on, message saved and read back through the API; switched off again afterwards. |
 | 16 | Labels, Teams, People, Details about people, My alerts, Data and privacy: pages load | PASS | Every section of Conversation settings opened without console errors. |
 | 17 | Reports: CSAT trend, Busiest hours, totals, by person/team/label/channel, AI assistant block | PASS | Trend shows the empty sentence "No customer ratings yet in this time."; busiest-hours chart has a text alternative ("The busiest hour is 12:00"); download button present. |
 | 18 | Settings page and Chat and channels page | PASS | Inbox card with Settings / Held messages / Send a test. "Send a test" says "It works. The chat is ready." The inbox settings dialog shows allowed sites, look, language, Turnstile mode. |
 | 19 | Help Center admin | PASS page, **FAIL plain-language** B-7 | Page loads (portal, topics, filters, empty state). **New article** opens Frappe's standard Help Article list, then the standard form (Portal, Category, Locale, Slug, Body markdown). Not a plain-language editor. No article was saved. |
 | 20 | Bangla (Administrator set to `bn`, then back to `en`) | PASS | Inbox, Reports and Settings and Chat and channels are fully Bangla. One English leftover: the unassigned row in Reports reads `(NONE)` (B-9). Language restored to `en` (confirmed by the server reply). |
 | 21 | Phone width (390 px) and tablet (768 px) | PASS with defect B-10 | The real Chrome window would not resize (reported innerWidth stayed 1914), so the inbox was loaded in a 390 px and a 768 px same-site frame. One pane at a time (list, then thread), bottom bar present, **no horizontal scroll** (scrollWidth equals width). At 390 px the thread header squeezes the title into a one-letter-wide column. |
-| 22 | Customer rating after resolve, CSAT trend with data | NOT RUN | Needs the survey switched on for the inbox and a rating from the visitor side. |
-| 23 | Widget staff reply reaches the visitor; attachment; transcript by mail | NOT RUN | The widget page was replaced by the next navigation. Attachment and mail go to Drive and mail (owner-side). |
-| 24 | Widget at phone width | NOT RUN | The deployed widget covers the whole page even on a desktop (B-2), so a phone check would add nothing until it is fixed. |
+| 22 | Customer rating after resolve | PARTIAL, B-16 | Resolving sent the survey message to the visitor, but the website chat showed the literal text `{{rate_link}}` instead of a link (fixed in 7d91801, needs a bench restart). Rating click-through and CSAT trend with data not re-run until that is deployed. |
+| 23 | Widget staff reply reaches the visitor | PASS (second pass) | Visitor message appeared in the inbox; the staff reply showed in the widget. Attachment and mail transcript are owner-side (Drive, mail). |
+| 24 | Widget panel on a desktop page | PASS (second pass) | Closed 76x76; open 400x640 bottom-right, not full screen (needed a fresh load of `rsa_widget_frame.js`: the first open used a cached older copy). Phone width not re-run (real window cannot be resized). |
 | 25 | Accessibility spot checks | PASS | Reports and Inbox: every button, link, input and select has a name; charts have `aria-label`; landmarks (Conversation menu, Customer details), `role="status"` live region; no target under 24 px. Open issues: B-11, B-12. |
 | 26 | Read-only server checks | NOT RUN | No server access was used in this run. `prod_config_check.py` on production stays with the owner. |
 | 27 | Channels needing keys (email, WhatsApp, Meta, Telegram, SMS, real Turnstile) | BLOCKED | Owner credentials, as in the checklist. |
@@ -66,6 +66,15 @@ Not fixed, sent to the owner:
 | B-11 | CA2 | Macro, rule and hours step rows: the action select and value select have no label (the screen reader hears only the current value). |
 | B-12 | CA2 | Pressing Escape does not close the inbox settings dialog (only the Close button does). |
 
+Second pass (after deploy 798bc17), new defects:
+
+| ID | Defect | Fix |
+| --- | --- | --- |
+| B-14 | Editing saved working hours showed a blank opening time (server sends `9:00:00`, a time field needs `09:00`). | a39bccb, not deployed |
+| B-15 | Customer rating screen always said "Does not ask"; saving it untouched would have switched rating off. | 04c3631 (server file, restart) |
+| B-16 | Website chat showed `{{rate_link}}` instead of the rating link. | 7d91801 (server file, restart) |
+| Note | Escape closes the inbox settings dialog (B-12): PASS after deploy. Inbox loaded without the blank-page error on every load this pass (B-1 no longer seen). Time zone hint-only field and "1 steps" wording left to CA2. | |
+
 ## Cleanup done
 
 Quick reply "QA test reply" deleted; SLA "QA test SLA" deleted; test visitor, conversation, note, label link removed
@@ -73,8 +82,12 @@ with **Delete this person's data**; macro never saved; Administrator language ba
 The widget script added to the page lives only in that browser tab. Skipping the welcome tour set the usual
 `rsa_tour_done` flag in the browser.
 
+Second pass cleanup: quick reply, macro, rule and working hours deleted through the screens; rating setting switched
+back off; test visitor removed with **Delete this person's data**. One empty conversation shell (#1, "No messages
+yet") stays: the product keeps a short deletion record by design.
+
 ## What is left for the owner or the lead
 
-1. Deploy `main` to erpdev (front-end build, no migrate), then **re-run rows 6, 10-13, 15, 22-24** (settings delete,
-   macros, rules, working hours, the rating flow, the widget panel and phone view).
+1. Deploy `main` (a39bccb, 04c3631, 7d91801: restart needed for the two server files, no migrate), then re-run the rating
+   click-through (row 22), working-hours edit (B-14) and the Help Center editor.
 2. Rows 26-27 as in the checklist (production config check, channels with real keys).
