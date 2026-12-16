@@ -9,7 +9,7 @@ Decides whether two lead records describe the same business, and says why.
   are dropped.
 * **Address similarity** compares the meaningful words of two addresses (house, road and area numbers count).
 * ``score_pair`` returns one confidence (0 to 1) with plain-language reasons. Exact keys (same source reference,
-  domain, phone) give "exact"; anything else is "fuzzy" and is only ever flagged for a person, never merged.
+  domain, or phone with a near-identical name) give "exact"; anything else is "fuzzy" and is only ever flagged for a person, never merged.
 * ``plan_merge`` works out what a merge moves to the survivor, without touching anything.
 
 Tenant isolation is the caller's job: every pool handed to these functions must already be one Company's records.
@@ -23,12 +23,19 @@ import unicodedata
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
-from reckon_sales_agent.discovery.normalize import normalize_domain, normalize_phone
+from reckon_sales_agent.discovery.normalize import (
+    normalize_domain,
+    normalize_email,
+    normalize_phone,
+)
 
 EXACT = "exact"
 FUZZY = "fuzzy"
 FLAG_THRESHOLD = 0.82      # a fuzzy pair at or above this is shown to a person
 STRONG_THRESHOLD = 0.92    # shown first, "very likely the same"
+# A shared phone number is only "exact" when the names are also near-identical: switchboards, shared mobiles and
+# call centres serve several businesses. Anything lower is a possible match for a person to check.
+PHONE_NAME_THRESHOLD = 0.8
 
 # --------------------------------------------------------------------------- transliteration
 
@@ -306,9 +313,14 @@ def score_pair(a: dict, b: dict) -> PairScore:
         reasons.append(f"Same website ({da})")
         return PairScore(1.0, EXACT, reasons + ([f"Name matches ({name_sim:.0%})"] if name_sim >= 0.5 else []))
     if _same_phone(a, b):
-        return PairScore(1.0 if name_sim >= 0.5 else 0.9, EXACT if name_sim >= 0.5 else FUZZY,
-                         ["Same phone number"] + ([f"Name matches ({name_sim:.0%})"] if name_sim >= 0.5 else
-                                                  ["Names differ, so a person should check"]))
+        same_email = bool(a.get("email") and b.get("email")
+                          and normalize_email(a.get("email")) == normalize_email(b.get("email")))
+        if name_sim >= PHONE_NAME_THRESHOLD or (same_email and name_sim >= 0.5):
+            why = ["Same phone number"] + (["Same email address"] if same_email else [])
+            return PairScore(1.0, EXACT, why + [f"Name matches ({name_sim:.0%})"])
+        note = ("Names are only partly alike, so a person should check" if name_sim >= 0.5
+                else "Names differ, so a person should check")
+        return PairScore(0.9, FUZZY, ["Same phone number", note])
     city_a, city_b = city_key(a.get("city")), city_key(b.get("city"))
     same_city = bool(city_a and city_a == city_b)
     addr = address_similarity(a.get("address"), b.get("address"))

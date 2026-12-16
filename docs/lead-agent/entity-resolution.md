@@ -19,7 +19,10 @@ Code: `discovery/entity.py` (pure, unit-tested), `discovery/dedup.py` (Frappe lo
   are folded away.
 - Address similarity ignores road/house/floor words; numbers count. City names compare after folding (`Dhaka` = `ঢাকা`).
 - `score_pair` returns `confidence` (0 to 1), `level` (`exact` / `fuzzy` / `none`) and plain-language `reasons`.
-  Same phone with a different name is `fuzzy` (shared switchboards exist). Different cities lower the score.
+  A shared phone number is `exact` only when the names are near-identical (`PHONE_NAME_THRESHOLD`, 0.8), or when
+  the email also matches and the names are at least alike (0.5). Same phone with a lower name similarity is `fuzzy`
+  at 0.9 (shared switchboards, mobiles and call centres exist), so it is flagged for a person and never auto-merged.
+  Same website stays `exact`. Different cities lower the score.
 - Optional `latitude` / `longitude` on a record add a geohash bucket (about 150 m at precision 7); prospects have no such
   fields yet, so only imports that carry them use it.
 - Known limits: the transliteration is rough (not a language model), single-word names are matched strictly, and a

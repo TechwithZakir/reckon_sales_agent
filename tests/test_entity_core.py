@@ -55,6 +55,34 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(s.level, E.FUZZY)
         self.assertIn("Names differ", " ".join(s.reasons))
 
+    def test_switchboard_phone_with_medium_name_similarity_is_not_exact(self):
+        a = {"business_name": "Rahman Textile Mills", "phone": "01711-123456"}
+        b = {"business_name": "Rahman Pharmacy", "phone": "+8801711123456"}
+        sim = E.name_similarity(a["business_name"], b["business_name"])
+        self.assertGreaterEqual(sim, 0.5)
+        self.assertLess(sim, E.PHONE_NAME_THRESHOLD)
+        s = E.score_pair(a, b)
+        self.assertEqual(s.level, E.FUZZY)
+        self.assertLess(s.confidence, 1.0)
+        self.assertIn("Same phone number", s.reasons)
+
+    def test_same_phone_near_identical_name_is_still_exact(self):
+        s = E.score_pair({"business_name": "Rahman Traders Ltd", "phone": "01711-123456"},
+                         {"business_name": "Rahman Traders Limited", "phone": "+8801711123456"})
+        self.assertEqual((s.level, s.confidence), (E.EXACT, 1.0))
+
+    def test_same_phone_and_email_with_alike_names_is_exact(self):
+        a = {"business_name": "Rahman Textile Mills", "phone": "01711123456", "email": "Info@rahman.com"}
+        b = {"business_name": "Rahman Pharmacy", "phone": "01711123456", "email": "info@rahman.com"}
+        self.assertEqual(E.score_pair(a, b).level, E.EXACT)
+        b["email"] = "other@rahman.com"
+        self.assertEqual(E.score_pair(a, b).level, E.FUZZY)
+
+    def test_same_domain_stays_exact_even_with_different_names(self):
+        s = E.score_pair({"business_name": "A", "website": "acme.com", "phone": "01711123456"},
+                         {"business_name": "B", "website": "www.acme.com", "phone": "01711123456"})
+        self.assertEqual(s.level, E.EXACT)
+
     def test_fuzzy_bangla_english_with_reasons(self):
         b = {"business_name": "রহমান ট্রেডার্স লিমিটেড", "city": "ঢাকা", "address": "12 Road 5 Dhanmondi"}
         s = E.score_pair(self.A, b)
