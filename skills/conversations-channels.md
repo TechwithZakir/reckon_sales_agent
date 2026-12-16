@@ -25,3 +25,7 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
 - **Website chat card is a pointer**: "Website chat is now in Conversations" opens `conversation-inboxes`; its state comes from the new
   widget through the pure `conversations/widget/pointer.pointer_state` (On with a count, Needs attention when enabled with no allowed
   website, Not connected otherwise). The old settings stay behind "Show the old settings"; nothing is removed yet.
+- **WhatsApp is one path**: live hook `campaigns.engine.handle_whatsapp` -> `receive_chat` -> intake. The adapter uses the same spellings
+  (`whatsapp.canonical_phone` "+880...", `external_id` "wa:<id>") so nothing is filed twice; Outgoing and our own echoes are ignored
+  (`is_customer_message`); `verify_webhook_signature` is the raw-body Meta check (a `before_request` hook must call it for the provider
+  app's webhook); `ensure_whatsapp_inbox` makes the inbox for the chosen account. Inbox health reads `whatsapp_account` or `external_ref`.

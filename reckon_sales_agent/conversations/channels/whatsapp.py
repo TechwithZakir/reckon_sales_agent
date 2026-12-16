@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -29,24 +30,70 @@ from reckon_sales_agent.conversations.types import (
 )
 
 INTERNAL_SOURCE = "frappe_whatsapp"
+SIGNATURE_HEADER = "X-Hub-Signature-256"
+
+
+def canonical_phone(raw) -> str:
+    """The one spelling of a customer's number ("+8801700000000") used for the contact, the thread and the lookup, so the
+    live hook (``campaigns.engine.handle_whatsapp``) and this adapter always file a message in the same Conversation."""
+    from reckon_sales_agent.discovery.normalize import normalize_phone
+
+    return normalize_phone(raw)
+
+
+def external_id(message_id, record_name) -> str:
+    """The idempotency id of a message: Meta's id when we have it, else the record name. Same format as the live hook."""
+    return f"wa:{message_id or record_name}"[:140]
+
+
+def is_customer_message(data: dict, own_numbers=()) -> bool:
+    """True only for a message a customer wrote to us. Our own sends (type Outgoing), Meta's echoes of them (a record
+    from our own number) and empty records never enter the inbox, so a reply can never come back as a new message."""
+    if str(data.get("type") or "Incoming") != "Incoming":
+        return False
+    sender = canonical_phone(data.get("from"))
+    if not sender or not str(data.get("message") or "").strip():
+        return False
+    mine = {canonical_phone(n) for n in own_numbers if n}
+    return sender not in mine
+
+
+def inbox_needed(account, existing_whatsapp_inboxes) -> bool:
+    """Should the WhatsApp inbox be made now? Yes when the Company has chosen a WhatsApp account and has no WhatsApp inbox
+    yet, so the connected number is visible in Chat and channels before the first customer writes."""
+    return bool(str(account or "").strip()) and not list(existing_whatsapp_inboxes)
+
+
+def verify_webhook_signature(app_secret, raw_body: bytes, header) -> bool:
+    """Meta's ``X-Hub-Signature-256`` check on the RAW body, with the platform's Meta app secret. The provider app's
+    own webhook cannot be shown to do this from here, so a hook in front of it must call this (see ca3-notes.md)."""
+    from reckon_sales_agent.agents.chat import verify_meta_signature
+
+    return verify_meta_signature(app_secret, raw_body, header)
 
 
 def inbound_from_doc(doc, inbox: str) -> RawInbound:
     """A ``RawInbound`` from a ``WhatsApp Message`` record (type Incoming). Called by the lead's hook change."""
     body = json.dumps({"source": INTERNAL_SOURCE, "id": doc.name, "from": doc.get("from"), "message": doc.get("message"),
                        "profile_name": doc.get("profile_name") or doc.get("contact_name"),
-                       "message_id": doc.get("message_id"), "account": doc.get("whatsapp_account"),
+                       "message_id": doc.get("message_id"), "account": doc.get("whatsapp_account"), "type": doc.get("type") or "Incoming",
                        "at": str(doc.get("creation") or "")}, ensure_ascii=False).encode("utf-8")
     return RawInbound(headers={}, body=body, received_at=datetime.now(timezone.utc))
 
 
-def default_send(company: str, recipient: str, text: str, template: str | None) -> str | None:
+@dataclass(frozen=True)
+class TemplateOutbound(OutboundMessage):
+    """An outbound message that is an approved template with its filled-in values (WhatsApp only)."""
+    template_params: tuple[str, ...] = ()
+
+
+def default_send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = ()) -> str | None:
     from reckon_sales_agent.providers import channels as provider
     from reckon_sales_agent.usage import get_settings
 
     settings = get_settings(company)
     shim = SimpleNamespace(name="conv", company=company, recipient=recipient, body=text, whatsapp_template=template,
-                           whatsapp_params=None, get=lambda key, default=None: getattr(shim, key, default))
+                           whatsapp_params=",".join(params) if params else None, get=lambda key, default=None: getattr(shim, key, default))
     try:
         result = provider._whatsapp(shim, settings)
     except provider.ChannelUnavailable as exc:
@@ -76,17 +123,17 @@ class WhatsAppAdapter:
         if not self.verify_inbound(request, inbox):
             raise ChannelError("The message could not be read.")
         data = json.loads(request.body.decode("utf-8"))
-        phone = "".join(c for c in str(data.get("from") or "") if c.isdigit())
+        if not is_customer_message(data):
+            return []  # an Outgoing record, an echo of our own number, or empty
+        phone = canonical_phone(data.get("from"))
         text = str(data.get("message") or "").strip()[:4000]
-        if not phone or not text:
-            return []
-        external = str(data.get("message_id") or data.get("id") or "")[:120]
-        if not external:
+        if not data.get("message_id") and not data.get("id"):
             raise ChannelError("The message has no id.")
+        external = external_id(data.get("message_id"), data.get("id"))
         return [InboundMessage(
-            channel="WhatsApp", inbox=inbox.name, external_id=f"whatsapp:{external}", thread_ref=phone, sender_ref=phone,
+            channel="WhatsApp", inbox=inbox.name, external_id=external, thread_ref=phone, sender_ref=phone,
             sender_name=(str(data.get("profile_name") or "").strip()[:80] or None), sender_email=None,
-            sender_phone="+" + phone, text=text, html=None, at=request.received_at or datetime.now(timezone.utc),
+            sender_phone=phone, text=text, html=None, at=request.received_at or datetime.now(timezone.utc),
             verified_identity=True, meta={})]
 
     def send(self, inbox: InboxRef, message: OutboundMessage) -> SendResult:
@@ -94,14 +141,17 @@ class WhatsAppAdapter:
         if not recipient:
             return SendResult(ok=False, external_id=None, retryable=False, error="We do not have this customer's number.")
         try:
-            external = self._sender(inbox.company, recipient, message.text[:4000], message.template)
+            params = tuple(getattr(message, "template_params", ()) or ())
+            args = (inbox.company, recipient, message.text[:4000], message.template)
+            external = self._sender(*args, params) if params else self._sender(*args)
         except ChannelError as exc:
             return SendResult(ok=False, external_id=None, error=exc.message_for_user, retryable=False)
         return SendResult(ok=True, external_id=external, error=None)
 
     def health(self, inbox: InboxRef) -> ChannelHealth:
         now = datetime.now(timezone.utc)
-        if not inbox.settings.get("whatsapp_account"):
+        # The inbox made by the first message holds the account in ``external_ref``; one chosen by hand in ``whatsapp_account``.
+        if not (inbox.settings.get("whatsapp_account") or inbox.settings.get("external_ref")):
             return ChannelHealth(False, "Choose the WhatsApp number for this inbox (Integrations, WhatsApp).", now)
         return ChannelHealth(True, "WhatsApp is connected. Replies are free text for 24 hours, then a template.", now)
 

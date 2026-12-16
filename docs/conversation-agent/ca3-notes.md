@@ -112,3 +112,36 @@ steps and reference names from `channel_guide.py` are translated in the page; th
 `total`. Provider errors go through `plain_error` (Test toast, connect-back, account rows); the tracking test answers are
 translated on the server. The old Website chat tile now links to Chat and channels; neither is removed (owner decides).
 Bangla for these is in `translations/conv_ca3b_bn.csv` (lead merges into `bn.csv`).
+
+## WhatsApp: one live path (WA1)
+
+**Today's path.** `hooks.py` runs `campaigns.engine.handle_whatsapp` after a `WhatsApp Message` is inserted. It returns at once unless
+`type == "Incoming"` (our own sends, type Outgoing, and their delivery receipts never re-enter). The Company comes from
+`Sales Agent Settings.whatsapp_account` (one Company per account, server side). A reply to a running sequence goes to
+`receive_reply`; anything else goes to `_whatsapp_conversation` -> `agents.chat.receive_chat` -> `conversations.intake.receive_message`
+with `default_inbox(company, "WhatsApp", account)`, contact id `normalize_phone(from)` (+880...), external id `wa:<message_id or name>`.
+Idempotent: intake hashes `(company, channel, external id)` and also looks up the raw id, so Meta's retries and a second record
+with the same `message_id` give no second message. One Conversation per (Company, inbox, contact, thread = phone).
+
+**What was wrong.** `WhatsAppAdapter.parse_inbound` used a different spelling (`8801...` without "+") and a different id (`whatsapp:<id>`),
+so anything routed through the adapter would have made a second Conversation and a second copy of every message. It now uses
+`canonical_phone` and `external_id` (the live hook's formats), and returns nothing for an Outgoing record or an echo of our own number
+(`is_customer_message`). `health()` accepted only a hand-chosen `whatsapp_account`; an inbox made by the first message holds the account
+in `external_ref`, so it showed "Choose the WhatsApp number" although connected. Fixed.
+
+**Signature.** The installed `frappe_whatsapp` webhook is not in this checkout, so I cannot prove it verifies `X-Hub-Signature-256`
+(its GET handshake uses the verify token; the POST body check is not shown by anything here). What is proven by tests:
+`whatsapp.verify_webhook_signature(app_secret, raw_body, header)` (HMAC-SHA256 on the raw body, constant time, fails closed on a missing
+secret or header, a re-serialised body, or another secret). It reuses `agents.chat.verify_meta_signature`, the same check the Messenger and
+Instagram webhook already makes. For the WhatsApp webhook it needs a `before_request` hook (lead file `hooks.py`) that, for POST to
+`/api/method/frappe_whatsapp.utils.webhook.webhook`, reads `frappe.request.get_data()`, takes the secret from Sales Agent Platform
+Settings `meta_app_secret` and answers 401 when the check fails. No token or secret is ever logged or returned.
+
+**Inbox list.** `ensure_whatsapp_inbox` (POST, manager only, rate limited, no Company argument) creates the WhatsApp inbox for the chosen
+account when there is none; Chat and channels calls it once on load, so the connected number shows with its health text before the first
+customer writes. The contact is matched by Company + normalised phone (verified identity) and takes its name from `profile_name`.
+
+**For the lead (`campaigns/engine.py`, not mine).** Nothing is required for correctness today. Optional hardening, in `handle_whatsapp`
+after the `type` check: `from reckon_sales_agent.conversations.channels.whatsapp import is_customer_message` and
+`if not is_customer_message({"type": doc.get("type"), "from": doc.get("from"), "message": doc.get("message") or doc.get("attach")}): return`
+(echo of our own number needs the account's number, which the account record does not hold; Outgoing is already excluded).

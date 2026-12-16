@@ -50,7 +50,9 @@
 
 		refresh() {
 			this.body.empty().append($("<p class='text-muted'></p>").text(__("Loading…")));
-			return Promise.all([call("list_inboxes"), call("channel_options")]).then(([rows, options]) => {
+			// A connected WhatsApp number gets its inbox here before the first customer writes (a manager's page load, once).
+			const ensure = this.ensured ? Promise.resolve() : new Promise((done) => frappe.call({ method: API + "ensure_whatsapp_inbox", type: "POST", silent: true, callback: () => done(), error: () => done() })).then(() => { this.ensured = true; });
+			return ensure.then(() => Promise.all([call("list_inboxes"), call("channel_options")])).then(([rows, options]) => {
 				this.options = options;
 				this.body.empty();
 				if (!rows.length) {

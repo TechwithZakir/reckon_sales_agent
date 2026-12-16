@@ -380,7 +380,7 @@ class WhatsAppAdapterTests(unittest.TestCase):
         self.assertTrue(adapter.verify_inbound(raw, ref("WhatsApp")))
         parsed = adapter.parse_inbound(raw, ref("WhatsApp"))[0]
         self.assertEqual((parsed.thread_ref, parsed.sender_phone, parsed.external_id, parsed.verified_identity),
-                         ("8801700000000", "+8801700000000", "whatsapp:wamid.X", True))
+                         ("+8801700000000", "+8801700000000", "wa:wamid.X", True))
         self.assertEqual(parsed.text, "দাম কত?")
 
     def test_anything_else_is_not_trusted(self):
@@ -422,3 +422,83 @@ class FakeContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WhatsAppOnePathTests(unittest.TestCase):
+    """WA1: one live path. The adapter and the live hook (campaigns.engine.handle_whatsapp) must agree on every id."""
+
+    def test_phone_spellings_all_make_the_same_contact_and_thread(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import canonical_phone
+
+        spellings = ("+8801700000000", "8801700000000", "01700-000000", "+880 1700 000000", "008801700000000")
+        self.assertEqual({canonical_phone(s) for s in spellings}, {"+8801700000000"})
+
+    def test_the_external_id_has_the_live_hooks_format_and_prefers_metas_id(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import external_id
+
+        self.assertEqual(external_id("wamid.A", "WAM-1"), "wa:wamid.A")
+        self.assertEqual(external_id(None, "WAM-1"), "wa:WAM-1")
+        engine = (Path(__file__).parents[1] / "reckon_sales_agent/campaigns/engine.py").read_text(encoding="utf-8")
+        self.assertIn('f"wa:{doc.get(\'message_id\') or doc.name}"[:140]', engine)
+
+    def test_outgoing_records_and_echoes_never_enter_the_inbox(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import is_customer_message
+
+        self.assertTrue(is_customer_message({"type": "Incoming", "from": "+8801700000000", "message": "hi"}))
+        self.assertFalse(is_customer_message({"type": "Outgoing", "from": "+8801700000000", "message": "hi"}))
+        self.assertFalse(is_customer_message({"type": "Incoming", "from": "01711-111111", "message": "hi"},
+                                             own_numbers=["+8801711111111"]))  # Meta's echo of our own number
+        self.assertFalse(is_customer_message({"type": "Incoming", "from": "", "message": "hi"}))
+        self.assertFalse(is_customer_message({"type": "Incoming", "from": "+8801700000000", "message": "  "}))
+
+    def test_the_adapter_returns_nothing_for_an_outgoing_record(self):
+        class Doc(dict):
+            name = "WAM-2"
+
+        raw = inbound_from_doc(Doc({"type": "Outgoing", "from": "+8801700000000", "message": "we wrote", "message_id": "w1"}), "I")
+        self.assertEqual(WhatsAppAdapter().parse_inbound(raw, ref("WhatsApp")), [])
+
+    def test_the_same_message_twice_has_one_id(self):
+        class Doc(dict):
+            name = "WAM-3"
+
+        a = WhatsAppAdapter().parse_inbound(inbound_from_doc(Doc({"from": "8801700000000", "message": "a", "message_id": "w"}), "I"), ref("WhatsApp"))
+        b = WhatsAppAdapter().parse_inbound(inbound_from_doc(Doc({"from": "+8801700000000", "message": "a", "message_id": "w"}), "I"), ref("WhatsApp"))
+        self.assertEqual((a[0].external_id, a[0].thread_ref), (b[0].external_id, b[0].thread_ref))
+
+    def test_the_webhook_signature_is_checked_on_the_raw_body(self):
+        import hashlib
+        import hmac
+
+        from reckon_sales_agent.conversations.channels.whatsapp import verify_webhook_signature
+
+        body = b'{"entry":[{"changes":[]}]}'
+        good = "sha256=" + hmac.new(b"app-secret", body, hashlib.sha256).hexdigest()
+        self.assertTrue(verify_webhook_signature("app-secret", body, good))
+        for bad in (None, "", "sha256=00", good.replace("sha256=", "")):
+            self.assertFalse(verify_webhook_signature("app-secret", body, bad))
+        self.assertFalse(verify_webhook_signature("other", body, good))
+        self.assertFalse(verify_webhook_signature("", body, good))
+        self.assertFalse(verify_webhook_signature("app-secret", body + b" ", good))  # re-serialised body fails
+
+    def test_the_health_text_is_plain_for_an_inbox_made_by_the_first_message(self):
+        made_by_hook = ref("WhatsApp", external_ref="WA Account 1")
+        self.assertTrue(WhatsAppAdapter().health(made_by_hook).ok)
+        empty = WhatsAppAdapter().health(ref("WhatsApp"))
+        self.assertFalse(empty.ok)
+        self.assertIn("Choose the WhatsApp number", empty.detail)
+
+    def test_the_inbox_is_made_once_for_a_chosen_account(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import inbox_needed
+
+        self.assertTrue(inbox_needed("WA Account 1", []))
+        self.assertFalse(inbox_needed("WA Account 1", ["CONV-INBOX-1"]))
+        self.assertFalse(inbox_needed("", []))
+        self.assertFalse(inbox_needed(None, []))
+
+    def test_the_endpoint_is_manager_only_rate_limited_and_takes_no_company(self):
+        src = (Path(__file__).parents[1] / "reckon_sales_agent/api_v1_conversations_inboxes.py").read_text(encoding="utf-8")
+        body = src.split("def ensure_whatsapp_inbox()", 1)[1].split("@frappe.whitelist", 1)[0]
+        self.assertIn("_manager()", body)
+        self.assertIn("current_company()", body)
+        self.assertIn("@rate_limit", src.split("def ensure_whatsapp_inbox()", 1)[0][-120:])

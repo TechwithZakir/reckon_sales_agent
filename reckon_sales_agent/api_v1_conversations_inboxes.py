@@ -532,6 +532,26 @@ def save_api_webhook(inbox: str, url: str, rotate_secret: int = 0) -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=30, seconds=300)
+def ensure_whatsapp_inbox() -> dict:
+    """Make the WhatsApp inbox for the account this Company connected (Integrations), so it shows in this list at once.
+    Safe to call again: it only creates the inbox when there is a chosen account and no WhatsApp inbox yet."""
+    _manager()
+    company = current_company()
+    from reckon_sales_agent.conversations import intake
+    from reckon_sales_agent.conversations.channels.whatsapp import inbox_needed
+    from reckon_sales_agent.usage import get_settings
+
+    account = get_settings(company).get("whatsapp_account")
+    existing = frappe.get_all("Conv Inbox", filters={"company": company, "channel_type": "WhatsApp"}, pluck="name", limit=1)
+    if not inbox_needed(account, existing):
+        return {"created": False, "inbox": existing[0] if existing else None}
+    name = intake.default_inbox(company, "WhatsApp", account)
+    frappe.db.commit()
+    return {"created": True, "inbox": name}
+
+
+@frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=300)
 def connect_telegram(inbox: str, token: str) -> dict:
     """Connect the bot (M): checks the token with Telegram, keeps it encrypted, and points Telegram's webhook at this site
