@@ -10,6 +10,7 @@ global.__ = (s, a) => String(s).replace(/\{(\d+)\}/g, (m, i) => (a && a[i] != nu
 const rc = (global.rsa_conv = {});
 const load = (f) => require(path.join(dir, f));
 load("conv_i18n.js"); load("conv_api.js"); const Live = load("conv_live.js"); load("conv_list.js"); load("conv_thread.js"); load("conv_contact.js");
+global.$ = () => ({ appendTo() { return {}; }, on() {} }); const REP = load("conv_reports.js");
 
 const results = {};
 const test = async (name, fn) => { try { await fn(); results[name] = "ok"; } catch (err) { results[name] = String(err && err.stack || err); } };
@@ -144,6 +145,17 @@ function clean(html, label) {
 	await test("live: a failed poll marks the screen offline", async () => {
 		const states = []; rc.api.setTransport(() => Promise.reject({ status: 0 }));
 		const live = new Live(() => {}, (s) => states.push(s)); await live.poll(); eq(live.state.ok, false); must(states.length >= 1 && states[states.length - 1].ok === false, "state reported");
+	});
+	await test("reports: busiest hours and rating trend from real shapes, empty states, no markup injection", () => {
+		const hrs = Array.from({ length: 24 }, (_, h) => ({ hour: h, count: h === 9 ? 5 : 0 }));
+		const h = REP.hours({ busiest_hours: hrs }); must(/09:00/.test(h) && /role="img"/.test(h), h);
+		must(/no busy hour/.test(REP.hours({ busiest_hours: hrs.map((x) => ({ hour: x.hour, count: 0 })) })), "empty hours");
+		const t = REP.ratingTrend({ csat_trend: [{ day: "2026-12-01", average: 4.5, count: 2 }] }); must(/4\.5/.test(t) && /role="img"/.test(t), t);
+		must(/No customer ratings/.test(REP.ratingTrend({ csat_trend: [] })), "empty trend");
+		const tbl = REP.table([{ key: "<img src=x onerror=alert(1)>", total: 3, median_first_response_minutes: 12, median_resolution_minutes: 90, sla_hit_rate: 80 }]);
+		must(!/<img/.test(tbl) && /<caption/.test(tbl) && /12/.test(tbl) && /80%/.test(tbl), tbl);
+		const tiles = REP.tiles({ total: 3, first_response_minutes: { median: 12 }, resolution_minutes: { median: 90 } }, { hit_rate: 80 }, { average: 4.2, count: 5 });
+		must(!/–<\/b><span>typical[^]*–<\/b><span>typical/.test(tiles), "response times shown");
 	});
 	process.stdout.write(JSON.stringify(results));
 	process.exit(0);

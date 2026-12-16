@@ -32,7 +32,7 @@
 
 	function tiles(o, sla, csat) {
 		const t = pick(o, "totals") || o || {};
-		const fr = pick(o, "first_response") || {}, rs = pick(o, "resolution") || {};
+		const fr = pick(o, "first_response", "first_response_minutes") || {}, rs = pick(o, "resolution", "resolution_minutes") || {};
 		const items = [
 			[__("Conversations"), fmt.n(pick(t, "conversations", "total", "volume_total")), __("started in this time")],
 			[__("Resolved"), fmt.n(pick(t, "resolved")), __("finished")],
@@ -52,11 +52,31 @@
 			<p class="cv-muted">${e(__("Each bar is one day."))}</p>`;
 	}
 
+	// 0 to 23, shown as 9 am style hours in the person's own language settings.
+	const hourLabel = (h) => `${String(h).padStart(2, "0")}:00`;
+
+	function hours(o) {
+		const list = rc.arr(pick(o, "busiest_hours") || []).map((x) => ({ h: Number(x.hour), n: num(x.count) || 0 })).filter((x) => x.h >= 0 && x.h <= 23);
+		const total = list.reduce((a, x) => a + x.n, 0);
+		if (!total) return `<p class="cv-muted">${e(__("No conversations in this time, so there is no busy hour to show."))}</p>`;
+		const top = list.reduce((a, x) => (x.n > a.n ? x : a), list[0]), max = Math.max(1, top.n);
+		return `<div class="cvs-bars cvs-hours" role="img" aria-label="${e(__("Conversations by hour of the day. The busiest hour is {0}.", [hourLabel(top.h)]))}">${list.map((x) => `<div style="height:${Math.max(2, Math.round((x.n / max) * 100))}%" data-tip="${e(`${hourLabel(x.h)}: ${x.n}`)}"></div>`).join("")}</div>
+			<p class="cv-muted">${e(__("Each bar is one hour of the day, from 00:00 to 23:00. Busiest: {0} ({1} conversations).", [hourLabel(top.h), top.n]))}</p>`;
+	}
+
+	function ratingTrend(o) {
+		const list = rc.arr(pick(o, "csat_trend") || []).map((x) => ({ at: x.day, v: num(x.average), n: num(x.count) || 0 })).filter((x) => x.v != null);
+		if (!list.length) return `<p class="cv-muted">${e(__("No customer ratings yet in this time."))}</p>`;
+		const last = list[list.length - 1];
+		return `<div class="cvs-bars" role="img" aria-label="${e(__("Customer rating per day, out of 5. Latest: {0}.", [last.v.toFixed(1)]))}">${list.map((x) => `<div style="height:${Math.max(4, Math.round((x.v / 5) * 100))}%" data-tip="${e(`${x.at}: ${x.v.toFixed(1)} / 5 (${x.n})`)}"></div>`).join("")}</div>
+			<p class="cv-muted">${e(__("Each bar is one day. A full bar is 5 out of 5."))}</p>`;
+	}
+
 	function table(rows) {
-		const list = rc.arr(rows, "rows", "items");
+		const list = rc.arr(rows, "rows", "items").map((r) => Object.assign({ conversations: r.total, first_response_median: r.median_first_response_minutes, resolution_median: r.median_resolution_minutes }, r));
 		if (!list.length) return `<p class="cv-muted">${e(__("Nothing to show for this time."))}</p>`;
 		const cols = COLUMNS().filter((c) => list.some((r) => r[c[0]] != null));
-		return `<div class="cvs-tablewrap"><table class="cvs-table"><thead><tr><th scope="col">${e(__("Name"))}</th>${cols.map((c) => `<th scope="col">${e(c[1])}</th>`).join("")}</tr></thead><tbody>${list.map((r) =>
+		return `<div class="cvs-tablewrap"><table class="cvs-table"><caption class="cv-sr">${e(__("Results by person, team, label or channel"))}</caption><thead><tr><th scope="col">${e(__("Name"))}</th>${cols.map((c) => `<th scope="col">${e(c[1])}</th>`).join("")}</tr></thead><tbody>${list.map((r) =>
 			`<tr><th scope="row">${e(plain(pick(r, "label", "title", "full_name", "key", "name"), 60))}</th>${cols.map((c) => `<td>${e(fmt[c[2]](r[c[0]]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 	}
 
@@ -98,6 +118,8 @@
 			if (st === "loading") body = `<div class="cvs-state" role="status">${e(__("Loading"))}</div>`;
 			else if (st === "error") body = `<div class="cvs-state cv-state-bad" role="alert"><p>${e(this.error)}</p><button type="button" class="cv-btn" data-act="reload">${e(__("Try again"))}</button></div>`;
 			else body = `${tiles(d.o, d.sla, d.csat)}<h3>${e(__("Conversations per day"))}</h3>${bars(d.o)}
+				<h3>${e(__("Customer rating over time"))}</h3>${ratingTrend(d.o)}
+				<h3>${e(__("Busiest hours"))}</h3>${hours(d.o)}
 				<h3>${e(__("Who and what"))}</h3><div class="cvs-tabs" role="tablist">${DIMS().map((x) => `<button type="button" role="tab" class="cv-tab${x[0] === this.dim ? " on" : ""}" data-dim="${x[0]}" aria-selected="${x[0] === this.dim}">${e(x[1])}</button>`).join("")}</div>${table(d.dim)}
 				<h3>${e(__("AI assistant"))}</h3>${assistantHtml(d.ai)}`;
 			this.$root.html(`<h2 data-focus tabindex="-1">${e(__("Conversation reports"))}</h2><p class="cvs-lead">${e(__("See how quickly your team answers and how happy customers are."))}</p>
@@ -125,7 +147,7 @@
 		}
 	}
 
-	rc.reports = { tiles, bars, table, assistantHtml, rangeArgs, csvOf, fmt };
+	rc.reports = { tiles, bars, hours, ratingTrend, table, assistantHtml, rangeArgs, csvOf, fmt };
 	rc.ConvReports = ConvReports;
 	if (typeof module === "object" && module.exports) module.exports = rc.reports;
 })();

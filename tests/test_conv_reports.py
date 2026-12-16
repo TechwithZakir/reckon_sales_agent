@@ -100,5 +100,33 @@ class Retention(unittest.TestCase):
         self.assertEqual(retention.cutoff(now, 24), now - timedelta(days=720))
 
 
+class HoursAndTrend(unittest.TestCase):
+    def test_busiest_hours_counts_per_local_hour(self):
+        rows = [{"created": datetime(2026, 12, 1, 9, 5)}, {"created": datetime(2026, 12, 1, 9, 50)},
+                {"created": datetime(2026, 12, 1, 23, 0)}, {"created": None}]
+        out = R.busiest_hours(rows)
+        self.assertEqual(len(out), 24)
+        self.assertEqual(out[9]["count"], 2)
+        self.assertEqual(out[23]["count"], 1)
+        self.assertEqual(sum(x["count"] for x in out), 3)
+        shifted = R.busiest_hours(rows, lambda d: d + timedelta(hours=6))
+        self.assertEqual(shifted[15]["count"], 2)
+        self.assertEqual(shifted[5]["count"], 1)  # 23:00 + 6h rolls to 05:00 next day
+
+    def test_busiest_hours_empty_is_all_zero(self):
+        self.assertEqual(sum(x["count"] for x in R.busiest_hours([])), 0)
+
+    def test_csat_trend_averages_per_day_and_skips_bad_ratings(self):
+        pairs = [(datetime(2026, 12, 1, 8), 5), (datetime(2026, 12, 1, 20), 3), (datetime(2026, 12, 3, 8), 4),
+                 (datetime(2026, 12, 3, 9), 0), (datetime(2026, 12, 3, 9), 9), (None, 5)]
+        self.assertEqual(R.csat_trend(pairs), [{"day": "2026-12-01", "average": 4.0, "count": 2},
+                                              {"day": "2026-12-03", "average": 4.0, "count": 1}])
+        self.assertEqual(R.csat_trend([]), [])
+
+    def test_no_message_text_in_the_new_figures(self):
+        out = R.busiest_hours([{"created": T0, "body": "secret"}])
+        self.assertNotIn("secret", str(out))
+
+
 if __name__ == "__main__":
     unittest.main()

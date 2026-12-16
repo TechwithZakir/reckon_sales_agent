@@ -1,2 +1,13 @@
 Reset layout,লেআউট আগের মতো করুন
 The screen layout was reset.,স্ক্রিনের লেআউট আগের মতো করা হয়েছে।
+Customer rating over time,সময়ের সাথে গ্রাহকের রেটিং
+Busiest hours,সবচেয়ে ব্যস্ত সময়
+"No conversations in this time, so there is no busy hour to show.","এই সময়ে কোনো কথোপকথন নেই, তাই ব্যস্ত সময় দেখানোর কিছু নেই।"
+Conversations by hour of the day. The busiest hour is {0}.,দিনের প্রতি ঘণ্টায় কথোপকথন। সবচেয়ে ব্যস্ত ঘণ্টা {0}।
+"Each bar is one hour of the day, from 00:00 to 23:00. Busiest: {0} ({1} conversations).","প্রতিটি দণ্ড দিনের এক ঘণ্টা, ০০:০০ থেকে ২৩:০০। সবচেয়ে ব্যস্ত: {0} ({1}টি কথোপকথন)।"
+No customer ratings yet in this time.,এই সময়ে এখনো কোনো গ্রাহক রেটিং নেই।
+"Customer rating per day, out of 5. Latest: {0}.","প্রতিদিনের গ্রাহক রেটিং, ৫-এর মধ্যে। সর্বশেষ: {0}।"
+Each bar is one day. A full bar is 5 out of 5.,প্রতিটি দণ্ড এক দিন। পূর্ণ দণ্ড মানে ৫-এর মধ্যে ৫।
+"Results by person, team, label or channel","ব্যক্তি, টিম, লেবেল বা চ্যানেল অনুযায়ী ফল"
+Edit {0},{0} সম্পাদনা করুন
+Delete {0},{0} মুছুন

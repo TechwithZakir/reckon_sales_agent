@@ -74,6 +74,32 @@ def csat_summary(ratings: list[int]) -> dict:
             "distribution": {str(n): good.count(n) for n in range(1, 6)}}
 
 
+def busiest_hours(rows: list[dict], to_local=None) -> list[dict]:
+    """How many conversations started in each hour of the day (24 lines, 0-23), in the site's local time.
+    ``to_local`` turns a stored time into local time; without it the time is used as it is."""
+    counts = [0] * 24
+    for r in rows:
+        created = r.get("created")
+        if not created:
+            continue
+        local = to_local(created) if to_local else created
+        if local:
+            counts[local.hour] += 1
+    return [{"hour": h, "count": n} for h, n in enumerate(counts)]
+
+
+def csat_trend(rated: list[tuple[datetime, int]], to_local=None) -> list[dict]:
+    """Average customer rating per day from (when, rating 1-5) pairs; days without a rating are left out."""
+    days: dict[str, list[int]] = {}
+    for when, rating in rated:
+        if not when or not 1 <= int(rating or 0) <= 5:
+            continue
+        local = to_local(when) if to_local else when
+        if local:
+            days.setdefault(local.date().isoformat(), []).append(int(rating))
+    return [{"day": d, "average": round(sum(v) / len(v), 2), "count": len(v)} for d, v in sorted(days.items())]
+
+
 def group_rows(rows: list[dict], dimension: str) -> list[dict]:
     """One line per agent, team, label, channel or inbox (a conversation with two labels counts under both)."""
     groups: dict[str, list[dict]] = {}
@@ -181,10 +207,13 @@ def overview(company: str, ctx: UserCtx, start: datetime, end: datetime) -> dict
     def build():
         rows = fetch(company, ctx, start, end)
         names = [r["name"] for r in rows]
-        ratings = [int(r.rating or 0) for r in frappe.get_all(
+        rated = frappe.get_all(
             "Conv CSAT", filters={"company": company, "conversation": ["in", names or [""]], "rating": [">", 0]},
-            fields=["rating"], limit=MAX_ROWS)]
-        return {**summarise(rows), "volume": volume_by_day(rows), "csat": csat_summary(ratings)}
+            fields=["rating", "creation"], limit=MAX_ROWS)
+        ratings = [int(r.rating or 0) for r in rated]
+        pairs = [(service.as_utc(r.creation), int(r.rating or 0)) for r in rated]
+        return {**summarise(rows), "volume": volume_by_day(rows), "csat": csat_summary(ratings),
+                "csat_trend": csat_trend(pairs, service.to_site), "busiest_hours": busiest_hours(rows, service.to_site)}
 
     key = f"rsa_conv_report:{company}:{ctx.user}:ov:{service.iso(start)}:{service.iso(end)}"
     return _cached(key, build)

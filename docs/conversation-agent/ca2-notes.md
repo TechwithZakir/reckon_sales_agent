@@ -29,3 +29,9 @@ Tests: `test_folded_menu_can_always_be_opened_again`, `test_layout_can_be_reset_
 ## Font from the Desk theme (2026-12-15)
 Headings, buttons and fields on the Conversations screens now use `font-family: inherit`, so the font comes from the Desk theme; the h2/h3/h4
 sizes are set by us (the right pane's section titles were showing the larger Desk heading size). Cache version `?v=20261215c`.
+
+## Reports and settings round (2026-12-16)
+- Reports: two new views from real data, "Customer rating over time" (average per day) and "Busiest hours" (conversations started per hour, site local time). They come with the overview answer (`csat_trend`, `busiest_hours` in `conversations/reports.py`; counts only, no message text, Company-scoped as before). Both draw as plain-box charts with a spoken summary (`role="img"` + `aria-label`) and a plain-language empty text. The tables have a hidden caption.
+- Fixed: the tiles and tables looked for different field names than the server sends (`first_response_minutes`, `total`, `median_first_response_minutes`, ...), so response times could show "–". Both spellings are read now.
+- Settings: Edit and Delete buttons now name the item for screen readers ("Edit {name}"); the list has a name and the count is announced. Every section already had an empty state and a plain error with Try again.
+- Cache version `?v=20261216b`. Tests: `HoursAndTrend` (python), the "reports:" check in the node harness. Not yet checked in a browser (needs a deploy).

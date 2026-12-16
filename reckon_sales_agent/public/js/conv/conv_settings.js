@@ -240,9 +240,9 @@
 			if (s.custom) return this["body_" + s.custom]($b);
 			if (st.editing) return $b.html(this.editorHtml(s, st.editing));
 			const canAdd = !s.readonly && !s.noNew;
-			$b.html(`<div class="cvs-bar"><span class="cv-muted">${e(__("{0} in the list", [st.items.length]))}</span>${canAdd ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${icon("plus")}${e(__("Add"))}</button>` : ""}</div>${
-				st.items.length ? `<ul class="cvs-list">${st.items.map((x, i) => `<li class="cvs-item"><div class="cvs-t"><b>${e(plain(s.title_of(x), 70))}</b>${s.chip ? ` <span class="cv-chip cv-lab-${e(s.chip(x))}">${e(colourName(s.chip(x)))}</span>` : ""}<small>${e(plain(s.sub(x), 120))}</small></div>${
-					s.readonly ? "" : `<button type="button" class="cv-btn" data-act="edit" data-i="${i}">${icon("edit")}${e(__("Edit"))}</button>`}${s.del ? `<button type="button" class="cv-btn cv-btn-danger" data-act="delete" data-i="${i}">${icon("trash")}${e(__("Delete"))}</button>` : ""}</li>`).join("")}</ul>`
+			$b.html(`<div class="cvs-bar"><span class="cv-muted" role="status">${e(__("{0} in the list", [st.items.length]))}</span>${canAdd ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${icon("plus")}${e(__("Add"))}</button>` : ""}</div>${
+				st.items.length ? `<ul class="cvs-list" aria-label="${e(s.title)}">${st.items.map((x, i) => `<li class="cvs-item"><div class="cvs-t"><b>${e(plain(s.title_of(x), 70))}</b>${s.chip ? ` <span class="cv-chip cv-lab-${e(s.chip(x))}">${e(colourName(s.chip(x)))}</span>` : ""}<small>${e(plain(s.sub(x), 120))}</small></div>${
+					s.readonly ? "" : `<button type="button" class="cv-btn" data-act="edit" data-i="${i}" aria-label="${e(__("Edit {0}", [plain(s.title_of(x), 70)]))}">${icon("edit")}${e(__("Edit"))}</button>`}${s.del ? `<button type="button" class="cv-btn cv-btn-danger" data-act="delete" data-i="${i}" aria-label="${e(__("Delete {0}", [plain(s.title_of(x), 70)]))}">${icon("trash")}${e(__("Delete"))}</button>` : ""}</li>`).join("")}</ul>`
 					: `<div class="cvs-state" role="status"><p>${e(s.empty)}</p>${canAdd ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${e(__("Add"))}</button>` : ""}</div>`}`);
 		}
 

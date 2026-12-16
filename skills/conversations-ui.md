@@ -60,3 +60,6 @@ that button, and give users a reset (Reset layout in the `?` dialog). Scope fold
 - Every tablist gets the shared Left/Right/Home/End handler in `conv_app.js`; do not add per-tab key code.
 - Fold/unfold and group headers carry `aria-expanded`.
 - Focus rings in scrolling panes use `outline-offset: -2px`.
+
+## Rule: field names in two places
+The reports screen reads the server's answer; read both the server's names and the older ones, and test with a real-shaped payload (see the "reports:" check in `tests/conv_ui_harness.js`). A chart needs a spoken summary and an empty-state sentence.
