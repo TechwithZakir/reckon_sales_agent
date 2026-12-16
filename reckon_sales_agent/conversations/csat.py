@@ -99,6 +99,23 @@ def link_for_message(company: str, message: str) -> str | None:
     return f"{frappe.utils.get_url().rstrip('/')}/rate/{token}"
 
 
+def link_is_open(answered_at, expires_at, now) -> bool:
+    """A rating link can still be used: not answered yet and not expired (pure; ``None`` expiry means unknown = closed)."""
+    if answered_at or expires_at is None:
+        return False
+    return service.as_utc(expires_at) >= service.as_utc(now)
+
+
+def link_open_for_token(token: str) -> bool:
+    """For the rating page on load: is this link still usable? Reads only; the same False for unknown, used, expired."""
+    import frappe
+
+    if not token or len(str(token)) > 200:
+        return False
+    row = frappe.db.get_value("Conv CSAT", {"token_hash": hash_token(token)}, ["answered_at", "expires_at"], as_dict=True)
+    return bool(row) and link_is_open(row.answered_at, row.expires_at, service.utcnow())
+
+
 def submit(token: str, rating: int, comment: str | None) -> bool:
     """Record one answer. False for every problem (unknown, expired, answered, bad rating): the caller cannot tell which."""
     import frappe

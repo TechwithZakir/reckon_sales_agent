@@ -21,5 +21,8 @@ def get_context(context):
     context.no_breadcrumbs = 1
     context.no_sidebar = 1
     context.title = "Rate our help"
-    context.boot = json.dumps({"api": API, "token": token})
+    from reckon_sales_agent.conversations import csat
+
+    # An used, expired or unknown link says so at once, instead of showing a form that cannot be sent.
+    context.boot = json.dumps({"api": API, "token": token, "closed": not csat.link_open_for_token(token)})
     return context

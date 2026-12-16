@@ -16,11 +16,11 @@
 	var T = bn ? {
 		title: "আমাদের সেবা কেমন লেগেছে?", sub: "১ (ভালো না) থেকে ৫ (খুব ভালো) এর মধ্যে একটি স্কোর বেছে নিন।",
 		note: "আর কিছু বলার থাকলে লিখুন (ঐচ্ছিক)", send: "পাঠান", thanks: "ধন্যবাদ! আপনার মতামত পেয়েছি.",
-		fail: "এখন পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।", pick: "আগে একটি স্কোর বেছে নিন।"
+		gone: "এই লিংকটি আর কাজ করছে না।", fail: "এখন পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।", pick: "আগে একটি স্কোর বেছে নিন।"
 	} : {
 		title: "How did we do?", sub: "Please choose a score from 1 (not good) to 5 (very good).",
 		note: "Anything to add? (optional)", send: "Send", thanks: "Thank you. We got your rating.",
-		fail: "We could not send that. Please try again in a moment.", pick: "Please choose a score first."
+		gone: "This link is no longer valid.", fail: "We could not send that. Please try again in a moment.", pick: "Please choose a score first."
 	};
 	document.getElementById("r-title").textContent = T.title;
 	document.getElementById("r-sub").textContent = T.sub;
@@ -47,6 +47,13 @@
 		})(i);
 	}
 	paint();
+	if (boot.closed) { // used, expired or unknown: say so now, not after a send
+		token = "";
+		stars.hidden = true; send.hidden = true; note.hidden = true;
+		document.getElementById("r-notel").hidden = true; document.getElementById("r-sub").hidden = true;
+		msg.textContent = T.gone;
+		return;
+	}
 
 	send.addEventListener("click", function () {
 		if (!chosen) { msg.textContent = T.pick; return; }

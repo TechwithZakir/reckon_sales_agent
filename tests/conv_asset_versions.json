@@ -1,0 +1,19 @@
+{
+ "files": {
+  "public/css/conv.css": "78bcf0028216c3f711f8e6fe6d07ff441c38fab245fd9daec138ed094baeca61",
+  "public/js/conv/conv_api.js": "08b8e156100c13422ea8534921c00601bb07b40a55e1eb8daa6560092df9c1b7",
+  "public/js/conv/conv_app.js": "957b765bea8242ac933b2c292ec058157d2d59348a2573f8cf17e2b230c1c607",
+  "public/js/conv/conv_composer.js": "193e4111afa480a6d0e90c4f65955229ec8b0b984146aaacfebe6fb08f105a89",
+  "public/js/conv/conv_contact.js": "9e6d428da4febfcc33be9c211dca5caf409992af7f6e37ad0d248e724a0869be",
+  "public/js/conv/conv_i18n.js": "9247df63f16f8a643b56379dda054e3b78eb882298d2c8b85ffc60bf4b9eed39",
+  "public/js/conv/conv_list.js": "ba25cba90ce150e10e1e28172c22c6e937447b809de82e9e6306e020f58d548a",
+  "public/js/conv/conv_live.js": "199bac44395ee73fa237a17fe85a84611ea9145a5c8bb90038648a7cc711539d",
+  "public/js/conv/conv_reports.js": "26bd16b12746fd1e5399e4bc5796b2f4d86a9689c264db6da7cbb330458daa77",
+  "public/js/conv/conv_routes.js": "c4d4b07687b7eb1242aaea8bed29060a3079b7890e68316f07cb33ff7766ea29",
+  "public/js/conv/conv_settings.js": "047ccb56f55ce131d83100c64ab516dd70954ce7b8f4f798572093f298fb48d3",
+  "public/js/conv/conv_thread.js": "5d7fc32caf5992573bc1f9733f4daf17334423437faae708209cb38fb313c430",
+  "public/js/conv/help_article_editor.js": "f1887cda07c8ade3001c0f4d3b5d572f124080e67f2655f08c17d6c55e758df3",
+  "public/js/rsa_rate.js": "a4937e093bdf9f8ecfdb2fcefd0bcda18095254baba62513676dc3b9ad92d376"
+ },
+ "version": "20261216d"
+}

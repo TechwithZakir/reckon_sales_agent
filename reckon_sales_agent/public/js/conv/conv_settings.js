@@ -82,7 +82,7 @@
 					{ key: "conditions", label: __("Conditions"), type: "rows", rowKind: "conditions", add: __("Add a condition") }, { key: "actions", label: __("Then do"), type: "rows", rowKind: "actions", add: __("Add a step") }] },
 			{ id: "hours", icon: "clock", title: __("Working hours"), list: "listBusinessHours", save: "saveBusinessHours", del: "deleteBusinessHours", help: __("When your team is available. Answer times and the AI assistant's rules can follow these hours."),
 				empty: __("No working hours yet."), title_of: (x) => x.title || x.name, sub: (x) => x.time_zone || "",
-				fields: [{ key: "title", label: __("Name"), type: "text", req: 1 }, { key: "time_zone", label: __("Time zone"), type: "text", req: 1, attrs: { list: "cvs-tz", placeholder: "Asia/Dhaka" } },
+				fields: [{ key: "title", label: __("Name"), type: "text", req: 1 }, { key: "time_zone", label: __("Time zone"), type: "text", req: 1, def: localZone(), help: __("Pick the place your team works from. It starts with the time zone of this computer."), attrs: { list: "cvs-tz", placeholder: "Asia/Dhaka" } },
 					{ key: "days", label: __("Days"), type: "rows", rowKind: "days", add: __("Add a day") }, { key: "holidays_json", label: __("Days off (one date per line, like 2026-12-16)"), type: "textarea" }] },
 			{ id: "sla", icon: "unattended", title: __("Answer time"), list: "listSlaPolicies", save: "saveSlaPolicy", del: "deleteSlaPolicy", help: __("The time you promise to answer and to finish. The list shows a timer and turns red when you are late."),
 				empty: __("No promises yet."), title_of: (x) => x.title || x.name, sub: (x) => __("First answer in {0} min", [x.first_response_minutes || "-"]),
@@ -369,6 +369,7 @@
 			dlg.show();
 		}
 	}
+	function localZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka"; } catch (err) { return "Asia/Dhaka"; } }
 	function tzList() { try { return typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").slice(0, 600) : ["Asia/Dhaka", "UTC"]; } catch (err) { return ["Asia/Dhaka", "UTC"]; } }
 
 	rc.settings = { sections, ConvSettings, readForm, fieldHtml, rowHtml, ACTIONS, OPERATORS, COND_FIELDS, EVENTS, ACTION_PARAM };

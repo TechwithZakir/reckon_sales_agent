@@ -57,3 +57,12 @@ class Token(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LinkIsOpen(unittest.TestCase):
+    def test_open_only_when_unanswered_and_not_expired(self):
+        future, past = NOW + timedelta(days=1), NOW - timedelta(days=1)
+        self.assertTrue(csat.link_is_open(None, future, NOW))
+        self.assertFalse(csat.link_is_open(NOW, future, NOW))      # already answered
+        self.assertFalse(csat.link_is_open(None, past, NOW))       # expired
+        self.assertFalse(csat.link_is_open(None, None, NOW))       # unknown expiry counts as closed

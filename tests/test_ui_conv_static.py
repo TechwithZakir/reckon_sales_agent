@@ -209,6 +209,16 @@ class TestWiring(unittest.TestCase):
         self.assertIn("flex-wrap: wrap", phone[0])
         self.assertIn("calc(100% - 60px)", css)
 
+    def test_rating_page_says_a_closed_link_is_invalid_on_load_and_hours_zone_has_a_value(self):
+        rate = (APP / "public" / "js" / "rsa_rate.js").read_text(encoding="utf-8")
+        self.assertIn("if (boot.closed)", rate)
+        self.assertLess(rate.index("if (boot.closed)"), rate.index('send.addEventListener("click"'))
+        self.assertIn("This link is no longer valid.", rate)
+        page = (APP / "www" / "rate" / "index.py").read_text(encoding="utf-8")
+        self.assertIn('"closed": not csat.link_open_for_token(token)', page)
+        st = (JS / "conv_settings.js").read_text(encoding="utf-8")
+        self.assertIn('req: 1, def: localZone()', st)
+
     def test_folded_menu_can_always_be_opened_again(self):
         """Owner bug: the folded left pane vanished and nothing could bring it back."""
         css = (APP / "public" / "css" / "conv.css").read_text(encoding="utf-8")
