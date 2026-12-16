@@ -63,3 +63,7 @@ that button, and give users a reset (Reset layout in the `?` dialog). Scope fold
 
 ## Rule: field names in two places
 The reports screen reads the server's answer; read both the server's names and the older ones, and test with a real-shaped payload (see the "reports:" check in `tests/conv_ui_harness.js`). A chart needs a spoken summary and an empty-state sentence.
+
+## WhatsApp window and templates (WA3)
+- Composer state lives in `app.wa` ({window_open, reason, items}); `composer.applyWindow()` locks the text box and shows the template picker. Never send a free reply when `window_open === false`.
+- Delivery shows a word and a tick, never only a colour. Failed shows the plain reason and "Try again".

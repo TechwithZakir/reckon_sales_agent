@@ -34,3 +34,11 @@ the nginx `location /socket.io` points at that port. Not touched (no deploy).
 - Bangla: line-height 1.5 to 1.55 and `overflow-wrap: anywhere` on names, previews, bubbles, details (checked at 375/768/1100 in the earlier mock QA).
 - Needs a real phone or the owner: screen-reader pass (TalkBack/VoiceOver), live data with very long Bangla names, keyboard walk on the sandbox once signed in.
 - JS version string is `?v=20261216a`.
+
+## WhatsApp in the inbox (WA3, 2026-12-17)
+- Outgoing messages show a tick plus the plain word (Sending, Sent, Delivered, Read, Failed). The tick is `role="img"` with an `aria-label`; a failed message shows the plain reason and a "Try again" button (`retry_delivery`).
+- WhatsApp conversations ask `list_whatsapp_templates(id)` after opening. When `window_open` is false (or `send_reply` answers "More than 24 hours..."), the reply box is switched off, the reason is shown and "Send a template" opens an inline picker: radio list, one text field per `{{n}}`, live preview, then `send_whatsapp_template(id, template, params=JSON list)`. Private notes stay available. Escape closes the picker and returns focus to its button.
+- Messages marked `sent_outside_inbox` / `outside_inbox` / sender type External or Outside show "Agent (sent outside the inbox)" and always show their header.
+- WhatsApp already had an icon in the list and a Channel filter entry.
+- Both endpoints are marked "soon" in `conv_api.js`: if the server lacks them the screen simply stays a normal composer. Waiting for CA1 to push them.
+- Bangla rows: `translations/conv_ca6_bn.csv` (9 rows) to be merged into bn.csv by the lead.

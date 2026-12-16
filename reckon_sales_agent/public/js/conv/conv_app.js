@@ -26,7 +26,7 @@
 			this.f = { view: "my", status: "Open", tab: "mine", text: "", sort: SORT_DEFAULT, extra: {}, counts: {}, model: null };
 			this.model = { inboxes: [], teams: [], labels: [], views: [], agents: [], macros: [], counts: {}, me: {}, companyName: "" };
 			this.rows = []; this.cursor = null; this.more = false; this.loading = false; this.error = "";
-			this.conv = null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {};
+			this.conv = null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null;
 			this.current = null;
 			this.ui = Object.assign({ listHidden: false, detailsHidden: false, railFolded: false, open: {}, closedGroups: {} }, rc.pref.get(PREFS, {}));
 			this.ui.tab = "messages"; this.ui.dtab = "details"; this.ui.editAttrs = false; this.ui.copilot = {};
@@ -140,7 +140,7 @@
 		select(id) {
 			if (!id) return;
 			this.composer.unmount();
-			this.current = id; this.conv = this.rows.find((r) => r.name === id) || null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {};
+			this.current = id; this.conv = this.rows.find((r) => r.name === id) || null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null;
 			this.ui.tab = "messages"; this.ui.editAttrs = false; this.ui.copilot = {};
 			this.setPane("thread");
 			this.renderListBody(); this.renderThreadShell(true); this.renderDetails();
@@ -163,6 +163,7 @@
 				const row = this.rows.find((r) => r.name === id);
 				if (row) Object.assign(row, { status: this.conv.status, priority: this.conv.priority, assigned_to: this.conv.assigned_to, labels: this.conv.labels || row.labels });
 				this.renderHead(); this.renderComposerBanner(); if (!quiet) this.renderDetails(); else this.renderDetailsQuiet();
+				if (!quiet || !this.wa) this.loadWhatsapp();
 			}, (err) => { if (id === this.current && !quiet) this.q("tbody").html(`<div class="cv-state cv-state-bad" role="alert"><p>${e(err.message)}</p><button type="button" class="cv-btn" data-act="reopen-view">${e(__("Try again"))}</button></div>`); });
 		}
 		loadMessages(quiet, before) {
@@ -222,7 +223,26 @@
 			$c.html(`<div data-role="banner"></div>${this.composer.html()}`);
 			this.composer.mount($c, this.current);
 		}
-		renderComposerBanner() { this.q("comp").find('[data-role="banner"]').html(rc.thread.windowHtml(this.info)); }
+		renderComposerBanner() {
+			const locked = this.wa && this.wa.window_open === false;
+			this.q("comp").find('[data-role="banner"]').html(locked ? "" : rc.thread.windowHtml(this.info));
+			if (this.composer && this.composer.applyWindow) this.composer.applyWindow();
+		}
+		// WhatsApp: ask whether the 24-hour window is open and which templates may be sent (a closed window locks the free reply).
+		loadWhatsapp() {
+			const id = this.current, c = this.conv || {};
+			if (!id || c.channel !== "WhatsApp" || this.canReply === false) { this.wa = null; return Promise.resolve(); }
+			return rc.api.call("listWhatsappTemplates", { id }).then((d) => {
+				if (id !== this.current) return;
+				this.wa = { window_open: !d || d.window_open !== false, reason: (d && d.reason) || "", items: rc.arr(d, "items", "rows", "templates") };
+				this.renderComposerBanner();
+			}, () => { if (id === this.current) { this.wa = null; this.renderComposerBanner(); } });
+		}
+		windowClosed(reason) {
+			this.wa = Object.assign({ items: [] }, this.wa, { window_open: false, reason: reason || (this.wa && this.wa.reason) || "" });
+			this.renderComposerBanner();
+			return this.loadWhatsapp().then(() => { if (this.wa) this.wa.window_open = false; this.renderComposerBanner(); });
+		}
 		renderMessages(scroll) {
 			const body = this.q("tbody")[0];
 			if (this.ui.tab === "dash") { this.q("tbody").html(rc.thread.dashboardHtml(this.panel)); return; }

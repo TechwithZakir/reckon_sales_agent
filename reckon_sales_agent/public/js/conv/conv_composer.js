@@ -43,6 +43,7 @@
 				</div>
 				<div class="conv-copilot-slot cv-suggest" data-role="suggest" hidden></div>
 				<div class="cv-comp-box">
+					<div class="cv-wa" data-role="wa" hidden></div>
 					<p class="cv-note-hint" data-role="hint" hidden>${icon("lock")} ${e(__("Only your team sees this. Type @ to ask a teammate."))}</p>
 					<textarea class="cv-comp-text" rows="3" maxlength="10000" data-role="text" aria-label="${e(__("Your message"))}" placeholder="${e(__("Write a reply. Type / for quick replies."))}"></textarea>
 					<div class="cv-pop" data-role="pop" hidden></div>
@@ -75,6 +76,10 @@
 			const d = this.drafts[convId] || {};
 			this.setMode(d.mode || "reply", true);
 			this.$t.val(d[this.mode] || "");
+			$c.on("change", 'input[name="tpl"]', (ev) => this.templateShow(Number(ev.currentTarget.value)));
+			$c.on("input", "[data-wa-p]", () => this.templatePreview());
+			$c.on("submit", "[data-wa-form]", (ev) => { ev.preventDefault(); this.templateSend(ev.currentTarget); });
+			$c.on("keydown", "[data-wa-form]", (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); this.templateClose(); } });
 			$c.on("click", "[data-mode]", (ev) => this.setMode(ev.currentTarget.dataset.mode));
 			$c.on("click", "[data-c]", (ev) => this.tool(ev.currentTarget.dataset.c, ev.currentTarget));
 			this.$t.on("input", () => { this.remember(); this.suggestPop(); });
@@ -88,6 +93,7 @@
 			$c.on("click", "[data-macro]", (ev) => this.macro(ev.currentTarget.dataset.macro));
 			$c.on("click", "[data-ai]", (ev) => this.ai(ev.currentTarget.dataset.ai));
 			this.renderFiles();
+			this.applyWindow();
 		}
 
 		unmount() {
@@ -114,6 +120,7 @@
 			this.$c.find(".cv-ctab").each((i, el) => { const on = el.dataset.mode === this.mode; $(el).toggleClass("on", on).attr("aria-selected", on); });
 			this.$c.find('[data-role="hint"]').prop("hidden", !note);
 			this.$c.find('[data-role="sendt"]').text(note ? __("Add note") : __("Send"));
+			this.applyWindow();
 			this.$t.attr("placeholder", note ? __("Write a note for your team. Type @ to ask a teammate.") : __("Write a reply. Type / for quick replies."));
 			if (!quiet) { const d = this.drafts[this.id] || {}; this.$t.val(d[this.mode] || ""); this.closePop(); this.$t.trigger("focus"); }
 		}
@@ -131,6 +138,8 @@
 			if (act === "macros") return this.macros();
 			if (act === "ai") return this.aiMenu();
 			if (act === "send") return this.send();
+			if (act === "tpl-open") return this.templateOpen();
+			if (act === "tpl-cancel") return this.templateClose();
 		}
 		insert(text) {
 			const t = this.$t[0], s = t.selectionStart, en = t.selectionEnd;
@@ -314,7 +323,84 @@
 				finish();
 				this.$t.val(""); this.files = []; this.mentions = []; this.remember(); this.renderFiles(); this.closePop();
 				this.app.afterSend(note);
-			}, (err) => { finish(); this.files.forEach((x) => { if (x.state === "up") x.state = "ready"; }); this.renderFiles(); this.error(err && err.message ? err.message : __("This message could not be sent.")); });
+			}, (err) => {
+				finish(); this.files.forEach((x) => { if (x.state === "up") x.state = "ready"; }); this.renderFiles();
+				if (!note && err && /more than 24 hours/i.test(String(err.message || ""))) return this.app.windowClosed(String(err.message));
+				this.error(err && err.message ? err.message : __("This message could not be sent."));
+			});
+		}
+
+		// ---- WhatsApp: the 24-hour window and templates ------------------------------------------------------------------
+		// `app.wa` is {window_open, reason, items} from list_whatsapp_templates. While the window is closed a free reply is not
+		// allowed: the text box is switched off, the reason is shown and a template can be sent instead. Notes stay open.
+		isLocked() { const w = this.app.wa; return !!(w && w.window_open === false && this.mode === "reply"); }
+		applyWindow() {
+			if (!this.$c) return;
+			const locked = this.isLocked();
+			const $w = this.$c.find('[data-role="wa"]');
+			this.$c.toggleClass("wa-locked", locked);
+			this.$t.prop("disabled", locked);
+			this.$c.find('[data-c="send"]').prop("disabled", locked || this.busy);
+			if (!locked) { $w.prop("hidden", true).empty(); return; }
+			if ($w.find("[data-wa-form]").length) return;
+			const w = this.app.wa;
+			$w.prop("hidden", false).html(`<p class="cv-wa-why" role="status">${icon("alert")}<span>${e(plain(w.reason, 200) || __("More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now."))}</span></p>
+				<button type="button" class="cv-btn cv-btn-primary" data-c="tpl-open" aria-expanded="false">${icon("send")}${e(__("Send a template"))}</button>`);
+		}
+		templateClose() {
+			this.tpl = null;
+			const $w = this.$c.find('[data-role="wa"]');
+			$w.find("[data-wa-form]").remove(); $w.find('[data-c="tpl-open"]').attr("aria-expanded", "false").trigger("focus");
+		}
+		templateParams(t) {
+			if (Array.isArray(t.params)) return t.params.length;
+			const n = Number(t.params);
+			if (n >= 0 && isFinite(n) && t.params !== undefined && t.params !== null && t.params !== "") return Math.min(n, 10);
+			const found = String(t.body || "").match(/\{\{\s*\d+\s*\}\}/g);
+			return Math.min(found ? new Set(found).size : 0, 10);
+		}
+		templateOpen() {
+			const items = (this.app.wa && this.app.wa.items) || [];
+			const $w = this.$c.find('[data-role="wa"]');
+			if (!items.length) { this.error(__("No templates are ready yet. Ask your manager to add one.")); return; }
+			this.tpl = { items, i: 0 };
+			$w.find('[data-c="tpl-open"]').attr("aria-expanded", "true");
+			$w.find("[data-wa-form]").remove();
+			$w.append(`<form class="cv-wa-form" data-wa-form><fieldset><legend>${e(__("Choose a template"))}</legend>
+				${items.map((t, i) => `<label class="cv-wa-opt"><input type="radio" name="tpl" value="${i}"${i === 0 ? " checked" : ""}> <span><b>${e(plain(t.name, 60))}</b> <small>${e(plain(t.language || "", 12))}</small></span></label>`).join("")}</fieldset>
+				<div data-role="wa-fields"></div>
+				<p class="cv-wa-prev" data-role="wa-prev" aria-live="polite"></p>
+				<div class="cv-form-actions"><button type="button" class="cv-btn" data-c="tpl-cancel">${e(__("Cancel"))}</button>
+				<button type="submit" class="cv-btn cv-btn-primary">${icon("send")}${e(__("Send"))}</button></div></form>`);
+			this.templateShow(0);
+			$w.find('input[name="tpl"]').first().trigger("focus");
+		}
+		templateShow(i) {
+			const t = this.tpl.items[i]; if (!t) return;
+			this.tpl.i = i;
+			const n = this.templateParams(t), $w = this.$c.find('[data-role="wa"]');
+			$w.find('[data-role="wa-fields"]').html(Array.from({ length: n }, (_, k) =>
+				`<label class="cv-field"><span>${e(__("Value {0}", [k + 1]))}</span><input type="text" class="form-control" data-wa-p="${k}" maxlength="200" autocomplete="off"></label>`).join(""));
+			this.templatePreview();
+		}
+		templatePreview() {
+			const t = this.tpl && this.tpl.items[this.tpl.i]; if (!t) return;
+			const vals = this.$c.find("[data-wa-p]").toArray().map((x) => x.value);
+			const base = t.body || t.preview || "";
+			const text = String(base).replace(/\{\{\s*(\d+)\s*\}\}/g, (m, d) => (vals[Number(d) - 1] || m));
+			this.$c.find('[data-role="wa-prev"]').text(text);
+		}
+		templateSend(form) {
+			if (this.busy || !this.tpl) return;
+			const t = this.tpl.items[this.tpl.i];
+			const vals = this.$c.find("[data-wa-p]").toArray().map((x) => String(x.value).trim());
+			if (vals.some((v) => !v)) return this.error(__("Please fill in every value."));
+			this.busy = true; this.error("");
+			const id = this.id;
+			return rc.api.call("sendWhatsappTemplate", { id, template: t.name, params: JSON.stringify(vals) }).then(() => {
+				this.busy = false; this.tpl = null; this.$c.find('[data-role="wa"] [data-wa-form]').remove();
+				this.app.toast(__("Template sent"), "ok"); this.app.afterSend(false); this.app.loadWhatsapp();
+			}, (err) => { this.busy = false; this.error(err && err.message ? err.message : __("This message could not be sent.")); });
 		}
 
 		// ---- macros and the AI helper --------------------------------------------------------------------------------

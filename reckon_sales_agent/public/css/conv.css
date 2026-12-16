@@ -476,3 +476,24 @@
 .cv-card[aria-current="true"] { background: var(--cv-accent-soft); box-shadow: inset 3px 0 0 var(--cv-accent); }
 [dir="rtl"] .cv-card[aria-current="true"] { box-shadow: inset -3px 0 0 var(--cv-accent); }
 @media (forced-colors: active) { .cv-card[aria-current="true"] { outline: 2px solid Highlight; } }
+
+/* WA3: delivery words next to the tick, and the WhatsApp 24-hour window (locked reply + template picker). */
+.cv-tick { align-items: center; gap: 3px; } .cv-tick-t { font-size: 11px; line-height: 1.4; }
+.cv-fail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
+.cv-wa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--cv-line); background: var(--cv-bg2); }
+.cv-wa-why { display: flex; gap: 8px; margin: 0; color: var(--cv-text); line-height: 1.5; overflow-wrap: anywhere; }
+.cv-wa-why .cv-i { flex: none; color: var(--cv-warn); margin-top: 2px; }
+.cv-wa-form { width: 100%; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.cv-wa-form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow-y: auto; }
+.cv-wa-form legend { font-weight: 600; padding: 0 0 4px; }
+.cv-wa-opt { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; overflow-wrap: anywhere; }
+.cv-wa-form .cv-field { display: flex; flex-direction: column; gap: 2px; }
+.cv-wa-form .cv-field input { width: 100%; max-width: 100%; }
+.cv-wa-prev { margin: 0; padding: 8px 10px; border: 1px dashed var(--cv-line); border-radius: 8px; background: var(--cv-bg); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.cv-wa-prev:empty { display: none; }
+.cv-comp.wa-locked .cv-comp-text, .cv-comp.wa-locked .cv-comp-tools { opacity: .55; }
+@media (max-width: 767px) {
+	.cv-wa .cv-btn, .cv-wa-opt { min-height: 44px; }
+	.cv-wa-form .cv-field input { min-height: 44px; font-size: 16px; }
+	.cv-wa-form .cv-form-actions { display: flex; gap: 8px; } .cv-wa-form .cv-form-actions .cv-btn { flex: 1; }
+}

@@ -48,15 +48,15 @@
 	}
 
 	// ---- messages ----------------------------------------------------------------------------------------------------
+	// A tick with its plain word beside it (the word is visible, the icon is decoration, the whole has an accessible name).
+	const TICKS = () => ({
+		Queued: ["clock", __("Sending"), ""], Sent: ["check", __("Sent"), ""], Delivered: ["check2", __("Delivered"), ""],
+		Read: ["check2", __("Read"), " seen"], Failed: ["alert", __("Failed"), " bad"], Cancelled: ["close", __("Cancelled"), ""],
+	});
 	function ticks(m) {
-		const s = m.delivery_status;
-		if (s === "Queued") return `<span class="cv-tick" title="${e(__("Sending"))}">${icon("clock")}<span class="cv-sr">${e(__("Sending"))}</span></span>`;
-		if (s === "Sent") return `<span class="cv-tick" title="${e(__("Sent"))}">${icon("check")}<span class="cv-sr">${e(__("Sent"))}</span></span>`;
-		if (s === "Delivered") return `<span class="cv-tick" title="${e(__("Delivered"))}">${icon("check2")}<span class="cv-sr">${e(__("Delivered"))}</span></span>`;
-		if (s === "Read") return `<span class="cv-tick seen" title="${e(__("Seen"))}">${icon("check2")}<span class="cv-sr">${e(__("Seen"))}</span></span>`;
-		if (s === "Failed") return `<span class="cv-tick bad" title="${e(__("Not sent"))}">${icon("alert")}<span class="cv-sr">${e(__("Not sent"))}</span></span>`;
-		if (s === "Cancelled") return `<span class="cv-tick" title="${e(__("Cancelled"))}">${icon("close")}<span class="cv-sr">${e(__("Cancelled"))}</span></span>`;
-		return "";
+		const t = TICKS()[m.delivery_status];
+		if (!t) return "";
+		return `<span class="cv-tick${t[2]}" role="img" aria-label="${e(t[1])}" title="${e(t[1])}">${icon(t[0])}<span class="cv-tick-t" aria-hidden="true">${e(t[1])}</span></span>`;
 	}
 
 	function attachmentsHtml(m) {
@@ -78,7 +78,9 @@
 		}).join(", ")}</div>`;
 	}
 
+	const OUTSIDE = (m) => !!(m.sent_outside_inbox || m.outside_inbox || m.sender_type === "External" || m.sender_type === "Outside" || m.source === "external");
 	function senderName(m, model) {
+		if (OUTSIDE(m)) return __("Agent (sent outside the inbox)");
 		if (m.sender_type === "Assistant") return __("Support assistant");
 		if (m.sender_type === "Rule") return __("Automatic rule");
 		if (m.sender_type === "System") return __("System");
@@ -116,9 +118,9 @@
 				<button type="button" class="cv-btn" data-act="draft-discard" data-m="${e(m.name)}">${icon("trash")}${e(__("Discard"))}</button></div></div></li>`;
 		}
 		return `<li class="cv-msg out${ctx.grouped ? " grouped" : ""}${m.delivery_status === "Failed" ? " failed" : ""}" data-m="${e(m.name)}"><div class="cv-bub">
-			${ctx.grouped ? "" : `<div class="cv-bub-h"><b>${e(who)}</b>${ai ? `<span class="cv-aitag">${e(__("AI"))}</span>` : ""}</div>`}${body}
+			${ctx.grouped && !OUTSIDE(m) ? "" : `<div class="cv-bub-h"><b>${e(who)}</b>${ai ? `<span class="cv-aitag">${e(__("AI"))}</span>` : ""}</div>`}${body}
 			<div class="cv-bub-f">${time}${ticks(m)}</div>
-			${m.delivery_status === "Failed" ? `<div class="cv-fail" role="alert">${e(plain(m.delivery_error, 160) || __("This message could not be sent."))} <button type="button" class="cv-linkbtn" data-act="retry" data-m="${e(m.name)}">${e(__("Try again"))}</button></div>` : ""}
+			${m.delivery_status === "Failed" ? `<div class="cv-fail" role="alert"><span>${e(plain(m.delivery_error, 160) || __("This message could not be sent."))}</span> <button type="button" class="cv-linkbtn" data-act="retry" data-m="${e(m.name)}">${e(__("Try again"))}</button></div>` : ""}
 			</div>${ctx.grouped ? '<span class="cv-av-gap"></span>' : avatar(who || "?", "s")}</li>`;
 	}
 

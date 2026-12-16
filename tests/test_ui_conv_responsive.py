@@ -147,3 +147,33 @@ class ConvAccessibilityTests(unittest.TestCase):
         css = self._read("css/conv.css")
         for needle in (":focus-visible", "prefers-reduced-motion: reduce", "forced-colors: active", "outline-offset: -2px"):
             self.assertIn(needle, css)
+
+
+class WhatsAppInboxTests(unittest.TestCase):
+    """WA3: delivery words, the 24-hour window lock and the template picker."""
+
+    def _read(self, rel):
+        return (Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / rel).read_text(encoding="utf-8")
+
+    def test_delivery_words_are_visible_and_named(self):
+        src = self._read("js/conv/conv_thread.js")
+        for word in ('__("Sent")', '__("Delivered")', '__("Read")', '__("Failed")'):
+            self.assertIn(word, src)
+        self.assertIn('role="img" aria-label=', src)
+        self.assertIn('data-act="retry"', src)
+
+    def test_closed_window_locks_the_free_reply_and_offers_templates(self):
+        comp = self._read("js/conv/conv_composer.js")
+        for needle in ("window_open === false", "wa-locked", 'data-c="tpl-open"', "sendWhatsappTemplate", "JSON.stringify(vals)", "more than 24 hours"):
+            self.assertIn(needle, comp)
+        api = self._read("js/conv/conv_api.js")
+        self.assertIn("list_whatsapp_templates", api)
+        self.assertIn("send_whatsapp_template", api)
+
+    def test_outside_inbox_sender_label(self):
+        self.assertIn("Agent (sent outside the inbox)", self._read("js/conv/conv_thread.js"))
+
+    def test_whatsapp_is_a_channel_filter_and_has_an_icon(self):
+        i18n = self._read("js/conv/conv_i18n.js")
+        self.assertIn("WhatsApp:", i18n)
+        self.assertIn("ch-whatsapp", i18n)
