@@ -281,6 +281,36 @@ class TestCalendarMoveSendsWhatItSaw(unittest.TestCase):
         self.assertIn('"content_stale"', core)
 
 
+class TestBanglaFollowsTheChosenLanguage(unittest.TestCase):
+    """Month names, weekday names and the one server-written advice line must read in the person's language."""
+
+    def test_calendar_month_heading_and_dates_use_the_desk_language(self):
+        page = (PAGES / "content_calendar" / "content_calendar.js").read_text(encoding="utf-8")
+        core = (JSDIR / "content_core.js").read_text(encoding="utf-8")
+        self.assertIn("toLocaleDateString(C().localeTag()", page)
+        self.assertNotIn("toLocaleDateString(undefined", page + core)
+        self.assertIn("frappe.boot.lang", core)
+
+    def test_best_time_weekdays_and_need_data_advice_are_translated_with_rows(self):
+        perf = (PAGES / "content_performance" / "content_performance.js").read_text(encoding="utf-8")
+        self.assertIn("dayName(s.day", perf)
+        self.assertIn("adviceText(r)", perf)
+        rows = {}
+        for name in ("content_bn.csv", "bn.csv"):
+            with open(APP / "translations" / name, encoding="utf-8", newline="") as f:
+                rows[name] = {r[0]: r[1] for r in csv.reader(f) if len(r) >= 2}
+        advice = "There are only {0} posts with numbers so far. Publish a few more, or import your numbers from a spreadsheet, and advice will appear here."
+        for name, table in rows.items():
+            self.assertIn(advice, table, name)
+            self.assertIn("{0}", table[advice], name)
+            for day in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"):
+                self.assertTrue(table.get(day), f"{name}: {day}")
+        # the server sentence the page rewrites must still start the way the page expects
+        py = (APP / "content_studio" / "metrics.py").read_text(encoding="utf-8")
+        self.assertIn('f"There are only {len(posts)} posts with numbers so far. ', py)
+        self.assertIn("There are only (\\d+) posts with numbers so far", perf)
+
+
 class TestHubReadsWhatTheServerSends(unittest.TestCase):
     """The hub must read the fields hub_summary returns (counts, best_last_week, channels[].state/accounts)."""
 

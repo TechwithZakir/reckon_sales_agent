@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217a";
+	const V = "?v=20261217b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -106,7 +106,7 @@
 
 		toolbar() {
 			const opt = (v, l, cur) => `<option value="${e(v)}" ${String(v) === String(cur) ? "selected" : ""}>${e(l)}</option>`;
-			const title = this.view === "week" ? __("Week of {0}", [K().range("week", this.anchor, this.ws)[0]]) : this.anchor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+			const title = this.view === "week" ? __("Week of {0}", [K().range("week", this.anchor, this.ws)[0]]) : this.anchor.toLocaleDateString(C().localeTag(), { month: "long", year: "numeric" });
 			return `<div class="rsa-ct-bar" role="toolbar" aria-label="${e(__("Calendar controls"))}">
 				<button class="btn btn-default btn-sm" data-step="-1" aria-label="${e(__("Earlier"))}">‹</button>
 				<button class="btn btn-default btn-sm" data-today="1">${e(__("Today"))}</button>

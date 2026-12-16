@@ -150,10 +150,12 @@
 		const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(s || ""));
 		return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), 0) : null;
 	}
+	// Month and day names follow the language the person chose in Desk, not the browser's.
+	function localeTag() { return (window.frappe && frappe.boot && frappe.boot.lang) || undefined; }
 	function whenText(s) {
 		const d = parse(s);
 		if (!d) return __("Not scheduled");
-		return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+		return d.toLocaleDateString(localeTag(), { weekday: "short", day: "numeric", month: "short" }) + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
 	}
 
 	const isManager = () => {
@@ -175,7 +177,7 @@
 		NAV.forEach(([route, label]) => { if (route !== current) page.add_inner_button(label, () => root.frappe.set_route(route)); });
 	}
 
-	const api2 = { addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, errorCode, plainError, STALE, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, isManager, empty, loading, failure, toast, go };
+	const api2 = { addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, errorCode, plainError, STALE, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, localeTag, isManager, empty, loading, failure, toast, go };
 	root.rsa_content = api2;
 	if (typeof module !== "undefined" && module.exports) module.exports = api2;
 })(typeof window !== "undefined" ? window : globalThis);

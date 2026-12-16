@@ -154,7 +154,7 @@ No advice yet. It needs a few posts with results.,এখনও কোনো প�
 No channel is connected yet.,এখনও কোনো চ্যানেল যুক্ত করা হয়নি।
 "No drafts were made. Try again, or write one post by hand.","কোনো খসড়া তৈরি হয়নি। আবার চেষ্টা করুন, অথবা নিজে একটি পোস্ট লিখুন।"
 No hashtags to suggest yet.,এখনও পরামর্শ দেওয়ার মতো হ্যাশট্যাগ নেই।
-"No new ideas. Ask for some, and they appear here.",নতুন আইডিয়া নেই। চাইলে এখানে দেখা যাবে।
+"No new ideas. Ask for some, and they appear here.",নতুন আইডিয়া নেই। আইডিয়া চাইলে এখানে পাবেন।
 "No page or account is chosen for this post yet. Open the post, choose where it posts, then try again.","এই পোস্টের জন্য এখনও কোনো পেজ বা অ্যাকাউন্ট বেছে নেওয়া হয়নি। পোস্টটি খুলে কোথায় পোস্ট হবে তা বেছে নিন, তারপর আবার চেষ্টা করুন।"
 No post has results yet.,কোনো পোস্টের এখনও ফলাফল নেই।
 No posts in this time. Pick a day on the calendar to start one.,এই সময়ে কোনো পোস্ট নেই। ক্যালেন্ডারে একটি দিন বেছে নিয়ে শুরু করুন।
@@ -370,3 +370,4 @@ Reactions are down {0}% on the week before.,আগের সপ্তাহে�
 Slide {0},স্লাইড {0}
 Your slides are ready. They need to be approved before they can go on a post.,আপনার স্লাইড তৈরি। পোস্টে দেওয়ার আগে এগুলো অনুমোদন করাতে হবে।
 The slides could not be made.,স্লাইড তৈরি করা যায়নি।
+"There are only {0} posts with numbers so far. Publish a few more, or import your numbers from a spreadsheet, and advice will appear here.","এখন পর্যন্ত মাত্র {0}টি পোস্টের ফলাফল আছে। আরও কয়েকটি পোস্ট করুন, অথবা স্প্রেডশিট থেকে আপনার ফলাফল যোগ করুন, তাহলে পরামর্শ এখানে দেখা যাবে।"

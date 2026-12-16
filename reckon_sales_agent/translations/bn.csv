@@ -3104,7 +3104,7 @@ No advice yet. It needs a few posts with results.,এখনও কোনো প�
 No channel is connected yet.,এখনও কোনো চ্যানেল যুক্ত করা হয়নি।
 "No drafts were made. Try again, or write one post by hand.","কোনো খসড়া তৈরি হয়নি। আবার চেষ্টা করুন, অথবা নিজে একটি পোস্ট লিখুন।"
 No hashtags to suggest yet.,এখনও পরামর্শ দেওয়ার মতো হ্যাশট্যাগ নেই।
-"No new ideas. Ask for some, and they appear here.",নতুন আইডিয়া নেই। চাইলে এখানে দেখা যাবে।
+"No new ideas. Ask for some, and they appear here.",নতুন আইডিয়া নেই। আইডিয়া চাইলে এখানে পাবেন।
 No post has results yet.,কোনো পোস্টের এখনও ফলাফল নেই।
 No posts in this time. Pick a day on the calendar to start one.,এই সময়ে কোনো পোস্ট নেই। ক্যালেন্ডারে একটি দিন বেছে নিয়ে শুরু করুন।
 "No results yet. Once your posts are out, their results show here. For channels we cannot read directly, add the results from a file.","এখনও কোনো ফলাফল নেই। পোস্ট প্রকাশ হলে ফলাফল এখানে দেখা যাবে। যেসব চ্যানেল থেকে আমরা সরাসরি পড়তে পারি না, সেগুলোর ফলাফল ফাইল থেকে যোগ করুন।"
@@ -4938,3 +4938,4 @@ Delivered {0},{0} পৌঁছেছে
 Worth keeping: {0}% of reviewed leads were approved ({1} of {2}).,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।
 "Mixed results: {0}% of reviewed leads were approved ({1} of {2}). Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)। রাখুন, তবে নজর রাখুন।"
 Not worth keeping at the moment: only {0}% of reviewed leads were approved ({1} of {2}).,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।
+"There are only {0} posts with numbers so far. Publish a few more, or import your numbers from a spreadsheet, and advice will appear here.","এখন পর্যন্ত মাত্র {0}টি পোস্টের ফলাফল আছে। আরও কয়েকটি পোস্ট করুন, অথবা স্প্রেডশিট থেকে আপনার ফলাফল যোগ করুন, তাহলে পরামর্শ এখানে দেখা যাবে।"

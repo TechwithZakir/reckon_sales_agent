@@ -1,7 +1,7 @@
 // Performance: top posts, best times, channel comparison, plain-language advice, and a file import for channels that cannot be read directly.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217a";
+	const V = "?v=20261217b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-performance"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Performance"), single_column: true });
@@ -21,6 +21,11 @@
 
 	const RANGES = [["7d", __("Last 7 days")], ["30d", __("Last 30 days")], ["90d", __("Last 90 days")]];
 	const DAYNAMES = [__("Sunday"), __("Monday"), __("Tuesday"), __("Wednesday"), __("Thursday"), __("Friday"), __("Saturday")];
+	const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+	const dayName = (d) => (EN_DAYS.includes(d) ? DAYNAMES[EN_DAYS.indexOf(d)] : d);
+	// The server writes this one line in English; the page says it in the reader's language.
+	const NEED_DATA = /^There are only (\d+) posts with numbers so far\./;
+	const adviceText = (r) => { const t = typeof r === "string" ? r : r.text; const m = NEED_DATA.exec(t || ""); return m ? __("There are only {0} posts with numbers so far. Publish a few more, or import your numbers from a spreadsheet, and advice will appear here.", [m[1]]) : t; };
 	const MAX_FILE = 1024 * 1024;
 	const num = (n) => Number(n || 0).toLocaleString();
 
@@ -80,14 +85,14 @@
 			if (best.__error) return C().failure(best.__error);
 			if (!list.length) return C().empty(__("No suggestion yet."));
 			return list.map((c) => `<div class="rsa-ct-card"><b>${e(C().channelLabel(c.channel))}</b>
-				<ul class="rsa-ct-list">${(c.slots || []).map((s) => `<li><span>${e(s.day || "")}</span><span>${e(s.time || "")}</span></li>`).join("")}</ul>
+				<ul class="rsa-ct-list">${(c.slots || []).map((s) => `<li><span>${e(dayName(s.day || ""))}</span><span>${e(s.time || "")}</span></li>`).join("")}</ul>
 				<div class="rsa-ct-note ${c.basis === "own" ? "ok" : "warn"}">${e(c.basis === "own" ? __("Based on your own posts.") : __("Based on general patterns, not your own results. It gets better once you have posted for a few weeks."))}</div></div>`).join("");
 		}
 
 		recHtml(rec, recs) {
 			if (rec.__error) return C().isAiLimit(rec.__error) ? C().aiLimitHtml() : C().failure(rec.__error);
 			if (rec.ai_limit) return C().aiLimitHtml();
-			return recs.length ? `<ul class="rsa-ct-list">${recs.map((r) => `<li><div>${e(typeof r === "string" ? r : r.text)}${r.why ? `<div class="rsa-ct-muted">${e(r.why)}</div>` : ""}</div></li>`).join("")}</ul>`
+			return recs.length ? `<ul class="rsa-ct-list">${recs.map((r) => `<li><div>${e(adviceText(r))}${r.why ? `<div class="rsa-ct-muted">${e(r.why)}</div>` : ""}</div></li>`).join("")}</ul>`
 				: C().empty(__("No advice yet. It needs a few posts with results."));
 		}
 
