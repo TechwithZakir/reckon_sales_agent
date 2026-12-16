@@ -41,6 +41,7 @@
   "meta_app_secret",
   "meta_verify_token",
   "whatsapp_signup_config_id",
+  "whatsapp_app_status",
   "linkedin_section",
   "linkedin_client_id",
   "linkedin_client_secret",
@@ -272,6 +273,14 @@
    "fieldtype": "Data",
    "label": "WhatsApp Embedded Signup configuration ID",
    "description": "From Meta: your app's WhatsApp Embedded Signup configuration."
+  },
+  {
+   "fieldname": "whatsapp_app_status",
+   "fieldtype": "Select",
+   "label": "Meta app status for WhatsApp signup",
+   "options": "Unknown\nNot live\nLive",
+   "default": "Unknown",
+   "description": "Set Not live while Meta has not approved the app: customers then see \"Waiting for Meta approval\". Unknown assumes nothing."
   },
   {
    "fieldname": "linkedin_section",

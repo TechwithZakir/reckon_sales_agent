@@ -32,6 +32,10 @@ REVIEWED_OLD_UNIQUE = {
     # The widget's public key is the visitor-facing lookup credential: random, site-wide unique by design, and it resolves
     # the Company on the server (never a Company a browser sends).
     ("Conv Widget Config", "public_key"),
+    # A WhatsApp number (Meta phone number id) can be connected by one Company only: the uniqueness is what refuses a
+    # number another Company holds, and it routes an incoming message to its Company on the server. The id is a public
+    # Meta identifier, not a secret, and the refusal never says which Company holds it.
+    ("Sales WhatsApp Connection", "phone_number_id"),
 }
 
 

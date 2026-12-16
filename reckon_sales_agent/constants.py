@@ -70,6 +70,7 @@ CONV_CHILD_DOCTYPES = ("Conv Inbox Member", "Conv Team Member", "Conv Action", "
 # Company-owned Sales Agent DocTypes (all have a ``company`` field).
 COMPANY_DOCTYPES = (
     "Agent Execution",
+    "Sales WhatsApp Connection",
     "Media Storage Connection",
     "Media Drive Folder",
     "Media Processing Job",
