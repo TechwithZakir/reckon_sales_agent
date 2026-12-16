@@ -30,6 +30,14 @@ PER_QUERY = 200        # rows one blocking query may return
 CITY_POOL = 1500       # fallback pool: same-city rows, newest first (catches Bangla vs English spellings)
 
 
+def phone_exact_match(fields: dict, rows: list[dict]) -> str | None:
+    """Name of the first row that shares the phone AND is the same business by ``entity.score_pair`` (pure)."""
+    for row in rows:
+        if entity.score_pair(fields, row).level == entity.EXACT:
+            return row["name"]
+    return None
+
+
 def find_duplicate(company: str, source_connector: str | None, external_id: str | None, fields: dict):
     """(prospect name, reason) of an existing match, or (None, None)."""
     base = {"company": company, "review_status": ["!=", "Merged"]}
@@ -45,7 +53,9 @@ def find_duplicate(company: str, source_connector: str | None, external_id: str 
             return name, "website domain"
     phone = normalize_phone(fields.get("phone"))
     if phone:
-        name = frappe.db.get_value("Sales Prospect", {**base, "normalized_phone": phone})
+        # A shared phone is not enough on its own: a switchboard or a shared mobile serves different businesses.
+        rows = frappe.get_all("Sales Prospect", filters={**base, "normalized_phone": phone}, fields=ENTITY_FIELDS, limit=20)
+        name = phone_exact_match(fields, rows)
         if name:
             return name, "phone number"
     normalized = normalize_name(fields.get("business_name"))
