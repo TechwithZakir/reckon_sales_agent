@@ -98,8 +98,10 @@
 		load_sources() {
 			this.$root.css("opacity", 0.6);
 			const call = (method, args) => frappe.xcall(`reckon_sales_agent.api_v1_leadstats.${method}`, args, /^(get|list)_/.test(method) ? "GET" : "POST");
-			return Promise.all([call("get_overview", { days: this.days, by: this.by }), call("list_failed_queries", {})])
-				.then(([overview, failed]) => { this.render_sources(overview, failed); })
+			// The "worth keeping" card is extra: if it cannot load, the rest of the tab still shows.
+			const quality = call("get_source_quality", { days: this.days }).catch(() => null);
+			return Promise.all([call("get_overview", { days: this.days, by: this.by }), call("list_failed_queries", {}), quality])
+				.then(([overview, failed, q]) => { this.render_sources(overview, failed); if (q) this.render_quality(q); })
 				.finally(() => this.$root.css("opacity", 1));
 		}
 
@@ -124,6 +126,7 @@
 						[__("Cost per lead"), money(t.cost_per_lead)], [__("Cost per qualified lead"), money(t.cost_per_qualified)]].map(([name, value]) =>
 						`<div class="sad-kpi"><div class="label">${e(name)}</div><div class="value">${value}</div></div>`).join("")}</div>
 				<div class="sad-card sad-yield" style="margin-bottom:12px"></div>
+					<div class="sad-card sad-quality" style="margin-bottom:12px"></div>
 				<div class="sad-card sad-failed"></div>`);
 			this.bind_tabs();
 			this.$root.find("[data-by]").on("click", (ev) => { this.by = ev.currentTarget.dataset.by; this.load(); });

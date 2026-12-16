@@ -81,11 +81,18 @@ class SurfaceTests(unittest.TestCase):
         src = (APP / "leadstats/sourcequality.py").read_text("utf-8")
         with open(APP / "translations/leadana_bn.csv", encoding="utf-8", newline="") as f:
             bn = {r[0]: r[1] for r in csv.reader(f)}
-        for text in re.findall(r'"text": "([^"]+)"', src) + re.findall(r'__\("([^"]+)"\)', js.split("render_quality")[1].split("stat tiles")[0]):
+        for text in re.findall(r'"text": "([^"]+)"', src) + re.findall(r'__\("([^"]+)"\)', js.split("render_quality(q) {")[1].split("stat tiles")[0]):
             if text == "Source":  # already in bn.csv
                 continue
             self.assertIn(text, bn, text)
             self.assertEqual(sorted(re.findall(r"\{\d\}", text)), sorted(re.findall(r"\{\d\}", bn[text])), text)
+
+    def test_card_is_wired_into_the_source_tab(self):
+        """The card was built but never shown on erpdev: it needs a container and a call to the API."""
+        js = (APP / "reckon_sales_agent/page/sales_analytics/sales_analytics.js").read_text("utf-8")
+        self.assertIn('class="sad-card sad-quality"', js)
+        self.assertIn('call("get_source_quality"', js)
+        self.assertIn("this.render_quality(q)", js)
 
 
 if __name__ == "__main__":
