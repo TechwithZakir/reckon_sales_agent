@@ -245,6 +245,12 @@
 				$p.html(`<div style="max-width: 860px">
 					<p class="text-muted">${__("The assistant can look up a customer's own records, for example their orders, invoices or meetings, and answer from them. It only reads. It only does so for a customer whose identity is verified, and only for that customer's records, never anyone else's. Every lookup is off until you switch it on, and every lookup is recorded.")}</p>
 					${(d.items || []).map((s) => this.record_card(s, d)).join("")}
+					${(d.items || []).length ? "" : `<p class="text-muted">${__("No customer-record lookups are available yet.")}</p>`}
+					<div class="frappe-card" style="padding: 14px; margin-top: 16px">
+						<div style="font-weight: 600; margin-bottom: 4px">${__("Recent lookups")}</div>
+						<p class="text-muted small" style="margin: 0 0 8px">${__("The last lookups the assistant made, including your own tests. Only what was looked up, when and how many records were found are shown, never the records themselves.")}</p>
+						<div class="sa-rlog"><span class="text-muted">${__("Loading…")}</span></div>
+					</div>
 					<div class="frappe-card" style="padding: 14px; margin-top: 16px">
 						<div style="font-weight: 600; margin-bottom: 4px">${__("Try a question")}</div>
 						<p class="text-muted small" style="margin: 0 0 8px">${__("See which lookup a question would use. Choose a conversation to see what it would find for that customer. Nothing is sent and nothing is changed.")}</p>
@@ -256,10 +262,27 @@
 				$p.find(".sa-rcard").each((_, el) => this.bind_record_card($(el), d));
 				this.conv_control = frappe.ui.form.make_control({ parent: $p.find(".sa-rconv"), render_input: true,
 					df: { fieldtype: "Link", options: "Sales Conversation", fieldname: "conversation", placeholder: __("A conversation (optional)") } });
+				this.load_lookup_log($p);
 				const ask = () => this.ask_records($p);
 				$p.find(".sa-rask").on("click", ask);
 				$p.find(".sa-rq").on("keydown", (ev) => { if (ev.key === "Enter") ask(); });
+			}).catch(() => {
+				$p.html(`<p class="text-muted">${__("The customer-record lookups could not be loaded. Please try again.")} <button class="btn btn-default btn-xs sa-rretry">${__("Try again")}</button></p>`);
+				$p.find(".sa-rretry").on("click", () => this.render());
 			});
+		}
+
+		load_lookup_log($p) {
+			const $log = $p.find(".sa-rlog");
+			call("list_data_lookups", { limit: 30 }, "GET", DATA_API).then((d) => {
+				const rows = d.items || [];
+				if (!rows.length) { $log.html(`<span class="text-muted">${__("No lookups yet. When a verified customer asks about their own records, or when you test a question, it is listed here.")}</span>`); return; }
+				$log.html(`<table class="table table-sm" style="margin: 0"><thead><tr><th>${__("When")}</th><th>${__("Lookup")}</th><th>${__("Result")}</th><th>${__("Records")}</th><th>${__("Conversation")}</th></tr></thead><tbody>${rows.map((r) => `<tr>
+					<td>${e(frappe.datetime.str_to_user(r.when))}</td>
+					<td>${e(__(r.title))}${r.test ? ` <span class="indicator-pill gray">${__("Test")}</span>` : ""}</td>
+					<td><span class="indicator-pill ${r.ok ? "green" : "orange"}">${e(__(r.outcome))}</span>${r.why ? `<div class="small text-muted">${e(__(r.why))}</div>` : ""}</td>
+					<td>${r.rows}</td><td>${r.conversation ? `<a href="/desk/sales-conversation/${encodeURIComponent(r.conversation)}">${e(r.conversation)}</a>` : ""}</td></tr>`).join("")}</tbody></table>`);
+			}).catch(() => $log.html(`<span class="text-muted">${__("The recent lookups could not be loaded. Please try again in a moment.")}</span>`));
 		}
 
 		record_card(s, d) {
@@ -315,6 +338,7 @@
 			const conversation = (this.conv_control && this.conv_control.get_value()) || "";
 			const $out = $p.find(".sa-rout").html(`<span class="text-muted">${__("Thinking…")}</span>`);
 			call("try_data_question", { question: q, conversation }, "POST", DATA_API).then((r) => {
+				this.load_lookup_log($p);
 				const tone = r.status === "ok" ? "green" : "orange";
 				$out.html(`<div class="frappe-card" style="padding: 12px">
 					${r.title ? `<div><b>${e(__(r.title))}</b> ${r.mode === "conversation" && r.status ? `<span class="indicator-pill ${tone}">${e(__(r.status === "ok" ? "Found" : r.status === "empty" ? "Nothing found" : r.status === "denied" ? "Not allowed" : "No lookup"))}</span>` : ""}</div>` : ""}

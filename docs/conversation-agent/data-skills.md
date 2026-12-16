@@ -54,10 +54,19 @@ A tab on the Support assistant page (plain English and Bangla; strings in `trans
   record. With a conversation (the person must be allowed to see it) it runs the real lookup read-only for that
   conversation's own verified contact and shows the records and whether the answer would wait for approval. Audited as
   `data_skill_test` (ids and codes only) and does not use up the customer's daily allowance.
-- API (`api_v1_conversations_data.py`): `list_data_skills` (GET), `save_data_skill` (POST), `try_data_question` (POST, AI
+- Recent lookups (audit view, `data_admin.recent_lookups`, API `list_data_lookups` GET, read = `reply`): the last 30 lookups of
+  the Company, real and test-box runs (marked "Test"), each with when, lookup, result (found / nothing / not allowed / could
+  not be done, with the plain reason), record count and conversation. Only ids, codes and counts are read from the audit;
+  no value and no argument is shown. Empty and error states are plain sentences, and a failed load offers "Try again".
+  Bangla for the new strings: `translations/conv_ca8_bn.csv` (lead merges into `bn.csv`).
+- API (`api_v1_conversations_data.py`): `list_data_skills` (GET), `list_data_lookups` (GET), `save_data_skill` (POST), `try_data_question` (POST, AI
   limit). No function takes a Company, a user or a table; the Company is the signed-in person's. Logic and rights are in
   `assistant/data_admin.py` (read = `reply`, change/test = `manage_assistant`, auto send = `enable_auto_reply`).
-- Tests: `tests/test_conv_dataskills_admin.py` (tenant isolation, allow-list, roles, test box) on top of the guard and graph tests.
+- Tests: `tests/test_conv_dataskills_admin.py` (tenant isolation, allow-list, roles, test box) and
+  `tests/test_conv_dataskills_matrix.py` (every registered lookup: unverified and keyless contacts refused, Company and contact
+  first in every query, another Company gets only its own scope, hostile arguments and hostile record text, audit view)
+  on top of the guard and graph tests.
+- Metrics: `observability/metrics.py` now registers the `conversations` section (`conversation_snapshot`, Company-scoped).
 
 ## Notes for the lead
 - Contract note: `Passage.ref_doctype == "Data Skill"` can appear in `AssistantAnswer.citations`; the widget must not link it.

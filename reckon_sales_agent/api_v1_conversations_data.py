@@ -85,6 +85,17 @@ def list_data_skills():
     return respond(run)
 
 
+@frappe.whitelist(methods=["GET"])
+@rate_limit(**READ_LIMIT)
+def list_data_lookups(limit: int = 30):
+    """The last lookups of the signed-in person's Company (ids, codes and counts only), newest first."""
+    def run():
+        c = _require_user("reply")
+        return _admin().recent_lookups(_company(c), c, limit)
+
+    return respond(run)
+
+
 @frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
 def save_data_skill(skill: str, data: Any = None, confirm: str | None = None):

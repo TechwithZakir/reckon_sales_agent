@@ -74,6 +74,8 @@ class Store(Protocol):
 
     def calls_today(self, company: str, skill: str) -> int: ...
 
+    def recent(self, company: str, limit: int) -> list[dict]: ...
+
 
 # --------------------------------------------------------------------------- reading
 
@@ -102,6 +104,48 @@ def list_skills(company: str, ctx, store: Store | None = None) -> dict:
              for name, spec in registry.SKILLS.items()]
     return {"items": items, "confirm_phrase": CONFIRM_PHRASE,
             "can_allow_auto_send": permissions.can(ctx, "enable_auto_reply")}
+
+
+RECENT_LIMIT = 30
+OUTCOME_WORDS = {"ok": "Found records", "empty": "Nothing found", "denied": "Not allowed", "failed": "Could not be done"}
+
+
+def _lookup_row(row: dict) -> dict:
+    """One audit row as a plain line. Only the skill, a code, a count and a conversation id are ever shown: the audit holds no values."""
+    import json
+
+    try:
+        detail = json.loads(row.get("detail_json") or "{}")
+    except ValueError:
+        detail = {}
+    detail = detail if isinstance(detail, dict) else {}
+    event = str(row.get("event") or "")
+    is_test = event == TEST_EVENT
+    skill = "" if is_test else event[len(data_skills.AUDIT_EVENT):]
+    spec = registry.SKILLS.get(skill or str(detail.get("skill") or ""))
+    outcome = str(detail.get("outcome") or "")
+    reason = str(detail.get("reason") or "")
+    try:
+        rows = max(0, int(detail.get("rows") or 0))
+    except (TypeError, ValueError):
+        rows = 0
+    return {"when": str(row.get("creation") or "")[:19], "skill": spec.name if spec else skill,
+            "title": spec.title if spec else "A lookup", "test": is_test, "conversation": row.get("conversation") or "",
+            "outcome": OUTCOME_WORDS.get(outcome, "Could not be done"), "ok": outcome == "ok", "rows": rows,
+            "why": WHY.get(reason, "") if outcome != "ok" else ""}
+
+
+def recent_lookups(company: str, ctx, limit: int = RECENT_LIMIT, store: Store | None = None) -> dict:
+    """The last lookups of this Company (real ones and test-box runs), newest first, for the Desk audit view."""
+    from reckon_sales_agent.conversations import permissions
+
+    permissions.assert_can(ctx, "reply")
+    try:
+        n = max(1, min(int(limit), 100))
+    except (TypeError, ValueError):
+        n = RECENT_LIMIT
+    rows = (store or FrappeStore()).recent(company, n)
+    return {"items": [_lookup_row(r) for r in rows[:n]]}
 
 
 # --------------------------------------------------------------------------- changing
@@ -290,6 +334,12 @@ class FrappeStore:
             doc.append("allowed_fields", {"fieldname": f})
         doc.flags.ignore_permissions = True        # the caller has checked the person's right; the controller validates and audits
         doc.save() if name else doc.insert()
+
+    def recent(self, company: str, limit: int) -> list[dict]:
+        import frappe
+
+        return frappe.get_all("Conv Audit Event", filters={"company": company, "event": ["like", "data_skill%"]},
+                              fields=["creation", "event", "conversation", "detail_json"], order_by="creation desc", limit=limit)
 
     def calls_today(self, company: str, skill: str) -> int:
         import frappe

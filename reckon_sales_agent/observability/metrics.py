@@ -24,7 +24,7 @@ from typing import Any
 
 APP_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_NAME = "release_manifest.json"
-SECTIONS = ("runtime", "media", "video", "publishing", "queue", "database", "drive", "release")
+SECTIONS = ("runtime", "media", "video", "publishing", "queue", "database", "drive", "conversations", "release")
 
 
 @dataclass
@@ -252,6 +252,8 @@ def default_registry() -> Registry:
     registry.register("queue", queue_snapshot)
     registry.register("database", database_snapshot)
     registry.register("drive", drive_snapshot, company_scoped=True)
+    registry.register("conversations", _lazy("reckon_sales_agent.observability.conversations", "conversation_snapshot"),
+                      company_scoped=True)
     registry.register("release", release_snapshot)
     return registry
 

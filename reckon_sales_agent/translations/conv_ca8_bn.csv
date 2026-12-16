@@ -1,0 +1,11 @@
+Recent lookups,সাম্প্রতিক খোঁজ
+"The last lookups the assistant made, including your own tests. Only what was looked up, when and how many records were found are shown, never the records themselves.","সহকারীর করা সর্বশেষ খোঁজ, আপনার নিজের পরীক্ষাসহ। কী খোঁজা হয়েছে, কখন এবং কতগুলো রেকর্ড পাওয়া গেছে তা-ই শুধু দেখানো হয়; রেকর্ডের বিষয়বস্তু কখনও নয়।"
+"No lookups yet. When a verified customer asks about their own records, or when you test a question, it is listed here.",এখনও কোনো খোঁজ হয়নি। যাচাই করা কোনো গ্রাহক নিজের রেকর্ড সম্পর্কে জানতে চাইলে বা আপনি কোনো প্রশ্ন পরীক্ষা করলে তা এখানে দেখা যাবে।
+The recent lookups could not be loaded. Please try again in a moment.,সাম্প্রতিক খোঁজ লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।
+The customer-record lookups could not be loaded. Please try again.,গ্রাহকের রেকর্ড খোঁজার তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।
+No customer-record lookups are available yet.,গ্রাহকের রেকর্ড খোঁজার কোনো সুবিধা এখনও নেই।
+Lookup,খোঁজ
+Records,রেকর্ড
+Found records,রেকর্ড পাওয়া গেছে
+Could not be done,করা যায়নি
+A lookup,একটি খোঁজ

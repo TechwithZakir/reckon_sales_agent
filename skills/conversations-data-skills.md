@@ -15,3 +15,5 @@ Lessons
 - Money or order lookups are drafts for approval; "send without approval" is admin-only with a typed phrase and dies with the lookup's switch.
 - The test box never reads a record without a conversation the person may see, and uses its own audit event so it cannot use up a customer's allowance.
 - New DocTypes must be in `constants` before they ship, or `test_services` fails: stage them under `docs/` until the lead registers them.
+- The audit view reads `Conv Audit Event` rows named `data_skill*` through the ORM, Company-filtered, and shows only codes and counts: never add an argument or record value to the audit detail, the screen would then show it.
+- Add any new lookup to the matrix test automatically: `tests/test_conv_dataskills_matrix.py` loops over the whole registry, so a lookup without a Company field, contact key or neutralised rendering fails there.
