@@ -30,8 +30,8 @@ No build step and no dependencies: the folder is loaded as it is.
    copy the token. It starts with `rsl_` and is shown only once.
 3. Click the extension, type your **site address** (for example `https://your-company.example.com`), paste the token, press
    **Connect**. Chrome asks to let the extension reach that one site; that is only so it can send your saves there.
-4. Leave **Keep me signed in on this computer** off unless you want to: off means the token is kept only in the browser's
-   session memory and is forgotten when you close Chrome. On means it is kept on disk in the browser profile.
+4. The token stays on this computer (in the browser profile) until you press **Sign out** or a manager switches it off.
+   The extension refuses to save a page of your own connected site (version 0.1.4), so a settings page is never saved as a lead.
 
 Tokens last 90 days. A manager can switch a token off at any time; the popup then asks you to connect again.
 

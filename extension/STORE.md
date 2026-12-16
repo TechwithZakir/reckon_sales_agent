@@ -35,7 +35,7 @@ Do not describe it as a Google Maps scraper or "lead extractor" anywhere in the 
 |---|---|
 | `activeTab` | Lets the extension read the address and title of the current tab only after the user clicks the toolbar button, so it can send that reference to the user's Reckon site. No broad host permission is needed. |
 | `scripting` | Used once per click, on non-Google pages only, to run a fixed function that reads JSON-LD business data and `mailto:`/`tel:` links so the form can be pre-filled. It never runs on Google hosts and runs no other code. |
-| `storage` | Keeps the site address, the access token (session memory by default, disk only if the user ticks "Keep me signed in"), the waiting list of failed saves (max 50, 24 hours) and the last list used. |
+| `storage` | Keeps the site address, the access token (kept in the browser profile until the user signs out; version 0.1.3 removed the "Keep me signed in" choice), the waiting list of failed saves (max 50, 24 hours) and the last list used. |
 | Optional host permission `https://*/*` | Requested at connect time for the single origin the user types (their own Reckon site), so the extension can send saves there. Chrome shows the prompt; the extension does not hold it until then and releases it on sign-out. |
 | Remote code | **No.** All code is in the package. Only data (lists, tags, candidates) is fetched from the user's own site. |
 | Not requested | `tabs`, `cookies`, `webRequest`, `history`, `<all_urls>`, `sidePanel`, content scripts, `externally_connectable`. |
