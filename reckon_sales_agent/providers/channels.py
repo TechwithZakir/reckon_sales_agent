@@ -136,6 +136,14 @@ def _whatsapp(message, settings) -> SendResult:
         return SendResult(provider_message_id=send_text(message, settings))
     if "frappe_whatsapp" not in frappe.get_installed_apps():
         raise ChannelUnavailable("Install the frappe_whatsapp app to send WhatsApp messages.")
+    from reckon_sales_agent.usage import get_settings
+
+    account = get_settings(message.company).get("whatsapp_account")
+    if not account:  # no account on the record would send from the provider app's default number: never another Company's
+        raise ChannelUnavailable("Connect your WhatsApp number first.")
+    if frappe.db.table_exists("Sales WhatsApp Connection") and frappe.db.get_value(
+            "Sales WhatsApp Connection", {"company": message.company, "status": ["!=", "Connected"]}, "name"):
+        raise ChannelUnavailable("Your WhatsApp is not connected. Connect it again first.")  # expired or disconnected
     values = {
         "doctype": "WhatsApp Message",
         "type": "Outgoing",
@@ -153,11 +161,7 @@ def _whatsapp(message, settings) -> SendResult:
         values.update({"message_type": "Template", "template": message.whatsapp_template})
         if meta.has_field("body_param") and message.get("whatsapp_params"):
             values["body_param"] = message.whatsapp_params
-    from reckon_sales_agent.usage import get_settings
-
-    account = get_settings(message.company).get("whatsapp_account")
-    if account:
-        values["whatsapp_account"] = account  # the Company's own WhatsApp account, never another tenant's
+    values["whatsapp_account"] = account  # the Company's own WhatsApp account, never another tenant's
     doc = frappe.get_doc(values).insert(ignore_permissions=True)
     return SendResult(doc.get("message_id") or doc.name)
 

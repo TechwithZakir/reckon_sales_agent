@@ -207,3 +207,7 @@ and changes. Unknown ids are dropped and logged as `unknown_account …last4 #ha
 - **Needs wiring (lead-owned)**: `wa_routing.note_webhook_targets` as a `before_request` hook (after the signature check).
   Without it, template events and own-number receipts do not arrive. No DocType change, no migrate of mine (CA3's
   `Sales WhatsApp Connection` must exist; until then every Company is on the shared path).
+- **ES4 fixes (CA5 findings):** `providers/channels._whatsapp` now refuses with a plain reason when the Company has no
+  `whatsapp_account` ("Connect your WhatsApp number first.": no message is ever left for the provider app's default, shared
+  number) and when it has a `Sales WhatsApp Connection` that is not Connected (expired or disconnected). A Company on the
+  shared account must keep `Sales Agent Settings.whatsapp_account` set (Reckon Technologies Ltd. has "Default WhatsApp - RTL").
