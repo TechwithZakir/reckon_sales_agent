@@ -1,0 +1,29 @@
+Add a place,স্থান যোগ করুন
+Area,এলাকা
+"Before you can start, finish: {0}.",শুরু করার আগে এটি সম্পূর্ণ করুন: {0}।
+Big places are split into smaller areas automatically when you ask for more than {0} leads from one search.,এক অনুসন্ধানে {0}টির বেশি লিড চাইলে বড় স্থান নিজে থেকেই ছোট ছোট এলাকায় ভাগ হয়ে যায়।
+Business types (adds English and Bangla search words),ব্যবসার ধরন (ইংরেজি ও বাংলা অনুসন্ধান শব্দ যোগ হয়)
+Country to search in,যে দেশে খুঁজবেন
+District,জেলা
+Division (all Bangladesh),বিভাগ (সারা বাংলাদেশ)
+Failed,ব্যর্থ
+Loading places and business types...,স্থান ও ব্যবসার ধরন লোড হচ্ছে...
+Manual,নিজে করা
+Next step,পরের ধাপ
+"No background worker is processing jobs, so this job is waiting. Ask your administrator to start the bench workers (bench doctor / supervisorctl).","কোনো ব্যাকগ্রাউন্ড ওয়ার্কার কাজ চালাচ্ছে না, তাই এই কাজ অপেক্ষায় আছে। আপনার অ্যাডমিনিস্ট্রেটরকে বেঞ্চ ওয়ার্কার চালু করতে বলুন (bench doctor / supervisorctl)।"
+No lead source is switched on yet. Ask your system provider to enable one.,এখনও কোনো লিড সোর্স চালু নেই। আপনার সিস্টেম প্রদানকারীকে একটি চালু করতে বলুন।
+Phone numbers and local-business checks follow this country.,ফোন নম্বর ও স্থানীয় ব্যবসার যাচাই এই দেশ অনুযায়ী হয়।
+"Pick a division, district or area. Add a whole district to search each of its areas.","একটি বিভাগ, জেলা বা এলাকা বেছে নিন। পুরো জেলা যোগ করলে তার প্রতিটি এলাকায় খোঁজা হবে।"
+"Pick a major city, or add the whole country.","একটি বড় শহর বেছে নিন, অথবা পুরো দেশ যোগ করুন।"
+Queued,সারিতে আছে
+"Reading the web about your industries, customers and competitors. This usually takes one to two minutes.","আপনার শিল্প, গ্রাহক ও প্রতিযোগীদের সম্পর্কে ওয়েব পড়া হচ্ছে। সাধারণত এক থেকে দুই মিনিট লাগে।"
+Sales Analytics,বিক্রয় বিশ্লেষণ
+Smart Sources searches these for you,স্মার্ট সোর্স আপনার জন্য এগুলোতে খোঁজে
+"The agent researches your market on the web and proposes who to target, with search keywords in English and Bangla.",এজেন্ট ওয়েবে আপনার বাজার নিয়ে গবেষণা করে এবং ইংরেজি ও বাংলা অনুসন্ধান শব্দসহ কাদের লক্ষ্য করবেন তা প্রস্তাব করে।
+Analyze with AI,এআই দিয়ে বিশ্লেষণ করুন
+Deals,ডিল
+Governance,নিয়ন্ত্রণ
+chats,চ্যাট
+interested,আগ্রহী
+min,মিনিট
+reached,যোগাযোগ হয়েছে
