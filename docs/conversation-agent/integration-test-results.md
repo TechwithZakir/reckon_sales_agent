@@ -109,7 +109,20 @@ all conv loaders now `?v=20261216d`), the used-rating-link page checked on load,
 prefilled. Front-end only; **not yet deployed, so not re-tested live** (re-test: open a used rating link, add working hours
 without typing a time zone).
 
-Cleanup: portal made private again, article archived, throwaway visitors erased (two empty conversation shells remain as the deletion record), widget key removed from the browser, language `en`, no setting left changed.
+Fifth step (after deploy bfa1e0f, migrated): all re-run rows pass.
+
+| Row | Result | Evidence |
+| --- | --- | --- |
+| B-19 fresh load | PASS | Page loaded `conv_*.js?v=20261217b` on first load, no manual cache refresh. |
+| Working hours without typing a time zone (965aaef) | PASS | Time zone field starts as Asia/Dhaka; saved with only a name and Monday 09:00-17:00, API shows `Asia/Dhaka`. Deleted. |
+| Used rating link on load | PASS | The link from the earlier pass opens "This link is no longer valid." at once, no form. |
+| Help Center: delete a never-published draft | PASS | Delete is shown only for the draft (not for the archived or published article); confirm text says it was never published and cannot be undone; the article is gone from the list. |
+| Help Center: archived content cached (B-17) | PASS, improved | Public pages now send `max-age=60`, the article page `no-cache`. After archiving, the article page and the home list dropped it at once; the one cached search page cleared within about a minute (was 15). |
+| Support assistant in Bangla (B-18) | PASS | No English text left on the page. Language restored to `en` and read back. |
+
+Cleanup: portal private again (404 to a visitor), test draft deleted, hours deleted, language `en`; the earlier test article stays archived (published articles have no delete).
+
+Cleanup before: portal made private again, article archived, throwaway visitors erased (two empty conversation shells remain as the deletion record), widget key removed from the browser, language `en`, no setting left changed.
 
 ## Cleanup done
 
