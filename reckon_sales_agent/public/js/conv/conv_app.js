@@ -156,6 +156,8 @@
 			return rc.api.call("getConversation", { id }).then((d) => {
 				if (id !== this.current) return;
 				const c = (d && d.conversation) || d || {};
+				// The server sends each label as {name, title, colour}; the screens work with label names (as the list does).
+				if (Array.isArray(c.labels)) c.labels = c.labels.map((l) => (l && typeof l === "object" ? l.name : l));
 				this.conv = Object.assign({}, this.conv || {}, c);
 				this.info = (d && (d.inbox_info || d.info)) || c.inbox_info || {};
 				const row = this.rows.find((r) => r.name === id);

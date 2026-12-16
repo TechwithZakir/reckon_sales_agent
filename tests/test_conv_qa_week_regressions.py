@@ -431,5 +431,15 @@ class ConversationPagesLoadTheirFilesInOrder(unittest.TestCase):
             self.assertNotIn("frappe.require(FILES", js, name)
 
 
+class LabelsInTheDetailsPanelAreNames(unittest.TestCase):
+    """Found in the erpdev integration test: after adding a label the details panel showed "[object Object]", because
+    get_conversation sends labels as objects and the panel reads names."""
+
+    def test_the_server_sends_objects_and_the_loader_turns_them_into_names(self):
+        self.assertIn('"labels": [dict(r) for r in label_rows]', read(ROOT / "reckon_sales_agent/api_v1_conversations.py"))
+        js = read(ROOT / "reckon_sales_agent/public/js/conv/conv_app.js")
+        self.assertIn('c.labels = c.labels.map((l) => (l && typeof l === "object" ? l.name : l))', js)
+
+
 if __name__ == "__main__":
     unittest.main()
