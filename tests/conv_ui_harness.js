@@ -11,6 +11,7 @@ const rc = (global.rsa_conv = {});
 const load = (f) => require(path.join(dir, f));
 load("conv_i18n.js"); load("conv_api.js"); const Live = load("conv_live.js"); load("conv_list.js"); load("conv_thread.js"); load("conv_contact.js");
 global.$ = () => ({ appendTo() { return {}; }, on() {} }); const REP = load("conv_reports.js");
+	const SETS = load("conv_settings.js");
 
 const results = {};
 const test = async (name, fn) => { try { await fn(); results[name] = "ok"; } catch (err) { results[name] = String(err && err.stack || err); } };
@@ -145,6 +146,15 @@ function clean(html, label) {
 	await test("live: a failed poll marks the screen offline", async () => {
 		const states = []; rc.api.setTransport(() => Promise.reject({ status: 0 }));
 		const live = new Live(() => {}, (s) => states.push(s)); await live.poll(); eq(live.state.ok, false); must(states.length >= 1 && states[states.length - 1].ok === false, "state reported");
+	});
+	await test("settings: WhatsApp card shows the server's words escaped, the right buttons, no token", () => {
+		const draw = (wa) => { let h = ""; SETS.ConvSettings.prototype.body_whatsapp.call({ wa }, { html: (x) => { h = x; return x; } }); return h; };
+		const off = draw({ state: "not_connected", tone: "off", text: "Not connected <img src=x onerror=alert(1)>", can_connect: true, can_disconnect: false });
+		must(/Connect WhatsApp/.test(off) && !/Disconnect/.test(off) && !/<img/.test(off), off);
+		const old = draw({ state: "token_expired", tone: "warn", text: "Needs attention", can_connect: true, can_disconnect: true, number: "+8801", problem: "Sign in again" });
+		must(/Reconnect/.test(old) && />Disconnect</.test(old) && /\+8801/.test(old) && /Sign in again/.test(old), old);
+		const on = draw({ state: "connected", tone: "on", text: "Connected", can_connect: false, can_disconnect: true });
+		must(/Check the connection/.test(on) && !/data-go="sales-channels"/.test(on), on);
 	});
 	await test("reports: busiest hours and rating trend from real shapes, empty states, no markup injection", () => {
 		const hrs = Array.from({ length: 24 }, (_, h) => ({ hour: h, count: h === 9 ? 5 : 0 }));

@@ -10,7 +10,7 @@
 	const rc = (window.rsa_conv = window.rsa_conv || {});
 
 	const CORE = "api_v1_conversations", MSG = "api_v1_conversations_messages", CFG = "api_v1_conversations_config",
-		REP = "api_v1_conversations_reports", DATA = "api_v1_conversations_data", INB = "api_v1_conversations_inboxes", AI = "api_v1_conversations_ai";
+		REP = "api_v1_conversations_reports", DATA = "api_v1_conversations_data", INB = "api_v1_conversations_inboxes", AI = "api_v1_conversations_ai", CH = "api_channels";
 	const G = "GET", P = "POST";
 
 	// key: [module, function, http method, optional flag]
@@ -49,6 +49,8 @@
 		getNotificationPrefs: [CFG, "get_notification_prefs", G], saveNotificationPrefs: [CFG, "save_notification_prefs", P],
 		// inboxes (the channel side belongs to another screen; this one lists and edits the conversation side)
 		listInboxes: [INB, "list_inboxes", G], getInbox: [INB, "get_inbox", G], saveInbox: [INB, "save_inbox", P],
+		// WhatsApp connection (managers only; the server never sends a token)
+		getWhatsapp: [CH, "whatsapp_connection", G], waDisconnect: [CH, "whatsapp_disconnect", P], waCheck: [CH, "whatsapp_check", P],
 		// reports
 		repOverview: [REP, "overview", G], repAgent: [REP, "by_agent", G], repTeam: [REP, "by_team", G], repLabel: [REP, "by_label", G],
 		repChannel: [REP, "by_channel", G], repSla: [REP, "sla", G], repCsat: [REP, "csat", G], repAssistant: [REP, "assistant", G],

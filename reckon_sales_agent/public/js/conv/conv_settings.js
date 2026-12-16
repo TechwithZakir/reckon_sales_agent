@@ -96,6 +96,7 @@
 					{ key: "key", label: __("Short name"), type: "text", req: 1, attrs: { maxlength: 32, pattern: "[a-z][a-z0-9_]{0,31}" }, help: __("Small letters, numbers and _ only.") }, { key: "label", label: __("Name people see"), type: "text", req: 1 },
 					{ key: "data_type", label: __("Kind of detail"), type: "select", options: [["Text", __("Text")], ["Number", __("Number")], ["Date", __("Date")], ["List", __("Choose from a list")], ["Checkbox", __("Yes or no")]], def: "Text" },
 					{ key: "options", label: __("The choices (one per line)"), type: "textarea" }, { key: "show_in_prechat", label: __("Ask for it before a website chat starts"), type: "check" }] },
+			{ id: "whatsapp", icon: "inbox", title: __("WhatsApp"), custom: "whatsapp", help: __("Connect your WhatsApp number so customers can write to you there. Your conversations are always kept.") },
 			{ id: "notify", icon: "bell", title: __("My alerts"), custom: "notify", help: __("Choose when you want to be told. These choices are only for you.") },
 			{ id: "data", icon: "download", title: __("Data and privacy"), custom: "data", help: __("How long conversations are kept, and how to remove a person's data.") },
 		];
@@ -275,6 +276,31 @@
 			$b.html(`<form class="cvs-form" data-role="notify">${c("on_assigned", __("A conversation is given to me"))}${c("on_mention", __("A teammate mentions me in a note"))}${c("on_new_in_my_inbox", __("A new conversation arrives in my inbox"))}${c("on_sla_risk", __("Answer time is running out"))}${c("email_digest", __("Send me a daily summary by email"))}
 				<p class="cv-err" data-role="err" role="alert" hidden></p><div class="cv-form-actions"><button type="submit" class="cv-btn cv-btn-primary">${e(__("Save"))}</button></div></form>`);
 		}
+		body_whatsapp($b) {
+			const w = this.wa;
+			if (!w) {
+				rc.api.call("getWhatsapp").then((d) => { this.wa = d || {}; this.drawBody(); }, (err) => { this.state.error = err.message; this.drawBody(); });
+				return $b.html(`<div class="cvs-state" role="status">${e(__("Loading"))}</div>`);
+			}
+			const tone = ["on", "warn", "off"].includes(w.tone) ? w.tone : "off";
+			const again = w.state === "token_expired" || w.state === "disconnected";
+			const rows = [[__("Number"), w.number], [__("Name"), w.name], [__("Connected on"), w.connected_on]].filter((r) => r[1])
+				.map((r) => `<li><b>${e(r[0])}:</b> ${e(plain(r[1], 80))}</li>`).join("");
+			$b.html(`<section class="cvs-wa" aria-label="${e(__("WhatsApp"))}">
+				<p class="cvs-wa-state"><span class="cvs-pill cvs-${tone}" role="status">${e(plain(w.text, 200))}</span></p>
+				${rows ? `<ul class="cv-plain">${rows}</ul>` : ""}
+				${w.problem ? `<p class="cv-err" role="alert">${e(plain(w.problem, 300))}</p>` : ""}
+				<p class="cv-err" data-role="err" role="alert" hidden></p>
+				<div class="cv-form-actions">
+					${w.can_connect ? `<button type="button" class="cv-btn cv-btn-primary" data-go="sales-channels">${e(again ? __("Reconnect") : __("Connect WhatsApp"))}</button>` : ""}
+					${w.state === "connected" || w.state === "waiting_for_meta" ? `<button type="button" class="cv-btn" data-act="wa-check">${e(__("Check the connection"))}</button>` : ""}
+					${w.can_disconnect ? `<button type="button" class="cv-btn" data-act="wa-disconnect">${e(__("Disconnect"))}</button>` : ""}
+				</div></section>`);
+		}
+		waCall(key) {
+			rc.api.call(key).then((d) => { this.wa = d || {}; this.drawBody(); },
+				(err) => this.$root.find('[data-role="err"]').text(err.message).prop("hidden", false));
+		}
 		body_data($b) {
 			const d = this.privacy;
 			if (!d) { rc.api.call("getPrivacy").then((x) => { this.privacy = x || {}; this.drawBody(); }, (err) => { this.state.error = err.message; this.drawBody(); }); return $b.html(`<div class="cvs-state" role="status">${e(__("Loading…"))}</div>`); }
@@ -323,7 +349,9 @@
 		}
 		onAct(act, el) {
 			const s = this.sec, st = this.state, item = st.items[Number(el.dataset.i)];
-			if (act === "reload") return this.show(this.id);
+			if (act === "reload") { this.wa = null; return this.show(this.id); }
+			if (act === "wa-check") return this.waCall("waCheck");
+			if (act === "wa-disconnect") return rsa_ui.confirm(__("Disconnect WhatsApp?"), __("Your conversations are kept."), __("Disconnect"), () => this.waCall("waDisconnect"));
 			if (act === "new") { st.editing = {}; st.tab = ""; return this.drawBody(); }
 			if (act === "edit") {
 				st.editing = Object.assign({}, item); st.tab = "";

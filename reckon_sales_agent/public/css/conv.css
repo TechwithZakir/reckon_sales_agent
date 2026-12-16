@@ -369,6 +369,8 @@
 .cvs-tabs .cv-tab { flex: none; padding: 8px 12px; }
 .cvs-colors { display: flex; gap: 6px; flex-wrap: wrap; } .cvs-colors label { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--cv-line); border-radius: 999px; cursor: pointer; }
 .cvs-colors input { margin: 0; }
+.cvs-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--cv-line); font-weight: 600; color: var(--cv-text); background: var(--cv-bg2); }
+.cvs-pill.cvs-on { border-color: var(--cv-ok); } .cvs-pill.cvs-warn { border-color: var(--cv-warn); } .cvs-pill.cvs-off { border-color: var(--cv-bad); }
 .cvs-state { padding: 30px 10px; text-align: center; color: var(--cv-muted); }
 .cvs-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 14px; }
 .cvs-tile { border: 1px solid var(--cv-line); border-radius: 12px; padding: 12px; background: var(--cv-bg); }
