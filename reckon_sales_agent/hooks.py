@@ -151,6 +151,8 @@ doc_events["CRM Lead"]["after_insert"] = "reckon_sales_agent.leads_bridge.on_crm
 # Inbound WhatsApp replies (only fires when the frappe_whatsapp app is installed).
 # A Help article that is saved or published is re-indexed for the support assistant (body filled by CA4).
 doc_events["Help Article"]["on_update"] = "reckon_sales_agent.conversations.events.on_help_article_update"
+# A prospect that is approved or changed re-checks its campaign members' eligibility (reasons in plain words).
+doc_events.setdefault("Sales Prospect", {})["on_update"] = "reckon_sales_agent.campaigns.eligibility_refresh.on_prospect_update"
 doc_events["Email Queue"] = {"before_insert": "reckon_sales_agent.campaigns.mailheaders.add_to_queued_email"}
 doc_events["WhatsApp Message"] = {"after_insert": "reckon_sales_agent.campaigns.engine.handle_whatsapp",
                                   # Delivered / read receipts for campaign messages we sent.

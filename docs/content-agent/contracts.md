@@ -172,9 +172,6 @@ Items with no time at all are not on the calendar (they are in `list_items`).
 | `save_template` | `name, kind, body, channels?, language?, tags?, template?` (`template` = edit this one) | LibraryEntry | writer |
 | `save_hashtag_set` *(added)* | `name, tags` (list), `channel?, language?, hashtag_set?` | LibraryEntry | writer |
 | `delete_library_entry` *(added)* | `kind` (`template`\|`hashtag_set`), `id` (the entry's `id` from LibraryEntry) | `{ ok: true }` | **manager** (templates are shared) |
-| `copy_library_entry` *(added)* | `kind` (`template`\|`hashtag_set`), `id` | the new LibraryEntry ("Copy of …") | writer |
-| `retry_media_request` *(added)* | `item, job_id, confirm?` (only for a request that failed; a new cost, so same confirm step as `request_media`) | as `request_media` | writer |
-| `close_media_request` *(added)* | `item, job_id` (picture used or dismissed) | `{ ok: true }` | writer |
 | `create_idea` *(added)* | `title, angle?, why_now?, theme?, suggested_channels?, suggested_format?, campaign?, planned_date?` | IdeaView | writer |
 | `set_idea_status` *(added)* | `idea, status` (`Saved`\|`Dismissed`\|`New`) | IdeaView | writer |
 | `update_idea` *(added)* | `idea, status`: same as `set_idea_status` (the name the Ideas page calls) | IdeaView | writer |
