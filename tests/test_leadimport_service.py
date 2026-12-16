@@ -185,3 +185,25 @@ class JobTests(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StalePayloadTests(Base):
+    def test_cutoff_is_seven_days_back(self):
+        from datetime import datetime
+
+        from datetime import timedelta
+
+        with patch("frappe.utils.add_days", lambda d, n: d + timedelta(days=n), create=True):
+            self.assertEqual(self.svc.stale_cutoff(datetime(2026, 12, 16, 10, 0)), datetime(2026, 12, 9, 10, 0))
+
+    def test_only_old_failed_jobs_lose_their_file(self):
+        svc = self.svc
+        seen = {}
+        with patch.object(svc, "stale_cutoff", lambda now: "CUT"), \
+                patch.object(svc.frappe, "get_all", side_effect=lambda dt, **kw: seen.update(kw) or ["IMP-1", "IMP-2"], create=True), \
+                patch.object(svc.frappe.db, "set_value", create=True) as set_value:
+            self.assertEqual(svc.purge_stale_payloads(), 2)
+        self.assertEqual(seen["filters"]["status"], "Failed")
+        self.assertEqual(seen["filters"]["modified"][0], "<")
+        self.assertEqual([c.args[:3] for c in set_value.call_args_list],
+                         [("Sales Import Job", "IMP-1", "payload"), ("Sales Import Job", "IMP-2", "payload")])

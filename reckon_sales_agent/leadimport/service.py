@@ -249,6 +249,29 @@ def discard(company: str, name: str) -> None:
     job.db_set({"payload": None})
 
 
+STALE_PAYLOAD_DAYS = 7
+
+
+def stale_cutoff(now, days: int = STALE_PAYLOAD_DAYS):
+    """The moment before which a stopped import's saved file is dropped (pure)."""
+    from frappe.utils import add_days
+
+    return add_days(now, -days)
+
+
+def purge_stale_payloads() -> int:
+    """Daily: drop the saved file of imports that stopped (Failed) more than a week ago. Imported rows stay.
+
+    A Done job already cleared its file; a Queued or Running job is never touched.
+    """
+    cutoff = stale_cutoff(now_datetime())
+    names = frappe.get_all("Sales Import Job", filters={"status": "Failed", "modified": ["<", cutoff], "payload": ["is", "set"]},
+                           pluck="name", limit=500)
+    for name in names:
+        frappe.db.set_value("Sales Import Job", name, "payload", None, update_modified=False)
+    return len(names)
+
+
 def _state(job) -> dict:
     return json.loads(job.mapping)
 

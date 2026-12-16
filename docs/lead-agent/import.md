@@ -57,7 +57,7 @@ endpoints `api_leadimport.py`, screen `page/capture_studio` (Import tab only).
 * `translations/bn.csv`: merge `translations/leadimport_bn.csv` (kept separate because `bn.csv` has other sessions' edits).
 * Optional: a patch is not needed; no DocType or hooks change was made. `api_segments.import_preview/import_start/import_status`
   are no longer called by the screen; keep them for API users or remove later.
-* Optional follow-up: a nightly job to clear `payload` of stopped imports older than 7 days.
+* Built: `leadimport.service.purge_stale_payloads` clears the saved file of imports that stopped (Failed) more than 7 days ago; imported rows stay. **Lead to register** under `scheduler_events["daily"]` in `hooks.py`: `"reckon_sales_agent.leadimport.service.purge_stale_payloads"`.
 
 ## Tests
 `tests/test_leadimport_core.py` (mapper, cleaning, classification, Sheets link rules, error file, connector),
