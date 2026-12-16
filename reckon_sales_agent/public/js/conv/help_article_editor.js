@@ -117,7 +117,8 @@
 			if (["Draft", "In review", "Archived"].includes(a.status)) add(__("Publish"), () => this.act("publish"), "btn-primary");
 			if (this.id && a.status === "Draft") add(__("Send for review"), () => this.act("submit"));
 			if (this.id && a.status === "Published") add(__("Back to draft"), () => this.act("unpublish"));
-			if (this.id && a.status !== "Archived") add(__("Archive"), () => this.act("archive"));
+			if (this.id && a.can_delete) add(__("Delete"), () => this.remove(), "btn-danger");
+			else if (this.id && a.status !== "Archived") add(__("Archive"), () => this.act("archive"));
 			if ($at.hasClass("ha-actions")) {
 				add(__("Import from a web page or text"), () => this.import_dialog());
 				if (this.id) {
@@ -168,6 +169,17 @@
 			} else {
 				run();
 			}
+		}
+
+		// Only an article that was never published can be deleted for good; the server checks that again.
+		remove() {
+			frappe.confirm(__("Delete this article for good? It was never published. This cannot be undone."), () => {
+				call("delete_article", { id: this.id }, "POST").then(() => {
+					frappe.show_alert({ message: __("The article was deleted."), indicator: "green" });
+					this.dirty = false;
+					this.opts.leave();
+				});
+			});
 		}
 
 		translate() {

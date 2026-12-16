@@ -43,3 +43,16 @@ Not done: Desk pages as a signed-in user (the pane was not signed in and passwor
 - Bangla rows: `translations/conv_ca4_bn.csv` (4 rows). Tests: `tests/test_conv_help_editor.py`.
 - For the lead: `public/js/conv/conv_routes.js` could send `Form/Help Article/<id>` to `help-center/article/<id>` (today it goes to the list).
   The stale `help-article` Page record on erpdev can stay; nothing links to it.
+
+## Integration test follow-ups (2026-12-17)
+- **B-17 cache:** public help pages sent `max-age=300, stale-while-revalidate=600`, so an archived or unpublished article could stay visible for up to
+  15 minutes in a browser or CDN (we cannot purge those). Now article pages and not-found pages are `no-cache` (always re-checked), and the home,
+  category and search pages are `public, max-age=60` with no stale serving. Rule in `www/help/index.py::cache_control`. The 60-second server cache
+  of search results is the only other copy.
+- **B-18 Bangla headline:** the Support assistant "knowledge" card showed the server's English sentence. The page now builds the headline from the
+  numbers with translatable sentences (`headline()` in `support_assistant.js`). The remaining server-written English there (`mode_text`, vector
+  notes in `assistant/knowledge.py`, owned by CA7) has Bangla rows now, so it translates too; source "problem" texts from the server are still English
+  (CA7: send a code or a translatable sentence).
+- **Delete:** a draft or in-review article that was never published (`published_at` empty) can be deleted for good from the editor (Delete button,
+  plain confirmation). Managers only, Company-checked on the server, one audit entry `help_article_deleted` (ids only). Anything that was ever public is
+  archived instead. API: `delete_article`; rule: `admin.can_delete_article`.

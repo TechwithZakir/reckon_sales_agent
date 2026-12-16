@@ -15,18 +15,25 @@ sitemap = 0
 
 DEFAULT_ACCENT = "#2563eb"
 HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-CACHE = "public, max-age=300, stale-while-revalidate=600"
+# Lists and the home page may be kept for a minute. An article page (or a missing one) is always re-checked with the server,
+# so an article that was archived or unpublished is gone for the next visitor and never lingers in a browser or CDN.
+CACHE_LISTS = "public, max-age=60"
+CACHE_ARTICLE = "no-cache"
+
+
+def cache_control(kind: str, missing: bool = False) -> str:
+    return CACHE_ARTICLE if missing or kind in ("article", "notfound") else CACHE_LISTS
 
 
 def _accent(colour: str) -> str:
     return colour if HEX.match(colour or "") else DEFAULT_ACCENT
 
 
-def _headers(noindex: bool, image_hosts: set[str]) -> dict:
+def _headers(noindex: bool, image_hosts: set[str], cache: str = CACHE_ARTICLE) -> dict:
     img = " ".join(["'self'", "data:", *sorted(f"https://{h}" for h in image_hosts)])
     csp = (f"default-src 'self'; img-src {img}; style-src 'self' 'unsafe-inline'; script-src 'self'; "
            "connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'")
-    headers = {"Cache-Control": CACHE, "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff",
+    headers = {"Cache-Control": cache, "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff",
                "Referrer-Policy": "strict-origin-when-cross-origin"}
     if noindex:
         headers["X-Robots-Tag"] = "noindex, nofollow"
@@ -136,7 +143,7 @@ def get_context(context):
     meta = seo.page_meta(base_url=base_url, portal=ref.slug, locale=locale, kind=route.kind if route.kind in ("article", "category") and not missing else "home",
                          title=page_title, description=description, slug=route.slug if route.kind == "article" else None,
                          site_name=titles["title"], noindex=noindex, translations=translations, faq_text=faq_text)
-    context.headers = _headers(noindex, image_hosts)
+    context.headers = _headers(noindex, image_hosts, cache_control(route.kind, missing))
     try:
         for name, value in context.headers.items():
             frappe.local.response_headers.set(name, value)

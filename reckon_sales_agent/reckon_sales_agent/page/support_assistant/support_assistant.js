@@ -27,6 +27,14 @@
 	const TABS = [["knowledge", __("What it knows")], ["settings", __("How it behaves")], ["inboxes", __("Where it answers")], ["test", __("Try it")], ["answers", __("Its answers")], ["records", __("Customer records")]];
 	const MODES = { Off: __("Off"), "Copilot only": __("Only helps my team"), "Draft for approval": __("Writes replies for my team to approve"), "Auto reply": __("Replies by itself") };
 
+	// The sentence is built here from the numbers so it can be translated; the server's English headline is only a fallback.
+	function headline(sum) {
+		const need = (sum.failed || 0) + (sum.stale || 0);
+		if (!sum.sources) return __("The assistant knows nothing yet. Add a source and it will start answering from it.");
+		if (need) return __("{0} of your {1} sources need a look.", [need, sum.sources]);
+		return __("All {0} sources are up to date.", [sum.sources]);
+	}
+
 	class SupportAssistant {
 		constructor(page) {
 			this.page = page;
@@ -64,7 +72,7 @@
 				const rows = d.items || [];
 				const colour = { Active: "green", Paused: "gray", Processing: "orange", Failed: "red" };
 				const card = sum ? `<div class="sa-summary" style="margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px">
-					<div><b>${e(__(sum.headline))}</b></div>
+					<div><b>${e(headline(sum))}</b></div>
 					<div class="small text-muted" style="margin-top: 4px">${__("Sources")}: ${sum.sources} · ${__("Passages")}: ${sum.passages} ·
 						${__("Last refreshed")}: ${e(sum.last_refresh ? frappe.datetime.str_to_user(sum.last_refresh) : __("never"))} ·
 						${__("Out of date")}: ${sum.stale} · ${__("Failed")}: ${sum.failed}</div>

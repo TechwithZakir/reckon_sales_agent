@@ -223,6 +223,32 @@ def delete_category(company: str, ctx, name: str) -> None:
     doc.delete()
 
 
+# An article that was never published can be removed for good; one that was ever public is only archived, so the old web
+# address keeps pointing to a plain "moved or removed" page and the history stays.
+DELETABLE_STATUSES = ("Draft", "In review")
+
+
+def can_delete_article(status: str | None, published_at) -> bool:
+    """Pure rule: only a draft or an article in review that was never published."""
+    return status in DELETABLE_STATUSES and not published_at
+
+
+def delete_article(company: str, ctx, article: str) -> None:
+    """Permanently delete a never-published article of this Company (managers). Leaves one audit entry (ids only)."""
+    from reckon_sales_agent.conversations import service
+
+    frappe = _frappe()
+    _need_manage(ctx)
+    row = frappe.db.get_value("Help Article", article, ["name", "company", "portal", "locale", "status", "published_at"], as_dict=True)
+    if not row or row["company"] != company:
+        raise PermissionDenied("You do not have access to that article.")
+    if not can_delete_article(row["status"], row["published_at"]):
+        raise ValidationFailed("This article was published once, so it cannot be deleted. Archive it instead.")
+    frappe.delete_doc("Help Article", article, ignore_permissions=True, force=True)
+    service.audit(company, None, "help_article_deleted", getattr(ctx, "user", None), "User",
+                  {"article": article, "portal": row["portal"], "locale": row["locale"], "status": row["status"]})
+
+
 # --------------------------------------------------------------------------- articles (lists, one, preview, versions, import)
 
 LIST_FIELDS = ["name", "title", "slug", "status", "locale", "category", "author", "modified", "published_at", "view_count",
@@ -263,7 +289,8 @@ def get_article(company: str, article: str) -> dict:
             "noindex": int(doc.noindex or 0), "seo_title": doc.seo_title or "", "views": int(doc.view_count or 0),
             "helpful_yes": int(doc.helpful_yes or 0), "helpful_no": int(doc.helpful_no or 0),
             "used_by_assistant": bool(used), "assistant_passages": used, "translations": siblings,
-            "translation_group": doc.translation_group or ""}
+            "translation_group": doc.translation_group or "",
+            "can_delete": can_delete_article(doc.status, doc.published_at)}
 
 
 def new_translation(company: str, actor: str, article: str, locale: str) -> str:

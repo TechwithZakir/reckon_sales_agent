@@ -2,3 +2,16 @@ More options,আরও অপশন
 Save changes,পরিবর্তন সংরক্ষণ করুন
 Save draft,খসড়া সংরক্ষণ করুন
 "Write plainly. You can use # heading, **bold**, - list, [link](https://…)","সহজ ভাষায় লিখুন। চাইলে # শিরোনাম, **গাঢ় লেখা**, - তালিকা, [লিংক](https://…) ব্যবহার করতে পারেন"
+Last refreshed,সর্বশেষ হালনাগাদ
+never,কখনো না
+The assistant knows nothing yet. Add a source and it will start answering from it.,"সহকারী এখনো কিছু জানে না। একটি উৎস যোগ করুন, তাহলে সে সেখান থেকে উত্তর দেওয়া শুরু করবে।"
+{0} of your {1} sources need a look.,আপনার {1}টি উৎসের মধ্যে {0}টি দেখা দরকার।
+All {0} sources are up to date.,আপনার সবকটি ({0}টি) উৎস হালনাগাদ আছে।
+Off: the assistant finds answers by the words in your question.,বন্ধ: সহকারী প্রশ্নের শব্দ ধরে উত্তর খোঁজে।
+"On: the meaning index is still being built, so some answers still use words only.","চালু: অর্থ-সূচি এখনো তৈরি হচ্ছে, তাই কিছু উত্তর এখনো শুধু শব্দ ধরে খোঁজা হয়।"
+"On: the assistant also finds answers by meaning, including questions written in Banglish.","চালু: সহকারী অর্থ ধরেও উত্তর খোঁজে, বাংলিশে লেখা প্রশ্নসহ।"
+"On, but paused: this month's AI limit is used up, so the assistant uses words only until it resets.","চালু, কিন্তু থামানো: এই মাসের এআই সীমা শেষ, তাই নতুন মাস শুরু না হওয়া পর্যন্ত সহকারী শুধু শব্দ ধরে খোঁজে।"
+"On: your knowledge is larger than the meaning index holds, so part of it is found by words only.","চালু: আপনার তথ্য অর্থ-সূচির ধারণক্ষমতার চেয়ে বেশি, তাই কিছু অংশ শুধু শব্দ ধরে খোঁজা হয়।"
+Needs a look: the meaning index could not be built. The assistant still answers by words.,দেখা দরকার: অর্থ-সূচি তৈরি করা যায়নি। সহকারী এখনো শব্দ ধরে উত্তর দেয়।
+Delete this article for good? It was never published. This cannot be undone.,এই লেখাটি চিরতরে মুছে ফেলবেন? এটি কখনো প্রকাশিত হয়নি। এটি আর ফেরানো যাবে না।
+The article was deleted.,লেখাটি মুছে ফেলা হয়েছে।

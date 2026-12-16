@@ -202,6 +202,18 @@ def article_action(id: str, action: str):
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
+def delete_article(id: str):
+    """Permanently delete an article that was never published (managers). Published ones are archived instead."""
+    def run():
+        c = _require_user()
+        _modules()[0].delete_article(_company(c), c, name_arg(id, "article"))
+        return {"done": True}
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
 def new_translation(id: str, locale: str):
     def run():
         c = _require_user("reply")
