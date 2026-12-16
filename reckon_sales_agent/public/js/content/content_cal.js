@@ -55,6 +55,7 @@
 		if (it.legacy) return __("This is an older post. It can be looked at here but not moved.");
 		if (it.status === "Published" || it.status === "Publishing") return __("A post that is out or going out cannot be moved.");
 		if (it.status === "Cancelled") return __("A cancelled post cannot be moved.");
+		if (it.can_reschedule === false) return __("You cannot move this post. Only a manager can move a post that is approved or scheduled.");
 		return "";
 	}
 
@@ -68,10 +69,19 @@
 		day.setHours(old ? old.getHours() : 9, old ? old.getMinutes() : 0, 0, 0);
 		return check(day, now);
 	}
+	// A time is allowed when it is at least a minute ahead and no more than 90 days away (the server checks the same).
 	function check(when, now) {
+		const base = (now || new Date()).getTime();
 		if (!when || isNaN(when.getTime())) return { ok: false, message: __("Choose a day and a time.") };
-		if (when.getTime() < (now || new Date()).getTime()) return { ok: false, message: __("That time has already passed. Choose a time later than now.") };
-		return { ok: true, when: C().stamp(when) };
+		if (when.getTime() < base + 60000) return { ok: false, message: __("That time has already passed. Choose a time later than now.") };
+		if (when.getTime() > base + 90 * DAY) return { ok: false, message: __("Posts can be planned up to 90 days ahead.") };
+		// iso is what is sent: an exact moment, so the browser's time zone and the company's cannot disagree.
+		return { ok: true, when: C().stamp(when), iso: when.toISOString() };
+	}
+	// A channel that posts to a connected page or account but has none chosen cannot be moved once approved.
+	function missingAccount(it) {
+		return (it && ["Approved", "Scheduled"].indexOf(it.status) >= 0 && it.no_account && it.no_account.length)
+			? { ok: false, message: __("No page or account is chosen for this post yet. Open the post, choose where it posts, then try again.") } : null;
 	}
 	// "Earlier / later" buttons for people who do not drag.
 	const nudge = (it, days, now) => {
@@ -81,7 +91,7 @@
 		return check(d, now);
 	};
 
-	const api = { DAY, startOfDay, addDays, weekStart, monthGrid, weekDays, range, step, byDay, lockedReason, moveTo, check, nudge };
+	const api = { DAY, startOfDay, addDays, weekStart, monthGrid, weekDays, range, step, byDay, lockedReason, moveTo, check, nudge, missingAccount };
 	root.rsa_content_cal = api;
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

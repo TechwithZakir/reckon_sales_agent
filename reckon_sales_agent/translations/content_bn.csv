@@ -6,14 +6,18 @@ A day later,এক দিন পরে
 A few words about what you want to promote (optional),কী প্রচার করতে চান তা নিয়ে কয়েকটি কথা (ঐচ্ছিক)
 A manager approves posts and chooses when they go out.,ম্যানেজার পোস্ট অনুমোদন করেন এবং কখন প্রকাশ হবে তা ঠিক করেন।
 A new post,নতুন পোস্ট
+A picture in this post is no longer approved. Open the post and choose an approved picture.,এই পোস্টের একটি ছবি আর অনুমোদিত নেই। পোস্টটি খুলে একটি অনুমোদিত ছবি বেছে নিন।
 A post that is out or going out cannot be moved.,"যে পোস্ট প্রকাশ হয়ে গেছে বা হচ্ছে, তা সরানো যায় না।"
 A suggestion from the AI,এআই-এর একটি পরামর্শ
 AI limit reached,এআই-এর সীমা শেষ
 Add a picture or video.,একটি ছবি বা ভিডিও যোগ করুন।
 Add a web address or some text.,একটি ওয়েব ঠিকানা বা কিছু লেখা যোগ করুন।
 Add from your library,আপনার লাইব্রেরি থেকে যোগ করুন
+Add my own idea,আমার নিজের আইডিয়া যোগ করুন
 Add results from a file,ফাইল থেকে ফলাফল যোগ করুন
 Add the results,ফলাফল যোগ করুন
+Add your own idea,আপনার নিজের আইডিয়া যোগ করুন
+"Added. If the post was approved, it needs approving again.",যোগ করা হয়েছে। পোস্টটি অনুমোদিত থাকলে আবার অনুমোদন দিতে হবে।
 All channels,সব চ্যানেল
 Approve,অনুমোদন করুন
 Approve this version,এই সংস্করণ অনুমোদন করুন
@@ -22,11 +26,13 @@ Approved,অনুমোদিত
 Approved.,অনুমোদিত হয়েছে।
 Ask for a new picture,নতুন ছবি চান
 Ask for a new video,নতুন ভিডিও চান
-Asked. It will show in your library when it is ready.,অনুরোধ করা হয়েছে। তৈরি হলে আপনার লাইব্রেরিতে দেখা যাবে।
+Ask for a set of slides,এক সেট স্লাইড চান
+Ask for {0}?,{0} চাইবেন?
 Attached,যুক্ত করা হয়েছে
 Bangla,বাংলা
 "Based on general patterns, not your own results. It gets better once you have posted for a few weeks.","সাধারণ ধারার ওপর ভিত্তি করে, আপনার নিজের ফলাফলের ওপর নয়। কয়েক সপ্তাহ পোস্ট করলে আরও ভালো হবে।"
 Based on your own posts.,আপনার নিজের পোস্টের ওপর ভিত্তি করে।
+Bring it back,ফিরিয়ে আনুন
 Calendar,ক্যালেন্ডার
 Calendar controls,ক্যালেন্ডারের বোতাম
 Campaign,ক্যাম্পেইন
@@ -39,6 +45,7 @@ Captions,ক্যাপশন
 Channel,চ্যানেল
 Channels,চ্যানেল
 Channels side by side,চ্যানেলের পাশাপাশি তুলনা
+Check again,আবার দেখুন
 Check tone and facts,সুর ও তথ্য যাচাই করুন
 "Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm.","প্রতি পোস্টের প্রতি দিনের জন্য একটি সারি আছে এমন একটি সিএসভি ফাইল বেছে নিন। প্রথম সারিতে কলামের নাম থাকবে: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views। একই ফাইল দুইবার যোগ করলে কোনো ক্ষতি হয় না।"
 Choose a channel.,একটি চ্যানেল বেছে নিন।
@@ -48,6 +55,7 @@ Choose a file first.,আগে একটি ফাইল বেছে নিন�
 Choose a time,সময় বেছে নিন
 Choose a time and schedule,সময় বেছে ঠিক করুন
 Choose at least one channel above to start writing.,লেখা শুরু করতে ওপর থেকে অন্তত একটি চ্যানেল বেছে নিন।
+Choose where to post,কোথায় পোস্ট হবে বেছে নিন
 Close,বন্ধ করুন
 Close to the limit: {0} left.,সীমার কাছাকাছি: আর {0}টি অক্ষর বাকি।
 "Close, not exact: each network changes how it looks from time to time.","প্রায় এমনই দেখাবে, হুবহু নয়: প্রতিটি নেটওয়ার্ক সময়ে সময়ে চেহারা বদলায়।"
@@ -60,21 +68,28 @@ Content Ideas,কনটেন্ট আইডিয়া
 Content Library,কনটেন্ট লাইব্রেরি
 Copied.,কপি হয়েছে।
 Copy,কপি করুন
+Could not check on it. Please try again.,অবস্থা দেখা যায়নি। আবার চেষ্টা করুন।
 Could not copy. Select the text and copy it by hand.,কপি করা যায়নি। লেখাটি বেছে নিজে কপি করুন।
 Date and time,তারিখ ও সময়
+Delete,মুছুন
+Delete “{0}” from your library? This cannot be undone.,লাইব্রেরি থেকে “{0}” মুছবেন? এটি ফেরানো যাবে না।
+Deleted.,মুছে ফেলা হয়েছে।
 Did not go out,প্রকাশ হয়নি
+Dismiss,বন্ধ করুন
 Draft,খসড়া
 "Drag a post to another day to move it. Keyboard: choose a post, then hold Alt and press an arrow key. Or press Enter on a post for choices.",পোস্ট অন্য দিনে টেনে নিয়ে সরান। কিবোর্ডে: একটি পোস্ট বেছে Alt চেপে ধরে তীর চিহ্নের বোতাম চাপুন। অথবা পোস্টে এন্টার চেপে বিকল্প দেখুন।
 Earlier,আগে
 Empty,খালি
 English,ইংরেজি
 Everything,সবকিছু
+Facebook Page,ফেসবুক পেজ
 Find ideas,আইডিয়া খুঁজুন
 First picture,প্রথম ছবি
 Fix before sending,পাঠানোর আগে ঠিক করুন
 For example: Eid offer on cooking oil,যেমন: রান্নার তেলে ঈদের অফার
 Fri,শুক্র
 Friday,শুক্রবার
+Give it a name,একটি নাম দিন
 Give me new ideas,নতুন আইডিয়া দিন
 Give me this week’s plan,এই সপ্তাহের পরিকল্পনা দিন
 Go out on,প্রকাশের সময়
@@ -87,12 +102,22 @@ How it will look,কেমন দেখাবে
 How many,কতগুলো
 How to show it,কীভাবে দেখাবেন
 How your posts did,আপনার পোস্টের ফলাফল
+"I approved it, check again","আমি অনুমোদন করেছি, আবার দেখুন"
+I have read it and checked it,আমি এটি পড়েছি এবং যাচাই করেছি
 I have read these and still want to send it.,আমি এগুলো পড়েছি এবং তবুও পাঠাতে চাই।
+Idea saved. You will find it under Saved.,আইডিয়া সংরক্ষণ করা হয়েছে। এটি সংরক্ষিত ট্যাবে পাবেন।
 Ideas,আইডিয়া
 Ideas for your posts,আপনার পোস্টের আইডিয়া
 Ideas waiting,অপেক্ষায় থাকা আইডিয়া
+"Ideas you said “Not now” to show here, in case you change your mind.","যেসব আইডিয়ায় “এখন নয়” বলেছেন সেগুলো এখানে থাকবে, যদি মত বদলান।"
+Ideas you turned into a post show here.,যে আইডিয়া থেকে পোস্ট বানিয়েছেন সেগুলো এখানে দেখা যাবে।
 "If you change the words, pictures, channels, link or hashtags, the approval is cleared and the post goes back to draft.","লেখা, ছবি, চ্যানেল, লিংক বা হ্যাশট্যাগ বদলালে অনুমোদন মুছে যাবে এবং পোস্ট খসড়ায় ফিরে যাবে।"
+Instagram account,ইনস্টাগ্রাম অ্যাকাউন্ট
+It could not be started. Please try again.,শুরু করা যায়নি। আবার চেষ্টা করুন।
 It goes out right away on every channel you chose.,আপনার বেছে নেওয়া প্রতিটি চ্যানেলে এখনই প্রকাশ হবে।
+It is still waiting for approval.,এটি এখনো অনুমোদনের অপেক্ষায় আছে।
+It uses your AI allowance.,এতে আপনার এআই সীমা খরচ হয়।
+It will cost about {0} {1}.,এতে প্রায় {0} {1} খরচ হবে।
 It will not go out. You can make a copy of it later.,এটি প্রকাশ হবে না। পরে এর একটি কপি বানাতে পারবেন।
 Language,ভাষা
 Last 30 days,গত ৩০ দিন
@@ -101,27 +126,36 @@ Last 90 days,গত ৯০ দিন
 Last week’s best post,গত সপ্তাহের সেরা পোস্ট
 Later,পরে
 Library,লাইব্রেরি
+"Likes, comments and shares","লাইক, মন্তব্য ও শেয়ার"
 Link (optional),লিংক (ঐচ্ছিক)
+LinkedIn page,লিংকডইন পেজ
 List,তালিকা
 Loading…,লোড হচ্ছে…
 Looks fine,ঠিক আছে
 Make a copy,কপি বানান
 Make a plan for the week,সপ্তাহের পরিকল্পনা বানান
 Make a post,পোস্ট বানান
+Making your picture. This can take a minute.,আপনার ছবি তৈরি হচ্ছে। এক মিনিট লাগতে পারে।
+Making your slides. This can take a minute.,আপনার স্লাইড বানানো হচ্ছে। এক মিনিট লাগতে পারে।
 Mon,সোম
 Monday,সোমবার
 Month,মাস
+More detail (optional),আরও বিস্তারিত (ঐচ্ছিক)
 Move,সরান
+Move back to new ideas,নতুন আইডিয়ায় ফিরিয়ে নিন
 Move it,সরিয়ে দিন
+Moved back to new ideas.,নতুন আইডিয়ায় ফিরিয়ে নেওয়া হয়েছে।
 Moved.,সরানো হয়েছে।
 "Moved. The approval was cleared, so it needs approving again.","সরানো হয়েছে। অনুমোদন মুছে গেছে, তাই আবার অনুমোদন লাগবে।"
 Needs a change,বদলাতে হবে
 New,নতুন
+New picture,নতুন ছবি
 No advice yet. It needs a few posts with results.,এখনও কোনো পরামর্শ নেই। ফলাফলসহ কয়েকটি পোস্ট লাগবে।
 No channel is connected yet.,এখনও কোনো চ্যানেল যুক্ত করা হয়নি।
 "No drafts were made. Try again, or write one post by hand.","কোনো খসড়া তৈরি হয়নি। আবার চেষ্টা করুন, অথবা নিজে একটি পোস্ট লিখুন।"
 No hashtags to suggest yet.,এখনও পরামর্শ দেওয়ার মতো হ্যাশট্যাগ নেই।
 "No new ideas. Ask for some, and they appear here.",নতুন আইডিয়া নেই। চাইলে এখানে দেখা যাবে।
+"No page or account is chosen for this post yet. Open the post, choose where it posts, then try again.","এই পোস্টের জন্য এখনও কোনো পেজ বা অ্যাকাউন্ট বেছে নেওয়া হয়নি। পোস্টটি খুলে কোথায় পোস্ট হবে তা বেছে নিন, তারপর আবার চেষ্টা করুন।"
 No post has results yet.,কোনো পোস্টের এখনও ফলাফল নেই।
 No posts in this time. Pick a day on the calendar to start one.,এই সময়ে কোনো পোস্ট নেই। ক্যালেন্ডারে একটি দিন বেছে নিয়ে শুরু করুন।
 "No results yet. Once your posts are out, their results show here. For channels we cannot read directly, add the results from a file.","এখনও কোনো ফলাফল নেই। পোস্ট প্রকাশ হলে ফলাফল এখানে দেখা যাবে। যেসব চ্যানেল থেকে আমরা সরাসরি পড়তে পারি না, সেগুলোর ফলাফল ফাইল থেকে যোগ করুন।"
@@ -135,13 +169,19 @@ Not this one,এটি নয়
 Nothing here yet.,এখানে এখনও কিছু নেই।
 "Nothing is planned in this time yet. Press + on a day to write a post, or ask for a weekly plan on the Content Hub.","এই সময়ের জন্য এখনও কিছু ঠিক করা নেই। পোস্ট লিখতে কোনো দিনের + চাপুন, অথবা কনটেন্ট হাবে সাপ্তাহিক পরিকল্পনা চান।"
 Nothing matches. Try another word or choose Everything.,কিছু মেলেনি। অন্য শব্দ দিয়ে চেষ্টা করুন অথবা “সবকিছু” বেছে নিন।
+Nothing saved yet. Press “Save for later” on an idea you want to keep.,এখনও কিছু রাখা হয়নি। যে আইডিয়া রাখতে চান তাতে “পরের জন্য রাখুন” চাপুন।
 "Nothing to compare yet. Once your posts are out and their results are in, the best one shows here.",তুলনা করার মতো কিছু এখনও নেই। পোস্ট প্রকাশ হয়ে ফলাফল এলে সেরাটি এখানে দেখা যাবে।
 Nothing to fix. The tone fits your brand and every fact matches what you approved.,ঠিক করার কিছু নেই। ভাষার সুর আপনার ব্র্যান্ডের সঙ্গে মানানসই এবং সব তথ্য আপনার অনুমোদিত তথ্যের সঙ্গে মেলে।
-Okay. We will not show it again.,ঠিক আছে। এটি আর দেখানো হবে না।
+Nothing was added,কিছুই যোগ হয়নি
+Nothing was added. Fix these problems and try again.,কিছুই যোগ হয়নি। এই সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।
+Okay. You can bring it back from “Not now”.,ঠিক আছে। “এখন নয়” থেকে এটি ফিরিয়ে আনতে পারবেন।
 Older post,পুরোনো পোস্ট
+Only a manager can do that.,এটি শুধু ম্যানেজার করতে পারেন।
 Only approved pictures and videos are listed. They stay in your own Google Drive.,শুধু অনুমোদিত ছবি ও ভিডিও এখানে দেখানো হয়। এগুলো আপনার নিজের গুগল ড্রাইভেই থাকে।
 Open,খুলুন
 Open Media Studio,মিডিয়া স্টুডিও খুলুন
+Open Video Studio,ভিডিও স্টুডিও খুলুন
+Open approvals,অনুমোদন খুলুন
 "Open each one, change what you like, then send it for approval.","প্রতিটি খুলুন, যা ইচ্ছা বদলান, তারপর অনুমোদনের জন্য পাঠান।"
 Open the calendar to see which posts need another try,কোন পোস্ট আবার চেষ্টা করতে হবে তা দেখতে ক্যালেন্ডার খুলুন
 Open the post,পোস্টটি খুলুন
@@ -154,9 +194,11 @@ Pictures,ছবি
 Pictures and videos,ছবি ও ভিডিও
 "Planned time, year-month-day hour:minute","পরিকল্পিত সময়, বছর-মাস-দিন ঘণ্টা:মিনিট"
 Post Composer,পোস্ট লেখার জায়গা
+Post from,যে অ্যাকাউন্ট থেকে পোস্ট হবে
 Post it now,এখনই পোস্ট করুন
 Post it now?,এখনই পোস্ট করবেন?
 Posted,প্রকাশিত
+Posts can be planned up to 90 days ahead.,পোস্ট সর্বোচ্চ ৯০ দিন আগে থেকে পরিকল্পনা করা যায়।
 Press Enter for choices.,বিকল্পের জন্য এন্টার চাপুন।
 Preview of the post on {0},{0}-এ পোস্টটি যেমন দেখাবে
 Read the check results and tick the box.,যাচাইয়ের ফলাফল পড়ে বাক্সে টিক দিন।
@@ -170,10 +212,16 @@ Sat,শনি
 Saturday,শনিবার
 Save,সংরক্ষণ করুন
 Save for later,পরের জন্য রাখুন
+Save idea,আইডিয়া সংরক্ষণ করুন
 Save once to keep this post. Then you can check it and send it for approval.,পোস্টটি রাখতে একবার সংরক্ষণ করুন। তারপর যাচাই করে অনুমোদনের জন্য পাঠাতে পারবেন।
+Save these hashtags,এই হ্যাশট্যাগ সংরক্ষণ করুন
+Save these hashtags to your library,এই হ্যাশট্যাগ লাইব্রেরিতে রাখুন
+Save this caption,এই ক্যাপশন সংরক্ষণ করুন
+Save this caption to your library,এই ক্যাপশন লাইব্রেরিতে রাখুন
 Save your changes first.,আগে আপনার পরিবর্তন সংরক্ষণ করুন।
 Saved,সংরক্ষিত
 Saved for later.,পরের জন্য রাখা হয়েছে।
+Saved to your library.,লাইব্রেরিতে রাখা হয়েছে।
 Saved.,সংরক্ষিত হয়েছে।
 "Saved. The approval was cleared, so it needs approving again.","সংরক্ষিত। অনুমোদন মুছে গেছে, তাই আবার অনুমোদন লাগবে।"
 Say what the post is about first.,আগে বলুন পোস্টটি কী নিয়ে।
@@ -186,6 +234,8 @@ Send for approval,অনুমোদনের জন্য পাঠান
 Sent for approval.,অনুমোদনের জন্য পাঠানো হয়েছে।
 Show more,আরও দেখান
 Slides,স্লাইড
+"Someone changed this post after it was approved, so it needs approving again. The screen was refreshed.","অনুমোদনের পরে কেউ এই পোস্ট বদলেছেন, তাই আবার অনুমোদন লাগবে। স্ক্রিন নতুন করে দেখানো হয়েছে।"
+Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again.,আপনি দেখার সময় অন্য কেউ এই পোস্ট বদলেছেন। স্ক্রিন নতুন করে দেখানো হয়েছে। নতুন সংস্করণটি দেখে আবার চেষ্টা করুন।
 Start from a web page or text,ওয়েব পেজ বা লেখা থেকে শুরু করুন
 Suggest hashtags,হ্যাশট্যাগের পরামর্শ দিন
 Sun,রবি
@@ -200,18 +250,24 @@ The AI had nothing to suggest. Try adding a few more words about the post.,এ�
 "The agent will write about ten draft posts for the week you choose. They are drafts only. You look at each one, change it, and approve it.",আপনার বেছে নেওয়া সপ্তাহের জন্য এজেন্ট প্রায় দশটি খসড়া পোস্ট লিখবে। এগুলো শুধুই খসড়া। আপনি প্রতিটি দেখে বদলাবেন এবং অনুমোদন দেবেন।
 The agent writes drafts. Nothing goes out until a person approves it.,এজেন্ট শুধু খসড়া লেখে। কোনো মানুষ অনুমোদন না দিলে কিছুই প্রকাশ হয় না।
 The approval was cleared because the post was changed.,"পোস্ট বদলানো হয়েছে, তাই অনুমোদন মুছে গেছে।"
+The idea in a few words,আইডিয়াটি কয়েক কথায়
+The picture could not be made.,ছবিটি তৈরি করা যায়নি।
+"The quality check found problems with this one. Look at it closely, or ask for another.","মান যাচাইয়ে এটিতে সমস্যা পাওয়া গেছে। ভালো করে দেখুন, অথবা আরেকটি চান।"
 The tone and facts check found something to fix.,ভাষার সুর ও তথ্য যাচাইয়ে ঠিক করার মতো কিছু পাওয়া গেছে।
 The week starts on,সপ্তাহ শুরু হয়
-This asks Media Studio to make a picture for this post. It uses your AI allowance and the result waits for your approval.,এটি মিডিয়া স্টুডিওকে এই পোস্টের জন্য একটি ছবি বানাতে বলে। এতে আপনার এআই সীমা খরচ হয় এবং ফলাফল আপনার অনুমোদনের অপেক্ষায় থাকে।
-This asks Video Studio to make a video for this post. It uses your AI allowance and the result waits for your approval.,এটি ভিডিও স্টুডিওকে এই পোস্টের জন্য একটি ভিডিও বানাতে বলে। এতে আপনার এআই সীমা খরচ হয় এবং ফলাফল আপনার অনুমোদনের অপেক্ষায় থাকে।
 This is an older post. It can be looked at here but not moved.,"এটি একটি পুরোনো পোস্ট। এখানে দেখা যাবে, কিন্তু সরানো যাবে না।"
+This is taking longer than usual.,স্বাভাবিকের চেয়ে বেশি সময় লাগছে।
 This one is posted by hand. We keep the text ready for you.,এটি আপনাকে নিজে হাতে পোস্ট করতে হবে। আমরা লেখাটি তৈরি রাখি।
 This post has no time yet. Use “Choose a time”.,এই পোস্টের এখনও কোনো সময় নেই। “সময় বেছে নিন” ব্যবহার করুন।
+"This post is already finished, so it cannot be changed.","এই পোস্টের কাজ শেষ হয়ে গেছে, তাই বদলানো যাবে না।"
 This post is approved.,এই পোস্ট অনুমোদিত।
+"This post is going out right now, so it cannot be changed.","এই পোস্ট এখন প্রকাশ হচ্ছে, তাই বদলানো যাবে না।"
 This post is scheduled.,এই পোস্টের সময় ঠিক করা আছে।
 This post was not found.,এই পোস্টটি পাওয়া যায়নি।
+This will post to the {0}: {1},এটি পোস্ট হবে {0}-এ: {1}
 Thu,বৃহ
 Thursday,বৃহস্পতিবার
+TikTok account,টিকটক অ্যাকাউন্ট
 Time,সময়
 Times seen,যতবার দেখা হয়েছে
 Today,আজ
@@ -222,11 +278,15 @@ Tue,মঙ্গল
 Tuesday,মঙ্গলবার
 Untitled post,নামহীন পোস্ট
 Use in a post,পোস্টে ব্যবহার করুন
+Use these pictures,এই ছবিগুলো ব্যবহার করুন
 Use this,এটি ব্যবহার করুন
+Use this picture,এই ছবিটি ব্যবহার করুন
 Used,ব্যবহৃত
 Version {0},সংস্করণ {0}
 Video,ভিডিও
+Video views,ভিডিও দেখা
 Videos,ভিডিও
+Videos are made in Video Studio. Open it to make this one.,ভিডিও ভিডিও স্টুডিওতে বানানো হয়। এটি বানাতে স্টুডিওটি খুলুন।
 Waiting for approval,অনুমোদনের অপেক্ষায়
 Web page address,ওয়েব পেজের ঠিকানা
 Wed,বুধ
@@ -253,19 +313,34 @@ Write one post,একটি পোস্ট লিখুন
 Write the drafts,খসড়া লিখুন
 Write the posts,পোস্ট লিখুন
 Writing your drafts. This can take a minute.,আপনার খসড়া লেখা হচ্ছে। এক মিনিট লাগতে পারে।
+X account,এক্স অ্যাকাউন্ট
+"Year-month-day hour:minute, for example 2026-12-20 09:00","বছর-মাস-দিন ঘণ্টা:মিনিট, যেমন 2026-12-20 09:00"
 "Yes, ask for it","হ্যাঁ, চান"
 "You are approving these exact words, pictures, link and channels. If anyone changes them later, the approval is cleared.","আপনি ঠিক এই লেখা, ছবি, লিংক ও চ্যানেলগুলো অনুমোদন করছেন। পরে কেউ বদলালে অনুমোদন মুছে যাবে।"
+You cannot move this post. Only a manager can move a post that is approved or scheduled.,আপনি এই পোস্ট সরাতে পারবেন না। অনুমোদিত বা সময় ঠিক করা পোস্ট শুধু ম্যানেজার সরাতে পারেন।
 "You changed the words or pictures. When you save, the approval is cleared and the post goes back to draft. A manager must approve it again.",আপনি লেখা বা ছবি বদলেছেন। সংরক্ষণ করলে অনুমোদন মুছে যাবে এবং পোস্ট খসড়ায় ফিরে যাবে। কোনো ম্যানেজারকে আবার অনুমোদন দিতে হবে।
+You have used this month’s AI allowance. You can still add a picture from your library.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি তবুও লাইব্রেরি থেকে ছবি যোগ করতে পারবেন।
+You have used this month’s AI allowance. You can still do this by hand.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি এটি নিজে হাতে করতে পারবেন।
 You have used this month’s AI allowance. You can still write and schedule posts by hand.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি নিজে হাতে পোস্ট লিখতে ও সময় ঠিক করতে পারবেন।
+You look at the result before anything is used. Nothing is posted.,কিছু ব্যবহারের আগে আপনি ফলাফল দেখবেন। কিছুই প্রকাশ হবে না।
+You post this one by hand,এটি আপনি নিজে পোস্ট করেন
+YouTube channel,ইউটিউব চ্যানেল
 Your best posts,আপনার সেরা পোস্ট
 Your business,আপনার ব্যবসা
 Your channels,আপনার চ্যানেল
 Your content library,আপনার কনটেন্ট লাইব্রেরি
 Your library has no approved pictures or videos yet. Make one in Media Studio first.,আপনার লাইব্রেরিতে এখনও কোনো অনুমোদিত ছবি বা ভিডিও নেই। আগে মিডিয়া স্টুডিওতে একটি বানান।
 "Your library is empty. Make a picture in Media Studio, or save a caption from a post.","আপনার লাইব্রেরি খালি। মিডিয়া স্টুডিওতে ছবি বানান, অথবা কোনো পোস্ট থেকে ক্যাপশন সংরক্ষণ করুন।"
+"Your picture budget is used up for now. Ask a manager to raise it, or add a picture from your library.","আপাতত আপনার ছবির বাজেট শেষ। ম্যানেজারকে বাজেট বাড়াতে বলুন, অথবা লাইব্রেরি থেকে একটি ছবি যোগ করুন।"
+Your picture is ready. It needs to be approved before it can go on a post.,আপনার ছবি তৈরি হয়েছে। পোস্টে ব্যবহারের আগে এটি অনুমোদন করতে হবে।
+"Your picture is ready. Look at it, then decide.",আপনার ছবি তৈরি হয়েছে। দেখে নিয়ে সিদ্ধান্ত নিন।
 Your posts by day,দিন অনুযায়ী আপনার পোস্ট
 Your posts this week,এই সপ্তাহে আপনার পোস্ট
+"Your slides are ready. Look at them, then decide.",আপনার স্লাইডগুলো তৈরি। দেখে সিদ্ধান্ত নিন।
 Your words appear here as you type.,আপনি যা লিখবেন তা এখানে দেখা যাবে।
+a picture,একটি ছবি
+a set of slides,এক সেট স্লাইড
+a video,একটি ভিডিও
 {0} allows up to {1} hashtags. You have {2}.,{0}-এ সর্বোচ্চ {1}টি হ্যাশট্যাগ চলে। আপনার আছে {2}টি।
 {0} does not make links in a post clickable. Put it in your profile.,{0}-এ পোস্টের লিংকে ক্লিক করা যায় না। লিংকটি আপনার প্রোফাইলে রাখুন।
 "{0} does not use hashtags, so they are left out here.","{0}-এ হ্যাশট্যাগ কাজ করে না, তাই এখানে বাদ দেওয়া হয়েছে।"
@@ -274,54 +349,10 @@ Your words appear here as you type.,আপনি যা লিখবেন ত�
 {0} is {1} characters too long. It allows {2}.,{0}-এ {1}টি অক্ষর বেশি হয়েছে। সর্বোচ্চ {2}টি অক্ষর চলে।
 {0} needs a picture or video.,{0}-এ একটি ছবি বা ভিডিও লাগবে।
 "{0} needs a video, not a picture.","{0}-এ ছবি নয়, ভিডিও লাগবে।"
+{0} new rows and {1} updated rows saved.,{0}টি নতুন সারি ও {1}টি হালনাগাদ সারি সংরক্ষণ করা হয়েছে।
 {0} of {1} characters,{1}টির মধ্যে {0}টি অক্ষর
 {0} post,{0} পোস্ট
 {0} posts,{0}টি পোস্ট
-{0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা
-I have read it and checked it,আমি এটি পড়েছি এবং যাচাই করেছি
-"Year-month-day hour:minute, for example 2026-12-20 09:00","বছর-মাস-দিন ঘণ্টা:মিনিট, যেমন 2026-12-20 09:00"
-Save this caption to your library,এই ক্যাপশন লাইব্রেরিতে রাখুন
-Save these hashtags to your library,এই হ্যাশট্যাগ লাইব্রেরিতে রাখুন
-Save this caption,এই ক্যাপশন সংরক্ষণ করুন
-Save these hashtags,এই হ্যাশট্যাগ সংরক্ষণ করুন
-Give it a name,একটি নাম দিন
-Saved to your library.,লাইব্রেরিতে রাখা হয়েছে।
-Delete “{0}” from your library? This cannot be undone.,লাইব্রেরি থেকে “{0}” মুছবেন? এটি ফেরানো যাবে না।
-Deleted.,মুছে ফেলা হয়েছে।
-Add my own idea,আমার নিজের আইডিয়া যোগ করুন
-Add your own idea,আপনার নিজের আইডিয়া যোগ করুন
-The idea in a few words,আইডিয়াটি কয়েক কথায়
-More detail (optional),আরও বিস্তারিত (ঐচ্ছিক)
-Save idea,আইডিয়া সংরক্ষণ করুন
-Idea saved. You will find it under Saved.,আইডিয়া সংরক্ষণ করা হয়েছে। এটি সংরক্ষিত ট্যাবে পাবেন।
-Delete,মুছুন
-"Likes, comments and shares","লাইক, মন্তব্য ও শেয়ার"
-Video views,ভিডিও দেখা
 "{0} times seen, {1} likes, comments and shares","{0} বার দেখা হয়েছে, {1} লাইক, মন্তব্য ও শেয়ার"
-{0} new rows and {1} updated rows saved.,{0}টি নতুন সারি ও {1}টি হালনাগাদ সারি সংরক্ষণ করা হয়েছে।
-Nothing was added,কিছুই যোগ হয়নি
-Nothing was added. Fix these problems and try again.,কিছুই যোগ হয়নি। এই সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।
-Post from,যে অ্যাকাউন্ট থেকে পোস্ট হবে
-"Your picture is ready. Look at it, then decide.",আপনার ছবি তৈরি হয়েছে। দেখে নিয়ে সিদ্ধান্ত নিন।
-Use these pictures,এই ছবিগুলো ব্যবহার করুন
-Use this picture,এই ছবিটি ব্যবহার করুন
-New picture,নতুন ছবি
-The picture could not be made.,ছবিটি তৈরি করা যায়নি।
-Dismiss,বন্ধ করুন
-Making your pictures. This can take a minute.,আপনার ছবিগুলো তৈরি হচ্ছে। এক মিনিট লাগতে পারে।
-Making your picture. This can take a minute.,আপনার ছবি তৈরি হচ্ছে। এক মিনিট লাগতে পারে।
-"Added. If the post was approved, it needs approving again.",যোগ করা হয়েছে। পোস্টটি অনুমোদিত থাকলে আবার অনুমোদন দিতে হবে।
-Your picture is ready. It needs to be approved before it can go on a post.,আপনার ছবি তৈরি হয়েছে। পোস্টে ব্যবহারের আগে এটি অনুমোদন করতে হবে।
-Open approvals,অনুমোদন খুলুন
-"I approved it, check again","আমি অনুমোদন করেছি, আবার দেখুন"
-It is still waiting for approval.,এটি এখনো অনুমোদনের অপেক্ষায় আছে।
-Choose where to post,কোথায় পোস্ট হবে বেছে নিন
-Facebook Page,ফেসবুক পেজ
-Instagram account,ইনস্টাগ্রাম অ্যাকাউন্ট
-LinkedIn page,লিংকডইন পেজ
-X account,এক্স অ্যাকাউন্ট
-TikTok account,টিকটক অ্যাকাউন্ট
-YouTube channel,ইউটিউব চ্যানেল
-This will post to the {0}: {1},এটি পোস্ট হবে {0}-এ: {1}
 {0}: choose where to post.,{0}: কোথায় পোস্ট হবে বেছে নিন।
-You post this one by hand,এটি আপনি নিজে পোস্ট করেন
+{0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা

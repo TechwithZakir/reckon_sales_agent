@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261215c";
+	const V = "?v=20261216a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -31,11 +31,14 @@
 			if (!it) {
 				const d = x.when ? new Date(x.when) : null;
 				const local = d && !isNaN(d.getTime()) ? C().stamp(d) : "";
-				it = by[key] = { name: x.item, title: x.title, status: x.status, channels: [], legacy: x.kind === "legacy", campaign: x.campaign,
+				it = by[key] = { name: x.item, title: x.title, status: x.status, channels: [], legacy: x.kind === "legacy", campaign: x.campaign, can_reschedule: x.can_reschedule, no_account: [],
 					planned_at: x.when_kind === "planned" ? local : "", scheduled_for: x.when_kind === "planned" ? "" : local, last_error: x.last_error || "" };
 				out.push(it);
 			}
 			if (x.channel && !it.channels.includes(x.channel)) it.channels.push(x.channel);
+			if (x.can_reschedule === false) it.can_reschedule = false;
+			// A channel that posts by itself and has no page or account chosen.
+			if (x.kind !== "legacy" && x.channel && !x.account_label && !window.rsa_content_rules.ruleFor(x.channel).by_hand && !it.no_account.includes(x.channel)) it.no_account.push(x.channel);
 		});
 		return out;
 	};
@@ -50,6 +53,7 @@
 			this.channel = "";
 			this.campaign = "";
 			this.items = [];
+			this.notice = "";
 			this.$root = $('<div class="rsa-ct"></div>').appendTo(page.main);
 			this.bind();
 		}
@@ -64,6 +68,7 @@
 				this.load();
 			});
 			$r.on("click", "[data-retry]", () => this.load());
+			$r.on("click", "[data-dismiss]", () => { this.notice = ""; this.draw(); });
 			$r.on("click", "[data-add]", (ev) => C().go("content-studio", { planned_date: ev.currentTarget.dataset.add }));
 			$r.on("click", "[data-chip]", (ev) => this.choices(ev.currentTarget.dataset.chip));
 			$r.on("click", "[data-open]", (ev) => frappe.set_route("content-studio", ev.currentTarget.dataset.open));
@@ -137,11 +142,20 @@
 					${this.items.length ? "" : C().empty(__("Nothing is planned in this time yet. Press + on a day to write a post, or ask for a weekly plan on the Content Hub."))}`;
 			}
 			const legacy = this.items.some((x) => x.legacy);
-			this.$root.html(this.toolbar() + body
+			this.$root.html(this.toolbar() + this.noticeHtml() + body
 				+ (legacy ? `<p class="rsa-ct-muted">${e(__("Grey posts are older posts from the Social posts list. You can look at them here, but not move them."))}</p>` : "")
 				+ (unscheduled.length ? `<h3>${e(__("Not scheduled yet"))}</h3><ul class="rsa-ct-list">${unscheduled.map(Vw().itemRow).join("")}</ul>` : ""));
 			const f = this.$root.find("[data-focus]")[0];
 			if (f && this.focusAfter) { this.focusAfter = false; f.focus({ preventScroll: true }); }
+		}
+
+		// The reason a move did not happen, in plain words, with a way to open the post when that is what fixes it.
+		noticeHtml() {
+			const n = this.notice;
+			if (!n) return "";
+			return `<div class="rsa-ct-note warn" role="alert">${e(n.text)}
+				${n.item ? `<button class="btn btn-xs btn-default" data-open="${e(n.item)}">${e(__("Open the post"))}</button>` : ""}
+				<button class="btn btn-xs btn-default" data-dismiss="1">${e(__("Close"))}</button></div>`;
 		}
 
 		// What can be done with one post: look, choose a time, move a day earlier or later.
@@ -153,13 +167,14 @@
 				title: it.title || __("Untitled post"),
 				fields: [
 					{ fieldtype: "HTML", fieldname: "m", options: `<p>${C().badge(it.status)} ${e(Vw().channelNames(Vw().itemChannels(it)))}<br>${e(C().whenText(it.scheduled_for || it.planned_at))}</p>${locked ? `<div class="rsa-ct-note">${e(locked)}</div>` : ""}` },
-					...(locked ? [] : [{ fieldtype: "Datetime", fieldname: "when", label: __("Choose a time"), default: it.scheduled_for || it.planned_at || "" }]),
+					...(locked ? [] : [{ fieldtype: "Data", fieldname: "when", label: __("Choose a time"), description: __("Year-month-day hour:minute, for example 2026-12-20 09:00"), default: (it.scheduled_for || it.planned_at || "").slice(0, 16) }]),
 				],
 				primary_action_label: locked ? __("Close") : __("Move it"),
 				primary_action: (v) => {
 					if (locked) { d.hide(); return; }
 					const res = K().check(C().parse(v.when));
 					if (!res.ok) { frappe.msgprint(res.message); return; }
+					if (K().missingAccount(it)) { d.hide(); this.move(name, K().missingAccount(it)); return; }
 					d.hide();
 					this.move(name, res);
 				},
@@ -173,13 +188,21 @@
 			d.show();
 		}
 
+		// A move. The server has the last word: it re-checks the time, the approval and who changed the post last.
 		move(name, res) {
-			if (!res.ok) { frappe.show_alert({ message: res.message, indicator: "orange" }); return Promise.resolve(); }
+			const it = this.find(name);
+			const stop = res.ok ? K().missingAccount(it) : res;
+			if (stop) { this.notice = { text: stop.message, item: stop === res ? "" : name }; this.draw(); return Promise.resolve(); }
+			if (this.moving) return Promise.resolve(); // one move at a time: a second drop while the first is saving is ignored
+			this.moving = true;
 			this.focusAfter = true;
-			return C().api("reschedule", { item: name, when: res.when }).then((r) => {
-				C().toast(r && r.approval_cleared ? __("Moved. The approval was cleared, so it needs approving again.") : __("Moved."));
-				return this.load();
-			}).catch(() => this.load()); // the server already explained why (for example a past time); show the true state
+			this.notice = "";
+			return C().api("reschedule", { item: name, when: res.iso || res.when }).then((r) => {
+				C().toast(r && r.approval_current === false && it && ["Approved", "Scheduled"].indexOf(it.status) >= 0 ? __("Moved. The approval was cleared, so it needs approving again.") : __("Moved."));
+			}).catch((err) => {
+				const code = C().errorCode(err);
+				this.notice = { text: C().plainError(err), item: code === "content_account_invalid" || C().STALE.indexOf(code) >= 0 ? name : "" };
+			}).then(() => { this.moving = false; return this.load(); }); // always show the true state afterwards
 		}
 	}
 })();

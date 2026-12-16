@@ -1,7 +1,7 @@
 // Content Library: approved pictures and videos, saved captions, templates and hashtag sets. Search, reuse, copy.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261215c";
+	const V = "?v=20261216a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-library"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Library"), single_column: true });
@@ -43,7 +43,10 @@
 				this.rows = more ? this.rows.concat(got) : got;
 				this.hasMore = !!(r && (r.has_more || r.more));
 				this.draw();
-			}).catch((err) => this.$root.html(this.bar() + C().failure(err)));
+			}).catch((err) => {
+				if (more) { this.pageNo -= 1; C().toast(C().plainError(err), "orange"); return; } // keep what is on screen
+				this.$root.html(this.bar() + C().failure(err));
+			});
 		}
 
 		bar() {

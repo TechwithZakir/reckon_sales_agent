@@ -141,7 +141,7 @@ const fx = (text) => ({ name: text, title: text, status: text, channel: "faceboo
 	});
 	await test("calendar: a move keeps the time of day, and refuses past times, old posts and posts already out", () => {
 		const it = { name: "p", status: "Scheduled", scheduled_for: "2026-12-20 15:30:00" };
-		eq(cal.moveTo(it, "2026-12-22", now), { ok: true, when: "2026-12-22 15:30:00" });
+		const mv = cal.moveTo(it, "2026-12-22", now); eq(mv.when, "2026-12-22 15:30:00"); eq(new Date(mv.iso).getTime(), new Date(2026, 11, 22, 15, 30).getTime(), "iso is the same moment");
 		must(!cal.moveTo(it, "2026-12-10", now).ok, "past");
 		must(!cal.moveTo({ name: "l", legacy: true, status: "Scheduled" }, "2026-12-22", now).ok, "legacy");
 		must(!cal.moveTo({ name: "o", status: "Published" }, "2026-12-22", now).ok, "published");
@@ -151,6 +151,46 @@ const fx = (text) => ({ name: text, title: text, status: text, channel: "faceboo
 		const it = { status: "Approved", scheduled_for: "2026-12-20 09:00:00" };
 		eq(cal.nudge(it, 1, now).when, "2026-12-21 09:00:00"); eq(cal.nudge(it, 7, now).when, "2026-12-27 09:00:00");
 		must(!cal.nudge(it, -7, now).ok, "a week back is in the past");
+	});
+
+	await test("calendar: times more than 90 days away or under a minute ahead are refused before asking the server", () => {
+		must(!cal.check(new Date(2026, 11, 14, 10, 0, 30), now).ok, "30 seconds ahead");
+		must(cal.check(new Date(2026, 11, 14, 10, 5), now).ok, "five minutes ahead");
+		must(!cal.check(new Date(2027, 5, 1, 9, 0), now).ok, "far away");
+		must(/90 days/.test(cal.check(new Date(2027, 5, 1, 9, 0), now).message), "says why");
+	});
+	await test("calendar: a post the server says cannot be moved is locked with a plain reason", () => {
+		must(/manager/.test(cal.lockedReason({ status: "Approved", can_reschedule: false })));
+		eq(cal.lockedReason({ status: "Draft", can_reschedule: true }), "");
+		must(!cal.moveTo({ name: "m", status: "Approved", can_reschedule: false, scheduled_for: "2026-12-20 09:00:00" }, "2026-12-22", now).ok);
+	});
+	await test("calendar: an approved post whose channel has no page or account chosen is stopped with a plain reason", () => {
+		must(cal.missingAccount({ status: "Approved", no_account: ["facebook"] }).message.includes("choose where it posts"));
+		eq(cal.missingAccount({ status: "Draft", no_account: ["facebook"] }), null);
+		eq(cal.missingAccount({ status: "Approved", no_account: [] }), null);
+	});
+	await test("refusal codes become plain words and never reach the screen as codes", () => {
+		const err = (code, msg) => ({ responseJSON: { content_error_code: code, _server_messages: JSON.stringify([JSON.stringify({ message: msg || "x", title: code })]) } });
+		must(/page or account/.test(core.plainError(err("content_account_invalid"))));
+		must(/Someone else changed/.test(core.plainError(err("content_revision_changed"))));
+		must(/90 days/.test(core.plainError(err("content_time_far"))));
+		eq(core.errorCode({ responseJSON: { _server_messages: JSON.stringify([JSON.stringify({ message: "m", title: "content_time_past" })]) } }), "content_time_past");
+		eq(core.plainError(err("content_unknown", "Pick another day.")), "Pick another day.");
+		must(core.isAiLimit(err("content_ai_limit")), "ai limit by code");
+		must(core.STALE.includes("content_revision_changed") && !core.STALE.includes("content_time_past"));
+		must(!core.failure(err("content_account_invalid")).includes("content_"), "no code on screen");
+	});
+	await test("ideas: each status offers its own moves and nothing else", () => {
+		const acts = (st, extra) => (views.idea(Object.assign({ name: "I1", title: "t", status: st }, extra || {})).match(/data-act="(\w+)"/g) || []).map((x) => x.slice(10, -1));
+		eq(acts("New"), ["make", "save", "dismiss"]);
+		eq(acts("Saved"), ["make", "new", "dismiss"]);
+		eq(acts("Dismissed"), ["new"]);
+		eq(acts("Used", { item: "CITEM-1" }), ["open"]);
+		eq(acts("Used"), []);
+	});
+	await test("a library card shows no raw id", () => {
+		const h = views.libraryCard({ kind: "template", id: "CTPL-0001", title: "Eid caption", text: "hi" });
+		must(!h.includes("CTPL-0001"), "id hidden");
 	});
 
 	process.stdout.write(JSON.stringify(results));

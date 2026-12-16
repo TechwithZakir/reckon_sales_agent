@@ -59,21 +59,29 @@
 	}
 
 	function idea(i) {
-		return `<div class="rsa-ct-card" data-idea="${e(i.name)}">
-			<div class="rsa-ct-bar"><b class="grow">${e(i.title)}</b><span class="rsa-ct-badge ${i.status === 'Saved' ? 'ok' : 'muted'}">${e(i.status === "Saved" ? __("Saved") : i.status === "Used" ? __("Used") : __("New"))}</span></div>
+		const st = i.status || "New";
+		const btn = (act, label, cls) => `<button class="btn btn-xs ${cls || "btn-default"}" data-act="${act}">${e(label)}</button>`;
+		const buttons = {
+			New: btn("make", __("Make a post"), "btn-primary") + btn("save", __("Save for later")) + btn("dismiss", __("Not now")),
+			Saved: btn("make", __("Make a post"), "btn-primary") + btn("new", __("Move back to new ideas")) + btn("dismiss", __("Not now")),
+			Used: i.item ? btn("open", __("Open the post"), "btn-primary") : "",
+			Dismissed: btn("new", __("Bring it back"), "btn-primary"),
+		}[st] || "";
+		const tone = { Saved: "ok", Used: "info", Dismissed: "muted" }[st] || "muted";
+		const label = { Saved: __("Saved"), Used: __("Used"), Dismissed: __("Not now") }[st] || __("New");
+		return `<div class="rsa-ct-card" data-idea="${e(i.name)}" data-item="${e(i.item || "")}">
+			<div class="rsa-ct-bar"><b class="grow">${e(i.title)}</b><span class="rsa-ct-badge ${e(tone)}">${e(label)}</span></div>
 			${i.angle ? `<div>${e(i.angle)}</div>` : ""}
 			${i.why_now ? `<div class="rsa-ct-muted">${e(__("Why now"))}: ${e(i.why_now)}</div>` : ""}
 			<div class="rsa-ct-muted">${e(channelNames(i.suggested_channels))}${i.suggested_format ? " · " + e(i.suggested_format) : ""}${i.effort ? " · " + e(i.effort) : ""}${i.planned_date ? " · " + e(i.planned_date) : ""}</div>
-			<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-act="make">${e(__("Make a post"))}</button>
-			${i.status !== "Saved" && i.status !== "Used" ? `<button class="btn btn-xs btn-default" data-act="save">${e(__("Save for later"))}</button>` : ""}
-			<button class="btn btn-xs btn-default" data-act="dismiss">${e(__("Not now"))}</button></div></div>`;
+			<div class="rsa-ct-bar">${buttons}</div></div>`;
 	}
 
 	const KINDS = { image: __("Picture"), video: __("Video"), carousel: __("Slides"), caption: __("Caption"), template: __("Template"), hashtag_set: __("Hashtags") };
 	function libraryCard(r) {
 		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: (r.mediaType || r.kind) === "video" ? "video" : "image" }, r.title)}</div>` : "";
 		const text = r.text || (r.tags || []).join(" ");
-		return `<div class="rsa-ct-tilecard" data-key="${e(r.name || r.asset)}">${media}<div class="meta">
+		return `<div class="rsa-ct-tilecard" >${media}<div class="meta">
 			<div><span class="rsa-ct-badge info">${e(KINDS[r.kind === "media" ? r.mediaType : r.kind] || KINDS[r.kind] || r.kind || "")}</span></div>
 			<div><b>${e(r.title || "")}</b></div>
 			${text ? `<div class="rsa-ct-muted">${e(String(text).slice(0, 140))}${String(text).length > 140 ? "…" : ""}</div>` : ""}

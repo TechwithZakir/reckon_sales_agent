@@ -92,8 +92,40 @@
 		if (!text || text.length > 300 || /traceback|exception|\bat line\b|\.py\b/i.test(text)) return __("That did not work. Please try again.");
 		return text;
 	}
+	// The server's stable code for a refusal (never shown), from the extra key or from the message title.
+	function errorCode(err) {
+		try {
+			const j = err && err.responseJSON;
+			if (!j) return (err && err.code) || "";
+			if (j.content_error_code) return String(j.content_error_code);
+			const first = JSON.parse(j._server_messages || "[]")[0];
+			const title = first ? JSON.parse(first).title : "";
+			return /^content_/.test(title || "") ? title : "";
+		} catch (x) { return ""; }
+	}
+	// What each refusal means to a person, and what to do next. Anything else falls back to the server's own plain message.
+	const CODES = {
+		content_account_invalid: () => __("No page or account is chosen for this post yet. Open the post, choose where it posts, then try again."),
+		content_time_past: () => __("That time has already passed. Choose a time later than now."),
+		content_time_far: () => __("Posts can be planned up to 90 days ahead."),
+		content_in_flight: () => __("This post is going out right now, so it cannot be changed."),
+		content_final: () => __("This post is already finished, so it cannot be changed."),
+		content_stale_approval: () => __("Someone changed this post after it was approved, so it needs approving again. The screen was refreshed."),
+		content_revision_changed: () => __("Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again."),
+		content_not_editable: () => __("Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again."),
+		content_permission: () => __("Only a manager can do that."),
+		content_media_not_approved: () => __("A picture in this post is no longer approved. Open the post and choose an approved picture."),
+		content_ai_limit: () => __("You have used this month’s AI allowance. You can still do this by hand."),
+	};
+	// A refusal that means "the post is not as you saw it": reload before trying again.
+	const STALE = ["content_stale_approval", "content_revision_changed", "content_not_editable", "content_in_flight", "content_final"];
+	function plainError(err) {
+		const code = errorCode(err);
+		return CODES[code] ? CODES[code]() : errorText(err);
+	}
+
 	// The company's AI allowance is used up: writing by hand still works.
-	const isAiLimit = (err) => !!(err && (err.ai_limit || err.code === "ai_limit")) || /ai limit|ai allowance|quota|limit reached/i.test(errorText(err));
+	const isAiLimit = (err) => !!(err && (err.ai_limit || err.code === "ai_limit" || errorCode(err) === "content_ai_limit")) || /ai limit|ai allowance|quota|limit reached/i.test(errorText(err));
 	const aiLimitHtml = () => `<div class="rsa-ct-note warn" role="status"><b>${e(__("AI limit reached"))}</b> ${e(__("You have used this month’s AI allowance. You can still write and schedule posts by hand."))}</div>`;
 
 	// ---- pictures: the server's own file route, the same one Media Studio uses
@@ -132,7 +164,7 @@
 	// ---- small building blocks
 	const empty = (text, label, attr) => `<div class="rsa-ct-empty" role="status"><p>${e(text)}</p>${label ? `<button class="btn btn-primary btn-sm" ${attr || ""}>${e(label)}</button>` : ""}</div>`;
 	const loading = () => `<div class="rsa-ct-empty" role="status">${e(__("Loading…"))}</div>`;
-	const failure = (err) => `<div class="rsa-ct-note bad" role="alert">${e(errorText(err))} <button class="btn btn-xs btn-default" data-retry="1">${e(__("Try again"))}</button></div>`;
+	const failure = (err, attr) => `<div class="rsa-ct-note bad" role="alert">${e(plainError(err))} <button class="btn btn-xs btn-default" ${attr || "data-retry"}="1">${e(__("Try again"))}</button></div>`;
 	function toast(text, tone) { if (root.frappe && root.frappe.show_alert) root.frappe.show_alert({ message: text, indicator: tone || "green" }); }
 	const go = (route, options) => { root.frappe.route_options = options || null; root.frappe.set_route(route); };
 
@@ -142,7 +174,7 @@
 		NAV.forEach(([route, label]) => { if (route !== current) page.add_inner_button(label, () => root.frappe.set_route(route)); });
 	}
 
-	const api2 = { addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, isManager, empty, loading, failure, toast, go };
+	const api2 = { addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, errorCode, plainError, STALE, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, isManager, empty, loading, failure, toast, go };
 	root.rsa_content = api2;
 	if (typeof module !== "undefined" && module.exports) module.exports = api2;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -37,3 +37,12 @@ vendor adapter means a new `video_<vendor>.py` plus one line in `providers/video
 - One OpenAI key, entered once in Sales Agent Platform Settings (section OpenAI); providers read it through
   `providers/media/keys.py`, with the site config as an override.
 - Video stays on the test provider until the owner picks a vendor; real use shows "video not set up yet".
+
+## Aura skill guide notes
+For the Social Content Agent screens (add to `reckon_aura_theme` once its pending edits are committed):
+- Every server call of the content pages goes through one table (`ENDPOINTS` in `public/js/content/content_core.js`). A test reads it and checks each name and verb against the whitelisted Python functions, so an endpoint rename fails a test, not a customer.
+- A page built from guesses at an API shape needs the contract first; the real browser run found the calendar, hub and performance pages reading fields the server did not send. Read the contract's shapes, then write one reader function per list.
+- Send times as an exact moment (ISO with `Z`), never as a bare local text; show them in the person's own clock.
+- Ask what a paid action costs before doing it (`confirm: 0`, then `confirm: 1`), and give every failure a plain sentence plus Try again.
+- A long job started from a page must survive a reload: keep the job id on the server (`media_requests`) and poll again on load; remember only finished ids in the browser.
+- Pure functions (preview rules, calendar maths, HTML builders) live in files a Node test can load; the pages only wire them to the screen.

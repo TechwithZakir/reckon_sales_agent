@@ -153,10 +153,10 @@ class SafetyTests(unittest.TestCase):
             self.assertNotIn("drive_file_id", src, key)
             self.assertIsNone(re.search(r"(client_secret|refresh_token|access_token|api_key|AIza[0-9A-Za-z_-]{10,}|sk-[A-Za-z0-9]{10,}|signed_url|X-Goog-Signature)", src), key)
 
-    def test_browser_storage_holds_only_the_week_start(self):
+    def test_browser_storage_holds_only_the_week_start_and_finished_request_ids(self):
         for key, path in ALL_JS.items():
             for m in re.finditer(r"localStorage\.(?:get|set)Item\(\s*\"(\w+)\"", text(path)):
-                self.assertEqual(m.group(1), "rsa_ct_weekstart", key)
+                self.assertIn(m.group(1), ("rsa_ct_weekstart", "rsa_ct_picdone"), key)
 
     def test_ai_buttons_handle_the_limit_and_nothing_is_posted_by_a_click_alone(self):
         for key in ("content_hub", "content_ideas", "content_studio"):
@@ -233,6 +233,35 @@ class TestPostFromIsNeverPreselected(unittest.TestCase):
         have = {r[0] for r in rows if len(r) > 1 and r[1].strip()}
         for word in ("Choose where to post", "This will post to the {0}: {1}", "{0}: choose where to post.", "Facebook Page"):
             self.assertIn(word, have)
+
+
+class HardeningTests(unittest.TestCase):
+    def test_a_move_is_sent_as_an_exact_moment_and_the_server_refusals_are_explained(self):
+        cal = text(PAGE_JS["content_calendar"])
+        self.assertIn("res.iso", cal)
+        self.assertIn("plainError", cal)
+        self.assertIn("missingAccount", cal)
+        self.assertIn("this.moving", cal)  # a second drop while the first is saving is ignored
+        self.assertIn("ok.iso", text(PAGE_JS["content_studio"]))
+
+    def test_the_picture_flow_asks_the_cost_first_and_every_failure_offers_try_again(self):
+        studio = text(PAGE_JS["content_studio"])
+        self.assertIn("confirm: 0", studio)
+        self.assertIn("costDialog", studio)
+        for needle in ('data-media="carousel"', "data-dropproblem", "qualityFailed", "mediaFailed", "budgetText", "Try again"):
+            self.assertIn(needle, studio)
+
+    def test_a_reload_brings_back_the_pictures_being_made_for_the_post(self):
+        studio = text(PAGE_JS["content_studio"])
+        self.assertIn("media_requests", studio)
+        self.assertIn("restoreJobs", studio)
+        self.assertIn("pollPics(true)", studio)
+
+    def test_ideas_move_between_lists_and_the_library_asks_before_deleting(self):
+        self.assertIn("update_idea", text(PAGE_JS["content_ideas"]))
+        self.assertIn("this.busy", text(PAGE_JS["content_ideas"]))
+        self.assertIn("frappe.confirm", text(PAGE_JS["content_library"]))
+        self.assertIn("cannot be undone", text(PAGE_JS["content_library"]))
 
 
 if __name__ == "__main__":
