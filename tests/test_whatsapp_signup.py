@@ -81,6 +81,13 @@ class SignupModuleTests(unittest.TestCase):
         self.assertIn('existing.get("status") == "Token expired"', finish)
         self.assertLess(finish.index('existing.get("status") == "Token expired"'), finish.index("meta.register("))
 
+    def test_mark_token_expired_is_idempotent_and_logs_only_ids(self):
+        body = read("agents", "whatsapp_signup.py").split("def mark_token_expired(")[1].split("\ndef ")[0]
+        self.assertIn('row.get("status") != "Connected"', body)             # a second call finds it already expired: False
+        self.assertIn('"status": "Token expired", "last_error": "token"', body)
+        self.assertIn('_audit(company, "whatsapp_token_expired", {"phone_number_id"', body)
+        self.assertNotIn("_token(", body)
+
     def test_audit_rows_and_state_text_never_hold_a_token_or_pin(self):
         agent = read("agents", "whatsapp_signup.py")
         for call in [line for line in agent.splitlines() if "_audit(" in line and "def _audit" not in line]:

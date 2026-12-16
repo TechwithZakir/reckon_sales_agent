@@ -323,6 +323,21 @@ def check(company: str, client=None, now: datetime | None = None) -> dict:
     return status(company)
 
 
+def mark_token_expired(company: str, now: datetime | None = None) -> bool:
+    """Meta answered 190 or 0 for this Company's token (for example while sending): mark the connection "Token expired" so the page
+    offers Reconnect. Idempotent: True only the first time (when the status changed); nothing but ids is logged."""
+    import frappe
+    from frappe.utils import now_datetime
+
+    row = _row(company)
+    if not row or row.get("status") != "Connected":
+        return False
+    frappe.db.set_value(DOCTYPE, row["name"], {"status": "Token expired", "last_error": "token",
+                                               "last_checked": now or now_datetime()})
+    _audit(company, "whatsapp_token_expired", {"phone_number_id": row["phone_number_id"]})
+    return True
+
+
 def _stored_pin(row_name: str) -> str:
     from frappe.utils.password import get_decrypted_password
 
