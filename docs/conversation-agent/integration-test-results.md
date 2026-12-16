@@ -124,6 +124,40 @@ Cleanup: portal private again (404 to a visitor), test draft deleted, hours dele
 
 Cleanup before: portal made private again, article archived, throwaway visitors erased (two empty conversation shells remain as the deletion record), widget key removed from the browser, language `en`, no setting left changed.
 
+## Sixth step: WhatsApp, inbound only (erpdev, after 26ecff2)
+
+No safe sender exists: erpdev has one Active WhatsApp account and there is no fake outbound switch, so a reply, template or
+auto-reply would reach Meta. By the lead's decision only inbound was run: `Incoming` WhatsApp Message records for a made-up
+number (+8801999000123) on the Company's account; nothing was sent, the account and the auto-reply and approval settings
+were not touched. Before starting: no Company had the assistant's Auto reply on, and no `Outgoing` WhatsApp Message was
+created at any point (4 records inserted, all `Incoming`, 0 left afterwards).
+
+| Row | Result | Evidence |
+| --- | --- | --- |
+| Inbound to a conversation | PASS | A new conversation appeared in the WhatsApp channel (#12, unread, "QA WhatsApp Tester", phone shown); a second message joined the same thread. |
+| Same message delivered twice | PASS | A duplicate with the same message id added no second copy; the thread shows 3 messages for 4 records. |
+| Contact panel | PASS | Name, phone, New conversation, Merge, They asked us to stop, Download their data, Block, Delete, assignment, team, priority, labels. |
+| Orders block | PARTLY | "Customer dashboard" shows "No customer record is linked to this conversation yet." (the empty state, correct for a new number). A linked customer with orders was not built, so the filled block is not seen here. |
+| Bangla | PASS | The inbox, WhatsApp thread and contact panel are Bangla; only the customer's own text, the channel name and the brand names are English. A Bangla message shows correctly. Language restored to `en`. |
+| Delete this person's data | PASS, one note | Messages are gone, conversation shows as the deletion record. The contact's Sales Prospect row (the lead, with the phone number) and the empty conversation shell stay because the audit rows link to them. See the note below. |
+
+Not run: no safe sender; covered by unit tests only.
+
+| Row | Not run because | Unit tests that cover it |
+| --- | --- | --- |
+| Delivery ticks from real receipts | needs a real send | `test_conv_wa2.py`: forward-only states, repeats change nothing, out-of-order, failure reasons, another Company cannot touch it, hook never raises |
+| Message sent outside the inbox | needs an `Outgoing` record, which sends | `test_conv_wa2.py`: recorded once as an agent message and not sent, own and campaign sends not copied, failed outside message not recorded |
+| Template picker with a closed window | needs a real template send | `test_conv_wa2.py`: list shows numbers, templates only and the window; text refused when the window is closed and a template goes; blocked contact gets no template; other Company's account never used. `test_conv_channels.py`: window rule, send text and template |
+| Auto-reply switch off stays silent | any "on" state could send | `test_conv_whatsapp_auto.py`: everything off by default; no reply and no draft until the owner switches on; only the owner can switch on; Company switch off keeps it a draft |
+| First reply to a new contact waits for approval | approving sends | `test_conv_whatsapp_auto.py`: first reply waits for approval; trusting new contacts lets it go; every reply writes an audit entry with ids only; test mode never sends |
+
+Note for the lead (not a failure): after "Delete this person's data" the Sales Prospect keeps the phone number and the
+empty conversation shell stays (both linked from the kept audit rows). If erase should also clear the number on the lead,
+that is a CA1 decision. Two test leftovers remain on erpdev for that reason: conversation #12 shell and prospect
+PROS-001571 (made-up number +8801999000123, Reckon Technologies Ltd.); they cannot be deleted while the audit rows link to them.
+
+Cleanup: 4 WhatsApp Message records deleted, language `en` (read back), no setting changed.
+
 ## Cleanup done
 
 Quick reply "QA test reply" deleted; SLA "QA test SLA" deleted; test visitor, conversation, note, label link removed
