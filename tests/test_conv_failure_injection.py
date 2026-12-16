@@ -573,7 +573,7 @@ class Policy(Base):
                 offenders.append(path.name)
         self.assertEqual(offenders, [], "only conversations/messages.py may queue an outgoing message")
 
-    def test_in_messages_py_queueing_happens_in_four_places_and_two_check_the_policy(self):
+    def test_in_messages_py_queueing_happens_in_five_places_and_two_check_the_policy(self):
         import ast
 
         text = (Path(__file__).parents[1] / "reckon_sales_agent" / "conversations" / "messages.py").read_text(encoding="utf-8")
@@ -587,7 +587,8 @@ class Policy(Base):
         gates.pop("_store_outgoing", None)   # the shared writer; its callers carry the gate
         gates.pop("deliver", None)       # only compares/sets status after the gates ran
         self.assertTrue(all(gates.values()), f"a queueing function has no person or policy gate: {gates}")
-        self.assertEqual(set(gates), {"send_reply", "queue_assistant_reply", "send_template", "approve_draft", "retry_delivery"})
+        self.assertEqual(set(gates), {"send_reply", "queue_assistant_reply", "send_template", "queue_template", "approve_draft",
+                                    "retry_delivery"})
 
     def test_a_manager_cannot_turn_on_automatic_replies_and_a_company_admin_must_type_the_phrase(self):
         from reckon_sales_agent.conversations.assistant import admin

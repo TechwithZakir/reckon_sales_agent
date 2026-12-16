@@ -363,6 +363,23 @@ def send_reply(company: str, conversation: str, actor: str, text: str, attachmen
     return SendOutcome(message=name, status="Queued")
 
 
+def queue_template(company: str, conv, inbox, actor: str, text: str, template: dict) -> SendOutcome:
+    """A person's approved WhatsApp template (already checked by ``wa_templates``): stored with its name and values,
+    queued like any reply. The rendered text is what the thread shows."""
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
+    service.authorize(company, actor, "reply", conv.name)  # only a person with reply rights queues a template
+    name = _store_outgoing(company, conv, inbox, text, "Agent", actor, "Queued", (), None)
+    frappe.db.set_value("Sales Chat Message", name, "template_json", json.dumps(template))
+    _enqueue_delivery(company, name)
+    service.audit(company, conv.name, "template_sent", actor, service.actor_type_of(actor),
+                  {"message": name, "template": str(template.get("name"))[:80]})
+    service._publish(company, conv.name, conv.inbox, "message_created")
+    return SendOutcome(message=name, status="Queued")
+
+
 def queue_assistant_reply(company: str, conversation: str, answer: AssistantAnswer,
                           decision: SendDecision) -> SendOutcome:
     """The assistant's answer. Only an ``auto`` decision that ``agents.policy.decide`` also allows goes out unseen;
@@ -530,6 +547,18 @@ def _fail(message: str, reason: str) -> SendResult:
     return SendResult(ok=False, external_id=None, error=reason[:140], retryable=False)
 
 
+def template_of(message: str) -> dict | None:
+    """The approved WhatsApp template (name and values) a message was queued with, or None for plain text."""
+    import frappe
+
+    try:
+        raw = frappe.db.get_value("Sales Chat Message", message, "template_json")
+        data = json.loads(raw) if raw else None
+    except Exception:
+        return None
+    return data if isinstance(data, dict) and data.get("name") else None
+
+
 def deliver(company: str, message: str) -> SendResult:
     """Background job: send one queued message through its channel adapter. Safe to run twice (no double send)."""
     import frappe
@@ -565,6 +594,13 @@ def deliver(company: str, message: str) -> SendResult:
         reply_to = frappe.db.get_value("Sales Chat Message", msg.reply_to_message, "external_id")
     outbound = OutboundMessage(message=message, conversation=msg.conversation, text=text,
                                attachments=attachments_from(msg.attachments_json), reply_to_external_id=reply_to)
+    template = template_of(message) if inbox.channel_type == "WhatsApp" else None
+    if template:  # an approved WhatsApp template: the provider gets its name and values, not free text
+        from reckon_sales_agent.conversations.channels.whatsapp import TemplateOutbound
+
+        outbound = TemplateOutbound(message=message, conversation=msg.conversation, text=text, attachments=(),
+                                    reply_to_external_id=None, template=template["name"],
+                                    template_params=tuple(str(v) for v in template.get("params") or ()))
     # Written before the channel is called (and committed), so a worker killed after the send can never send it twice.
     frappe.db.set_value("Sales Chat Message", message, "delivery_status", "Sending")
     frappe.db.commit()

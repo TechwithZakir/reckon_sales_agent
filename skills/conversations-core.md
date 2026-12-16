@@ -49,3 +49,7 @@ job still has to run. Pure tables (assignment, SLA, hours, rules, permissions) n
 - Static tests name reads by prefix (`get_`, `list_`, `export_`, ...): a download endpoint is `get_attachment`, not `download_...`.
 
 - Every automatic message (assistant, rule, **survey**) re-checks the Company kill switch in `messages.deliver`, not only when it is queued: the switch can be turned on while a message waits for a worker.
+
+- WhatsApp (WA2): delivery receipts reach the thread through `conversations/wa_status.py` (forward-only, Company from the
+  WhatsApp account, plain failure sentences). A closed 24-hour window refuses free text; approved templates come from
+  `providers/whatsapp_templates.py` and go out through `messages.queue_template` (needs `Sales Chat Message.template_json`).

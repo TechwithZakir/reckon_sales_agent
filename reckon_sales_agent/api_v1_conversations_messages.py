@@ -17,7 +17,7 @@ from reckon_sales_agent.api_v1_conversations import (
     respond,
 )
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
-from reckon_sales_agent.conversations import canned, messages, permissions, rules
+from reckon_sales_agent.conversations import canned, messages, permissions, rules, wa_templates
 
 
 def _outcome(o) -> dict:
@@ -33,6 +33,30 @@ def send_reply(id: str, text: str, attachments: Any = None, reply_to: str | None
         conv = name_arg(id)
         files = messages.verified_attachments(c.company, conv, c.user, parse(attachments, []) or [])
         return _outcome(messages.send_reply(c.company, conv, c.user, text, files, reply_to or None))
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["GET"])
+@rate_limit(**READ_LIMIT)
+@_require_role("view")
+def list_whatsapp_templates(id: str):
+    """The approved WhatsApp templates for this conversation's number, and whether free text is still allowed."""
+    def run():
+        c = _company()
+        return wa_templates.list_templates(c.company, name_arg(id), c.user)
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
+@_require_role("reply")
+def send_whatsapp_template(id: str, template: str, params: Any = None):
+    """Send an approved WhatsApp template; ``params`` is a JSON list with one text for each {{n}} in the template."""
+    def run():
+        c = _company()
+        return _outcome(wa_templates.send_template(c.company, name_arg(id), c.user, str(template or "")[:200], parse(params, []) or []))
 
     return respond(run)
 

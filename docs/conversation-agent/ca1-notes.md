@@ -149,3 +149,23 @@ ready yet"). Added `api_v1_conversations.merge_contacts` (manager and admin, sam
 is deleted; the duplicate is marked Merged and can be undone from the CRM merge log). If both people had a contact
 profile they are folded into one: asked-to-stop and blocked win, missing details are filled. Needs the next deploy; no
 migration. Tests: `tests/test_conv_merge.py`.
+
+## WA2: WhatsApp inside Conversations (2026-12-17)
+- **Receipts** (`conversations/wa_status.py`): `on_whatsapp_message(doc)` maps a `WhatsApp Message` status update
+  (sent, delivered, read, failed) onto the `Sales Chat Message` we sent, found by the provider message id (Meta's id or
+  the record name) inside the Company's hashed `external_id`. The Company comes from the WhatsApp account. States only
+  move forward, repeats change nothing, a failure never follows a delivery. Failures become plain sentences from the Meta
+  code (24-hour window, number not on WhatsApp, paused sending, template problem, number needs attention); no payload,
+  token or number is stored. **Needs a hook line in `campaigns/engine.py` (lead-owned)**: first lines of
+  `handle_whatsapp_status`: `from reckon_sales_agent.conversations import wa_status` and `wa_status.on_whatsapp_message(doc)`.
+- **Templates** (`providers/whatsapp_templates.py`, `conversations/wa_templates.py`): the adapter reads approved
+  `WhatsApp Templates` of the inbox's number (fake in tests). `list_whatsapp_templates` (GET, view) returns the templates
+  and whether the 24-hour window is open; `send_whatsapp_template` (POST, reply) checks the template is approved for the
+  number, every `{{n}}` is filled (commas removed, the provider list is comma separated), the contact is not blocked, then
+  queues it through `messages.queue_template` and normal delivery. Free text in a closed window is still refused by
+  `send_reply` ("Send an approved template instead").
+- **Needs a field (lead-owned shared DocType)**: `Sales Chat Message.template_json` (Long Text, hidden, read only). Until it
+  exists a template send answers "Template messages will work after the next update." and never sends free text.
+- Bangla rows are in `translations/conv_ca1_bn.csv` (merge into bn.csv). Pinned-set test in
+  `test_conv_failure_injection.py` now lists `queue_template`.
+- Not tested live: needs the owner's WhatsApp number and approved templates.
