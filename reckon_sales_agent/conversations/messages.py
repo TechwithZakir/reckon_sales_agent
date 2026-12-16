@@ -285,8 +285,10 @@ def add_note(company: str, conversation: str, actor: str, text: str, mentions: t
                                                                      "user": ["in", list(mentions)[:20] or [""]]},
                                  pluck="user"))
     mentioned = sorted(m for m in set(mentions) if m in members)
-    doc = _insert(company, conv, inbox, message_type="Note", sender_type="Agent" if "@" in (actor or "") else "System",
-                  sender_user=actor if "@" in (actor or "") else None, body_text=body, text=body, private=1,
+    # A person is any signed-in user, "Administrator" too (it has no "@"); the system, rules and the assistant are not.
+    person = bool(actor) and actor != "system" and not actor.startswith(("rule:", "assistant"))
+    doc = _insert(company, conv, inbox, message_type="Note", sender_type="Agent" if person else "System",
+                  sender_user=actor if person else None, body_text=body, text=body, private=1,
                   delivery_status=None, mentions_json=json.dumps(mentioned) if mentioned else None)
     frappe.db.set_value("Sales Conversation", conversation, "last_activity_at", service.to_site(service.utcnow()))
     for user in mentioned:

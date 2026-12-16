@@ -83,6 +83,13 @@ class Notes(Base):
         self.assertIn("note_added", [e["event"] for e in self.w.rows("Conv Audit Event")])
         self.assertEqual(self.adapter.sent, [])
 
+    def test_note_by_administrator_shows_that_person_not_system(self):
+        """erpdev: a note by Administrator (no "@") was stored as a System note and showed "System" as its author."""
+        n = self.msg(self.messages.add_note(CO, self.c, "Administrator", "x"))
+        self.assertEqual((n["sender_type"], n["sender_user"]), ("Agent", "Administrator"))
+        n = self.msg(self.messages.add_note(CO, self.c, "ag@x.com", "x"))
+        self.assertEqual((n["sender_type"], n["sender_user"]), ("Agent", "ag@x.com"))
+
     def test_a_note_cannot_be_delivered_even_if_asked(self):
         name = self.messages.add_note(CO, self.c, "ag@x.com", "internal")
         result = self.messages.deliver(CO, name)

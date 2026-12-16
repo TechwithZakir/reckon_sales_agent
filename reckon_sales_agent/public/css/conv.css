@@ -424,8 +424,9 @@
 	.cv-rail, .cv-list, .cv-thread, .cv-details { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
 	.cv[data-pane="thread"] .cv-thread { bottom: 0; }
 	.cv[data-pane="thread"] .cv-bottombar { display: none; } /* writing a reply needs the room; Back is in the thread header */
-	.cv-thead { position: sticky; top: 0; z-index: 2; background: var(--cv-bg); flex-wrap: nowrap; overflow-x: auto; }
-	.cv-thead-id { min-width: 0; }
+	.cv-thead { position: sticky; top: 0; z-index: 2; background: var(--cv-bg); flex-wrap: wrap; overflow-x: visible; }
+	.cv-thead-id { min-width: 0; flex: 1 1 calc(100% - 60px); } /* the title keeps the line next to Back; the buttons wrap below it, so it is never one letter wide */
+	.cv-thead-id h2 { overflow-wrap: break-word; word-break: normal; }
 	.cv-composer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 	.cv-comp-bar { flex-wrap: nowrap; overflow-x: auto; }
 	.cv-comp-tools { flex-wrap: nowrap; }

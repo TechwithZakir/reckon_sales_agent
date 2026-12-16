@@ -152,6 +152,7 @@ function clean(html, label) {
 		must(/no busy hour/.test(REP.hours({ busiest_hours: hrs.map((x) => ({ hour: x.hour, count: 0 })) })), "empty hours");
 		const t = REP.ratingTrend({ csat_trend: [{ day: "2026-12-01", average: 4.5, count: 2 }] }); must(/4\.5/.test(t) && /role="img"/.test(t), t);
 		must(/No customer ratings/.test(REP.ratingTrend({ csat_trend: [] })), "empty trend");
+		const none = REP.table([{ key: "(none)", total: 2 }, { key: "(no label)", total: 1 }]); must(/Not set/.test(none) && /No label/.test(none) && !/\(none\)/.test(none), "unassigned row is plain words: " + none);
 		const tbl = REP.table([{ key: "<img src=x onerror=alert(1)>", total: 3, median_first_response_minutes: 12, median_resolution_minutes: 90, sla_hit_rate: 80 }]);
 		must(!/<img/.test(tbl) && /<caption/.test(tbl) && /12/.test(tbl) && /80%/.test(tbl), tbl);
 		const tiles = REP.tiles({ total: 3, first_response_minutes: { median: 12 }, resolution_minutes: { median: 90 } }, { hit_rate: 80 }, { average: 4.2, count: 5 });

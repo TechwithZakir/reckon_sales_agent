@@ -30,6 +30,9 @@
 		return { start: s.toISOString(), end: en.toISOString() };
 	}
 
+	// The server groups a row with no person, team, label or channel under these plain words.
+	const rowName = (k) => (k === "(none)" ? __("Not set") : k === "(no label)" ? __("No label") : k);
+
 	function tiles(o, sla, csat) {
 		const t = pick(o, "totals") || o || {};
 		const fr = pick(o, "first_response", "first_response_minutes") || {}, rs = pick(o, "resolution", "resolution_minutes") || {};
@@ -77,7 +80,7 @@
 		if (!list.length) return `<p class="cv-muted">${e(__("Nothing to show for this time."))}</p>`;
 		const cols = COLUMNS().filter((c) => list.some((r) => r[c[0]] != null));
 		return `<div class="cvs-tablewrap"><table class="cvs-table"><caption class="cv-sr">${e(__("Results by person, team, label or channel"))}</caption><thead><tr><th scope="col">${e(__("Name"))}</th>${cols.map((c) => `<th scope="col">${e(c[1])}</th>`).join("")}</tr></thead><tbody>${list.map((r) =>
-			`<tr><th scope="row">${e(plain(pick(r, "label", "title", "full_name", "key", "name"), 60))}</th>${cols.map((c) => `<td>${e(fmt[c[2]](r[c[0]]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+			`<tr><th scope="row">${e(plain(rowName(pick(r, "label", "title", "full_name", "key", "name")), 60))}</th>${cols.map((c) => `<td>${e(fmt[c[2]](r[c[0]]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 	}
 
 	function assistantHtml(a) {

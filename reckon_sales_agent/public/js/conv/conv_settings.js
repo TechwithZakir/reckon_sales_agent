@@ -134,7 +134,7 @@
 	}
 	const colourName = (c) => ({ gray: __("Grey"), red: __("Red"), orange: __("Orange"), amber: __("Amber"), green: __("Green"), teal: __("Teal"), blue: __("Blue"), indigo: __("Indigo"), purple: __("Purple"), pink: __("Pink") }[c] || c);
 
-	const sel = (cls, pairs, cur, none) => `<select class="${cls}">${none != null ? `<option value="">${e(none)}</option>` : ""}${pairs.map((p) => `<option value="${e(p[0])}"${String(p[0]) === String(cur) ? " selected" : ""}>${e(p[1])}</option>`).join("")}</select>`;
+	const sel = (cls, pairs, cur, none, label) => `<select class="${cls}"${label ? ` aria-label="${e(label)}"` : ""}>${none != null ? `<option value="">${e(none)}</option>` : ""}${pairs.map((p) => `<option value="${e(p[0])}"${String(p[0]) === String(cur) ? " selected" : ""}>${e(p[1])}</option>`).join("")}</select>`;
 
 	function paramHtml(action, params, refs) {
 		const spec = ACTION_PARAM[action];
@@ -146,7 +146,7 @@
 		if (spec[1] === "number") return `<input type="number" min="1" class="r-p" value="${e(cur == null ? "" : cur)}" aria-label="${e(__("Hours"))}" placeholder="${e(__("Hours"))}">`;
 		if (spec[1] === "text") return `<input type="text" class="r-p" value="${e(cur == null ? "" : cur)}" maxlength="500" aria-label="${e(__("Text"))}" placeholder="${e(__("Text"))}">`;
 		const extra = action === "set_attribute" ? `<input type="text" class="r-p2" value="${e((params || {}).value == null ? "" : (params || {}).value)}" maxlength="200" aria-label="${e(__("Value"))}" placeholder="${e(__("Value"))}">` : "";
-		return `${sel("r-p", choices[spec[1]](), cur, __("Choose..."))}${extra}`;
+		return `${sel("r-p", choices[spec[1]](), cur, __("Choose..."), __("Choose a value"))}${extra}`;
 	}
 
 	function rowHtml(kind, row, refs) {
@@ -156,10 +156,10 @@
 			return `<div class="cvs-row" data-row><select class="r-a" aria-label="${e(__("Step"))}">${ACTIONS().map((a) => `<option value="${a[0]}"${a[0] === row.action ? " selected" : ""}>${e(a[1])}</option>`).join("")}</select><span class="r-pw">${paramHtml(row.action || ACTIONS()[0][0], params, refs)}</span>${rm}</div>`;
 		}
 		if (kind === "conditions") {
-			return `<div class="cvs-row" data-row>${sel("r-f", COND_FIELDS(), row.field)}${sel("r-o", OPERATORS(), row.operator || "equals")}<input type="text" class="r-v" value="${e(row.value == null ? "" : row.value)}" maxlength="200" aria-label="${e(__("Value"))}">${rm}</div>`;
+			return `<div class="cvs-row" data-row>${sel("r-f", COND_FIELDS(), row.field, null, __("What to check"))}${sel("r-o", OPERATORS(), row.operator || "equals", null, __("How to compare"))}<input type="text" class="r-v" value="${e(row.value == null ? "" : row.value)}" maxlength="200" aria-label="${e(__("Value"))}">${rm}</div>`;
 		}
 		const cl = row.closed ? " checked" : "";
-		return `<div class="cvs-row" data-row>${sel("r-w", WEEKDAYS(), row.weekday)}<input type="time" class="r-open" value="${e(String(row.open_time || "09:00").slice(0, 5))}" aria-label="${e(__("Opens"))}"><input type="time" class="r-close" value="${e(String(row.close_time || "17:00").slice(0, 5))}" aria-label="${e(__("Closes"))}"><label class="cv-check"><input type="checkbox" class="r-cl"${cl}> ${e(__("Closed"))}</label>${rm}</div>`;
+		return `<div class="cvs-row" data-row>${sel("r-w", WEEKDAYS(), row.weekday, null, __("Day of the week"))}<input type="time" class="r-open" value="${e(String(row.open_time || "09:00").slice(0, 5))}" aria-label="${e(__("Opens"))}"><input type="time" class="r-close" value="${e(String(row.close_time || "17:00").slice(0, 5))}" aria-label="${e(__("Closes"))}"><label class="cv-check"><input type="checkbox" class="r-cl"${cl}> ${e(__("Closed"))}</label>${rm}</div>`;
 	}
 	function rowsHtml(f, val, refs) {
 		const rows = rc.arr(typeof val === "string" ? rc.obj(val) : val);

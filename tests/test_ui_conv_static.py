@@ -198,6 +198,17 @@ class TestWiring(unittest.TestCase):
         missing = sorted(f"cv-{u}" for u in used if f"cv-{u}" not in have)
         self.assertEqual(missing, [])
 
+    def test_step_and_row_selects_have_names_and_phone_header_wraps(self):
+        """erpdev QA: unnamed macro/rule/hours selects (screen readers) and a thread title one letter wide at 390 px."""
+        st = (JS / "conv_settings.js").read_text(encoding="utf-8")
+        for label in ("Choose a value", "What to check", "How to compare", "Day of the week"):
+            self.assertIn(f'__("{label}")', st)
+        self.assertNotRegex(st, r'sel\("r-(f|o|w)", [^)]*\)\)?\}')  # every row select passes its name as the last argument
+        css = (APP / "public" / "css" / "conv.css").read_text(encoding="utf-8")
+        phone = css.split(".cv-thead { position: sticky;", 1)[1].split("\n", 3)
+        self.assertIn("flex-wrap: wrap", phone[0])
+        self.assertIn("calc(100% - 60px)", css)
+
     def test_folded_menu_can_always_be_opened_again(self):
         """Owner bug: the folded left pane vanished and nothing could bring it back."""
         css = (APP / "public" / "css" / "conv.css").read_text(encoding="utf-8")
