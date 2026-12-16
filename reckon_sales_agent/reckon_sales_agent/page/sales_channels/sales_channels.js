@@ -425,13 +425,31 @@ function social(d, platforms, onText) {
 					${c.can_disconnect ? `<button class="btn btn-default btn-sm sch-wa-disconnect">${__("Disconnect")}</button>` : ""}</div>` : ""}`);
 		}
 
+		// Embedded Signup v4. Meta sends the one-time code (it lives 5 minutes) and the window message with the ids separately and in
+		// either order: finish only when both are here, and say so plainly when the time runs out or the person cancels.
 		wa_signup() {
-			const pending = { code: null, waba: null, phone: null, busy: false };
+			const WINDOW_MS = 5 * 60 * 1000;
+			const pending = { code: null, waba: null, phone: null, busy: false, timer: null };
+			const stop = () => { window.removeEventListener("message", onMessage); clearTimeout(pending.timer); };
+			const arm = () => {
+				clearTimeout(pending.timer);
+				pending.timer = setTimeout(() => { stop(); frappe.msgprint(__("The WhatsApp sign-in ran out of time. Press the button and try again.")); }, WINDOW_MS);
+			};
 			const onMessage = (event) => {
-				if (!/(^|\.)facebook\.com$/.test(new URL(event.origin).hostname)) return;
+				let host = "";
+				try { host = new URL(event.origin).hostname; } catch (err) { return; }
+				if (!/(^|\.)facebook\.com$/.test(host)) return;
 				let data = event.data;
 				if (typeof data === "string") { try { data = JSON.parse(data); } catch (err) { return; } }
-				if (!data || data.type !== "WA_EMBEDDED_SIGNUP" || data.event !== "FINISH") return;
+				if (!data || data.type !== "WA_EMBEDDED_SIGNUP") return;
+				if (data.event === "CANCEL") { stop(); frappe.show_alert({ message: __("The WhatsApp connection was cancelled."), indicator: "orange" }); return; }
+				if (data.event === "ERROR") { stop(); frappe.msgprint(__("Meta could not finish the WhatsApp connection. Try again in a few minutes.")); return; }
+				if (data.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING") {
+					stop();
+					frappe.msgprint(__("A number that is used in the WhatsApp Business app cannot be connected yet. Use a number that is not on WhatsApp."));
+					return;
+				}
+				if (data.event !== "FINISH" || !data.data) return;
 				pending.waba = data.data.waba_id;
 				pending.phone = data.data.phone_number_id;
 				finish();
@@ -439,7 +457,7 @@ function social(d, platforms, onText) {
 			const finish = () => {
 				if (pending.busy || !pending.code || !pending.waba || !pending.phone) return;
 				pending.busy = true;
-				window.removeEventListener("message", onMessage);
+				stop();
 				this.call("whatsapp_signup_finish", { code: pending.code, waba_id: pending.waba, phone_number_id: pending.phone })
 					.then((d) => this.refresh(d, __("WhatsApp connected")))
 					.catch(() => { pending.busy = false; });
@@ -447,18 +465,20 @@ function social(d, platforms, onText) {
 			window.addEventListener("message", onMessage);
 			this.call("whatsapp_signup_setup").then((cfg) => {
 				if (!cfg.app_id || !cfg.config_id) {
-					window.removeEventListener("message", onMessage);
+					stop();
 					frappe.msgprint(__("The system provider has not set up WhatsApp Embedded Signup yet."));
 					return;
 				}
 				this.load_fb(cfg).then(() => {
+					arm();
 					window.FB.login((response) => {
 						if (response.authResponse && response.authResponse.code) { pending.code = response.authResponse.code; finish(); }
-					}, { config_id: cfg.config_id, response_type: "code", override_default_response_type: true,
-						extras: { setup: {}, featureType: "", sessionInfoVersion: "3" } });
+						else if (!pending.waba) { stop(); }
+					}, { config_id: cfg.config_id, response_type: "code", override_default_response_type: true, extras: cfg.extras || { setup: {} } });
 				});
 			});
 		}
+
 
 		guides(key) {
 			const links = (this.data.references || {})[key];
@@ -816,7 +836,7 @@ function social(d, platforms, onText) {
 				if (!d.whatsapp.installed) return `<div class="sch-note small">${__("Install the Frappe WhatsApp app (frappe_whatsapp) on this site to use WhatsApp.")}</div>`;
 				return this.wa_connection(d.whatsapp.connection)
 					+ (d.whatsapp.connection && !d.whatsapp.connection.can_connect ? "" : this.section(__("Connect"), `<button class="btn btn-primary btn-sm sch-wa-signup">${d.whatsapp.connection && ["token_expired", "disconnected"].includes(d.whatsapp.connection.state) ? __("Connect again") : __("Connect WhatsApp with Facebook")}</button>`
-					+ `<div class="sch-note small">${__("Sign in, pick or create your number in Meta, then return here. Each customer connects its own number.")}</div>`))
+					+ `<div class="sch-note small">${__("Sign in, pick or create your number in Meta, then return here. You keep your own WhatsApp account. Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).")}</div>`))
 					+ this.section(__("Account"), this.fields([
 					{ f: "whatsapp_enabled", type: "check", label: __("Send and receive WhatsApp messages") },
 					{ f: "whatsapp_account", type: "link", label: __("WhatsApp account"), options: d.whatsapp.accounts.map((a) => a.name), create: "/desk/whatsapp-account/new", create_label: __("New WhatsApp Account") },

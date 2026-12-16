@@ -18,7 +18,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 HOST = "https://graph.facebook.com"
-VERSION = "v23.0"
+VERSION = "v23.0"          # the one place the Graph version is set (supported by Meta until 2027-10-08; newer ones exist)
+SIGNUP_EXTRAS = {"setup": {}}   # FB.login extras for Embedded Signup v4; nothing else is documented as required
 _ID = re.compile(r"^\d{5,25}$")
 _CODE = re.compile(r"^[A-Za-z0-9_\-\.~]{8,600}$")
 

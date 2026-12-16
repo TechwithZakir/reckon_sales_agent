@@ -631,8 +631,11 @@ def whatsapp_signup_setup() -> dict:
     """What the Integrations page needs to start WhatsApp Embedded Signup: the Meta app and its signup configuration."""
     _require_manager()
     platform = platform_settings()
+    from reckon_sales_agent.providers.whatsapp_signup import SIGNUP_EXTRAS, VERSION
+
+    # Embedded Signup v4: the FB.login extras are not documented beyond ``setup``, so they are kept here, in one place.
     return {"app_id": platform.get("meta_app_id") or "", "config_id": platform.get("whatsapp_signup_config_id") or "",
-            "version": "v23.0"}
+            "version": VERSION, "extras": SIGNUP_EXTRAS}
 
 
 @frappe.whitelist(methods=["POST"])

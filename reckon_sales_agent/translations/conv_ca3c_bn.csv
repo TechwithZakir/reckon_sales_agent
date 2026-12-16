@@ -19,3 +19,9 @@ The two-step PIN is not valid.,দুই ধাপের পিন সঠিক 
 This address is not allowed.,এই ঠিকানা অনুমোদিত নয়।
 "Connected. Customer messages arrive in Conversations. To reply, add a payment method to your WhatsApp account in Meta's WhatsApp Manager.",যুক্ত আছে। গ্রাহকের বার্তা কনভারসেশনসে আসবে। উত্তর দিতে Meta-র WhatsApp Manager-এ আপনার WhatsApp অ্যাকাউন্টে একটি পেমেন্ট পদ্ধতি যোগ করুন।
 This number was set up too many times in a short while. Try again in three days.,এই নম্বরটি অল্প সময়ে অনেকবার সেট আপ করা হয়েছে। তিন দিন পরে আবার চেষ্টা করুন।
+The WhatsApp sign-in ran out of time. Press the button and try again.,WhatsApp সাইন-ইনের সময় শেষ হয়ে গেছে। বোতাম চেপে আবার চেষ্টা করুন।
+The WhatsApp connection was cancelled.,WhatsApp সংযোগ বাতিল করা হয়েছে।
+Meta could not finish the WhatsApp connection. Try again in a few minutes.,Meta WhatsApp সংযোগ শেষ করতে পারেনি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+A number that is used in the WhatsApp Business app cannot be connected yet. Use a number that is not on WhatsApp.,WhatsApp Business অ্যাপে ব্যবহার করা নম্বর এখনো যুক্ত করা যায় না। যে নম্বর WhatsApp-এ নেই এমন নম্বর ব্যবহার করুন।
+"Sign in, pick or create your number in Meta, then return here. You keep your own WhatsApp account. Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).","Meta-তে সাইন ইন করে আপনার নম্বর বাছাই বা তৈরি করুন, তারপর এখানে ফিরে আসুন। WhatsApp অ্যাকাউন্ট আপনারই থাকে। Meta সরাসরি আপনার কাছ থেকে চার্জ নেয়: WhatsApp Manager-এ আপনার নিজের পেমেন্ট পদ্ধতি যোগ করুন (আমরা এটি পরিশোধ করতে পারি না)।"
+"Your Company already has a WhatsApp number connected. Disconnect it first, then connect the new one.","আপনার কোম্পানির একটি WhatsApp নম্বর ইতিমধ্যে যুক্ত আছে। আগে সেটির সংযোগ বিচ্ছিন্ন করুন, তারপর নতুনটি যুক্ত করুন।"

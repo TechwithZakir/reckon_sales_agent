@@ -24,11 +24,41 @@ class SignupModuleTests(unittest.TestCase):
         self.assertFalse(ID.match("abc"))
         self.assertFalse(ID.match(""))
 
-    def test_a_number_of_another_company_is_refused_before_any_call_to_meta(self):
+    def test_a_refused_number_never_reaches_meta(self):
         finish = read("agents", "whatsapp_signup.py").split("def finish(")[1]
         self.assertIn('frappe.db.get_value("WhatsApp Account", {"phone_id": phone_number_id}, "name")', finish)
         self.assertIn("already connected to another Company", finish)
-        self.assertLess(finish.index("already connected to another Company"), finish.index("meta.exchange_code(code)"))
+        self.assertLess(finish.index("frappe.throw(_(why))"), finish.index("meta.exchange_code(code)"))
+
+    def test_one_connected_number_per_company_and_one_company_per_number(self):
+        from reckon_sales_agent.agents.whatsapp_signup import refusal
+
+        mine = {"status": "Connected", "phone_number_id": "111111"}
+        self.assertIsNone(refusal("A", None, None, "111111"))                                       # a new number
+        self.assertIsNone(refusal("A", mine, {"company": "A", "status": "Connected"}, "111111"))    # the same number again
+        self.assertIn("already has a WhatsApp number", refusal("A", mine, None, "222222"))          # a second number
+        self.assertIn("already has a WhatsApp number", refusal("A", {"status": "Token expired", "phone_number_id": "111111"}, None, "222222"))
+        self.assertIsNone(refusal("A", {"status": "Disconnected", "phone_number_id": "111111"}, None, "222222"))
+        other = refusal("A", None, {"company": "B", "status": "Connected"}, "333333")
+        self.assertIn("another Company", other)
+        self.assertNotIn("B", other.replace("Company", ""))                                         # never names the other Company
+        self.assertIn("another Company", refusal("A", None, {"company": "B", "status": "Token expired"}, "333333"))
+        self.assertIsNone(refusal("A", None, {"company": "B", "status": "Disconnected"}, "333333"))  # a number B released
+
+    def test_the_current_row_is_chosen_in_code_because_company_is_not_unique(self):
+        from reckon_sales_agent.agents.whatsapp_signup import pick_row
+
+        rows = [{"status": "Disconnected", "n": 1}, {"status": "Token expired", "n": 2}, {"status": "Connected", "n": 3},
+                {"status": "Connected", "n": 4}]
+        self.assertEqual(pick_row(rows)["n"], 3)                       # connected first, newest of them
+        self.assertEqual(pick_row(rows[:2])["n"], 2)
+        self.assertEqual(pick_row(rows[:1])["n"], 1)
+        self.assertIsNone(pick_row([]))
+
+    def test_disconnect_keeps_the_encrypted_pin_for_a_later_reconnect(self):
+        disconnect = read("agents", "whatsapp_signup.py").split("def disconnect(")[1].split("\ndef ")[0]
+        self.assertIn('"access_token": ""', disconnect)
+        self.assertNotIn('"register_pin"', disconnect)
 
     def test_every_graph_call_lives_in_the_provider_adapter(self):
         agent = read("agents", "whatsapp_signup.py")
@@ -60,7 +90,7 @@ class SignupModuleTests(unittest.TestCase):
     def test_the_shared_account_is_never_written_by_a_company_connection(self):
         agent = read("agents", "whatsapp_signup.py")
         finish = agent.split("def finish(")[1].split("\ndef ")[0]
-        self.assertIn("if other or (owner and owner != company):", finish)   # an account some other Company's settings use
+        self.assertIn("if owner and owner != company else None", finish)   # an account some other Company's settings use
         disconnect = agent.split("def disconnect(")[1].split("\ndef ")[0]
         self.assertIn('account = row.get("whatsapp_account")', disconnect)    # only the account this connection made
         self.assertIn('if settings.get("whatsapp_account") == account:', disconnect)
@@ -86,9 +116,39 @@ class BanglaTests(unittest.TestCase):
         found |= set(re.findall(r'SignupError\(\s*"((?:[^"\\]|\\.)*)"', provider))
         found |= set(re.findall(r'SignupError\(\s*\n?\s*"((?:[^"\\]|\\.)*)"', provider))
         js = read("reckon_sales_agent", "page", "sales_channels", "sales_channels.js")
-        found |= {x for x in re.findall(r'__\("((?:[^"\\]|\\.)*)"', js) if x in ("Check now", "Disconnect", "Connect again", "Your WhatsApp number")}
+        found |= {x for x in re.findall(r'__\("((?:[^"\\]|\\.)*)"', js) if x in (
+            "Check now", "Disconnect", "Connect again", "Your WhatsApp number", "The WhatsApp connection was cancelled.")
+            or x.startswith(("The WhatsApp sign-in ran out", "Meta could not finish", "A number that is used", "Sign in, pick or create your number"))}
+        found |= {"Your Company already has a WhatsApp number connected. Disconnect it first, then connect the new one.",
+                  "This WhatsApp number is already connected to another Company."}
         self.assertGreater(len(found), 15)
         self.assertEqual(sorted(x for x in found if x not in have), [])
+
+
+class V4FlowTests(unittest.TestCase):
+    js = read("reckon_sales_agent", "page", "sales_channels", "sales_channels.js")
+
+    def test_code_and_ids_are_correlated_and_the_five_minute_window_is_handled(self):
+        flow = self.js.split("wa_signup() {")[1].split("\n\t\t}\n")[0]
+        self.assertIn("5 * 60 * 1000", flow)
+        self.assertIn("!pending.code || !pending.waba || !pending.phone", flow)      # finish only when both are present
+        self.assertIn("ran out of time", flow)
+        for event in ('"CANCEL"', '"ERROR"'):
+            self.assertIn(event, flow)
+        self.assertNotIn("sessionInfoVersion", flow)
+        self.assertNotIn("featureType", flow)
+        self.assertIn("extras: cfg.extras", flow)
+
+    def test_the_graph_version_and_extras_live_in_one_place(self):
+        provider = read("providers", "whatsapp_signup.py")
+        self.assertEqual(provider.count('VERSION = "v23.0"'), 1)
+        api = read("api_channels.py")
+        self.assertIn('"version": VERSION, "extras": SIGNUP_EXTRAS', api)
+        self.assertNotIn('"version": "v23.0"', api)
+        self.assertNotIn("v23.0", read("agents", "whatsapp_signup.py"))
+
+    def test_the_connect_step_says_meta_bills_the_customer(self):
+        self.assertIn("Meta charges you directly", self.js)
 
 
 class StateTests(unittest.TestCase):
@@ -242,7 +302,8 @@ class SignupPanelTests(unittest.TestCase):
         js = read("reckon_sales_agent", "page", "sales_channels", "sales_channels.js")
         self.assertIn("Connect WhatsApp with Facebook", js)
         self.assertIn("config_id: cfg.config_id", js)
-        self.assertIn('data.type !== "WA_EMBEDDED_SIGNUP" || data.event !== "FINISH"', js)
+        self.assertIn('data.event !== "FINISH"', js)
+        self.assertIn("FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING", js)
         self.assertIn(r'/(^|\.)facebook\.com$/', js)  # only messages from Facebook are trusted
 
 

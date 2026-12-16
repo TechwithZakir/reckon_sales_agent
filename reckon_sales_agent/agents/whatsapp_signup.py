@@ -107,13 +107,41 @@ def _fail(error) -> None:
     frappe.throw(_(str(error)))
 
 
+_FIELDS = ["name", "company", "status", "phone_number_id", "waba_id", "whatsapp_account", "display_phone", "verified_name",
+           "token_expires_on", "connected_on", "disconnected_on", "last_checked", "last_error"]
+_RANK = {"Connected": 0, "Token expired": 1, "Disconnected": 2}
+
+
+def pick_row(rows_newest_first: list[dict]) -> dict | None:
+    """The Company's current connection among its rows (pure): a connected one first, then an expired one, then the
+    latest disconnected one. ``company`` is not unique on the DocType, so this is decided in code."""
+    ranked = sorted(enumerate(rows_newest_first), key=lambda t: (_RANK.get(t[1].get("status"), 3), t[0]))
+    return ranked[0][1] if ranked else None
+
+
 def _row(company: str) -> dict | None:
     import frappe
 
-    rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=1, fields=[
-        "name", "company", "status", "phone_number_id", "waba_id", "whatsapp_account", "display_phone", "verified_name",
-        "token_expires_on", "connected_on", "disconnected_on", "last_checked", "last_error"])
+    rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=20, order_by="modified desc", fields=_FIELDS)
+    return pick_row([dict(r) for r in rows])
+
+
+def _by_phone(phone_number_id: str) -> dict | None:
+    """Whoever holds this number (any Company), read without permission checks. Never shown to the customer."""
+    import frappe
+
+    rows = frappe.get_all(DOCTYPE, filters={"phone_number_id": phone_number_id}, limit=1, fields=_FIELDS)
     return rows[0] if rows else None
+
+
+def refusal(company: str, mine: dict | None, held: dict | None, phone_number_id: str) -> str | None:
+    """Why a signup must be refused (pure): another Company holds the number, or this Company already has a different
+    connected number. The other Company is never named."""
+    if held and held.get("company") != company and held.get("status") != "Disconnected":
+        return "This WhatsApp number is already connected to another Company."
+    if mine and mine.get("status") in ("Connected", "Token expired") and mine.get("phone_number_id") != phone_number_id:
+        return "Your Company already has a WhatsApp number connected. Disconnect it first, then connect the new one."
+    return None
 
 
 def _token(row_name: str) -> str:
@@ -184,14 +212,15 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
     check_ids(code, waba_id, phone_number_id)
     now = now or now_datetime()
 
-    other = frappe.get_all(DOCTYPE, filters={"phone_number_id": phone_number_id, "company": ["!=", company],
-                                             "status": "Connected"}, limit=1, pluck="name")
+    held = _by_phone(phone_number_id)
     taken = frappe.db.get_value("WhatsApp Account", {"phone_id": phone_number_id}, "name")
     owner = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": taken}, "name") if taken else None
-    if other or (owner and owner != company):
-        frappe.throw(_("This WhatsApp number is already connected to another Company."))
+    why = refusal(company, _row(company), held, phone_number_id) or (
+        "This WhatsApp number is already connected to another Company." if owner and owner != company else None)
+    if why:
+        frappe.throw(_(why))
 
-    existing = _row(company)
+    existing = held   # this number's own row (ours, or one another Company released); None for a new number
     meta = _client(client)
     try:
         grant = meta.exchange_code(code)
@@ -222,7 +251,7 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
     values["whatsapp_account"] = account_name
     if existing:
         doc = frappe.get_doc(DOCTYPE, existing["name"])
-        doc.update(values)
+        doc.update(values)  # also takes over a number another Company disconnected
         doc.save(ignore_permissions=True)
     else:
         frappe.get_doc({"doctype": DOCTYPE, **values}).insert(ignore_permissions=True)
@@ -232,13 +261,14 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
     settings.whatsapp_enabled = 1
     settings.save(ignore_permissions=True)
     intake.default_inbox(company, "WhatsApp", account_name)
-    _audit(company, "whatsapp_token_refreshed" if existing and existing.get("status") != "Disconnected" else "whatsapp_connected",
+    _audit(company, "whatsapp_token_refreshed" if existing and existing.get("company") == company and existing.get("status") != "Disconnected"
+           else "whatsapp_connected",
            {"phone_number_id": phone_number_id, "waba_id": waba_id})
     return account_name
 
 
 def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
-    """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token, keep every
+    """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token (the encrypted two-step PIN is kept for a later reconnect), keep every
     conversation. Returns False when there was nothing to disconnect."""
     import frappe
     from frappe.utils import now_datetime
@@ -256,8 +286,8 @@ def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
     except SignupError:
         pass  # an expired token cannot unsubscribe; we still stop using it and delete it
     doc = frappe.get_doc(DOCTYPE, row["name"])
-    doc.update({"status": "Disconnected", "access_token": "", "register_pin": "", "disconnected_on": now,
-                "token_expires_on": None})
+    # The token goes; the PIN stays (encrypted): Meta needs the same two-step PIN if this number is registered again.
+    doc.update({"status": "Disconnected", "access_token": "", "disconnected_on": now, "token_expires_on": None})
     doc.save(ignore_permissions=True)
     account = row.get("whatsapp_account")
     if account and frappe.db.exists("WhatsApp Account", account) and _account_token_is_encrypted():
