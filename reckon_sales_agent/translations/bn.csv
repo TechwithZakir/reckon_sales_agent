@@ -4515,3 +4515,10 @@ vLLM,vLLM
 {0} could not be reached over https. Check its DNS record and certificate.,{0} https দিয়ে পাওয়া যায়নি। এর DNS রেকর্ড ও সার্টিফিকেট দেখুন।
 {0} of {1} steps done.,{1}টির মধ্যে {0}টি ধাপ সম্পন্ন।
 {0} reaches this site over https. Links in new emails will use it.,{0} https দিয়ে এই সাইটে পৌঁছায়। নতুন ইমেইলের লিংক এটি ব্যবহার করবে।
+Telegram: {0},Telegram: {0}
+Bot token from BotFather,BotFather থেকে পাওয়া বট টোকেন
+"Open Telegram, chat with @BotFather, make a bot, and paste the token here. It is saved safely and never shown again.","Telegram খুলে @BotFather-এর সাথে চ্যাট করুন, একটি বট বানান এবং টোকেনটি এখানে পেস্ট করুন। এটি নিরাপদে সংরক্ষিত হয় এবং আর দেখানো হয় না।"
+Connected to {0}. Paste a new token to replace it.,{0}-এর সাথে যুক্ত। বদলাতে নতুন টোকেন পেস্ট করুন।
+Not connected yet.,এখনো যুক্ত করা হয়নি।
+Only a Telegram inbox has a bot.,শুধু Telegram ইনবক্সে বট থাকে।
+Telegram only talks to a secure (https) site address.,Telegram শুধু নিরাপদ (https) সাইট ঠিকানার সাথে কথা বলে।
