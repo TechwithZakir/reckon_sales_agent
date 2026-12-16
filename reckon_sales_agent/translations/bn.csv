@@ -4053,7 +4053,7 @@ You can select up to {0} at a time.,একবারে সর্বোচ্চ 
 Add a tag,ট্যাগ যোগ করুন
 Tags (separate with commas),ট্যাগ (কমা দিয়ে আলাদা করুন)
 Assign an owner,দায়িত্বপ্রাপ্ত ঠিক করুন
-"There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved).",যে ক্যাম্পেইনে মানুষ যোগ করা যাবে এমন কোনো খসড়া ক্যাম্পেইন নেই। আগে একটি ক্যাম্পেইন বানান (অনুমোদিত ক্যাম্পেইনে নতুন মানুষ যোগ করা যায় না)।
+There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved).,যে ক্যাম্পেইনে মানুষ যোগ করা যাবে এমন কোনো খসড়া ক্যাম্পেইন নেই। আগে একটি ক্যাম্পেইন বানান (অনুমোদিত ক্যাম্পেইনে নতুন মানুষ যোগ করা যায় না)।
 Add to a campaign,ক্যাম্পেইনে যোগ করুন
 No list of specific people yet. Make one in Audiences first.,নির্দিষ্ট মানুষের কোনো তালিকা এখনও নেই। আগে অডিয়েন্সে একটি বানান।
 Add to a list,তালিকায় যোগ করুন
@@ -4748,9 +4748,6 @@ Units per approved lead,প্রতি অনুমোদিত লিডে �
 Our advice,আমাদের পরামর্শ
 "Too few leads to judge yet ({0} so far, at least {1} needed).","বিচার করার মতো লিড এখনও কম (এখন পর্যন্ত {0}টি, কমপক্ষে {1}টি দরকার)।"
 No leads reviewed yet. Review some to see if this source is worth keeping.,এখনও কোনো লিড পর্যালোচনা হয়নি। এই উৎস রাখা সার্থক কি না দেখতে কিছু লিড পর্যালোচনা করুন।
-Worth keeping: {0}% of reviewed leads were approved.,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে।
-"Mixed results: {0}% of reviewed leads were approved. Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে। রাখুন, তবে নজর রাখুন।"
-Not worth keeping at the moment: only {0}% of reviewed leads were approved.,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে।
 We could not load the places right now. Please try again in a moment.,এই মুহূর্তে স্থানের তালিকা লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।
 Division,বিভাগ
 Add this place,এই স্থানটি যোগ করুন
@@ -4938,3 +4935,6 @@ Orders could not be loaded right now.,এখন অর্ডার লোড ক
 No orders found for this customer.,এই গ্রাহকের কোনো অর্ডার পাওয়া যায়নি।
 Delivered {0},{0} পৌঁছেছে
 "Conversations has moved: WhatsApp, Messenger, website chat and email now arrive in Conversations","কথোপকথন সরে গেছে: হোয়াটসঅ্যাপ, মেসেঞ্জার, ওয়েবসাইট চ্যাট ও ইমেল এখন কথোপকথনে আসে"
+Worth keeping: {0}% of reviewed leads were approved ({1} of {2}).,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।
+"Mixed results: {0}% of reviewed leads were approved ({1} of {2}). Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)। রাখুন, তবে নজর রাখুন।"
+Not worth keeping at the moment: only {0}% of reviewed leads were approved ({1} of {2}).,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।
