@@ -46,6 +46,7 @@ FILE_TYPES: dict[str, tuple[bytes, ...] | None] = {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (b"PK\x03\x04",),
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (b"PK\x03\x04",),
 }
+OUTSIDE_MARKER = "outside_inbox"  # Sales Chat Message.account_id of a message a person sent outside the inbox (phone app, Desk form)
 RATE_LINK_MARKER = "{{rate_link}}"  # a survey message keeps this marker; the one-use link is added only at delivery
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _TAG = re.compile(r"<[^>]*>")
@@ -361,6 +362,16 @@ def send_reply(company: str, conversation: str, actor: str, text: str, attachmen
     _enqueue_delivery(company, name)
     service._publish(company, conversation, conv.inbox, "message_created")
     return SendOutcome(message=name, status="Queued")
+
+
+def record_outside(company: str, conv, inbox, text: str, external_key: str, status: str) -> str:
+    """A message a person sent outside the inbox (WhatsApp app or the provider's own form), written into its conversation
+    for the record. Nothing is sent, nothing is queued, the assistant is not woken; the conversation just shows it."""
+    import frappe
+
+    name = _store_outgoing(company, conv, inbox, text, "Agent", None, status, (), None)
+    frappe.db.set_value("Sales Chat Message", name, {"external_id": external_key, "account_id": OUTSIDE_MARKER})
+    return name
 
 
 def queue_template(company: str, conv, inbox, actor: str, text: str, template: dict) -> SendOutcome:

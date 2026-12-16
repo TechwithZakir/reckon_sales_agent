@@ -169,3 +169,9 @@ migration. Tests: `tests/test_conv_merge.py`.
 - Bangla rows are in `translations/conv_ca1_bn.csv` (merge into bn.csv). Pinned-set test in
   `test_conv_failure_injection.py` now lists `queue_template`.
 - Not tested live: needs the owner's WhatsApp number and approved templates.
+- **Sent outside the inbox (WA2 addendum):** an outgoing `WhatsApp Message` that has no reference record (phone app or the
+  provider's Desk form; our own and campaign sends carry a `Sales Outreach Message` reference) is written into the
+  Company's WhatsApp conversation whose `source_channel_ref` is the recipient number, once (keyed by Meta id or record
+  name; receipts then move it forward). It is an `Outgoing` `Agent` message with `sender_user` empty and
+  `Sales Chat Message.account_id = "outside_inbox"`; `list_messages` rows carry `outside_inbox: true`. Nothing is sent or
+  queued, the assistant is not woken, the conversation goes to "Human only". No matching conversation: ignored.

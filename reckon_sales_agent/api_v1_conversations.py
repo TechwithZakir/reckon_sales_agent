@@ -178,7 +178,7 @@ def list_messages(id: str, before: str | None = None, limit: int = 50):
         rows = frappe.get_all("Sales Chat Message", filters=filters, order_by="creation desc, name desc", limit=limit_ + 1,
                               fields=["name", "message_type", "sender_type", "sender_user", "body_text", "text", "body_html",
                                       "sent_at", "delivery_status", "delivery_error", "attachments_json", "mentions_json",
-                                      "ai_answer", "reply_to_message", "private", "creation", "contact_name"])
+                                      "ai_answer", "reply_to_message", "private", "creation", "contact_name", "account_id"])
         more = len(rows) > limit_
         page = list(reversed(rows[:limit_]))
         from reckon_sales_agent.conversations import messages as msgs
@@ -189,7 +189,8 @@ def list_messages(id: str, before: str | None = None, limit: int = 50):
                 "attachments": [{"name": a.name, "mime": a.mime, "size": a.size, "scan_state": a.scan_state,
                                  "file": a.drive_file_id} for a in msgs.attachments_from(r.attachments_json)],
                 "mentions": json.loads(r.mentions_json) if r.mentions_json else [], "ai_answer": r.ai_answer,
-                "reply_to": r.reply_to_message, "private": bool(r.private)} for r in page]
+                "reply_to": r.reply_to_message, "private": bool(r.private),
+                "outside_inbox": r.account_id == msgs.OUTSIDE_MARKER} for r in page]
         nxt = f"{service.iso(rows[limit_ - 1].creation)}|{rows[limit_ - 1].name}" if more else None
         return {"messages": out, "older": nxt}
 

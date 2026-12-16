@@ -38,6 +38,9 @@ REASONS = tuple(dict.fromkeys(CODE_REASONS.values())) + (UNKNOWN,)
 _CODE = re.compile(r"(?<!\d)(1[3][0-2]\d{3}|80007|190)(?!\d)")
 
 
+OUTSIDE_TEXT_LIMIT = 4000
+
+
 @dataclass(frozen=True)
 class WaUpdate:
     """What one receipt says. ``message_ids`` are the ids the send may have stored (Meta's id, then the record name)."""
@@ -46,6 +49,9 @@ class WaUpdate:
     state: str                  # Sent, Delivered, Read or Failed
     error_code: str | None = None
     error_title: str | None = None
+    to: str | None = None            # recipient digits, for a message sent outside the inbox
+    text: str | None = None
+    ours: bool = True                # False: not made by us and not a campaign message
 
 
 def state_from(status: object) -> str | None:
@@ -89,8 +95,11 @@ def update_from_doc(doc) -> WaUpdate | None:
     found = _CODE.search(blob)
     title = str(doc.get("error_title") or doc.get("error") or "")[:200]
     ids = tuple(dict.fromkeys(str(i) for i in (doc.get("message_id"), doc.get("name")) if i))
+    ours = bool(doc.get("reference_doctype"))  # our own sends and campaign sends name a Sales Outreach Message
+    text = str(doc.get("message") or "").strip() or ("[template message]" if doc.get("template") else "[message]")
     return WaUpdate(doc.get("whatsapp_account"), ids, state, str(doc.get("error_code") or "") or (found.group(1) if found else None),
-                    title or None)
+                    title or None, "".join(c for c in str(doc.get("to") or "") if c.isdigit()) or None,
+                    text[:OUTSIDE_TEXT_LIMIT], ours)
 
 
 def apply(update: WaUpdate) -> bool:
@@ -107,6 +116,8 @@ def apply(update: WaUpdate) -> bool:
     keys = [intake.idem_key(company, "WhatsApp", i) for i in update.message_ids]
     row = frappe.db.get_value("Sales Chat Message", {"company": company, "external_id": ["in", keys]},
                               ["name", "conversation", "delivery_status", "message_type"], as_dict=True)
+    if not row and not update.ours:
+        return _record_outside(company, update, keys)
     if not row or row.message_type != "Outgoing":
         return False
     target = next_state(row.delivery_status, update.state)
@@ -123,6 +134,30 @@ def apply(update: WaUpdate) -> bool:
                       {"message": row.name, "code": str(update.error_code or "")[:10]})
     inbox = frappe.db.get_value("Sales Conversation", row.conversation, "inbox")
     service._publish(company, row.conversation, inbox, "message_created")
+    return True
+
+
+def _record_outside(company: str, update: WaUpdate, keys: list[str]) -> bool:
+    """An outgoing message made outside the inbox: record it in the conversation of that phone number, once.
+    No match, no record. Never sends, queues or wakes the assistant."""
+    import frappe
+
+    from reckon_sales_agent.conversations import messages
+
+    if not update.to or update.state == "Failed":
+        return False
+    digits = update.to
+    conv = frappe.db.get_value(
+        "Sales Conversation", {"company": company, "source_channel_ref": ["in", [digits, "+" + digits]],
+                               "last_channel": "WhatsApp"},
+        ["name", "inbox", "prospect", "status", "assigned_to", "first_reply_at", "ai_mode", "last_inbound_at"],
+        as_dict=True, order_by="last_activity_at desc")
+    if not conv:
+        return False
+    inbox = messages._inbox(company, conv.inbox)
+    if inbox.channel_type != "WhatsApp":
+        return False
+    messages.record_outside(company, conv, inbox, update.text or "[message]", keys[0], update.state)
     return True
 
 

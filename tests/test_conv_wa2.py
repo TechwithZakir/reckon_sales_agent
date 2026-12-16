@@ -186,6 +186,62 @@ class Receipts(Base):
         wa_status.on_whatsapp_message(object())
 
 
+class Outside(Base):
+    """A message a person sent from the phone app or the provider's form shows in its conversation, once."""
+
+    def setUp(self):
+        super().setUp()
+        self.w.row("Sales Conversation", self.wc).update(source_channel_ref="+8801715348123", last_channel="WhatsApp")
+
+    def apply(self, **kw):
+        from reckon_sales_agent.conversations import wa_status
+        values = dict(status="sent", to="8801715348123", message="Hello from the phone", reference_doctype=None)
+        values.update(kw)
+        update = wa_status.update_from_doc(self.doc(**values))
+        return bool(update) and wa_status.apply(update)
+
+    def outside(self):
+        return [m for m in self.w.rows("Sales Chat Message") if m.get("account_id") == "outside_inbox"]
+
+    def test_it_is_recorded_once_as_an_agent_message_and_not_sent(self):
+        self.assertTrue(self.apply())
+        self.assertFalse(self.apply())
+        self.assertFalse(self.apply(status="sent", message_id="wamid.1"))
+        (m,) = self.outside()
+        self.assertEqual((m["conversation"], m["message_type"], m["sender_type"], m["delivery_status"], m["body_text"]),
+                         (self.wc, "Outgoing", "Agent", "Sent", "Hello from the phone"))
+        self.assertEqual(self.w.enqueued, [])
+        self.assertEqual(self.sent, [])
+        self.assertEqual(self.w.row("Sales Conversation", self.wc)["ai_mode"], "Human only")
+
+    def test_receipts_then_move_that_message_forward_by_either_id(self):
+        self.apply(message_id="", name="WAM-9")
+        self.assertTrue(self.apply(status="delivered", message_id="wamid.9", name="WAM-9"))
+        self.assertTrue(self.apply(status="read", message_id="wamid.9", name="WAM-9"))
+        self.assertEqual(len(self.outside()), 1)
+        self.assertEqual(self.outside()[0]["delivery_status"], "Read")
+
+    def test_our_own_and_campaign_sends_are_not_copied(self):
+        self.assertFalse(self.apply(reference_doctype="Sales Outreach Message"))
+        self.assertEqual(self.outside(), [])
+
+    def test_no_matching_conversation_means_nothing_is_recorded(self):
+        self.assertFalse(self.apply(to="8801999999999"))
+        self.w.row("Sales Conversation", self.wc)["company"] = "Other Ltd"
+        self.assertFalse(self.apply())
+        self.assertEqual(self.outside(), [])
+
+    def test_a_failed_outside_message_is_not_recorded(self):
+        self.assertFalse(self.apply(status="failed", error_code="131026"))
+        self.assertEqual(self.outside(), [])
+
+    def test_the_list_marks_it(self):
+        import ast
+        src = (Path(__file__).parents[1] / "reckon_sales_agent" / "api_v1_conversations.py").read_text(encoding="utf-8")
+        ast.parse(src)
+        self.assertIn('"outside_inbox": r.account_id == msgs.OUTSIDE_MARKER', src)
+
+
 class Templates(Base):
     def test_list_shows_the_numbers_templates_only_and_the_window(self):
         from reckon_sales_agent.conversations import wa_templates as T
