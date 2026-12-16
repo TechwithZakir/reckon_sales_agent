@@ -22,3 +22,6 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
   `channel_guide.py` are translated in the page (`__(st.title)`); `tests/test_conv_integrations_page.py` fails when one has no
   Bangla entry in `bn.csv` or `conv_ca3b_bn.csv`. Provider errors are shown only through `plain_error` (account rows, the Test
   button's toast, the connect-back message). The old Website chat tile links to Chat and channels (both are kept).
+- **Website chat card is a pointer**: "Website chat is now in Conversations" opens `conversation-inboxes`; its state comes from the new
+  widget through the pure `conversations/widget/pointer.pointer_state` (On with a count, Needs attention when enabled with no allowed
+  website, Not connected otherwise). The old settings stay behind "Show the old settings"; nothing is removed yet.

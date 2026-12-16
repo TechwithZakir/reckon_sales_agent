@@ -267,7 +267,7 @@ def overview() -> dict:
                     "title": settings.get("webchat_title") or "", "welcome": settings.get("webchat_welcome") or "",
                     "origins": settings.get("webchat_allowed_origins") or "",
                     "script": frappe.utils.get_url("/assets/reckon_sales_agent/js/reckon_webchat.js"),
-                    "site": frappe.utils.get_url()},
+                    "site": frappe.utils.get_url(), "pointer": _widget_pointer(company)},
         "counts": {c: count(c) for c in ("Messenger", "Instagram", "Web Chat")},
         "twilio": {"ready": bool(settings.get("twilio_account_sid") and settings.get("twilio_auth_token")),
                    "phone": settings.get("twilio_phone_number") or "",
@@ -363,6 +363,18 @@ def check_account(account: str) -> dict:
         frappe.clear_messages()
     frappe.db.commit()
     return overview()
+
+
+def _widget_pointer(company: str) -> dict:
+    """The state of the new Conversations website widget, for the old Website chat card (it now points there)."""
+    from reckon_sales_agent.conversations.widget.pointer import pointer_state
+
+    inboxes = frappe.get_all("Conv Inbox", filters={"company": company, "channel_type": "Website"}, fields=["name", "enabled"],
+                             limit=200)
+    origins = {r.inbox: r.allowed_origins for r in frappe.get_all(
+        "Conv Widget Config", filters={"company": company, "inbox": ["in", [i.name for i in inboxes] or [""]]},
+        fields=["inbox", "allowed_origins"], limit=200)}
+    return pointer_state([{"enabled": i.enabled, "origins": origins.get(i.name)} for i in inboxes])
 
 
 def _twilio_url(kind: str, company: str) -> str:

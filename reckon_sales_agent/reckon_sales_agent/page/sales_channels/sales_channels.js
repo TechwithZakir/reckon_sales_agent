@@ -112,9 +112,11 @@
 		{ key: "ai", cat: "ai", name: __("AI model"), glyph: "cpu", color: "#0f766e",
 			desc: __("The AI behind every agent, chosen by your system provider"),
 			state: (d) => d.ai.error ? ["warn", d.ai.error] : d.ai.on ? ["on", `${d.ai.label}${d.ai.model ? " · " + d.ai.model : ""}`] : ["off", __("AI is off")] },
-		{ key: "webchat", cat: "messaging", name: __("Website chat"), glyph: "chat", color: "#db2777",
-			desc: __("A chat button on your website, answered by the AI and your team"),
-			state: (d) => d.webchat.enabled ? ["on", __("{0} chats", [d.counts["Web Chat"]])] : ["off", __("Off")] },
+		{ key: "webchat", cat: "messaging", name: __("Website chat is now in Conversations"), glyph: "chat", color: "#db2777",
+			desc: __("Set up and manage the website chat in Chat and channels"),
+			state: (d) => { const p = d.webchat.pointer || { state: "off", count: 0 };
+				return p.state === "on" ? ["on", __("On: {0} website chat(s)", [p.count])]
+					: p.state === "warn" ? ["warn", __("Needs attention: no website is allowed yet")] : ["off", __("Not connected")]; } },
 		{ key: "whatsapp", cat: "messaging", name: "WhatsApp", glyph: "whatsapp", color: "#16a34a",
 			desc: __("WhatsApp Business Cloud API: replies, templates, opt-ins"),
 			state: (d) => !d.whatsapp.installed ? ["na", __("App not installed")] : d.whatsapp.enabled && d.whatsapp.account ? ["on", d.whatsapp.account] : d.whatsapp.enabled ? ["warn", __("Choose an account")] : ["off", __("Off")] },
@@ -759,8 +761,10 @@ function social(d, platforms, onText) {
 						<span>${__("Status")}</span><b>${d.ai.error ? e(d.ai.error) : d.ai.on ? __("On") : __("Off")}</b></div>`)
 					+ `<div class="sch-note small">${__("The AI provider and model are managed by your system provider (Claude, OpenAI or a local model).")}</div>`;
 			case "webchat":
-				return `<div class="sch-note small">${__("There is a newer website chat with more options (look and feel, spam review, human check, files).")}
-						<a href="#" class="sch-open-chat-channels">${__("Open Chat and channels")}</a></div>`
+				return `<div class="sch-note">${__("Website chat now lives in Conversations: look and feel, allowed websites, spam review, human check and files.")}</div>
+						<button class="btn btn-primary btn-sm sch-open-chat-channels">${__("Open Chat and channels")}</button>
+						<p><a href="#" class="sch-show-old-chat">${__("Show the old settings")}</a></p>
+						<div class="sch-old-chat" style="display:none">`
 					+ this.section(__("Settings"), `<div class="sch-fields">
 						<label class="sch-switch"><input type="checkbox" class="sch-wc-on" ${d.webchat.enabled ? "checked" : ""}><span></span>${__("Show the chat on our website")}</label>
 						<label>${__("Title")}<input class="form-control sch-wc-title" maxlength="80" value="${e(d.webchat.title)}"></label>
@@ -768,7 +772,7 @@ function social(d, platforms, onText) {
 						<label>${__("Your websites (one per line; empty allows any)")}<textarea class="form-control sch-wc-origins" rows="2" placeholder="https://www.example.com">${e(d.webchat.origins)}</textarea></label>
 						${d.can_manage ? `<div class="sch-actions"><button class="btn btn-primary btn-sm sch-wc-save">${__("Save")}</button></div>` : ""}</div>`)
 					+ (d.webchat.enabled && d.webchat.key ? this.section(__("Install on your website"), `<p class="sch-muted">${__("Paste before </body> on every page:")}</p>
-						${this.copy_row(__("Script tag"), `<script src="${d.webchat.script}" data-site="${d.webchat.site}" data-key="${d.webchat.key}" defer><\/script>`)}`) : "");
+						${this.copy_row(__("Script tag"), `<script src="${d.webchat.script}" data-site="${d.webchat.site}" data-key="${d.webchat.key}" defer><\/script>`)}`) : "") + `</div>`;
 			case "whatsapp":
 				if (!d.whatsapp.installed) return `<div class="sch-note small">${__("Install the Frappe WhatsApp app (frappe_whatsapp) on this site to use WhatsApp.")}</div>`;
 				return this.section(__("Connect"), `<button class="btn btn-primary btn-sm sch-wa-signup">${__("Connect WhatsApp with Facebook")}</button>`
@@ -892,6 +896,7 @@ function social(d, platforms, onText) {
 		bind(p, key, d) {
 			p.find(".sch-wa-signup").on("click", () => this.wa_signup());
 			p.find(".sch-open-chat-channels").on("click", (ev) => { ev.preventDefault(); frappe.set_route("conversation-inboxes"); });
+			p.find(".sch-show-old-chat").on("click", (ev) => { ev.preventDefault(); p.find(".sch-old-chat").toggle(); });
 			p.find(".sch-copy-url").on("click", (ev) => frappe.utils.copy_to_clipboard(ev.currentTarget.dataset.url));
 				p.find(".sch-track-btn").on("click", () => frappe.xcall("reckon_sales_agent.api_channels.check_tracking_domain")
 					.then((r) => p.find(".sch-track-out").css("color", r.ok ? "var(--green-600, #0ca30c)" : "var(--red-500, #d03b3b)").text(r.detail)));

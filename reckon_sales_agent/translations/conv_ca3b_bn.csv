@@ -108,3 +108,9 @@ Connected to {0}. Paste a new token to replace it.,{0}-এর সাথে য�
 Not connected yet.,এখনো যুক্ত করা হয়নি।
 Only a Telegram inbox has a bot.,শুধু Telegram ইনবক্সে বট থাকে।
 Telegram only talks to a secure (https) site address.,Telegram শুধু নিরাপদ (https) সাইট ঠিকানার সাথে কথা বলে।
+Website chat is now in Conversations,ওয়েবসাইট চ্যাট এখন কনভারসেশনসে
+Set up and manage the website chat in Chat and channels,চ্যাট ও চ্যানেলে ওয়েবসাইট চ্যাট সেট আপ ও পরিচালনা করুন
+On: {0} website chat(s),চালু: {0}টি ওয়েবসাইট চ্যাট
+Needs attention: no website is allowed yet,মনোযোগ দরকার: এখনো কোনো ওয়েবসাইটের অনুমতি দেওয়া হয়নি
+"Website chat now lives in Conversations: look and feel, allowed websites, spam review, human check and files.","ওয়েবসাইট চ্যাট এখন কনভারসেশনসে: চেহারা, অনুমোদিত ওয়েবসাইট, স্প্যাম পর্যালোচনা, মানুষ যাচাই ও ফাইল।"
+Show the old settings,পুরনো সেটিংস দেখান
