@@ -96,7 +96,41 @@
 			<div class="rsa-ct-meter" role="img" aria-label="${e(label + ": " + (shown == null ? value : shown))}"><span style="width:${pct}%"></span></div></div>`;
 	}
 
-	const api = { itemChannels, channelNames, tile, itemRow, chip, previewHtml, finding, idea, libraryCard, bar, KINDS };
+
+	// Performance extras. Every server value goes through e(); numbers are coerced, never printed raw.
+	const nz = (n) => Number(n) || 0;
+	const whole = (n) => nz(n).toLocaleString();
+	function freshness(f) {
+		if (!f || f.has_data === false) return "";
+		const h = nz(f.age_hours);
+		const age = h < 1 ? __("less than an hour old") : h < 48 ? __("{0} hours old", [Math.round(h)]) : __("{0} days old", [Math.floor(h / 24)]);
+		const text = f.stale ? __("These numbers are {0}. The channel connection may need attention.", [age]) : __("These numbers are {0}.", [age]);
+		return `<div class="rsa-ct-note ${f.stale ? "warn" : "ok"}" role="${f.stale ? "alert" : "status"}">${e(text)}</div>`;
+	}
+	function rateText(x) {
+		if (x && x.rate_known === false) return __("not reported");
+		const r = nz(x && x.engagement_rate);
+		return `${Math.round(r * (r <= 1 ? 1000 : 10)) / 10}%`;
+	}
+	function weekly(w) {
+		const weeks = (w && w.weeks) || [];
+		if (!weeks.some((x) => nz(x.posts) > 0)) return "";
+		const max = Math.max.apply(null, [1].concat(weeks.map((x) => nz(x.engagement))));
+		const c = w.change;
+		const change = c && c.engagement_pct != null
+			? `<div class="rsa-ct-note ${nz(c.engagement_pct) >= 0 ? "ok" : "warn"}">${e(nz(c.engagement_pct) >= 0
+				? __("Reactions are up {0}% on the week before.", [Math.abs(Math.round(nz(c.engagement_pct)))])
+				: __("Reactions are down {0}% on the week before.", [Math.abs(Math.round(nz(c.engagement_pct)))]))}</div>` : "";
+		return change + weeks.map((x) => bar(
+			__("Week of {0}", [String(x.week_start || "")]) + (x.in_progress ? " " + __("(so far)") : "") + " · " + __("{0} posts", [whole(x.posts)]),
+			x.engagement, max, __("{0} reactions", [whole(x.engagement)]))).join("");
+	}
+	function notes(list) {
+		const l = (Array.isArray(list) ? list : []).filter((x) => typeof x === "string" && x);
+		return l.length ? `<ul class="rsa-ct-list">${l.slice(0, 6).map((x) => `<li class="rsa-ct-muted">${e(x)}</li>`).join("")}</ul>` : "";
+	}
+
+	const api = { freshness, weekly, notes, rateText, itemChannels, channelNames, tile, itemRow, chip, previewHtml, finding, idea, libraryCard, bar, KINDS };
 	root.rsa_content_views = api;
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

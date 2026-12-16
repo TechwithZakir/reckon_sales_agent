@@ -14,7 +14,7 @@ JSDIR = APP / "public" / "js" / "content"
 FOLDERS = {"content_hub": "content-hub", "content_calendar": "content-calendar", "content_studio": "content-studio",
            "content_library": "content-library", "content_ideas": "content-ideas", "content_performance": "content-performance"}
 PAGE_JS = {f: PAGES / f / f"{f}.js" for f in FOLDERS}
-SHARED = {n: JSDIR / f"{n}.js" for n in ("content_rules", "content_core", "content_cal", "content_views")}
+SHARED = {n: JSDIR / f"{n}.js" for n in ("content_rules", "content_core", "content_cal", "content_views", "content_pics")}
 ALL_JS = {**PAGE_JS, **SHARED}
 MODULES = {"content": APP / "api_v1_content.py", "ai": APP / "api_v1_content_ai.py"}
 
@@ -218,8 +218,11 @@ class TestPostFromIsNeverPreselected(unittest.TestCase):
         self.assertIn('value="" selected disabled>${e(__("Choose where to post"))}', self.js)
 
     def test_approve_schedule_and_post_are_disabled_until_a_page_is_chosen(self):
-        for label in ("Approve this version", "Choose a time and schedule", "Post it now", "Try again"):
-            self.assertRegex(self.js, rf'__\("{label}"\)[^\n]*!saved \|\| noWhere')
+        # The rule itself (content_pics.js actionState) is run by the Node harness; here the page must use it for every button.
+        for label, key in (("Approve this version", "approve"), ("Choose a time and schedule", "schedule"), ("Post it now", "publish"), ("Try again", "publish")):
+            self.assertIn(f'__("{label}")', self.js)
+            self.assertIn(f"A.{key}.off", self.js)
+        self.assertIn("Pc().actionState(", self.js)
 
     def test_the_confirm_steps_name_the_page_in_plain_words(self):
         self.assertIn('__("This will post to the {0}: {1}"', self.js)
@@ -245,7 +248,7 @@ class HardeningTests(unittest.TestCase):
         self.assertIn("ok.iso", text(PAGE_JS["content_studio"]))
 
     def test_the_picture_flow_asks_the_cost_first_and_every_failure_offers_try_again(self):
-        studio = text(PAGE_JS["content_studio"])
+        studio = text(PAGE_JS["content_studio"]) + text(SHARED["content_pics"])
         self.assertIn("confirm: 0", studio)
         self.assertIn("costDialog", studio)
         for needle in ('data-media="carousel"', "data-dropproblem", "qualityFailed", "mediaFailed", "budgetText", "Try again"):
@@ -297,3 +300,34 @@ class TestHubReadsWhatTheServerSends(unittest.TestCase):
         self.assertIn("c.accounts", self.js)
         self.assertNotIn("c.connected", self.js)
         self.assertNotIn("s.best_post", self.js)
+
+
+class TestFollowUpRound(unittest.TestCase):
+    """What the browser pass found, kept from coming back."""
+
+    def test_every_refusal_code_the_page_explains_is_one_the_server_can_send(self):
+        core = text(SHARED["content_core"])
+        block = core[core.index("const CODES = {"):core.index("// A refusal that means")]
+        codes = set(re.findall(r"\b(content_\w+):", block))
+        server = "".join(p.read_text(encoding="utf-8") for p in (APP / "content_studio").glob("*.py"))
+        server += text(MODULES["content"]) + text(MODULES["ai"])
+        self.assertTrue(codes)
+        for code in codes:
+            self.assertIn(f'"{code}"', server, f"the page explains {code}, but the server never sends it")
+
+    def test_the_composer_loads_the_picture_rules_and_every_page_shares_one_version(self):
+        self.assertIn("content_pics.js", text(PAGE_JS["content_studio"]))
+        versions = {re.search(r'const V = "(\?v=[^"]+)"', text(p)).group(1) for p in PAGE_JS.values()}
+        self.assertEqual(len(versions), 1, versions)
+
+    def test_after_a_move_focus_returns_to_the_moved_post(self):
+        js = text(PAGE_JS["content_calendar"])
+        self.assertIn("focusTarget()", js)
+        self.assertIn("this.focusName = name", js)
+        self.assertRegex(js, r'data-day="\$\{e\(d\.date\)\}" tabindex="-1"')
+
+    def test_the_performance_page_shows_freshness_weeks_and_notes(self):
+        js = text(PAGE_JS["content_performance"])
+        for piece in ("Vw().freshness(p.freshness)", "Vw().notes(p.notes)", "Vw().weekly(p.weekly)", "rate_known === false"):
+            self.assertIn(piece, js)
+

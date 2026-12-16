@@ -1,11 +1,11 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261216b";
+	const V = "?v=20261217a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
-		frappe.require([B + "js/content/content_rules.js" + V + ".js", B + "js/content/content_core.js" + V + ".js", B + "js/content/content_cal.js" + V + ".js", B + "js/content/content_views.js" + V + ".js", B + "css/content.css" + V + ".css"], () => {
+		frappe.require([B + "js/content/content_rules.js" + V + ".js", B + "js/content/content_core.js" + V + ".js", B + "js/content/content_cal.js" + V + ".js", B + "js/content/content_views.js" + V + ".js", B + "js/content/content_pics.js" + V + ".js", B + "css/content.css" + V + ".css"], () => {
 			window.rsa_content.addNav(page, "content-studio");
 			wrapper.screen = new Composer(page);
 			wrapper.screen.load();
@@ -25,6 +25,7 @@
 	const C = () => window.rsa_content;
 	const R = () => window.rsa_content_rules;
 	const Vw = () => window.rsa_content_views;
+	const Pc = () => window.rsa_content_pics;
 	const e = (v) => C().e(v);
 	const LANGS = [["English", __("English")], ["Bangla", __("Bangla")]];
 	const LOCKED_AFTER_APPROVAL = ["Approved", "Scheduled"];
@@ -51,8 +52,7 @@
 		}
 
 		accountFor(ch, d) {
-			const list = (this.accts && this.accts[ch]) || [];
-			return (d && d.account && list.some((x) => x.account === d.account)) ? d.account : (list.length === 1 ? list[0].account : (d && d.account) || "");
+			return Pc().accountFor((this.accts && this.accts[ch]) || [], d && d.account);
 		}
 
 		// The page or account a channel will post to, in plain words; "" while none is chosen.
@@ -65,7 +65,7 @@
 
 		// Channels that post to a connected account but have none chosen yet.
 		missingWhere() {
-			return this.channels.filter((ch) => { const r = R().ruleFor(ch); const list = (this.accts && this.accts[ch]) || []; return !r.by_hand && list.length && !this.whereLabel(ch); });
+			return Pc().missingWhere(this.channels, this.accts, (ch) => (this.input(ch) || {}).account, (ch) => R().ruleFor(ch).by_hand);
 		}
 
 		whereLines() {
@@ -296,17 +296,16 @@
 			const st = this.status();
 			const mgr = C().isManager();
 			const issues = this.gate();
-			const noWhere = this.missingWhere().length > 0;
+			const A = Pc().actionState({ status: st, manager: mgr, saved: !this.isNew() && !this.dirty, issues, missing: this.missingWhere() });
 			const b = (act, label, cls, off) => `<button class="btn btn-sm ${cls || "btn-default"}" data-act="${act}" ${off ? "disabled" : ""}>${e(label)}</button>`;
 			const saved = !this.isNew() && !this.dirty;
 			this.slot("actions").html(`<div class="rsa-ct-card"><div class="rsa-ct-bar">
 				${b("save", __("Save"), "btn-primary", false)}
 				${b("check", __("Check tone and facts"), "", this.aiOff || this.busy || !this.channels.length)}
-				${st === "Draft" ? b("submit", __("Send for approval"), "btn-default", !saved || issues.length > 0) : ""}
-				${mgr && st === "Pending Approval" ? b("approve", __("Approve this version"), "btn-primary", !saved || noWhere) : ""}
-				${mgr && st === "Approved" ? b("schedule", __("Choose a time and schedule"), "btn-primary", !saved || noWhere) : ""}
-				${mgr && st === "Approved" ? b("publish", __("Post it now"), "", !saved || noWhere) : ""}
-				${mgr && st === "Failed" ? b("publish", __("Try again"), "btn-primary", !saved || noWhere) : ""}
+				${A.submit ? b("submit", __("Send for approval"), "btn-default", A.submit.off) : ""}
+				${A.approve ? b("approve", __("Approve this version"), "btn-primary", A.approve.off) : ""}
+				${A.schedule ? b("schedule", __("Choose a time and schedule"), "btn-primary", A.schedule.off) : ""}
+				${A.publish ? b("publish", st === "Failed" ? __("Try again") : __("Post it now"), st === "Failed" ? "btn-primary" : "", A.publish.off) : ""}
 				${!this.isNew() ? b("duplicate", __("Make a copy"), "") : ""}
 				${this.active && this.input(this.active).caption.trim() ? b("savecaption", __("Save this caption to your library"), "") : ""}
 				${this.active && R().tagList(this.input(this.active).hashtags).length ? b("savetags", __("Save these hashtags to your library"), "") : ""}
@@ -526,18 +525,12 @@
 			if (kind === "library") return this.libraryDialog();
 			return this.saved(() => C().api("request_media", { item: this.name, kind, confirm: 0 })).then((r) => {
 				if (!r) return;
-				if (r.open_page) { this.problem(kind, __("Videos are made in Video Studio. Open it to make this one."), "", r.open_page); return; }
-				const est = r.estimate || {};
-				if (est.available === false) { this.problem(kind, this.budgetText(est.reason), ""); return; }
-				if (r.job_id) { this.startJob(kind, r.job_id); return; }
-				this.costDialog(kind, est);
+				const n = Pc().nextStep(r);
+				if (n.step === "open_page") this.problem(kind, __("Videos are made in Video Studio. Open it to make this one."), "", n.page);
+				else if (n.step === "budget") this.problem(kind, n.text, "");
+				else if (n.step === "job") this.startJob(kind, n.id);
+				else this.costDialog(kind, n.est);
 			}).catch((err) => this.mediaFailed(kind, err));
-		}
-
-		budgetText(reason) {
-			const text = String(reason || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-			return text && text.length <= 200 && !/traceback|exception|\.py\b/i.test(text) ? text
-				: __("Your picture budget is used up for now. Ask a manager to raise it, or add a picture from your library.");
 		}
 
 		costDialog(kind, est) {
@@ -551,15 +544,16 @@
 		}
 
 		startJob(kind, id) {
-			this.picJobs = (this.picJobs || []).filter((j) => j.job_id !== id).concat([{ job_id: id, kind, state: "working", pictures: [], notes: [], error: "", tries: 0 }]);
+			this.picJobs = (this.picJobs || []).filter((j) => j.job_id !== id).concat([Pc().newJob(id, kind)]);
 			this.paintPicJobs(); this.pollPics();
 		}
 
 		// The request itself was refused: the budget is used up, the AI allowance is used up, or the service did not answer.
 		mediaFailed(kind, err) {
 			if (err && err.message === "title") return;
-			if (C().isAiLimit(err)) { this.aiOff = true; this.paintAi(); this.problem(kind, __("You have used this month’s AI allowance. You can still add a picture from your library."), ""); return; }
-			this.problem(kind, C().plainError(err), kind);
+			const p = Pc().requestProblem(kind, err);
+			if (p.aiLimit) { this.aiOff = true; this.paintAi(); }
+			this.problem(kind, p.text, p.retry);
 		}
 
 		problem(kind, text, retry, page) {
@@ -574,48 +568,8 @@
 		markDone(id) {
 			try { localStorage.setItem("rsa_ct_picdone", JSON.stringify(this.doneIds().concat([id]).slice(-50))); } catch (x) { /* private window: it may show again after a reload */ }
 		}
-		restoreJobs(list) {
-			const have = {};
-			(this.picJobs || []).forEach((j) => { have[j.job_id] = 1; });
-			const done = this.doneIds();
-			(list || []).forEach((r) => {
-				const age = Date.now() - Date.parse(r.requested_at || "");
-				if (!r || !r.job_id || have[r.job_id] || done.indexOf(r.job_id) >= 0 || r.kind === "video" || (age > 86400000)) return;
-				this.picJobs.push({ job_id: r.job_id, kind: r.kind, state: "working", pictures: [], notes: [], error: "", tries: 0 });
-			});
-		}
-		qualityFailed(j) {
-			const q = j.quality;
-			return !!q && (q === "failed" || q.passed === false || q.state === "failed" || q.status === "failed");
-		}
-
-		picJobsHtml() {
-			const retry = (kind) => `<button class="btn btn-xs btn-primary" data-media="${e(kind)}">${e(__("Try again"))}</button>`;
-			const problems = (this.picProblems || []).map((p, i) => `<div class="rsa-ct-picjob" role="alert"><div class="rsa-ct-muted">${e(p.text)}</div>
-				<div class="rsa-ct-bar">${p.page ? `<button class="btn btn-xs btn-primary" data-go="${e(p.page)}">${e(__("Open Video Studio"))}</button>` : ""}${p.retry ? retry(p.retry) : ""}
-				<button class="btn btn-xs btn-default" data-dropproblem="${i}">${e(__("Dismiss"))}</button></div></div>`).join("");
-			return problems + (this.picJobs || []).map((j) => {
-				const notes = (j.notes || []).length ? `<ul class="rsa-ct-muted">${j.notes.map((n) => `<li>${e(n)}</li>`).join("")}</ul>` : "";
-				const pics = (j.pictures || []).map((m) => `<div class="m"><div class="pic">${C().thumb(m, __("New picture"))}</div></div>`).join("");
-				const drop = `<button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Not this one"))}</button>`;
-				if (j.state === "ready" && j.needs_approval) return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(__("Your picture is ready. It needs to be approved before it can go on a post."))}</div><div class="rsa-ct-mediarow">${pics}</div>${notes}
-					<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-openapprovals="1">${e(__("Open approvals"))}</button>
-					<button class="btn btn-xs btn-default" data-checkpic="${e(j.job_id)}">${e(__("I approved it, check again"))}</button>${drop}</div></div>`;
-				if (j.state === "ready") {
-					const bad = this.qualityFailed(j);
-					return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(j.kind === "carousel" ? __("Your slides are ready. Look at them, then decide.") : __("Your picture is ready. Look at it, then decide."))}</div>
-						${bad ? `<div class="rsa-ct-note warn" role="alert">${e(__("The quality check found problems with this one. Look at it closely, or ask for another."))}</div>` : ""}
-						<div class="rsa-ct-mediarow">${pics}</div>${notes}
-						<div class="rsa-ct-bar"><button class="btn btn-xs ${bad ? "btn-default" : "btn-primary"}" data-usepic="${e(j.job_id)}">${e((j.pictures || []).length > 1 ? __("Use these pictures") : __("Use this picture"))}</button>
-						${bad ? retry(j.kind) : ""}${drop}</div></div>`;
-				}
-				if (j.state === "failed") return `<div class="rsa-ct-picjob" role="alert"><div class="rsa-ct-muted">${e(C().errorText({ message: j.error }) === __("That did not work. Please try again.") ? __("The picture could not be made.") : C().errorText({ message: j.error }))}</div>
-					<div class="rsa-ct-bar">${retry(j.kind)}<button class="btn btn-xs btn-default" data-droppic="${e(j.job_id)}">${e(__("Dismiss"))}</button></div></div>`;
-				if (j.tries >= 60) return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(__("This is taking longer than usual."))}</div>
-					<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-checkpic="${e(j.job_id)}">${e(__("Check again"))}</button>${drop}</div></div>`;
-				return `<div class="rsa-ct-picjob"><div class="rsa-ct-muted">${e(j.kind === "carousel" ? __("Making your slides. This can take a minute.") : __("Making your picture. This can take a minute."))}</div></div>`;
-			}).join("");
-		}
+		restoreJobs(list) { this.picJobs = Pc().restore(this.picJobs, list, this.doneIds(), Date.now()); }
+		picJobsHtml() { return Pc().jobsHtml(this.picJobs, this.picProblems); }
 
 		paintPicJobs() { this.slot("picjobs").html(this.picJobsHtml()); }
 

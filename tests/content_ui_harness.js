@@ -10,6 +10,7 @@ const rules = require(path.join(dir, "content_rules.js"));
 const core = require(path.join(dir, "content_core.js"));
 const cal = require(path.join(dir, "content_cal.js"));
 const views = require(path.join(dir, "content_views.js"));
+const pics = require(path.join(dir, "content_pics.js"));
 
 const results = {};
 const test = async (name, fn) => { try { await fn(); results[name] = "ok"; } catch (err) { results[name] = String((err && err.stack) || err); } };
@@ -191,6 +192,124 @@ const fx = (text) => ({ name: text, title: text, status: text, channel: "faceboo
 	await test("a library card shows no raw id", () => {
 		const h = views.libraryCard({ kind: "template", id: "CTPL-0001", title: "Eid caption", text: "hi" });
 		must(!h.includes("CTPL-0001"), "id hidden");
+	});
+
+	// ---- performance page extras
+	await test("performance: freshness line says the age plainly and warns when stale", () => {
+		must(views.freshness({ has_data: true, age_hours: 72, stale: true }).includes("3 days old"), "days");
+		must(/warn/.test(views.freshness({ has_data: true, age_hours: 72, stale: true })), "stale warns");
+		must(/ok/.test(views.freshness({ has_data: true, age_hours: 5, stale: false })) && views.freshness({ has_data: true, age_hours: 5 }).includes("5 hours old"));
+		eq(views.freshness({ has_data: false }), ""); eq(views.freshness(null), "");
+		must(!views.freshness({ has_data: true, age_hours: 1, message: "<script>x</script>" }).includes("<script"), "server text not echoed");
+	});
+	await test("performance: weekly list shows each week, the change sentence, and nothing when no posts", () => {
+		const w = { weeks: [{ week_start: "2026-12-07", posts: 2, engagement: 40 }, { week_start: "2026-12-14", posts: 3, engagement: 60, in_progress: true }], change: { engagement_pct: -12.4 } };
+		const h = views.weekly(w);
+		must(h.includes("Week of 2026-12-07") && h.includes("(so far)") && h.includes("down 12%"), h);
+		must(views.weekly({ weeks: [{ week_start: "2026-12-07", posts: 0 }] }) === "", "no posts, no list");
+		must(views.weekly({ weeks: w.weeks, change: null }).includes("Week of"), "no change is fine");
+		must(!views.weekly({ weeks: [{ week_start: "<img onerror=x>", posts: 1, engagement: 1 }] }).includes("<img"), "escaped");
+	});
+	await test("performance: notes are escaped and capped; an unknown rate says not reported, never 0%", () => {
+		must(!views.notes(["<b>x</b>"]).includes("<b>x"), "escaped");
+		eq((views.notes(Array.from({ length: 9 }, (_, i) => "n" + i)).match(/<li/g) || []).length, 6);
+		eq(views.notes(null), "");
+		eq(views.rateText({ rate_known: false, engagement_rate: 0 }), "not reported");
+		eq(views.rateText({ rate_known: true, engagement_rate: 0.052 }), "5.2%");
+	});
+
+	// ---- composer: where to post
+	await test("where to post: several accounts means empty until chosen, one account is chosen for you, a stale choice is dropped", () => {
+		const two = [{ account: "A1" }, { account: "A2" }];
+		eq(pics.accountFor(two, ""), ""); eq(pics.accountFor(two, "A2"), "A2"); eq(pics.accountFor(two, "GONE"), "");
+		eq(pics.accountFor([{ account: "A1" }], ""), "A1"); eq(pics.accountFor([], "A1"), "");
+	});
+	await test("where to post: Approve, Schedule and Post now stay off until an account is chosen", () => {
+		const accts = { facebook: [{ account: "A1" }, { account: "A2" }], linkedin: [{ account: "L1" }], tiktok: [{ account: "T1" }, { account: "T2" }] };
+		const handFor = (ch) => ch === "tiktok";
+		const miss = (saved) => pics.missingWhere(["facebook", "linkedin", "tiktok"], accts, (ch) => saved[ch], handFor);
+		eq(miss({}), ["facebook"]); eq(miss({ facebook: "A2" }), []);
+		const st = (status, missing) => pics.actionState({ status, manager: true, saved: true, issues: [], missing });
+		must(st("Pending Approval", ["facebook"]).approve.off && !st("Pending Approval", []).approve.off, "approve");
+		must(st("Approved", ["facebook"]).schedule.off && st("Approved", ["facebook"]).publish.off, "schedule and post now");
+		must(!st("Approved", []).schedule.off && !st("Approved", []).publish.off);
+		must(st("Failed", ["facebook"]).publish.off, "try again for a failed post");
+		must(pics.actionState({ status: "Approved", manager: false, saved: true, missing: [] }).schedule === null, "writers get no schedule button");
+		must(pics.actionState({ status: "Approved", manager: true, saved: false, missing: [] }).schedule.off, "unsaved changes switch it off");
+		must(pics.actionState({ status: "Draft", manager: true, saved: true, issues: ["x"], missing: [] }).submit.off, "open issues block sending");
+	});
+
+	// ---- composer: pictures
+	const refuse = (code, message, extra) => Object.assign({ responseJSON: { _server_messages: JSON.stringify([JSON.stringify({ title: code, message: message || "" })]) } }, extra || {});
+	await test("pictures: first reply decides the next step (video page, budget, job already running, ask the cost)", () => {
+		eq(pics.nextStep({ open_page: "video-studio" }), { step: "open_page", page: "video-studio" });
+		const b = pics.nextStep({ estimate: { available: false, reason: "Budget used up" } });
+		must(b.step === "budget" && b.text === "Budget used up");
+		eq(pics.nextStep({ job_id: "J1", estimate: { available: true } }), { step: "job", id: "J1" });
+		eq(pics.nextStep({ estimate: { available: true, estimated_cost: 0.2 } }).step, "ask");
+		eq(pics.nextStep(null).step, "ask");
+	});
+	await test("pictures: a budget reason that is long, markup or a stack trace is replaced by plain words", () => {
+		for (const bad of ["<b>x</b>".repeat(5) + "y".repeat(300), "Traceback (most recent call) foo.py", ""]) must(pics.budgetText(bad).startsWith("Your picture budget"), bad.slice(0, 20));
+		eq(pics.budgetText("<i>Monthly limit</i> reached"), "Monthly limit reached");
+	});
+	await test("pictures: a refused request becomes a card with plain words and Try again (not for budget or AI limit)", () => {
+		const budget = pics.requestProblem("image", refuse("content_budget"));
+		must(budget.retry === "" && /budget/i.test(budget.text), "budget: no retry");
+		const lim = pics.requestProblem("carousel", refuse("content_ai_limit"));
+		must(lim.aiLimit === true && lim.retry === "" && /allowance/.test(lim.text), "ai limit");
+		const other = pics.requestProblem("carousel", refuse("content_media_failed", "The picture service did not answer."));
+		eq(other.retry, "carousel"); must(other.text.length > 0 && !other.text.includes("content_"), "plain");
+		const html = pics.problemsHtml([other, budget]);
+		eq((html.match(/data-media="carousel"/g) || []).length, 1); must(html.includes("Try again") && (html.match(/data-dropproblem/g) || []).length === 2);
+		must(!/Try again/.test(pics.problemsHtml([budget])), "no Try again after a budget refusal");
+	});
+	await test("pictures: a card with an Open Video Studio page and no raw address", () => {
+		const h = pics.problemsHtml([{ text: "Videos are made elsewhere", page: "video-studio", retry: "" }]);
+		must(h.includes('data-go="video-studio"') && h.includes("Open Video Studio"));
+	});
+	await test("pictures: failed request offers Try again for its own kind; the error text is escaped", () => {
+		const f = (kind) => pics.jobsHtml([{ job_id: "J1", kind, state: "failed", error: "<img src=x onerror=1>" }], []);
+		must(f("image").includes('data-media="image"') && f("carousel").includes('data-media="carousel"'), "retry per kind");
+		must(!f("image").includes("<img"), "escaped");
+		must(pics.jobsHtml([{ job_id: "J1", kind: "image", state: "failed", error: "" }], []).includes("could not be made"), "plain fallback");
+		must(pics.jobsHtml([{ job_id: "J1", kind: "carousel", state: "failed", error: "" }], []).includes("slides could not be made"));
+	});
+	await test("pictures: a failed quality check warns, offers Try again, and the picture can still be looked at", () => {
+		for (const q of ["failed", { passed: false }, { state: "failed" }, { status: "failed" }]) must(pics.qualityFailed({ quality: q }), JSON.stringify(q));
+		for (const q of [null, "passed", { passed: true }]) must(!pics.qualityFailed({ quality: q }));
+		const h = pics.jobsHtml([{ job_id: "J1", kind: "image", state: "ready", quality: { passed: false }, pictures: [{ asset: "A1", revision: "R1", kind: "image" }] }], []);
+		must(h.includes("quality check found problems") && h.includes('data-media="image"') && h.includes('data-usepic="J1"'), h);
+		const ok = pics.jobsHtml([{ job_id: "J1", kind: "image", state: "ready", pictures: [{ asset: "A1", revision: "R1" }] }], []);
+		must(!ok.includes("quality check") && !ok.includes("Try again"), "a good picture has no warning");
+	});
+	await test("pictures: slides are numbered, use the plural button, and have their own words in every state", () => {
+		const two = [{ asset: "A1", revision: "R1" }, { asset: "A2", revision: "R2" }];
+		const ready = pics.jobsHtml([{ job_id: "J1", kind: "carousel", state: "ready", pictures: two }], []);
+		must(ready.includes("Slide 1") && ready.includes("Slide 2") && ready.includes("Use these pictures") && ready.includes("slides are ready"), ready);
+		must(pics.jobsHtml([{ job_id: "J1", kind: "carousel", state: "working", tries: 0 }], []).includes("Making your slides"));
+		must(pics.jobsHtml([{ job_id: "J1", kind: "carousel", state: "ready", needs_approval: true, pictures: two }], []).includes("slides are ready. They need to be approved"));
+		must(pics.jobsHtml([{ job_id: "J1", kind: "image", state: "working", tries: 0 }], []).includes("Making your picture"));
+	});
+	await test("pictures: a request that is stuck offers Check again, and the poller stops asking", () => {
+		const stuck = { job_id: "J1", kind: "image", state: "working", tries: pics.WORKING_LIMIT };
+		must(pics.jobsHtml([stuck], []).includes('data-checkpic="J1"') && !pics.stillWorking(stuck));
+		must(pics.stillWorking({ state: "working", tries: 3 }) && !pics.stillWorking({ state: "ready", tries: 0 }));
+	});
+	await test("pictures: after a reload the panel is restored from the post, minus finished, video and old requests", () => {
+		const now = Date.parse("2026-12-17T10:00:00Z");
+		const list = [{ job_id: "NEW", kind: "image", requested_at: "2026-12-17T09:00:00Z" }, { job_id: "OLD", kind: "image", requested_at: "2026-12-15T09:00:00Z" },
+			{ job_id: "DONE", kind: "image", requested_at: "2026-12-17T09:30:00Z" }, { job_id: "VID", kind: "video", requested_at: "2026-12-17T09:30:00Z" },
+			{ job_id: "SLIDES", kind: "carousel", requested_at: "2026-12-17T08:00:00Z" }, { job_id: "HAVE", kind: "image", requested_at: "2026-12-17T08:00:00Z" }, null, { kind: "image" }];
+		const out = pics.restore([pics.newJob("HAVE", "image")], list, ["DONE"], now);
+		eq(out.map((j) => j.job_id), ["HAVE", "NEW", "SLIDES"]);
+		must(out.every((j) => j.state === "working" && j.tries === 0), "restored requests start by checking");
+		eq(pics.restore(null, null, null, now), []);
+	});
+	await test("pictures: a picture card shows no signed address or token", () => {
+		const h = pics.jobsHtml([{ job_id: "J1", kind: "image", state: "ready", pictures: [{ asset: "A1", revision: "R1", kind: "image", url: "https://drive.example/x?token=SECRET" }] }], []);
+		must(!/SECRET|token=|drive\.example/.test(h), "no secret");
+		must(h.includes("api_v1_media.asset_file"), "goes through the server file route");
 	});
 
 	process.stdout.write(JSON.stringify(results));

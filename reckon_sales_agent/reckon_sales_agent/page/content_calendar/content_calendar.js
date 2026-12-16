@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261216b";
+	const V = "?v=20261217a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -133,7 +133,7 @@
 				const head = Array.from({ length: 7 }, (_, i) => `<div class="head">${e(DAYS[(this.ws + i) % 7])}</div>`).join("");
 				const cells = weeks.map((w) => w.map((d) => {
 					const list = by[d.date] || [];
-					return `<div class="rsa-ct-day ${d.inMonth ? "" : "off"} ${d.date === today ? "today" : ""}" data-day="${e(d.date)}">
+					return `<div class="rsa-ct-day ${d.inMonth ? "" : "off"} ${d.date === today ? "today" : ""}" data-day="${e(d.date)}" tabindex="-1">
 						<div class="n"><span>${e(d.day)}</span><button type="button" data-add="${e(d.date)}" aria-label="${e(__("Write a post for {0}", [d.date]))}">+</button></div>
 						${list.map((it) => Vw().chip(it, !!K().lockedReason(it))).join("")}</div>`;
 				}).join("")).join("");
@@ -145,8 +145,21 @@
 			this.$root.html(this.toolbar() + this.noticeHtml() + body
 				+ (legacy ? `<p class="rsa-ct-muted">${e(__("Grey posts are older posts from the Social posts list. You can look at them here, but not move them."))}</p>` : "")
 				+ (unscheduled.length ? `<h3>${e(__("Not scheduled yet"))}</h3><ul class="rsa-ct-list">${unscheduled.map(Vw().itemRow).join("")}</ul>` : ""));
-			const f = this.$root.find("[data-focus]")[0];
-			if (f && this.focusAfter) { this.focusAfter = false; f.focus({ preventScroll: true }); }
+			if (this.focusAfter) { this.focusAfter = false; const f = this.focusTarget(); if (f) f.focus({ preventScroll: true }); }
+		}
+
+		// After a move, focus goes back to the post that moved, else its day, else the heading, so a keyboard user keeps their place.
+		focusTarget() {
+			const name = this.focusName;
+			this.focusName = "";
+			const root = this.$root[0];
+			const chips = Array.from(root.querySelectorAll("[data-chip]"));
+			const chip = name && chips.find((c) => c.dataset.chip === name);
+			if (chip) return chip;
+			const it = name && this.find(name);
+			const day = it && C().ymd(C().parse(it.scheduled_for || it.planned_at));
+			const cell = day && Array.from(root.querySelectorAll("[data-day]")).find((c) => c.dataset.day === day);
+			return cell || root.querySelector("[data-focus]");
 		}
 
 		// The reason a move did not happen, in plain words, with a way to open the post when that is what fixes it.
@@ -196,6 +209,7 @@
 			if (this.moving) return Promise.resolve(); // one move at a time: a second drop while the first is saving is ignored
 			this.moving = true;
 			this.focusAfter = true;
+			this.focusName = name;
 			this.notice = "";
 			// Send what this screen last saw: the server refuses the move if the post changed since.
 			const seen = {};

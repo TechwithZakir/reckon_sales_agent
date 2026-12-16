@@ -112,10 +112,11 @@
 		content_final: () => __("This post is already finished, so it cannot be changed."),
 		content_stale_approval: () => __("Someone changed this post after it was approved, so it needs approving again. The screen was refreshed."),
 		content_revision_changed: () => __("Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again."),
+		content_stale: () => __("Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again."),
+		content_budget: () => __("Your picture budget is used up for now. Ask a manager to raise it, or add a picture from your library."),
 		content_not_editable: () => __("Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again."),
 		content_permission: () => __("Only a manager can do that."),
 		content_media_not_approved: () => __("A picture in this post is no longer approved. Open the post and choose an approved picture."),
-		content_ai_limit: () => __("You have used this month’s AI allowance. You can still do this by hand."),
 	};
 	// A refusal that means "the post is not as you saw it": reload before trying again.
 	const STALE = ["content_stale", "content_stale_approval", "content_revision_changed", "content_not_editable", "content_in_flight", "content_final"];

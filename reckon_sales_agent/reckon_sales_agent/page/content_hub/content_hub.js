@@ -1,7 +1,7 @@
 // Content Hub: today at a glance, and one button that makes a week of draft posts. Part of the Social Content Agent.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261216b";
+	const V = "?v=20261217a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-hub"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Hub"), single_column: true });

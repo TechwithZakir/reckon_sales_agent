@@ -1,7 +1,7 @@
 // Performance: top posts, best times, channel comparison, plain-language advice, and a file import for channels that cannot be read directly.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261216b";
+	const V = "?v=20261217a";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-performance"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Performance"), single_column: true });
@@ -65,11 +65,13 @@
 				? C().empty(__("No results yet. Once your posts are out, their results show here. For channels we cannot read directly, add the results from a file."), C().isManager() ? __("Add results from a file") : "", 'data-import="1"')
 				: `<div class="rsa-ct-tiles">${[["impressions", __("Times seen")], ["reach", __("People reached")], ["engagement", __("Likes, comments and shares")], ["video_views", __("Video views")]]
 					.map(([k, l]) => Vw().tile(l, num(t[k]), 'tabindex="-1"')).join("")}</div>
+				${Vw().freshness(p.freshness)}${Vw().notes(p.notes)}
 				<h3>${e(__("Your best posts"))}</h3>
-				${top.length ? `<ul class="rsa-ct-list">${top.map((x) => `<li><div><b>${e(x.title || __("Untitled post"))}</b><div class="rsa-ct-muted">${e(C().channelLabel(x.channel))} · ${e(__("{0} times seen, {1} likes, comments and shares", [num(x.impressions), num(x.engagement)]))}</div></div>
+				${top.length ? `<ul class="rsa-ct-list">${top.map((x) => `<li><div><b>${e(x.title || __("Untitled post"))}</b><div class="rsa-ct-muted">${e(C().channelLabel(x.channel))} · ${e(__("{0} times seen, {1} likes, comments and shares", [num(x.impressions), num(x.engagement)]))}${x.rate_known === false ? ` · ${e(__("reaction rate not reported"))}` : ""}</div></div>
 					${x.item ? `<button class="btn btn-xs btn-default" data-open="${e(x.item)}">${e(__("Open"))}</button>` : ""}</li>`).join("")}</ul>` : C().empty(__("No post has results yet."))}
 				<h3>${e(__("Channels side by side"))}</h3>
-				${by.map((x) => Vw().bar(C().channelLabel(x.channel) + " · " + __("{0} posts", [num(x.posts)]), x.impressions, maxImp, num(x.impressions))).join("")}`)
+				${by.map((x) => Vw().bar(C().channelLabel(x.channel) + " · " + __("{0} posts", [num(x.posts)]) + (x.rate_known === false ? " · " + __("reaction rate not reported") : ""), x.impressions, maxImp, num(x.impressions))).join("")}
+				${Vw().weekly(p.weekly) ? `<h3>${e(__("Week by week"))}</h3>${Vw().weekly(p.weekly)}` : ""}`)
 				+ `<h3>${e(__("When to post"))}</h3>${this.bestHtml(best, slots)}
 				<h3>${e(__("What to do next"))}</h3>${this.recHtml(rec, recs)}`);
 		}

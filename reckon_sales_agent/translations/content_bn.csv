@@ -320,7 +320,6 @@ X account,এক্স অ্যাকাউন্ট
 You cannot move this post. Only a manager can move a post that is approved or scheduled.,আপনি এই পোস্ট সরাতে পারবেন না। অনুমোদিত বা সময় ঠিক করা পোস্ট শুধু ম্যানেজার সরাতে পারেন।
 "You changed the words or pictures. When you save, the approval is cleared and the post goes back to draft. A manager must approve it again.",আপনি লেখা বা ছবি বদলেছেন। সংরক্ষণ করলে অনুমোদন মুছে যাবে এবং পোস্ট খসড়ায় ফিরে যাবে। কোনো ম্যানেজারকে আবার অনুমোদন দিতে হবে।
 You have used this month’s AI allowance. You can still add a picture from your library.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি তবুও লাইব্রেরি থেকে ছবি যোগ করতে পারবেন।
-You have used this month’s AI allowance. You can still do this by hand.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি এটি নিজে হাতে করতে পারবেন।
 You have used this month’s AI allowance. You can still write and schedule posts by hand.,এই মাসের এআই সীমা শেষ হয়ে গেছে। আপনি নিজে হাতে পোস্ট লিখতে ও সময় ঠিক করতে পারবেন।
 You look at the result before anything is used. Nothing is posted.,কিছু ব্যবহারের আগে আপনি ফলাফল দেখবেন। কিছুই প্রকাশ হবে না।
 You post this one by hand,এটি আপনি নিজে পোস্ট করেন
@@ -356,3 +355,18 @@ a video,একটি ভিডিও
 "{0} times seen, {1} likes, comments and shares","{0} বার দেখা হয়েছে, {1} লাইক, মন্তব্য ও শেয়ার"
 {0}: choose where to post.,{0}: কোথায় পোস্ট হবে বেছে নিন।
 {0}: the text we keep ready for you,{0}: আপনার জন্য তৈরি রাখা লেখা
+reaction rate not reported,প্রতিক্রিয়ার হার জানা যায়নি
+Week by week,সপ্তাহ ধরে ধরে
+less than an hour old,এক ঘণ্টারও কম আগের
+{0} hours old,{0} ঘণ্টা আগের
+{0} days old,{0} দিন আগের
+These numbers are {0}. The channel connection may need attention.,এই সংখ্যাগুলো {0}। চ্যানেলের সংযোগ দেখা দরকার হতে পারে।
+These numbers are {0}.,এই সংখ্যাগুলো {0}।
+not reported,জানানো হয়নি
+Reactions are up {0}% on the week before.,আগের সপ্তাহের চেয়ে প্রতিক্রিয়া {0}% বেড়েছে।
+Reactions are down {0}% on the week before.,আগের সপ্তাহের চেয়ে প্রতিক্রিয়া {0}% কমেছে।
+(so far),(এখন পর্যন্ত)
+{0} reactions,{0}টি প্রতিক্রিয়া
+Slide {0},স্লাইড {0}
+Your slides are ready. They need to be approved before they can go on a post.,আপনার স্লাইড তৈরি। পোস্টে দেওয়ার আগে এগুলো অনুমোদন করাতে হবে।
+The slides could not be made.,স্লাইড তৈরি করা যায়নি।
