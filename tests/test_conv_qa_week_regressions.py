@@ -408,5 +408,17 @@ class SettingsScreenSendsTheNamesTheServerReads(unittest.TestCase):
                 self.assertEqual([a.arg for a in node.args.args], ["id"], node.name)
 
 
+class WidgetOpensAsAPanelOnDesktop(unittest.TestCase):
+    """Found in the erpdev integration test: on a desktop the opened chat covered the whole page, because the frame
+    judged "phone" from its own width (the 76 px bubble). Only the host page's width can say."""
+
+    def test_the_frame_uses_the_host_pages_phone_flag(self):
+        js = read(ROOT / "reckon_sales_agent/public/js/rsa_widget_frame.js")
+        self.assertNotIn("full: window.innerWidth", js)
+        self.assertIn("full: parentIsPhone", js)
+        self.assertIn("parentIsPhone = d.mobile === true", js)
+        self.assertIn("mobile: window.innerWidth < 520", read(ROOT / "reckon_sales_agent/public/js/rsa_widget.js"))
+
+
 if __name__ == "__main__":
     unittest.main()

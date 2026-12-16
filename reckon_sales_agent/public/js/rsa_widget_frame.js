@@ -43,6 +43,7 @@
 	var pollTimer = null;
 	var pollEvery = 4;
 	var parentPage = "";
+	var parentIsPhone = false; // the host page is phone-sized; this frame is only as wide as the bubble, so it cannot tell
 	var typedAt = 0, firstKey = 0;
 	var pending = {};       // client_id -> element
 	var uploads = [];       // tickets for the next message
@@ -398,7 +399,7 @@
 	function layout() {
 		if (PAGE) return;
 		if (!opened) tell({ type: "size", width: bubbleBtn.classList.contains("wide") ? 220 : 76, height: 76, side: cfg && cfg.position });
-		else tell({ type: "size", width: 400, height: 640, side: cfg && cfg.position, full: window.innerWidth < 520 });
+		else tell({ type: "size", width: 400, height: 640, side: cfg && cfg.position, full: parentIsPhone });
 	}
 	function setOpen(v) {
 		opened = !!v;
@@ -416,7 +417,7 @@
 		// the parent is whichever website embedded us; the browser already refused any site not on the allowed list
 		var d = event.data;
 		if (!d || d.rsa !== 1) return;
-		if (d.type === "page" && typeof d.url === "string") { parentPage = d.url.slice(0, 500); }
+		if (d.type === "page" && typeof d.url === "string") { parentPage = d.url.slice(0, 500); parentIsPhone = d.mobile === true; if (opened) layout(); }
 		else if (d.type === "open") setOpen(true);
 		else if (d.type === "close") setOpen(false);
 		else if (d.type === "toggle") setOpen(!opened);
