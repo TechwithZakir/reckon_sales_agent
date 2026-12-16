@@ -10,6 +10,8 @@
 	const { e, icon, plain } = rc;
 
 	// The server names the day ("Monday"), so the value is the name, not a number.
+	// The server sends times like "9:00:00"; a time field needs "09:00".
+	const hhmm = (v, dflt) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || "")); return m ? m[1].padStart(2, "0") + ":" + m[2] : dflt; };
 	const WEEKDAYS = () => ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d) => [d, __(d)]);
 	const EVENTS = () => [["Conversation created", __("A new conversation starts")], ["Conversation updated", __("A conversation changes")], ["Message created", __("A message arrives")],
 		["Conversation reopened", __("A conversation is reopened")], ["SLA breached", __("The answer is late")], ["Idle for N hours", __("Nobody has written for a while")]];
@@ -159,7 +161,7 @@
 			return `<div class="cvs-row" data-row>${sel("r-f", COND_FIELDS(), row.field, null, __("What to check"))}${sel("r-o", OPERATORS(), row.operator || "equals", null, __("How to compare"))}<input type="text" class="r-v" value="${e(row.value == null ? "" : row.value)}" maxlength="200" aria-label="${e(__("Value"))}">${rm}</div>`;
 		}
 		const cl = row.closed ? " checked" : "";
-		return `<div class="cvs-row" data-row>${sel("r-w", WEEKDAYS(), row.weekday, null, __("Day of the week"))}<input type="time" class="r-open" value="${e(String(row.open_time || "09:00").slice(0, 5))}" aria-label="${e(__("Opens"))}"><input type="time" class="r-close" value="${e(String(row.close_time || "17:00").slice(0, 5))}" aria-label="${e(__("Closes"))}"><label class="cv-check"><input type="checkbox" class="r-cl"${cl}> ${e(__("Closed"))}</label>${rm}</div>`;
+		return `<div class="cvs-row" data-row>${sel("r-w", WEEKDAYS(), row.weekday, null, __("Day of the week"))}<input type="time" class="r-open" value="${e(hhmm(row.open_time, "09:00"))}" aria-label="${e(__("Opens"))}"><input type="time" class="r-close" value="${e(hhmm(row.close_time, "17:00"))}" aria-label="${e(__("Closes"))}"><label class="cv-check"><input type="checkbox" class="r-cl"${cl}> ${e(__("Closed"))}</label>${rm}</div>`;
 	}
 	function rowsHtml(f, val, refs) {
 		const rows = rc.arr(typeof val === "string" ? rc.obj(val) : val);

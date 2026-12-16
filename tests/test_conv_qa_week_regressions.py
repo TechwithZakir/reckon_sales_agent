@@ -477,5 +477,16 @@ class WorkingHoursSendWhatTheServerReads(unittest.TestCase):
         self.assertIn('data.get("holidays")', py)
 
 
+class WorkingHoursTimesFillTheTimeField(unittest.TestCase):
+    """Found in the second erpdev pass: editing saved hours showed a blank opening time, because the server sends
+    "9:00:00" and a time field needs "09:00"."""
+
+    def test_times_go_through_hhmm(self):
+        js = read(ROOT / "reckon_sales_agent/public/js/conv/conv_settings.js")
+        self.assertIn('hhmm(row.open_time, "09:00")', js)
+        self.assertIn('hhmm(row.close_time, "17:00")', js)
+        self.assertIn('padStart(2, "0")', js)
+
+
 if __name__ == "__main__":
     unittest.main()
