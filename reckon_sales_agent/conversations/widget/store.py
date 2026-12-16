@@ -26,6 +26,18 @@ def _plain(value: datetime | None) -> datetime | None:
     return value.replace(tzinfo=None) if isinstance(value, datetime) and value.tzinfo else value
 
 
+
+def _with_rate_link(company: str, message: str, text: str) -> str:
+    """A survey message keeps the marker {{rate_link}}; other channels get the one-use link when they send. The website
+    chat reads the stored text, so the marker is swapped here (and dropped once the link has expired)."""
+    from reckon_sales_agent.conversations import csat, messages
+
+    if messages.RATE_LINK_MARKER not in text:
+        return text
+    link = csat.link_for_message(company, message)
+    return text.replace(messages.RATE_LINK_MARKER, link or "").strip()
+
+
 class FrappeStore:
     # ---- configuration
     def config_by_key(self, public_key: str):
@@ -168,7 +180,7 @@ class FrappeStore:
                 delivered.append(r.name)
             out.append({"id": r.name, "from": "you" if r.message_type == "Incoming" else (
                 "assistant" if r.sender_type == "Assistant" else "us"),
-                "text": r.body_text or r.text or "", "at": r.creation.isoformat() if hasattr(r.creation, "isoformat") else str(r.creation),
+                "text": _with_rate_link(company, r.name, r.body_text or r.text or ""), "at": r.creation.isoformat() if hasattr(r.creation, "isoformat") else str(r.creation),
                 "files": _files(r.attachments_json)})
         for name in delivered:  # the visitor's page now has it
             frappe.db.set_value("Sales Chat Message", name, "delivery_status", "Delivered", update_modified=False)

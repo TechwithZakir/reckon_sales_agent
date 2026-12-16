@@ -499,5 +499,16 @@ class InboxListCarriesTheRatingSetting(unittest.TestCase):
         self.assertIn('"csat_message"', body)
 
 
+class WebsiteChatShowsTheRatingLink(unittest.TestCase):
+    """Found in the second erpdev pass: the visitor saw the text {{rate_link}} instead of a link, because only the
+    outbound channel adapters swapped the marker and the widget reads the stored text."""
+
+    def test_the_widget_store_swaps_the_marker(self):
+        py = read(ROOT / "reckon_sales_agent/conversations/widget/store.py")
+        self.assertIn("def _with_rate_link(", py)
+        self.assertIn('_with_rate_link(company, r.name, r.body_text or r.text or "")', py)
+        self.assertIn("csat.link_for_message(company, message)", py)
+
+
 if __name__ == "__main__":
     unittest.main()
