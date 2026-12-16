@@ -55,7 +55,8 @@ class Pure(unittest.TestCase):
                 self.assertEqual([r for r in rows if len(r) != 2], [], f"{name}: every row needs exactly two columns")
                 have |= {r[0] for r in rows if r[1].strip()}
         from reckon_sales_agent.conversations import wa_connection
-        self.assertEqual([t for t in (*W.REASONS, wa_connection.RECONNECT) if t not in have], [])
+        self.assertEqual([t for t in (*W.REASONS, wa_connection.RECONNECT, "Connect your WhatsApp number first.",
+                                                       "Your WhatsApp is not connected. Connect it again first.") if t not in have], [])
 
     def test_template_values(self):
         from reckon_sales_agent.providers.whatsapp_templates import (

@@ -183,7 +183,7 @@ migration. Tests: `tests/test_conv_merge.py`.
 `Sales Agent Settings.whatsapp_account` (an account used by two Companies files nothing). A POST can carry many entries
 and changes. Unknown ids are dropped and logged as `unknown_account …last4 #hash` (never the body, number, name or token).
 `company_for_doc(doc)` cross-checks the saved record's account against the request's ids when the before_request hook
-`note_webhook_targets` is wired (with the signature check, still unwired; one app secret covers all ES numbers).
+`note_webhook_targets` is wired. It is NOT wired yet: it is not in `hooks.py`, the lead adds it after the signature check (one app secret covers all ES numbers).
 `wa_status.apply` uses the same lookup. The shared account "Default WhatsApp - RTL" resolves exactly as before.
 **Lead-owned edit (campaigns/engine.py):** `handle_whatsapp`: `company = wa_routing.company_for_doc(doc)` and
 `_account_company(account)` returns `wa_routing.company_for_account(account)`. Tests: `tests/test_conv_wa_routing.py`.
