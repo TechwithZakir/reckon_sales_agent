@@ -36,6 +36,7 @@ def suppress(company: str, entry_type: str, value: str, reason: str, source: str
     existing = frappe.db.get_value("Sales Suppression Entry", {"company": company, "value_hash": digest})
     if existing:
         frappe.db.set_value("Sales Suppression Entry", existing, {"active": 1, "reason": reason})
+        _refresh_members(company, entry_type, value)
         return
     frappe.get_doc({
         "doctype": "Sales Suppression Entry",
@@ -46,3 +47,14 @@ def suppress(company: str, entry_type: str, value: str, reason: str, source: str
         "channel": "All",
         "source": source,
     }).insert(ignore_permissions=True)
+    _refresh_members(company, entry_type, value)
+
+
+def _refresh_members(company: str, entry_type: str, value: str) -> None:
+    """A new opt-out stops matching campaign members (never sends anything; failures are logged only)."""
+    try:
+        from reckon_sales_agent.campaigns.eligibility_refresh import refresh_for_suppression
+
+        refresh_for_suppression(company, entry_type, value)
+    except Exception:
+        frappe.log_error(title="Campaign eligibility refresh failed", message=frappe.get_traceback())

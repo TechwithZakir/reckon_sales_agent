@@ -51,6 +51,9 @@ def maybe_auto_approve(prospect_name: str) -> bool:
         return False
     prospect.db_set({"review_status": "Approved", "auto_approved": 1, "review_notes": reason})
     log_activity(prospect.company, "prospect_auto_approved", prospect, reason, "agent")
+    from reckon_sales_agent.campaigns.eligibility_refresh import refresh_quietly
+
+    refresh_quietly(prospect.name)
     if settings.auto_sync_to_crm:
         from reckon_sales_agent.crm_sync import sync_to_crm
 
