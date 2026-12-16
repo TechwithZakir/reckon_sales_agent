@@ -389,12 +389,16 @@ class NoSecretsLeak(Base):
         self.assertFalse(read_fields(self.SU._row))
 
 
-    @unittest.expectedFailure
-    def test_DEFECT_ES4_1_one_connection_row_per_company_is_enforced_by_the_database(self):
-        """ES4-1 (CA3/lead schema): ``company`` is not unique in the DocType JSON although ``_row`` reads one row per Company
-        and es1-schema.md asked for ``unique``. Two rows would make status and disconnect act on an arbitrary one."""
-        schema = json.loads(read("reckon_sales_agent", "doctype", "sales_whatsapp_connection", "sales_whatsapp_connection.json"))
-        self.assertEqual({f["fieldname"]: f for f in schema["fields"]}["company"].get("unique"), 1)
+    def test_one_connection_per_company_is_decided_in_code_because_company_is_not_unique(self):
+        """CA3 chose code over a unique index on ``company`` (a Company may hold a released row and a live one). The pick must
+        always prefer the live row, so status and disconnect never act on a stale one."""
+        pick = self.SU.pick_row
+        newest_first = [{"name": "new-off", "status": "Disconnected"}, {"name": "old-exp", "status": "Token expired"},
+                        {"name": "older-on", "status": "Connected"}]
+        self.assertEqual(pick(newest_first)["name"], "older-on")
+        self.assertEqual(pick(newest_first[:2])["name"], "old-exp")
+        self.assertEqual(pick([newest_first[0]])["name"], "new-off")
+        self.assertIsNone(pick([]))
 
 
 def read_fields(row_fn):
