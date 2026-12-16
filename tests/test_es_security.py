@@ -662,5 +662,135 @@ class SendingPerCompany(Base):
         self.assertEqual([r for r in self.w.rows("WhatsApp Message") if r.get("type") == "Outgoing"], [])
 
 
+
+class CloudSendAndTemplates(Base):
+    """ES3 (conversations/wa_connection.py): a connected Company sends and reads templates with its OWN token, number and
+    WABA; one that has a connection that is not live never falls back to the shared number."""
+
+    def setUp(self):
+        super().setUp()
+        self.frappe.db.table_exists = lambda name: True
+        self.acc_a, self.acc_b = self.connect_a(), self.connect_b()
+        from reckon_sales_agent.conversations import wa_connection
+        from reckon_sales_agent.providers.whatsapp_cloud import WhatsAppCloud
+        self.WC, self.calls, self.reply = wa_connection, [], {}
+        self.cloud = WhatsAppCloud(transport=self.transport)
+
+    def transport(self, method, url, options):
+        self.calls.append((method, url, dict(options.get("params") or {}), dict(options.get("json") or {}),
+                           dict(options.get("headers") or {})))
+        for fragment, answer in self.reply.items():
+            if fragment in url:
+                return answer
+        if url.endswith("/messages"):
+            return 200, {"messages": [{"id": "wamid.FAKE1"}]}
+        return 200, {"data": [{"name": "hello", "status": "APPROVED", "category": "UTILITY", "language": "en",
+                               "components": [{"type": "BODY", "text": "Hi {{1}}"}]}]}
+
+    def test_each_company_sends_with_its_own_token_and_number(self):
+        self.WC.send(CO_A, "+8801700000999", "hi", None, client=self.cloud)
+        self.WC.send(CO_B, "+8801700000999", "hi", None, client=self.cloud)
+        (_m, url_a, _p, _j, head_a), (_m2, url_b, _p2, _j2, head_b) = self.calls
+        self.assertTrue(url_a.endswith(f"/{PH_A}/messages") and head_a["Authorization"] == f"Bearer {TOKEN_A}")
+        self.assertTrue(url_b.endswith(f"/{PH_B}/messages") and head_b["Authorization"] == f"Bearer {TOKEN_B}")
+
+    def test_a_token_never_travels_in_an_address_body_or_params(self):
+        self.WC.send(CO_A, "+8801700000999", "hi", None, client=self.cloud)
+        self.WC.refresh_templates(CO_A, client=self.cloud)
+        for _m, url, params, body, _h in self.calls:
+            self.assertNotIn(TOKEN_A, url + json.dumps(params) + json.dumps(body))
+
+    def test_an_expired_token_is_marked_once_never_retried_and_leaks_nothing(self):
+        from reckon_sales_agent.conversations.errors import ChannelError
+        self.reply["/messages"] = (400, {"error": {"code": 190, "message": f"Bearer {TOKEN_A} expired"}})
+        for _ in range(2):
+            with self.assertRaises(ChannelError) as ctx:
+                self.WC.send(CO_A, "+8801700000999", "hi", None, client=self.cloud)
+            self.assert_no_secret(str(ctx.exception), TOKEN_A)
+        sends = [c for c in self.calls if c[1].endswith("/messages")]
+        self.assertEqual(len(sends), 1, "after 190 there must be no second call with the dead token")
+        self.assertEqual(self.SU.status(CO_A)["state"], "token_expired")
+        self.assertEqual(self.SU.status(CO_B)["state"], "connected", "B's connection is untouched by A's expiry")
+        self.assert_no_secret(self.everything_written(), TOKEN_A)
+        self.assertEqual([r["event"] for r in self.w.rows("Conv Audit Event")].count("whatsapp_token_expired"), 1)
+
+    def test_a_company_whose_connection_is_not_live_never_falls_back_to_the_shared_number(self):
+        from reckon_sales_agent.conversations.channels import whatsapp as W
+        from reckon_sales_agent.conversations.errors import ChannelError
+        shared = []
+        self.addCleanup(setattr, W, "shared_send", W.shared_send)
+        W.shared_send = lambda *a, **k: shared.append(a) or "shared-id"
+        for kind in ("expire", "disconnect"):
+            if kind == "expire":
+                self.WC.mark_expired(CO_A)
+            else:
+                self.SU.disconnect(CO_A, client=self.client)
+            with self.assertRaises(ChannelError, msg=kind):
+                W.default_send(CO_A, "+8801700000999", "hi", None)
+        self.assertEqual(shared, [])
+        self.assertEqual([c for c in self.calls if c[1].endswith("/messages")], [])
+
+    def test_a_connection_row_that_points_at_another_companys_account_is_not_used(self):
+        row = [r for r in self.w.rows("Sales WhatsApp Connection") if r["company"] == CO_B][0]
+        row["whatsapp_account"] = self.acc_a          # a corrupted or forged row: B names A's account
+        route = self.WC.route_for(CO_B)
+        self.assertNotEqual(route.token, TOKEN_A)
+        self.assertNotIn(TOKEN_A, repr(route))
+        self.assertEqual(route.kind, "Token expired")
+        from reckon_sales_agent.conversations.errors import ChannelError
+        with self.assertRaises(ChannelError):
+            self.WC.send(CO_B, "+8801700000999", "hi", None, client=self.cloud)
+        self.assertEqual(self.calls, [])
+
+    def test_templates_are_read_from_the_companys_own_waba_and_cached_apart(self):
+        self.WC.refresh_templates(CO_A, client=self.cloud)
+        self.WC.refresh_templates(CO_B, client=self.cloud)
+        (_m, url_a, _p, _j, head_a), (_m2, url_b, _p2, _j2, head_b) = self.calls
+        self.assertIn(f"/{WABA_A}/message_templates", url_a)
+        self.assertEqual(head_a["Authorization"], f"Bearer {TOKEN_A}")
+        self.assertIn(f"/{WABA_B}/message_templates", url_b)
+        self.assertEqual(head_b["Authorization"], f"Bearer {TOKEN_B}")
+        self.assertNotEqual(self.WC.TEMPLATE_CACHE + CO_A, self.WC.TEMPLATE_CACHE + CO_B)
+
+    def test_a_template_event_for_a_waba_refreshes_only_its_company_and_an_unknown_waba_is_dropped_quietly(self):
+        self.WC.refresh_templates(CO_A, client=self.cloud)
+        self.WC.refresh_templates(CO_B, client=self.cloud)
+        event = {"entry": [{"id": WABA_A, "changes": [{"field": "message_template_status_update",
+                                                       "value": {"message_template_name": "hello", "event": "PAUSED",
+                                                                 "reason": BODY}}]}]}
+        self.assertEqual(self.WC.on_template_event(event), 1)
+        self.assertFalse(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_A))
+        self.assertTrue(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_B), "B's cached templates must stay")
+        event["entry"][0]["id"] = "999999999999999"
+        self.assertEqual(self.WC.on_template_event(event), 0)
+        self.assert_no_secret(json.dumps(self.logged), BODY, "999999999999999")
+
+    def test_a_template_event_for_a_waba_two_rows_claim_is_dropped(self):
+        self.w.add("Sales WhatsApp Connection", "DUPCONN", company=CO_B, waba_id=WABA_A, phone_number_id="100000000000099",
+                   status="Connected")
+        event = {"entry": [{"id": WABA_A, "changes": [{"field": "message_template_status_update", "value": {}}]}]}
+        self.assertEqual(self.WC.on_template_event(event), 0)
+
+    def test_the_company_never_comes_from_an_argument_of_the_template_event(self):
+        event = {"entry": [{"id": WABA_A, "company": CO_B,
+                            "changes": [{"field": "message_template_status_update", "value": {"company": CO_B}}]}]}
+        self.WC.refresh_templates(CO_A, client=self.cloud)
+        self.WC.refresh_templates(CO_B, client=self.cloud)
+        self.WC.on_template_event(event)
+        self.assertFalse(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_A))
+        self.assertTrue(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_B))
+
+    @unittest.expectedFailure
+    def test_DEFECT_ES4_3b_a_company_with_no_connection_and_no_account_does_not_send_through_the_shared_number(self):
+        # ES4-3 again through ``default_send``: with no connection of its own, a Company's message takes the shared provider
+        # path (by design "exactly as before"), and with no ``whatsapp_account`` in its settings that path sends from the
+        # provider app's default account, the shared Reckon number. A Company that never connected should be refused.
+        from reckon_sales_agent.conversations.channels import whatsapp as W
+        self.w.add("Company", "Never Connected Ltd")
+        self.w.add("Sales Agent Settings", "Never Connected Ltd", company="Never Connected Ltd", kill_switch=0)
+        W.default_send("Never Connected Ltd", "+8801700000999", "hi", None)
+        out = [r for r in self.w.rows("WhatsApp Message") if r.get("type") == "Outgoing"]
+        self.assertEqual(out, [], "a message left for the shared Reckon number on behalf of a Company that never connected")
+
 if __name__ == "__main__":
     unittest.main()
