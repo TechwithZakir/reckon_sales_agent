@@ -39,15 +39,16 @@ class Refused(Exception):
 def check_target(url: str, allow_host: bool = False) -> str:
     """The cleaned base URL, or Refused. https only; the host must look like a test site unless the caller says otherwise."""
     parts = urllib.parse.urlsplit(str(url or "").strip())
-    if parts.scheme != "https" or not parts.hostname:
+    loopback = parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost", "::1")   # the offline fake server only
+    if (parts.scheme != "https" and not loopback) or not parts.hostname:
         raise Refused("Refusing a non-HTTPS address. Use the https address of the sandbox site.")
     if parts.username or parts.password:
         raise Refused("Leave the user name and password out of the address.")
     host = parts.hostname.lower()
-    if not allow_host and not any(word in host for word in TEST_WORDS):
+    if not allow_host and not loopback and not any(word in host for word in TEST_WORDS):
         raise Refused("That host does not look like a test site (dev, staging, test, qa, sandbox, preview). "
                       "Check it is not production, then pass --allow-host.")
-    return f"https://{parts.netloc}"
+    return f"{parts.scheme}://{parts.netloc}"
 
 
 def classify(item: dict, reply: dict | None) -> str:
