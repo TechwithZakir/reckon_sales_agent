@@ -189,7 +189,7 @@
 				const action = q(".r-a").value, spec = ACTION_PARAM[action], params = {};
 				if (spec) { const p = q(".r-p"); params[spec[0]] = p ? (spec[1] === "number" ? Number(p.value || 0) : p.value) : ""; }
 				if (action === "set_attribute") params.value = q(".r-p2") ? q(".r-p2").value : "";
-				rows.push({ action, params_json: JSON.stringify(params) });
+				rows.push({ action, params }); // the server reads `params` (an object); it makes params_json itself
 			} else if (kind === "conditions") rows.push({ field: q(".r-f").value, operator: q(".r-o").value, value: q(".r-v").value });
 			else rows.push({ weekday: Number(q(".r-w").value), open_time: q(".r-open").value, close_time: q(".r-close").value, closed: q(".r-cl").checked ? 1 : 0 });
 		});

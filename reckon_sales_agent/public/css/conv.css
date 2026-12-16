@@ -47,6 +47,8 @@
 .cv-btn:disabled { opacity: .55; cursor: not-allowed; }
 .cv-btn-primary { background: var(--cv-accent); border-color: var(--cv-accent); color: #fff; }
 .cv-btn-primary:hover { background: var(--cv-accent); filter: brightness(1.08); }
+/* ".cv button, .cvs button { color: inherit }" is more specific than the rule above and left Add and Save dark on purple. */
+.cv .cv-btn-primary, .cvs .cv-btn-primary { color: #fff; }
 .cv-btn-danger { color: var(--cv-bad); border-color: color-mix(in srgb, var(--cv-bad) 45%, var(--cv-line)); }
 .cv-ibtn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--cv-muted); flex: none; }
 .cv-ibtn:hover, .cv-ibtn.on { background: var(--cv-accent-soft); color: var(--cv-accent); }

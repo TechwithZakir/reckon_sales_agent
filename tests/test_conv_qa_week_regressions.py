@@ -441,5 +441,27 @@ class LabelsInTheDetailsPanelAreNames(unittest.TestCase):
         self.assertIn('c.labels = c.labels.map((l) => (l && typeof l === "object" ? l.name : l))', js)
 
 
+class PrimaryButtonsKeepWhiteText(unittest.TestCase):
+    """Found in the erpdev integration test: Add and Save in settings were dark text on purple (about 2:1 contrast)
+    because `.cvs button { color: inherit }` out-ranked `.cv-btn-primary`."""
+
+    def test_a_rule_as_specific_as_the_reset_sets_white_text(self):
+        css = read(ROOT / "reckon_sales_agent/public/css/conv.css")
+        self.assertIn(".cv button, .cvs button { color: inherit", css)
+        self.assertIn(".cv .cv-btn-primary, .cvs .cv-btn-primary { color: #fff; }", css)
+
+
+class MacroAndRuleStepsSendParams(unittest.TestCase):
+    """Found in the erpdev integration test: saving a macro with "Add a label" said "Fill in 'label' for this action",
+    because the screen sent params_json (text) and the server reads params (an object)."""
+
+    def test_the_screen_and_the_server_agree_on_the_key(self):
+        js = read(ROOT / "reckon_sales_agent/public/js/conv/conv_settings.js")
+        self.assertIn("rows.push({ action, params });", js)
+        self.assertNotIn("params_json: JSON.stringify(params)", js)
+        for module in ("macros", "rules"):
+            self.assertIn('.get("params")', read(ROOT / f"reckon_sales_agent/conversations/{module}.py"), module)
+
+
 if __name__ == "__main__":
     unittest.main()
