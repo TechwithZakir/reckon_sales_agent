@@ -10,9 +10,14 @@ https://developers.facebook.com/docs/instagram-platform/reference/ig-media/insig
 from __future__ import annotations
 
 from reckon_sales_agent.providers.social.base import ChannelAdapter
-from reckon_sales_agent.providers.social.errors import failure
+from reckon_sales_agent.providers.social.errors import ChannelError, failure
 from reckon_sales_agent.providers.social.http import checked
-from reckon_sales_agent.providers.social.types import CommentRow, insight_row
+from reckon_sales_agent.providers.social.types import (
+    CommentRow,
+    PostStatus,
+    PublishResult,
+    insight_row,
+)
 
 META_VERSION = "v23.0"
 # Page post metrics: the older post_impressions family was retired by Meta; these are the current names.
@@ -53,6 +58,28 @@ class FacebookAdapter(_Meta):
     def check_account(self) -> str:
         return self._get(self.account_id, fields="name").get("name") or self.account_id
 
+    def publish(self, text, link=None, image_bytes=None, mime_type="image/png", **_kw):
+        """Publish to THIS adapter's Page (``account_id``) only. A picture is uploaded as bytes, never fetched by URL."""
+        if not self.account_id:
+            raise ChannelError("Choose the Facebook Page to post to.", kind="content")
+        if image_bytes:
+            reply = self.http.send("POST", f"{self.base}/{self.account_id}/photos", data={
+                "caption": text, "access_token": self.token}, files={"source": ("post", image_bytes, mime_type)})
+        else:
+            body = {"message": text, "access_token": self.token}
+            if link:
+                body["link"] = link
+            reply = self.http.send("POST", f"{self.base}/{self.account_id}/feed", data=body)
+        data = checked(reply, self.platform, "meta")
+        post_id = data.get("post_id") or data.get("id")
+        if not post_id:
+            raise ChannelError("Facebook did not confirm the post.", kind="unavailable")
+        return PublishResult(str(post_id), f"https://www.facebook.com/{post_id}")
+
+    def post_status(self, post_id):
+        data = self._get(post_id, fields="id,is_published")
+        return PostStatus("published" if data.get("is_published", True) else "processing", post_id=str(post_id))
+
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []
         for post_id in [str(p) for p in post_ids if p]:
@@ -84,6 +111,10 @@ class InstagramAdapter(_Meta):
 
     def check_account(self) -> str:
         return self._get(self.account_id, fields="username").get("username") or self.account_id
+
+    def post_status(self, post_id):
+        data = self._get(post_id, fields="id,permalink")
+        return PostStatus("published" if data.get("id") else "unknown", post_id=str(post_id))
 
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []

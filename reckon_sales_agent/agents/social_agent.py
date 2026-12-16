@@ -239,12 +239,42 @@ def _settings_versions() -> dict:
             "linkedin_version": settings.get("linkedin_api_version") or "202509"}
 
 
-def channel_adapter(account, transport=None):
+def channel_adapter(account, transport=None, allow_publish: bool = False):
     """The typed adapter for a Sales Social Account (``providers/social``); never touches the database."""
     from reckon_sales_agent.providers.social.registry import adapter_for
 
     return adapter_for(account.platform, account.account_id, account.get_password("access_token", raise_exception=False) or "",
-                       transport=transport, **_settings_versions())
+                       transport=transport, allow_publish=allow_publish, **_settings_versions())
+
+
+def publish_flag(platform: str) -> bool:
+    """Real publishing for X, TikTok and YouTube Shorts is off until the owner sets
+    ``rsa_social_publish_<x|tiktok|youtube>`` in site config after the platform approved the app."""
+    from reckon_sales_agent.providers.social.registry import slug_for
+
+    return bool(frappe.conf.get(f"rsa_social_publish_{slug_for(platform)}"))
+
+
+def account_for_variant(company: str, account: str, platform: str | None = None):
+    """The Sales Social Account a variant chose. Never a default: a missing, disabled, other-Company or wrong-platform
+    account stops the post, so a Company with several Pages can never post to the wrong one."""
+    if not account or not frappe.db.exists(ACCOUNT, account):
+        frappe.throw(_("Choose the account to post to."), frappe.PermissionError)
+    doc = frappe.get_doc(ACCOUNT, account)
+    if doc.company != company or not doc.enabled or (platform and doc.platform != platform):
+        frappe.throw(_("That account is not available for this post."), frappe.PermissionError)
+    return doc
+
+
+def publish_with_adapter(company: str, account: str, text: str, platform: str | None = None, **kw) -> dict:
+    """Publish through the typed adapter of exactly the chosen account (see ``account_for_variant``)."""
+    doc = account_for_variant(company, account, platform)
+    adapter = channel_adapter(doc, allow_publish=publish_flag(doc.platform))
+    try:
+        result = adapter.publish(text, **kw)
+    except ChannelError as exc:
+        raise SocialError(str(exc), manual=exc.manual) from None
+    return {"id": result.id, "url": result.url, "account": doc.name}
 
 
 def check_account(account) -> str:

@@ -7,10 +7,17 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks
+from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks, vendor_upload_url
 from reckon_sales_agent.providers.social.errors import failure
 from reckon_sales_agent.providers.social.http import checked
-from reckon_sales_agent.providers.social.types import AccountInfo, CommentRow, TokenSet, insight_row
+from reckon_sales_agent.providers.social.types import (
+    AccountInfo,
+    CommentRow,
+    PostStatus,
+    PublishResult,
+    TokenSet,
+    insight_row,
+)
 
 LINKEDIN_VERSION = "202509"
 TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
@@ -33,6 +40,41 @@ class LinkedInAdapter(ChannelAdapter):
     def check_account(self) -> str:
         data = self._get(f"{REST}/organizations/{self.urn.rsplit(':', 1)[-1]}")
         return data.get("localizedName") or self.urn
+
+    def publish(self, text, link=None, image_bytes=None, alt_text="", title="", **_kw):
+        if not self.publish_enabled:
+            raise self._stub()
+        content = None
+        if image_bytes:
+            init = checked(self.http.send("POST", f"{REST}/images?action=initializeUpload", headers=self.headers,
+                                          json={"initializeUploadRequest": {"owner": self.urn}}), self.platform, "linkedin")
+            value = init.get("value") or {}
+            if not value.get("uploadUrl") or not value.get("image"):
+                raise failure(self.platform, "unavailable")
+            url = vendor_upload_url(value["uploadUrl"], self.platform, ("linkedin.com", "licdn.com"))
+            put = self.http.send("PUT", url, headers={"Authorization": self.headers["Authorization"]}, data=image_bytes)
+            checked(put, self.platform, "linkedin")
+            content = {"media": {"id": value["image"], "altText": (alt_text or "")[:4000]}}
+        elif link:
+            content = {"article": {"source": link, "title": (title or link)[:200]}}
+        body = {"author": self.urn, "commentary": text, "visibility": "PUBLIC", "lifecycleState": "PUBLISHED",
+                "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
+                "isReshareDisabledByAuthor": False}
+        if content:
+            body["content"] = content
+        reply = self.http.send("POST", f"{REST}/posts", headers=dict(self.headers, **{"Content-Type": "application/json"}),
+                               json=body)
+        checked(reply, self.platform, "linkedin")
+        urn = reply.headers.get("x-restli-id")
+        if not urn:
+            raise failure(self.platform, "unavailable")
+        return PublishResult(urn, f"https://www.linkedin.com/feed/update/{urn}")
+
+    def post_status(self, post_id):
+        data = self._get(f"{REST}/posts/{quote(str(post_id), safe='')}")
+        state = str(data.get("lifecycleState") or "")
+        return PostStatus({"PUBLISHED": "published", "PROCESSING": "processing", "DRAFT": "processing"}.get(state, "unknown"),
+                          state, str(post_id))
 
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []

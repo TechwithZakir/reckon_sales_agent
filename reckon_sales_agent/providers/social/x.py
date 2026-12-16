@@ -8,9 +8,16 @@ from __future__ import annotations
 import base64
 
 from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks
-from reckon_sales_agent.providers.social.errors import failure
+from reckon_sales_agent.providers.social.errors import ChannelError, failure
 from reckon_sales_agent.providers.social.http import checked
-from reckon_sales_agent.providers.social.types import AccountInfo, CommentRow, TokenSet, insight_row
+from reckon_sales_agent.providers.social.types import (
+    AccountInfo,
+    CommentRow,
+    PostStatus,
+    PublishResult,
+    TokenSet,
+    insight_row,
+)
 
 API = "https://api.x.com/2"
 AUTHORIZE_URL = "https://x.com/i/oauth2/authorize"
@@ -30,6 +37,21 @@ class XAdapter(ChannelAdapter):
     def check_account(self) -> str:
         data = (self._get("users/me").get("data") or {})
         return data.get("username") or self.account_id
+
+    def publish(self, text, image_bytes=None, **_kw):
+        if not self.publish_enabled:
+            raise self._stub()
+        if image_bytes:
+            raise ChannelError("Pictures on X are posted by hand for now.", kind="review", manual=True)
+        reply = self.http.send("POST", f"{API}/tweets", headers={"Authorization": f"Bearer {self.token}"}, json={"text": text})
+        data = (checked(reply, self.platform, "x").get("data") or {})
+        if not data.get("id"):
+            raise failure(self.platform, "unavailable")
+        return PublishResult(str(data["id"]), f"https://x.com/i/status/{data['id']}")
+
+    def post_status(self, post_id):
+        data = (self._get(f"tweets/{post_id}").get("data") or {})
+        return PostStatus("published" if data.get("id") else "unknown", post_id=str(post_id))
 
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []

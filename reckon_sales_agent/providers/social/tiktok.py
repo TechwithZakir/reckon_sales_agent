@@ -5,10 +5,16 @@ https://developers.tiktok.com/doc/content-posting-api-get-started , https://deve
 
 from __future__ import annotations
 
-from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks
-from reckon_sales_agent.providers.social.errors import failure
+from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks, vendor_upload_url
+from reckon_sales_agent.providers.social.errors import ChannelError, failure
 from reckon_sales_agent.providers.social.http import checked
-from reckon_sales_agent.providers.social.types import AccountInfo, TokenSet, insight_row
+from reckon_sales_agent.providers.social.types import (
+    AccountInfo,
+    PostStatus,
+    PublishResult,
+    TokenSet,
+    insight_row,
+)
 
 API = "https://open.tiktokapis.com/v2"
 AUTHORIZE_URL = "https://www.tiktok.com/v2/auth/authorize/"
@@ -34,6 +40,34 @@ class TikTokAdapter(ChannelAdapter):
     def check_account(self) -> str:
         user = (self._call("GET", "user/info/", params={"fields": "open_id,display_name"}).get("data") or {}).get("user") or {}
         return user.get("display_name") or self.account_id
+
+    def publish(self, text, video_bytes=None, privacy="SELF_ONLY", **_kw):
+        """Direct post of one video. ``SELF_ONLY`` (private) until TikTok has audited the app."""
+        if not self.publish_enabled:
+            raise self._stub()
+        if not video_bytes:
+            raise ChannelError("TikTok needs a video to post.", kind="content")
+        size = len(video_bytes)
+        init = self._call("POST", "post/publish/video/init/", json={
+            "post_info": {"title": text[:2200], "privacy_level": privacy, "disable_comment": False},
+            "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": size, "total_chunk_count": 1}})
+        data = init.get("data") or {}
+        if not data.get("publish_id") or not data.get("upload_url"):
+            raise failure(self.platform, "unavailable")
+        url = vendor_upload_url(data["upload_url"], self.platform, ("tiktokapis.com", "tiktokcdn.com", "tiktokcdn-us.com"))
+        put = self.http.send("PUT", url, headers={"Content-Type": "video/mp4", "Content-Length": str(size),
+                                                  "Content-Range": f"bytes 0-{size - 1}/{size}"}, data=video_bytes)
+        if put.status >= 300:
+            raise failure(self.platform, "unavailable")
+        return PublishResult(str(data["publish_id"]), "")
+
+    def post_status(self, post_id):
+        data = self._call("POST", "post/publish/status/fetch/", json={"publish_id": post_id}).get("data") or {}
+        status = str(data.get("status") or "")
+        state = ("published" if status == "PUBLISH_COMPLETE" else "failed" if status == "FAILED"
+                 else "processing" if status else "unknown")
+        ids = data.get("publicaly_available_post_id") or []      # TikTok's own spelling
+        return PostStatus(state, str(data.get("fail_reason") or "")[:40], str(ids[0]) if ids else str(post_id))
 
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []

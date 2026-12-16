@@ -108,3 +108,31 @@ account is recorded as one plain sentence (never a token or URL) and does not st
 * TikTok PKCE is not used (web flow with client secret). X uses PKCE; the verifier lives in the cache for 15 minutes.
 * `publish()` for LinkedIn/Facebook still reads the picture from Frappe `File` (existing, allowed by `ALLOW_FILE`); the
   `media/publishing` service already posts Drive bytes through the same clients.
+
+## 9. Real publish code behind an owner switch (added 2026-12-16, fakes only)
+
+LinkedIn, X, TikTok and YouTube Shorts now have complete `publish()` and `post_status()` methods, tested only against faked HTTP
+replies shaped like the vendors' documentation (`tests/test_channel_publish.py`). **Every real call needs owner credentials and
+the platform's approval; none has been made.** Until the owner flips a switch, X, TikTok and YouTube Shorts stay stubs and
+`content_studio/channel_rules.py` keeps their `publish_mode` at `manual`.
+
+| Channel | Method | Needs before it can run for real | Owner switch (site config, no value in the repo) |
+|---|---|---|---|
+| LinkedIn | Images API `initializeUpload`, PUT bytes, `POST /rest/posts` (id from `x-restli-id`), `GET /rest/posts/{urn}` | App with Community Management API approved; scopes `w_organization_social`, `r_organization_social`, `rw_organization_admin`; an admin of the page signs in | none (already `auto`) |
+| X | `POST /2/tweets` (text only; pictures stay by hand), `GET /2/tweets/{id}` | Developer account on a paid plan with write; app with OAuth 2.0 + PKCE; add scope `tweet.write` to `x.SCOPES` | `rsa_social_publish_x` |
+| TikTok | `post/publish/video/init/`, chunk PUT, `post/publish/status/fetch/`; private (`SELF_ONLY`) by default | TikTok app, Login Kit, Content Posting API product, **audit** (until audited every post is private); scope `video.publish` added to `tiktok.SCOPES` | `rsa_social_publish_tiktok` |
+| YouTube Shorts | resumable `videos.insert` (private by default, 1,600 units), `videos.list part=status` | Google Cloud project, YouTube Data API enabled, OAuth consent screen verified, API Services audit for public uploads; scope `youtube.upload` added to `youtube.SCOPES` | `rsa_social_publish_youtube` |
+
+Owner steps in order: create the vendor app, enable the product (above), set the keys of section 3 with `bench set-config`, add
+the write scope in code (a lead-reviewed change), have a person sign in from Channels, apply for the review, and only after
+approval set the switch and ask the lead to change that channel's `publish_mode` to `auto`.
+
+Upload addresses that a vendor's answer returns are used only when they are `https` on the vendor's own domains
+(`vendor_upload_url`); anything else stops the post before any bytes are sent.
+
+### Several Facebook Pages
+
+`agents.social_agent.account_for_variant(company, account, platform)` requires the account the variant chose (never a default or
+"the first enabled one") and refuses a missing, disabled, other-Company or wrong-platform account. `publish_with_adapter` and
+`SocialChannelInsights` use only that account's Page id and token. The Facebook adapter refuses to post with no Page id and
+uploads pictures as bytes (no public URL).

@@ -17,15 +17,15 @@ NO_API = {"WhatsApp Status": "WhatsApp has no official way to post a Status. Ple
 
 
 def adapter_for(platform: str, account_id: str, token: str, *, transport=None, meta_version: str = "v23.0",
-                linkedin_version: str = "202509"):
+                linkedin_version: str = "202509", allow_publish: bool = False):
     cls = CHANNELS.get(platform)
     if cls is None:
         raise KeyError(platform)
     if cls in (FacebookAdapter, InstagramAdapter):
         return cls(account_id, token, transport, version=meta_version)
     if cls is LinkedInAdapter:
-        return cls(account_id, token, transport, version=linkedin_version)
-    return cls(account_id, token, transport)
+        return cls(account_id, token, transport, version=linkedin_version, allow_publish=allow_publish)
+    return cls(account_id, token, transport, allow_publish=allow_publish)
 
 
 def slug_for(platform: str) -> str:

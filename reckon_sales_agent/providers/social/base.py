@@ -10,6 +10,7 @@ from reckon_sales_agent.providers.social.types import (
     AccountInfo,
     CommentRow,
     InsightRow,
+    PostStatus,
     PublishResult,
     TokenSet,
     utc_now_iso,
@@ -39,6 +40,17 @@ class ChannelAdapter:
     def publish(self, text: str, **_kw) -> PublishResult:
         raise ChannelError(self.manual_message(), kind="review", manual=True)
 
+    @property
+    def publish_enabled(self) -> bool:
+        """True only when the owner switched this channel's real publishing on after the platform approved the app."""
+        return self.publish_capability == "api" or bool(self.options.get("allow_publish"))
+
+    def _stub(self) -> ChannelError:
+        return ChannelError(self.manual_message(), kind="review", manual=True)
+
+    def post_status(self, post_id: str) -> PostStatus:
+        raise NotImplementedError
+
     def manual_message(self) -> str:
         return f"{self.platform} cannot be posted to from here yet. Please post it by hand."
 
@@ -63,6 +75,18 @@ class ChannelAdapter:
     @staticmethod
     def stamp(now: str | None) -> str:
         return now or utc_now_iso()
+
+
+def vendor_upload_url(url: str, platform: str, suffixes: tuple[str, ...]) -> str:
+    """An upload address the vendor's answer gave us: only https on the vendor's own domains is used."""
+    from urllib.parse import urlparse
+
+    parts = urlparse(str(url or ""))
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or parts.username or parts.port not in (None, 443) or not any(
+            host == s or host.endswith("." + s) for s in suffixes):
+        raise ChannelError(f"{platform} gave an upload address we do not trust. Nothing was sent.", kind="rejected")
+    return url
 
 
 def chunks(items: Sequence[str], size: int):

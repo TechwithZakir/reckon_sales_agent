@@ -70,6 +70,15 @@ class TokenSet:
 
 
 @dataclass(frozen=True)
+class PostStatus:
+    """Where a post stands on the platform: ``published``, ``processing``, ``failed`` or ``unknown``."""
+
+    state: str
+    detail: str = ""
+    post_id: str = ""
+
+
+@dataclass(frozen=True)
 class AccountInfo:
     account_id: str
     name: str

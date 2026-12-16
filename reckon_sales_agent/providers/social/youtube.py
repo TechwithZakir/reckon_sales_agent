@@ -5,10 +5,17 @@ https://developers.google.com/youtube/v3/docs/videos/list , https://developers.g
 
 from __future__ import annotations
 
-from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks
-from reckon_sales_agent.providers.social.errors import failure
+from reckon_sales_agent.providers.social.base import ChannelAdapter, chunks, vendor_upload_url
+from reckon_sales_agent.providers.social.errors import ChannelError, failure
 from reckon_sales_agent.providers.social.http import checked
-from reckon_sales_agent.providers.social.types import AccountInfo, CommentRow, TokenSet, insight_row
+from reckon_sales_agent.providers.social.types import (
+    AccountInfo,
+    CommentRow,
+    PostStatus,
+    PublishResult,
+    TokenSet,
+    insight_row,
+)
 
 API = "https://www.googleapis.com/youtube/v3"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -29,6 +36,36 @@ class YouTubeAdapter(ChannelAdapter):
     def check_account(self) -> str:
         items = self._get("channels", part="snippet", mine="true").get("items") or []
         return ((items[0].get("snippet") or {}).get("title") if items else "") or self.account_id
+
+    def publish(self, text, video_bytes=None, title="", privacy="private", **_kw):
+        """Resumable upload of one Short (1,600 quota units). Private until Google has verified the app."""
+        if not self.publish_enabled:
+            raise self._stub()
+        if not video_bytes:
+            raise ChannelError("YouTube needs a video to upload.", kind="content")
+        name = (title or (text.splitlines()[0] if text else "") or "Short")[:90]
+        meta = {"snippet": {"title": f"{name} #Shorts"[:100], "description": text[:5000]},
+                "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
+        start = self.http.send("POST", "https://www.googleapis.com/upload/youtube/v3/videos", headers={
+            "Authorization": f"Bearer {self.token}", "X-Upload-Content-Type": "video/mp4",
+            "X-Upload-Content-Length": str(len(video_bytes))}, params={"uploadType": "resumable", "part": "snippet,status"},
+            json=meta)
+        checked(start, self.platform, "google")
+        url = vendor_upload_url(start.headers.get("location"), self.platform, ("googleapis.com",))
+        done = self.http.send("PUT", url, headers={"Authorization": f"Bearer {self.token}", "Content-Type": "video/mp4"},
+                              data=video_bytes)
+        video_id = str(checked(done, self.platform, "google").get("id") or "")
+        if not video_id:
+            raise failure(self.platform, "unavailable")
+        return PublishResult(video_id, f"https://www.youtube.com/shorts/{video_id}")
+
+    def post_status(self, post_id):
+        items = self._get("videos", part="status,processingDetails", id=post_id).get("items") or []
+        if not items:
+            return PostStatus("unknown", post_id=str(post_id))
+        status = (items[0].get("status") or {}).get("uploadStatus")
+        state = {"processed": "published", "uploaded": "processing", "failed": "failed", "rejected": "failed"}.get(status, "unknown")
+        return PostStatus(state, str((items[0].get("status") or {}).get("rejectionReason") or "")[:40], str(post_id))
 
     def fetch_insights(self, post_ids, now=None):
         stamp, rows = self.stamp(now), []
