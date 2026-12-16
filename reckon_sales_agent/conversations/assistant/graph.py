@@ -187,6 +187,8 @@ def guard(state: State) -> State:
         return end(state, "block", "human_only")
     if c.contact_blocked or c.suppressed or c.consent_withdrawn:
         return end(state, "block", "contact_blocked" if c.contact_blocked else "suppressed_or_no_consent")
+    if c.whatsapp is not None and not c.whatsapp.config.auto:
+        return end(state, "block", "whatsapp_auto_off")      # the owner has not switched this WhatsApp inbox on: no reply, no draft
     state.intents = classify_intents(c.question, s.get("blocked_topics"))
     reason = handoff_intent(state.intents)
     if reason:
@@ -329,7 +331,7 @@ def run_answer(company: str, conversation: str, message: str, trace_id: str, por
         step(state)
     if not state.done:
         decide(state)
-    silent = state.decision.outcome == "block" and state.decision.reasons[0] in ("assistant_off", "copilot_only", "human_only")
+    silent = state.decision.outcome == "block" and state.decision.reasons[0] in ("assistant_off", "copilot_only", "human_only", "whatsapp_auto_off")
     answer_id = "" if silent else record(state, ports)
     body = state.draft if state.decision.outcome in ("auto", "draft") else ""
     return AssistantAnswer(answer_id=answer_id, text=body, citations=state.citations if body else (), decision=state.decision,

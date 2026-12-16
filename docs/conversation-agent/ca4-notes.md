@@ -64,7 +64,7 @@ which can only make the result stricter. Facts are read fresh by the worker in `
 still re-checks the subscription, Company ownership and the message, and the AI budget is reserved as before.
 | Gate | Result |
 |---|---|
-| Owner has not switched the inbox on (default) | draft, reason `whatsapp_auto_off` |
+| Owner has not switched the inbox on (default) | **silent**: block, `whatsapp_auto_off`; no reply, no draft, no hand-over, no AI call, nothing recorded (checked in `graph.guard`, before any search or model call) |
 | 24-hour window closed | hand over to a person with an internal note; no free text and **never a template** (`window_closed`) |
 | Hourly limit (3 per conversation, 100 per Company) | hand over (`rate_limited`) |
 | Test mode (dry run, default on when switched on) | draft, written not sent (`dry_run`) |

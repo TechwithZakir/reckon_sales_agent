@@ -26,7 +26,7 @@ MAX_AUTO_PER_COMPANY_PER_HOUR = 100
 
 # Plain-language reasons for the team (merged into policy.REASONS).
 REASONS = {
-    "whatsapp_auto_off": "Automatic replies are not switched on for this WhatsApp inbox, so the reply waits for approval.",
+    "whatsapp_auto_off": "The assistant is not switched on for this WhatsApp inbox, so it stays silent here.",
     "window_closed": "The customer's last message is more than 24 hours old, so WhatsApp does not allow a free reply. "
                      "A person needs to answer, for example with an approved template.",
     "new_contact": "This is the first reply to a new contact, so it waits for your approval.",
@@ -77,11 +77,13 @@ def dump_config(raw: str | None, inbox: str, config: InboxConfig) -> str:
 
 def apply_whatsapp_policy(decision: SendDecision, facts: WhatsAppFacts) -> SendDecision:
     """Make a WhatsApp decision stricter where the gates above ask for it. Only an ``auto`` decision is ever changed."""
-    if decision.outcome != "auto":
+    if decision.outcome == "block":
         return decision
     cfg = facts.config
-    if not cfg.auto:
-        return SendDecision("draft", ("whatsapp_auto_off",))
+    if not cfg.auto:      # nothing at all goes to a customer, not even a draft, until the owner switches this inbox on
+        return SendDecision("block", ("whatsapp_auto_off",))
+    if decision.outcome != "auto":
+        return decision
     if not facts.window_open:
         return SendDecision("handoff", ("window_closed",))      # a person answers; never a template sent unseen
     if (facts.auto_last_hour_conversation >= MAX_AUTO_PER_CONVERSATION_PER_HOUR

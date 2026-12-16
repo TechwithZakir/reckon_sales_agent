@@ -44,9 +44,10 @@ class OwnerSwitch(unittest.TestCase):
 
     def test_a_reply_waits_when_the_owner_did_not_switch_the_inbox_on(self):
         a, ports = run(facts=wa(config=InboxConfig()))
-        self.assertEqual(a.decision.outcome, "draft")
+        self.assertEqual(a.decision.outcome, "block")
         self.assertIn("whatsapp_auto_off", a.decision.reasons)
-        self.assertNotEqual(ports.recorded[-1]["decision"], "Sent")
+        self.assertEqual((a.text, a.answer_id), ("", ""))
+        self.assertEqual(ports.recorded, [])
 
     def test_switches_are_stored_per_inbox(self):
         raw = dump_config(None, "A", InboxConfig(True, False, False))
@@ -62,6 +63,29 @@ class OwnerSwitch(unittest.TestCase):
         self.assertIn('row["company"] != company', body)
         mode = code.split("def set_inbox_mode")[1].split("\n\n\n")[0]
         self.assertIn("WhatsApp switches", mode)  # the plain mode list cannot turn WhatsApp auto reply on
+
+
+class SwitchOffMeansSilent(unittest.TestCase):
+    """A WhatsApp conversation set to "Company default" with the inbox switch OFF never gets an answer or a draft."""
+
+    def test_no_reply_and_no_draft_in_any_inbox_mode_until_the_owner_switches_it_on(self):
+        off = wa(config=InboxConfig(auto=False, trust_new=True, dry_run=False))
+        for mode in ("Auto reply", "Draft for approval"):
+            for question in (Q, "I want a refund"):      # an answerable question and one for a person: both stay silent
+                a, ports = run(question, facts=off, inbox_mode=mode, conversation_ai_mode="Company default")
+                self.assertEqual(a.decision.outcome, "block", (mode, question))
+                self.assertEqual((a.text, a.answer_id, a.citations), ("", "", ()))
+                self.assertEqual(ports.recorded, [])      # nothing recorded, so no draft and no hand-over side effects
+                self.assertEqual(ports.searched, [])      # and no AI cost
+        on = wa(config=InboxConfig(auto=True, trust_new=False, dry_run=False))
+        a, ports = run(facts=on, conversation_ai_mode="Company default")
+        self.assertEqual(a.decision.outcome, "auto")
+        self.assertTrue(a.text)
+
+    def test_the_exact_setting_names(self):
+        code = (ROOT / "conversations" / "assistant" / "admin.py").read_text(encoding="utf-8")
+        self.assertIn("whatsapp_json", code)
+        self.assertEqual(InboxConfig.__dataclass_fields__.keys(), {"auto", "trust_new", "dry_run"})
 
 
 class Answering(unittest.TestCase):
