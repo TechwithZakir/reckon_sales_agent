@@ -78,14 +78,28 @@ def get_context(context):
     page_title = titles["title"]
     faq_text = None
 
-    if route.kind == "home":
+    cats, art, missing = {}, None, False
+    if route.kind == "category":
+        cats = {c["slug"]: c for c in portals.list_categories(ref.name, locale)}
+        missing = (route.slug or "") not in cats
+    elif route.kind == "article":
+        art = portals.public_article(ref.name, locale, route.slug or "")
+        if not art:
+            moved = portals.redirect_target(ref.name, locale, route.slug or "")
+            if moved:
+                _redirect(seo.path_for(ref.slug, locale, "article", moved))
+            missing = True
+    if missing:
+        # A page that is gone on a real help center: a friendly page with the way back, never a bare error (status 404).
+        page["kind"] = "notfound"
+        frappe.local.response["http_status_code"] = 404
+        noindex = True
+        page_title = t["not_found"]
+    elif route.kind == "home":
         page["categories"] = portals.list_categories(ref.name, locale)
         page["articles"] = portals.list_articles(ref.name, locale, None, 12)
     elif route.kind == "category":
-        cats = {c["slug"]: c for c in portals.list_categories(ref.name, locale)}
         cat = cats.get(route.slug or "")
-        if not cat:
-            raise frappe.DoesNotExistError
         page.update(category=cat, articles=portals.list_articles(ref.name, locale, cat["name"], 200),
                     categories=[c for c in cats.values() if c.get("parent_category") == cat["name"]])
         page_title, description = cat["title"], cat.get("description") or titles["title"]
@@ -100,12 +114,6 @@ def get_context(context):
         page_title = f"{t['search_button']} | {titles['title']}"
         noindex = True      # search result pages are never indexed
     else:  # article
-        art = portals.public_article(ref.name, locale, route.slug or "")
-        if not art:
-            moved = portals.redirect_target(ref.name, locale, route.slug or "")
-            if moved:
-                _redirect(seo.path_for(ref.slug, locale, "article", moved))
-            raise frappe.DoesNotExistError
         meta_row = frappe.db.get_value("Help Article", art.name, ["noindex", "seo_title", "is_faq", "modified", "category",
                                                                  "body_text"], as_dict=True) or {}
         page["article"] = {"title": art.title, "summary": art.summary, "body_html": sanitise_html(art.body_html, image_hosts),
@@ -125,7 +133,7 @@ def get_context(context):
         except Exception:  # noqa: BLE001 - counting never breaks a page
             pass
 
-    meta = seo.page_meta(base_url=base_url, portal=ref.slug, locale=locale, kind=route.kind if route.kind != "search" else "home",
+    meta = seo.page_meta(base_url=base_url, portal=ref.slug, locale=locale, kind=route.kind if route.kind in ("article", "category") and not missing else "home",
                          title=page_title, description=description, slug=route.slug if route.kind == "article" else None,
                          site_name=titles["title"], noindex=noindex, translations=translations, faq_text=faq_text)
     context.headers = _headers(noindex, image_hosts)
@@ -141,10 +149,10 @@ def get_context(context):
                    contact_url=titles["contact_url"], languages=[{"code": loc, "name": LOCALE_NAMES.get(loc, loc),
                                                                   "current": loc == locale,
                                                                   "href": seo.path_for(ref.slug, loc, route.kind if route.kind in
-                                                                                       ("home", "article") else "home",
+                                                                                       ("home", "article") and not missing else "home",
                                                                                        translations.get(loc))}
                                                                  for loc in ref.locales if loc in translations or
-                                                                 route.kind != "article"],
+                                                                 route.kind != "article" or missing],
                    home_path=seo.path_for(ref.slug, locale, "home"), search_path=seo.path_for(ref.slug, locale, "search"),
                    api="/api/method/reckon_sales_agent.api_help_public.", dir="ltr")
     return context

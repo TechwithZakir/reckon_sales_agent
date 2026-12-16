@@ -24,7 +24,7 @@
   </div>
 </header>
 
-{% if h.kind == "home" or h.kind == "search" %}
+{% if h.kind == "home" or h.kind == "search" or h.kind == "notfound" %}
 <section class="hc-hero">
   <div class="hc-wrap">
     {% if h.kind == "home" %}<h1>{{ h.title | e }}</h1>{% if h.tagline %}<p class="hc-tagline">{{ h.tagline | e }}</p>{% endif %}{% endif %}
@@ -64,6 +64,11 @@
     {% if h.hits %}<ul class="hc-list">{% for hit in h.hits %}<li><a href="{{ link('article', hit.slug) | e }}">{{ hit.title | e }}</a><p>{{ hit.snippet | safe }}</p></li>{% endfor %}</ul>
     {% else %}<p class="hc-empty">{{ t.no_results | e }}</p>{% if contact_url %}<p><a class="hc-button" href="{{ contact_url | e }}" rel="noopener">{{ t.contact | e }}</a></p>{% endif %}{% endif %}
   {% endif %}
+
+{% elif h.kind == "notfound" %}
+  <h1>{{ t.not_found | e }}</h1>
+  <p class="hc-empty">{{ t.not_found_help | e }}</p>
+  <p><a class="hc-button" href="{{ home_path | e }}">{{ t.back | e }}</a></p>
 
 {% else %}
   <p class="hc-crumb"><a href="{{ home_path | e }}">{{ t.back | e }}</a></p>

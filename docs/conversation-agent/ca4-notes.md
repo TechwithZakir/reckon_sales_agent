@@ -24,3 +24,10 @@ Passed: home, article, Bangla home and article, search page and live-search API,
 Found and fixed: (1) Help Portal `colour` was a Select of colour names while the Desk page saves `#2563eb` (the save failed): now a Data field; (2) assistant source links used the help center record name, not its address (links 404ed): now the slug; (3) links in customer text used `http://` behind the proxy: now `https://` for real hosts.
 After deploying (1) the Help Portal table is unchanged (no existing rows); after (2) re-save or reindex existing help articles so stored chunk links are rebuilt.
 Not done: Desk pages as a signed-in user (the pane was not signed in and passwords are never typed by the assistant), Auto reply path with a real model, a real model run of the eval set.
+
+## Resumed development (2026-12-16)
+- Auto reply path: `tests/test_conv_assistant_autoreply.py` runs the real graph with fake ports for every Company setting that can stop an automatic send (switch off, minimum sources, turn cap, business hours whatever the flag says, hand-over text) and the auto-resolve quiet time.
+- Help Center public pages: a missing article or category on a real help center now shows a friendly "page not found" page (status 404, never indexed, plain text in English and Bangla, link back to the help center). An unknown help center still gives the plain 404. `tests/test_conv_help_notfound.py`.
+- Article editor (draft, publish, categories, English and Bangla, live preview, SEO fields), sitemap and SEO tags were already built and are unchanged.
+- Still needs the owner: wildcard DNS suffix for portals, making a help center public for a customer, real-company article content.
+- Not edited here (other lanes): retrieval, knowledge and embeddings (CA7), data skills (CA8). Their in-progress tests currently fail in the full conversations run (`test_conv_rag_pipeline`, `test_conv_ca5_recheck`, `test_conv_stubs`); not caused by this change.

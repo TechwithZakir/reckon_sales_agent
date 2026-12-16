@@ -23,3 +23,4 @@ Lessons
 - Behind the proxy `get_url()` can return `http://`; links shown to customers go through `frappe_ports.https_url` (localhost stays http).
 - Portals of a Company without an active Sales Agent subscription answer 404 on purpose (`_entitled`). When a sandbox help page 404s, check the subscription before suspecting routing.
 - Help article chunks created before a link fix keep the old URL until the article is re-saved or reindexed.
+- A missing article or category on a real portal renders the `notfound` kind (friendly page, status 404, noindex); only an unknown portal slug raises the plain `DoesNotExistError`, so nothing is revealed about portals that do not exist.
