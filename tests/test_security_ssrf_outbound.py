@@ -31,6 +31,7 @@ FIXED_HOST = {
     "providers/channels.py",   # Conversations: graph.facebook.com and the WhatsApp/Telegram vendor hosts only
     "providers/captcha.py",   # website chat human check: one POST to the fixed Cloudflare Turnstile siteverify address
     "providers/telegram.py",   # Telegram Bot API: the fixed host api.telegram.org only
+    "providers/whatsapp_signup.py",   # Meta Embedded Signup: the fixed host graph.facebook.com only (default_transport refuses others)
     "agents/voice.py", "providers/routing.py",   # routing: a counting Session wrapper, no URL of its own
     "leadimport/sheets.py",   # Google Sheets import: https docs.google.com / *.google.com only, redirects checked by hand
 }

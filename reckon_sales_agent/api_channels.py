@@ -625,6 +625,7 @@ def whatsapp_signup_setup() -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=300)
 def whatsapp_signup_finish(code: str, waba_id: str, phone_number_id: str) -> dict:
     """Connect the WhatsApp number Meta returned to this Company, then show the updated channels."""
     from reckon_sales_agent.agents.whatsapp_signup import finish
@@ -633,4 +634,37 @@ def whatsapp_signup_finish(code: str, waba_id: str, phone_number_id: str) -> dic
     finish(current_company(), code, str(waba_id or ""), str(phone_number_id or ""))
     frappe.db.commit()
     return overview()
+
+
+@frappe.whitelist()
+def whatsapp_connection() -> dict:
+    """This Company's WhatsApp connection in plain words (never a token). Managers only."""
+    from reckon_sales_agent.agents.whatsapp_signup import status
+
+    _require_manager()
+    return status(current_company())
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def whatsapp_disconnect() -> dict:
+    """Stop WhatsApp for this Company: unsubscribe, delete the token, keep every conversation."""
+    from reckon_sales_agent.agents.whatsapp_signup import disconnect, status
+
+    _require_manager()
+    disconnect(current_company())
+    frappe.db.commit()
+    return status(current_company())
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def whatsapp_check() -> dict:
+    """Ask Meta whether this Company's connection still works."""
+    from reckon_sales_agent.agents.whatsapp_signup import check
+
+    _require_manager()
+    out = check(current_company())
+    frappe.db.commit()
+    return out
 

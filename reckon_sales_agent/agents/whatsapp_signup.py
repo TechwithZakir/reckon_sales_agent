@@ -1,20 +1,76 @@
-"""WhatsApp Embedded Signup: a customer connects their own WhatsApp number in one step, with no tokens copied by hand.
+"""WhatsApp Embedded Signup: a customer Company connects its OWN WhatsApp number in one step (no tokens copied by hand).
 
-The customer signs in with Facebook inside the Integrations page and picks or creates a number. Meta then gives us a
-short-lived code plus the WhatsApp Business Account (WABA) and phone number IDs. This module turns that into a
-WhatsApp Account for the customer's Company, subscribes the WABA to our app so its messages reach the webhook, and
-points the Company's WhatsApp settings at the new account.
+We are a Meta Tech Provider with one shared Meta app. The customer signs in with Facebook inside the Integrations page and
+picks or creates a number; Meta returns a one-time code plus the WhatsApp Business Account (WABA) and phone number IDs.
+This module orchestrates: ``providers.whatsapp_signup`` makes every Graph call (a fake transport in tests), this module checks
+ids, refuses a number another Company holds, stores the encrypted token in the Company's own ``Sales WhatsApp Connection``,
+points the Company's settings at the account, makes the one WhatsApp inbox and writes audit rows (never a token or PIN).
 
-Needs the system provider's setup: a Meta app that is a Tech Provider app, with an Embedded Signup configuration, and
-the configuration ID in Sales Agent Platform Settings.
+The state of a connection (``connection_state``) is a pure function. ``connection_for_account`` is what webhook routing calls.
+The shared company account is never touched: a WhatsApp Account is only written when it is this Company's.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 
-API = "https://graph.facebook.com/v23.0/"
 ID = re.compile(r"^\d{5,25}$")
+DOCTYPE = "Sales WhatsApp Connection"
+
+NOT_CONNECTED, WAITING, CONNECTED, EXPIRED, DISCONNECTED = (
+    "not_connected", "waiting_for_meta", "connected", "token_expired", "disconnected")
+
+
+@dataclass(frozen=True)
+class State:
+    code: str
+    can_connect: bool
+    can_disconnect: bool
+    tone: str                                   # "on" | "warn" | "off"
+
+
+def connection_state(row: dict | None, app_status: str | None, now: datetime) -> State:
+    """The plain state of a Company's WhatsApp connection (pure).
+
+    ``app_status`` is the platform setting "Unknown" / "Not live" / "Live"; only "Not live" changes anything, and only for a
+    Company that has no live connection yet (nothing is assumed when it is Unknown)."""
+    status = (row or {}).get("status")
+    if row and status == "Connected":
+        expires = row.get("token_expires_on")
+        if expires and now >= expires:
+            return State(EXPIRED, True, True, "warn")
+        return State(CONNECTED, False, True, "on")
+    if row and status == "Token expired":
+        return State(EXPIRED, True, True, "warn")
+    if app_status == "Not live":
+        return State(WAITING, False, False, "warn")
+    if row and status == "Disconnected":
+        return State(DISCONNECTED, True, False, "off")
+    return State(NOT_CONNECTED, True, False, "off")
+
+
+def state_text(code: str) -> str:
+    """The sentence the customer reads (translated by the caller's gettext)."""
+    from frappe import _
+
+    return {
+        NOT_CONNECTED: _("Not connected. Connect your own WhatsApp number to chat with customers here."),
+        WAITING: _("Waiting for Meta approval. WhatsApp connection opens as soon as Meta approves our app. Nothing to do."),
+        CONNECTED: _("Connected. Customer messages arrive in Conversations."),
+        EXPIRED: _("The connection has expired. Connect WhatsApp again; your conversations are kept."),
+        DISCONNECTED: _("Disconnected. Your conversations are kept. Connect again whenever you like."),
+    }[code]
+
+
+@dataclass(frozen=True)
+class Connection:
+    company: str
+    phone_number_id: str
+    waba_id: str
+    status: str
+    token: str = field(default="", repr=False)   # never shown in a log or a repr
 
 
 def check_ids(code: str, waba_id: str, phone_number_id: str) -> None:
@@ -22,69 +78,234 @@ def check_ids(code: str, waba_id: str, phone_number_id: str) -> None:
     import frappe
     from frappe import _
 
-    if not (code or "").strip() or len(code) > 500:
+    from reckon_sales_agent.providers.whatsapp_signup import valid_code
+
+    if not valid_code(code or ""):
         frappe.throw(_("The sign-in code is missing. Start the WhatsApp connection again."))
     if not ID.match(waba_id or "") or not ID.match(phone_number_id or ""):
         frappe.throw(_("Meta did not return the WhatsApp account and number. Finish the steps in Meta, then try again."))
 
 
-def exchange_code(code: str) -> str:
-    """The code becomes a business token for the customer's WhatsApp Business Account (valid for us to use)."""
-    import frappe
+# --------------------------------------------------------------------------- Frappe side
 
-    from reckon_sales_agent.agents.social_connect import _get
+
+def _client(client=None):
+    from reckon_sales_agent.providers.whatsapp_signup import MetaSignup
     from reckon_sales_agent.usage import platform_settings
 
+    if client is not None:
+        return client
     platform = platform_settings()
     secret = platform.get_password("meta_app_secret", raise_exception=False) if platform.get("meta_app_secret") else ""
-    if not (platform.get("meta_app_id") and secret):
-        frappe.throw(frappe._("The system provider has not set up the Meta app yet."))
-    data = _get(API + "oauth/access_token", params={"client_id": platform.get("meta_app_id"), "client_secret": secret,
-                                                    "code": code})
-    token = data.get("access_token")
-    if not token:
-        frappe.throw(frappe._("Meta did not give a token. Try the WhatsApp connection again."))
-    return token
+    return MetaSignup(platform.get("meta_app_id") or "", secret)
 
 
-def finish(company: str, code: str, waba_id: str, phone_number_id: str) -> str:
-    """Connect a customer's number to their Company. Returns the WhatsApp Account's name."""
+def _fail(error) -> None:
     import frappe
     from frappe import _
 
-    from reckon_sales_agent.agents.social_connect import _get
+    frappe.throw(_(str(error)))
+
+
+def _row(company: str) -> dict | None:
+    import frappe
+
+    rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=1, fields=[
+        "name", "company", "status", "phone_number_id", "waba_id", "whatsapp_account", "display_phone", "verified_name",
+        "token_expires_on", "connected_on", "disconnected_on", "last_checked", "last_error"])
+    return rows[0] if rows else None
+
+
+def _token(row_name: str) -> str:
+    from frappe.utils.password import get_decrypted_password
+
+    return get_decrypted_password(DOCTYPE, row_name, "access_token", raise_exception=False) or ""
+
+
+def _account_token_is_encrypted() -> bool:
+    """The provider app's WhatsApp Account must keep its token in a Password field, or we do not write it there."""
+    import frappe
+
+    field_ = frappe.get_meta("WhatsApp Account").get_field("token")
+    return bool(field_ and field_.fieldtype == "Password")
+
+
+def _audit(company: str, event: str, detail: dict | None = None) -> None:
+    from reckon_sales_agent.conversations import service
+
+    service.audit(company, None, event, "system", "System", detail or {})
+
+
+def status(company: str) -> dict:
+    """What the page shows for this Company: the state and plain words. Never a token."""
+    from frappe import _
+    from frappe.utils import now_datetime
+
     from reckon_sales_agent.usage import platform_settings
+
+    row = _row(company)
+    app_status = platform_settings().get("whatsapp_app_status") or "Unknown"
+    state = connection_state(row, app_status, now_datetime())
+    return {"state": state.code, "tone": state.tone, "text": state_text(state.code), "can_connect": state.can_connect,
+            "can_disconnect": state.can_disconnect, "number": (row or {}).get("display_phone") or "",
+            "name": (row or {}).get("verified_name") or "",
+            "connected_on": str((row or {}).get("connected_on") or ""),
+            "problem": _("The last check did not pass. Connect again.") if row and row.get("last_error") else ""}
+
+
+def connection_for_account(account: str) -> Connection | None:
+    """The Company that connected this WhatsApp Account, from the server's own record (never from a message).
+    None for an account with no live connection of ours (for example the shared account), or when two rows claim it."""
+    import frappe
+
+    if not account:
+        return None
+    rows = frappe.get_all(DOCTYPE, filters={"whatsapp_account": account, "status": "Connected"}, limit=2,
+                          fields=["name", "company", "phone_number_id", "waba_id", "status"])
+    if len(rows) != 1:
+        return None
+    r = rows[0]
+    return Connection(r.company, r.phone_number_id, r.waba_id, r.status, _token(r.name))
+
+
+def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=None, now: datetime | None = None) -> str:
+    """Connect a customer's number to their Company. Returns the WhatsApp Account's name."""
+    import frappe
+    from frappe import _
+    from frappe.utils import now_datetime
+
+    from reckon_sales_agent.conversations import intake
+    from reckon_sales_agent.providers.whatsapp_signup import SignupError, new_pin
 
     if "frappe_whatsapp" not in frappe.get_installed_apps():
         frappe.throw(_("Install the Frappe WhatsApp app (frappe_whatsapp) on this site first."))
+    if not _account_token_is_encrypted():
+        frappe.throw(_("This version of the WhatsApp app cannot keep the connection safely. Ask your system provider."))
     check_ids(code, waba_id, phone_number_id)
+    now = now or now_datetime()
+
+    other = frappe.get_all(DOCTYPE, filters={"phone_number_id": phone_number_id, "company": ["!=", company],
+                                             "status": "Connected"}, limit=1, pluck="name")
     taken = frappe.db.get_value("WhatsApp Account", {"phone_id": phone_number_id}, "name")
-    if taken:
-        owner = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": taken}, "name")
-        if owner and owner != company:
-            frappe.throw(_("This WhatsApp number is already connected to another Company."))
+    owner = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": taken}, "name") if taken else None
+    if other or (owner and owner != company):
+        frappe.throw(_("This WhatsApp number is already connected to another Company."))
 
-    token = exchange_code(code)
-    # Our app receives this WABA's messages and status updates (the webhook is set once, on the Meta app).
-    _get(API + f"{waba_id}/subscribed_apps", method="POST", params={"access_token": token})
+    existing = _row(company)
+    meta = _client(client)
+    try:
+        grant = meta.exchange_code(code)
+        info = meta.phone_info(grant.token, phone_number_id)
+        pin = _stored_pin(existing["name"]) if existing and existing.get("phone_number_id") == phone_number_id else ""
+        pin = pin or new_pin()
+        meta.register(grant.token, phone_number_id, pin)
+        meta.subscribe(grant.token, waba_id)
+    except SignupError as exc:
+        _audit(company, "whatsapp_connect_failed", {"kind": exc.kind, "code": exc.code})
+        _fail(exc)
 
-    platform = platform_settings()
-    verify = platform.get_password("meta_verify_token", raise_exception=False) if platform.get("meta_verify_token") else ""
-    account = taken or frappe.get_doc({
-        "doctype": "WhatsApp Account",
-        "account_name": f"{company} WhatsApp"[:140],
-        "phone_id": phone_number_id,
-        "business_id": waba_id,
-        "app_id": platform.get("meta_app_id") or "",
-        "token": token,
-        "webhook_verify_token": verify,
-        "status": "Active",
-    }).insert(ignore_permissions=True).name
-    if taken:  # a number we already know: refresh its token from this signup
-        frappe.db.set_value("WhatsApp Account", taken, {"token": token, "business_id": waba_id, "status": "Active"})
+    values = {"company": company, "status": "Connected", "phone_number_id": phone_number_id, "waba_id": waba_id,
+              "display_phone": info.display_phone, "verified_name": info.verified_name, "access_token": grant.token,
+              "register_pin": pin, "connected_on": now, "disconnected_on": None, "last_error": None, "last_checked": now,
+              "token_expires_on": now + timedelta(seconds=grant.expires_in) if grant.expires_in else None}
+    verify = _verify_token()
+    account_name = taken or frappe.get_doc({
+        "doctype": "WhatsApp Account", "account_name": f"{company} WhatsApp"[:140], "phone_id": phone_number_id,
+        "business_id": waba_id, "app_id": _app_id(), "token": grant.token, "webhook_verify_token": verify,
+        "status": "Active"}).insert(ignore_permissions=True).name
+    if taken:  # this Company's own account (checked above): refresh its token and ids
+        doc = frappe.get_doc("WhatsApp Account", taken)
+        doc.token, doc.business_id, doc.status = grant.token, waba_id, "Active"
+        doc.save(ignore_permissions=True)
+    values["whatsapp_account"] = account_name
+    if existing:
+        doc = frappe.get_doc(DOCTYPE, existing["name"])
+        doc.update(values)
+        doc.save(ignore_permissions=True)
+    else:
+        frappe.get_doc({"doctype": DOCTYPE, **values}).insert(ignore_permissions=True)
 
     settings = frappe.get_doc("Sales Agent Settings", company)
-    settings.whatsapp_account = account
+    settings.whatsapp_account = account_name
     settings.whatsapp_enabled = 1
     settings.save(ignore_permissions=True)
-    return account
+    intake.default_inbox(company, "WhatsApp", account_name)
+    _audit(company, "whatsapp_token_refreshed" if existing and existing.get("status") != "Disconnected" else "whatsapp_connected",
+           {"phone_number_id": phone_number_id, "waba_id": waba_id})
+    return account_name
+
+
+def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
+    """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token, keep every
+    conversation. Returns False when there was nothing to disconnect."""
+    import frappe
+    from frappe.utils import now_datetime
+
+    from reckon_sales_agent.providers.whatsapp_signup import SignupError
+
+    row = _row(company)
+    if not row or row.get("status") == "Disconnected":
+        return False
+    now = now or now_datetime()
+    token = _token(row["name"])
+    try:
+        if token:
+            _client(client).unsubscribe(token, row["waba_id"])
+    except SignupError:
+        pass  # an expired token cannot unsubscribe; we still stop using it and delete it
+    doc = frappe.get_doc(DOCTYPE, row["name"])
+    doc.update({"status": "Disconnected", "access_token": "", "register_pin": "", "disconnected_on": now,
+                "token_expires_on": None})
+    doc.save(ignore_permissions=True)
+    account = row.get("whatsapp_account")
+    if account and frappe.db.exists("WhatsApp Account", account) and _account_token_is_encrypted():
+        frappe.db.set_value("WhatsApp Account", account, "token", "")  # its status field is left as the provider app has it
+    settings = frappe.get_doc("Sales Agent Settings", company)
+    if settings.get("whatsapp_account") == account:
+        settings.whatsapp_enabled = 0
+        settings.save(ignore_permissions=True)
+    _audit(company, "whatsapp_disconnected", {"phone_number_id": row["phone_number_id"]})
+    return True
+
+
+def check(company: str, client=None, now: datetime | None = None) -> dict:
+    """Ask Meta whether the saved token still works; mark the connection expired when it does not."""
+    import frappe
+    from frappe.utils import now_datetime
+
+    from reckon_sales_agent.providers.whatsapp_signup import SignupError
+
+    row = _row(company)
+    if not row or row.get("status") != "Connected":
+        return status(company)
+    now = now or now_datetime()
+    doc = frappe.get_doc(DOCTYPE, row["name"])
+    try:
+        _client(client).phone_info(_token(row["name"]), row["phone_number_id"])
+        doc.update({"last_checked": now, "last_error": None})
+    except SignupError as exc:
+        doc.update({"last_checked": now, "last_error": exc.kind})
+        if exc.kind == "token":
+            doc.update({"status": "Token expired"})
+            _audit(company, "whatsapp_token_expired", {"phone_number_id": row["phone_number_id"]})
+    doc.save(ignore_permissions=True)
+    return status(company)
+
+
+def _stored_pin(row_name: str) -> str:
+    from frappe.utils.password import get_decrypted_password
+
+    return get_decrypted_password(DOCTYPE, row_name, "register_pin", raise_exception=False) or ""
+
+
+def _app_id() -> str:
+    from reckon_sales_agent.usage import platform_settings
+
+    return platform_settings().get("meta_app_id") or ""
+
+
+def _verify_token() -> str:
+    from reckon_sales_agent.usage import platform_settings
+
+    platform = platform_settings()
+    return platform.get_password("meta_verify_token", raise_exception=False) if platform.get("meta_verify_token") else ""

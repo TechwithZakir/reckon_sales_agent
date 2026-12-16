@@ -4,6 +4,7 @@ Meta's approval and a live signup are needed to test the whole flow; these check
 import json
 import sys
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -23,21 +24,165 @@ class SignupModuleTests(unittest.TestCase):
         self.assertFalse(ID.match("abc"))
         self.assertFalse(ID.match(""))
 
-    def test_a_number_of_another_company_is_refused(self):
+    def test_a_number_of_another_company_is_refused_before_any_call_to_meta(self):
         finish = read("agents", "whatsapp_signup.py").split("def finish(")[1]
         self.assertIn('frappe.db.get_value("WhatsApp Account", {"phone_id": phone_number_id}, "name")', finish)
         self.assertIn("already connected to another Company", finish)
+        self.assertLess(finish.index("already connected to another Company"), finish.index("meta.exchange_code(code)"))
 
-    def test_the_customers_waba_is_subscribed_to_our_app(self):
-        finish = read("agents", "whatsapp_signup.py").split("def finish(")[1]
-        self.assertIn('API + f"{waba_id}/subscribed_apps"', finish)
-        self.assertIn('settings.whatsapp_account = account', finish)
-        self.assertIn('settings.whatsapp_enabled = 1', finish)
+    def test_every_graph_call_lives_in_the_provider_adapter(self):
+        agent = read("agents", "whatsapp_signup.py")
+        for needle in ("requests", "graph.facebook.com", "_get(", "oauth/access_token", "subscribed_apps"):
+            self.assertNotIn(needle, agent, needle)
+        provider = read("providers", "whatsapp_signup.py")
+        for needle in ("oauth/access_token", "/register", "subscribed_apps", "phone_number_id"):
+            self.assertIn(needle, provider, needle)
 
-    def test_code_is_exchanged_for_a_business_token(self):
-        exchange = read("agents", "whatsapp_signup.py").split("def exchange_code(")[1].split("\ndef ")[0]
-        self.assertIn('API + "oauth/access_token"', exchange)
-        self.assertIn('"code": code', exchange)
+    def test_finish_registers_subscribes_stores_and_makes_the_one_inbox_in_order(self):
+        finish = read("agents", "whatsapp_signup.py").split("def finish(")[1].split("\ndef ")[0]
+        order = ["meta.exchange_code(code)", "meta.phone_info(", "meta.register(", "meta.subscribe(", "settings.whatsapp_account = account_name",
+                 "intake.default_inbox(company, \"WhatsApp\", account_name)", "_audit("]
+        positions = [finish.rindex(item) if item == "_audit(" else finish.index(item) for item in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("new_pin()", finish)
+
+    def test_audit_rows_and_state_text_never_hold_a_token_or_pin(self):
+        agent = read("agents", "whatsapp_signup.py")
+        for call in [line for line in agent.splitlines() if "_audit(" in line and "def _audit" not in line]:
+            self.assertNotIn("token", call.replace("whatsapp_token", ""), call)
+            self.assertNotIn("pin", call.lower().replace("whatsapp", ""), call)
+
+    def test_the_shared_account_is_never_written_by_a_company_connection(self):
+        agent = read("agents", "whatsapp_signup.py")
+        finish = agent.split("def finish(")[1].split("\ndef ")[0]
+        self.assertIn("if other or (owner and owner != company):", finish)   # an account some other Company's settings use
+        disconnect = agent.split("def disconnect(")[1].split("\ndef ")[0]
+        self.assertIn('account = row.get("whatsapp_account")', disconnect)    # only the account this connection made
+        self.assertIn('if settings.get("whatsapp_account") == account:', disconnect)
+        self.assertNotIn("Default WhatsApp", agent)
+
+    def test_the_account_token_is_only_written_when_the_provider_field_is_encrypted(self):
+        agent = read("agents", "whatsapp_signup.py")
+        self.assertIn('field_.fieldtype == "Password"', agent)
+        self.assertLess(agent.index("_account_token_is_encrypted():\n        frappe.throw"), agent.index("check_ids(code, waba_id"))
+
+
+class StateTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 16, 12, 0)
+
+    def state(self, row, app="Unknown"):
+        from reckon_sales_agent.agents.whatsapp_signup import connection_state
+
+        return connection_state(row, app, self.NOW).code
+
+    def test_each_state(self):
+        self.assertEqual(self.state(None), "not_connected")
+        self.assertEqual(self.state({"status": "Connected"}), "connected")
+        self.assertEqual(self.state({"status": "Connected", "token_expires_on": self.NOW + timedelta(days=3)}), "connected")
+        self.assertEqual(self.state({"status": "Connected", "token_expires_on": self.NOW - timedelta(seconds=1)}), "token_expired")
+        self.assertEqual(self.state({"status": "Token expired"}), "token_expired")
+        self.assertEqual(self.state({"status": "Disconnected"}), "disconnected")
+
+    def test_waiting_for_meta_only_when_the_setting_says_not_live_and_nothing_is_connected(self):
+        self.assertEqual(self.state(None, "Not live"), "waiting_for_meta")
+        self.assertEqual(self.state({"status": "Disconnected"}, "Not live"), "waiting_for_meta")
+        self.assertEqual(self.state({"status": "Connected"}, "Not live"), "connected")   # a working number is never hidden
+        for assume_nothing in ("Unknown", "Live", None, ""):
+            self.assertEqual(self.state(None, assume_nothing), "not_connected")
+
+    def test_what_a_person_can_do_in_each_state(self):
+        from reckon_sales_agent.agents.whatsapp_signup import connection_state
+
+        flags = {c: (s.can_connect, s.can_disconnect) for c, s in (
+            ("connected", connection_state({"status": "Connected"}, "Live", self.NOW)),
+            ("expired", connection_state({"status": "Token expired"}, "Live", self.NOW)),
+            ("disconnected", connection_state({"status": "Disconnected"}, "Live", self.NOW)),
+            ("waiting", connection_state(None, "Not live", self.NOW)))}
+        self.assertEqual(flags, {"connected": (False, True), "expired": (True, True), "disconnected": (True, False),
+                                 "waiting": (False, False)})
+
+    def test_a_connection_never_shows_its_token(self):
+        from reckon_sales_agent.agents.whatsapp_signup import Connection
+
+        c = Connection("Company A", "123456789", "987654321", "Connected", token="EAAB-secret-token")
+        self.assertNotIn("EAAB", repr(c))
+        self.assertNotIn("EAAB", str(c))
+
+
+class ProviderTests(unittest.TestCase):
+    def fake(self, replies):
+        calls = []
+
+        def transport(method, url, options):
+            calls.append((method, url, options))
+            return replies.pop(0) if replies else (200, {})
+        return transport, calls
+
+    def client(self, transport):
+        from reckon_sales_agent.providers.whatsapp_signup import MetaSignup
+
+        return MetaSignup("111222333", "app-secret", transport)
+
+    def test_the_whole_flow_with_a_fake_transport_sends_the_token_only_in_the_header(self):
+        transport, calls = self.fake([(200, {"access_token": "TOKEN-123", "expires_in": 5000}),
+                                      (200, {"display_phone_number": "+880 1700-000000", "verified_name": "Karim Store"}),
+                                      (200, {"success": True}), (200, {"success": True}), (200, {"success": True})])
+        meta = self.client(transport)
+        grant = meta.exchange_code("AQB-code-12345")
+        self.assertEqual((grant.token, grant.expires_in), ("TOKEN-123", 5000))
+        info = meta.phone_info(grant.token, "123456789012")
+        self.assertEqual((info.display_phone, info.verified_name), ("+880 1700-000000", "Karim Store"))
+        meta.register(grant.token, "123456789012", "123456")
+        meta.subscribe(grant.token, "999888777666")
+        meta.unsubscribe(grant.token, "999888777666")
+        self.assertEqual([c[0] for c in calls], ["GET", "GET", "POST", "POST", "DELETE"])
+        for _method, url, options in calls[1:]:
+            self.assertTrue(url.startswith("https://graph.facebook.com/v23.0/"), url)
+            self.assertNotIn("TOKEN-123", url)
+            self.assertNotIn("TOKEN-123", repr(options.get("params")))
+            self.assertEqual(options["headers"], {"Authorization": "Bearer TOKEN-123"})
+        self.assertEqual(calls[2][2]["json"], {"messaging_product": "whatsapp", "pin": "123456"})
+        self.assertNotIn("TOKEN", repr(grant))
+
+    def test_meta_errors_become_plain_sentences_without_meta_text_or_tokens(self):
+        from reckon_sales_agent.providers.whatsapp_signup import SignupError
+
+        cases = [((400, {"error": {"code": 190, "message": "Invalid OAuth access token TOKEN-123"}}), "token"),
+                 ((400, {"error": {"code": 10, "message": "x"}}), "permission"),
+                 ((400, {"error": {"code": 613, "message": "x"}}), "limit"),
+                 ((500, {}), "server"), ((400, {"error": {"code": 100, "message": "x"}}), "bad_request"),
+                 ((200, {"error": {"code": 190}}), "token")]
+        for reply, kind in cases:
+            transport, _ = self.fake([reply])
+            with self.assertRaises(SignupError) as ctx:
+                self.client(transport).subscribe("TOKEN-123", "999888777666")
+            self.assertEqual(ctx.exception.kind, kind)
+            self.assertNotIn("TOKEN", str(ctx.exception))
+            self.assertNotIn("OAuth", str(ctx.exception))
+
+    def test_bad_ids_and_codes_are_refused_before_a_call(self):
+        from reckon_sales_agent.providers.whatsapp_signup import SignupError
+
+        transport, calls = self.fake([])
+        meta = self.client(transport)
+        for call in (lambda: meta.exchange_code(""), lambda: meta.exchange_code("a b"), lambda: meta.subscribe("t", "abc"),
+                     lambda: meta.register("t", "123456789", "12"), lambda: meta.phone_info("t", "../x")):
+            with self.assertRaises(SignupError):
+                call()
+        self.assertEqual(calls, [])
+
+    def test_the_pin_is_six_digits_and_the_app_must_be_set_up(self):
+        from reckon_sales_agent.providers.whatsapp_signup import MetaSignup, SignupError, new_pin
+
+        self.assertTrue(all(len(p) == 6 and p.isdigit() for p in (new_pin() for _ in range(50))))
+        with self.assertRaises(SignupError):
+            MetaSignup("", "x")
+
+    def test_the_default_transport_refuses_any_other_host(self):
+        from reckon_sales_agent.providers.whatsapp_signup import SignupError, default_transport
+
+        with self.assertRaises(SignupError):
+            default_transport("GET", "https://evil.example/v23.0/x", {})
 
 
 class SignupEndpointTests(unittest.TestCase):

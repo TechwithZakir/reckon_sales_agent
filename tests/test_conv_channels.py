@@ -522,7 +522,7 @@ class WhatsAppSharedAccountAndInboxTests(unittest.TestCase):
     def test_the_live_hook_reads_the_company_from_the_settings_only(self):
         engine = self.read("campaigns/engine.py")
         body = engine.split("def handle_whatsapp(", 1)[1].split("\ndef ", 1)[0]
-        self.assertIn("_account_company(doc.get(\"whatsapp_account\"))", body)
+        self.assertTrue("_account_company(doc.get(\"whatsapp_account\"))" in body or "wa_routing.company_for_doc(doc)" in body)
         self.assertNotIn("frappe.form_dict", body)
         self.assertNotIn("frappe.local.request", body)
 
