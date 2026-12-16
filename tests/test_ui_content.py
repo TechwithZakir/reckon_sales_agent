@@ -268,6 +268,16 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestCalendarMoveSendsWhatItSaw(unittest.TestCase):
+    def test_a_move_sends_revision_and_modified_and_stale_is_a_known_code(self):
+        page = (PAGES / "content_calendar" / "content_calendar.js").read_text(encoding="utf-8")
+        core = (JSDIR / "content_core.js").read_text(encoding="utf-8")
+        self.assertIn("revision: x.revision", page)
+        self.assertIn("seen.revision = it.revision", page)
+        self.assertIn("seen.modified = it.modified", page)
+        self.assertIn('"content_stale"', core)
+
+
 class TestHubReadsWhatTheServerSends(unittest.TestCase):
     """The hub must read the fields hub_summary returns (counts, best_last_week, channels[].state/accounts)."""
 

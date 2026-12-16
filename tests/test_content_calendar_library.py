@@ -39,6 +39,16 @@ class CalendarTests(Base):
         self.assertEqual(kinds["Scheduled one"], ("scheduled", "Scheduled", True))
         self.assertTrue(all(e["when"].endswith("Z") for e in entries))
 
+    def test_entries_carry_what_a_move_must_send_so_a_stale_screen_is_refused(self):
+        name = self.svc.create_item("acme", "usr@acme", "Moveable", planned_at=self.w.now + 2 * DAY,
+                                    variants=[self.w.fb_post()])["name"]
+        entry = next(e for e in self.entries() if e["item"] == name)
+        self.assertIsInstance(entry["revision"], int)
+        self.assertIn("modified", entry)
+        self.svc.reschedule("acme", "usr@acme", name, self.w.now + 3 * DAY, revision=entry["revision"])
+        self.assertEqual(self.code(self.svc.reschedule, "acme", "usr@acme", name, self.w.now + 4 * DAY,
+                                   revision=entry["revision"] + 1), "content_stale")
+
     def test_items_without_any_time_are_not_on_the_calendar_and_cancelled_ones_are_hidden(self):
         self.svc.create_item("acme", "usr@acme", "No time", variants=[self.w.fb_post()])
         gone = self.svc.create_item("acme", "usr@acme", "Gone", planned_at=self.w.now + DAY)["name"]

@@ -120,7 +120,8 @@ def build_calendar(repo, legacy: LegacyPosts | None, company: str, start: float,
                 "channel_label": cr.RULES[ch].label if ch in cr.RULES else "No channel yet", "status": (v or item)["status"],
                 "when": iso(when), "when_kind": kind, "campaign": item.get("campaign") or "",
                 "account_label": (account_labels or {}).get((v or {}).get("account"), ""), "caption_preview": _preview((v or {}).get("caption", "")),
-                "media_count": len((v or {}).get("media") or []), "legacy": False, "can_reschedule": can_move})
+                "media_count": len((v or {}).get("media") or []), "legacy": False, "can_reschedule": can_move,
+                "revision": int(item.get("revision") or 0), "modified": iso(item.get("modified"))})
     if legacy is not None:
         for post in legacy.between(company, start, end):
             if campaign and post.get("campaign") != campaign:

@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261216a";
+	const V = "?v=20261216b";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -31,7 +31,7 @@
 			if (!it) {
 				const d = x.when ? new Date(x.when) : null;
 				const local = d && !isNaN(d.getTime()) ? C().stamp(d) : "";
-				it = by[key] = { name: x.item, title: x.title, status: x.status, channels: [], legacy: x.kind === "legacy", campaign: x.campaign, can_reschedule: x.can_reschedule, no_account: [],
+				it = by[key] = { name: x.item, title: x.title, status: x.status, channels: [], legacy: x.kind === "legacy", campaign: x.campaign, can_reschedule: x.can_reschedule, revision: x.revision, modified: x.modified, no_account: [],
 					planned_at: x.when_kind === "planned" ? local : "", scheduled_for: x.when_kind === "planned" ? "" : local, last_error: x.last_error || "" };
 				out.push(it);
 			}
@@ -197,7 +197,11 @@
 			this.moving = true;
 			this.focusAfter = true;
 			this.notice = "";
-			return C().api("reschedule", { item: name, when: res.iso || res.when }).then((r) => {
+			// Send what this screen last saw: the server refuses the move if the post changed since.
+			const seen = {};
+			if (it && it.revision) seen.revision = it.revision;
+			if (it && it.modified) seen.modified = it.modified;
+			return C().api("reschedule", Object.assign({ item: name, when: res.iso || res.when }, seen)).then((r) => {
 				C().toast(r && r.approval_current === false && it && ["Approved", "Scheduled"].indexOf(it.status) >= 0 ? __("Moved. The approval was cleared, so it needs approving again.") : __("Moved."));
 			}).catch((err) => {
 				const code = C().errorCode(err);

@@ -144,7 +144,7 @@ returns a file or a link.
 | `channel_rules` *(added)* | – | `{ channels:[ChannelRule] }` – the one table the composer preview, writer and checks share |
 
 **CalendarEntry**:
-`{ kind:"item"\|"legacy", item, title, channel, channel_label, status, when, when_kind:"scheduled"\|"planned", campaign, account_label, caption_preview, media_count, legacy, can_reschedule }`.
+`{ kind:"item"\|"legacy", item, title, channel, channel_label, status, when, when_kind:"scheduled"\|"planned", campaign, account_label, caption_preview, media_count, legacy, can_reschedule, revision, modified }`; `reschedule` is sent the `revision` and `modified` of the entry so the server can refuse a move of a post that changed since (`content_stale`).
 One entry per variant (item) or per target (legacy `Sales Social Post`, `legacy: true`, `can_reschedule: false`, `item` = post name).
 Items with no time at all are not on the calendar (they are in `list_items`).
 

@@ -118,7 +118,7 @@
 		content_ai_limit: () => __("You have used this month’s AI allowance. You can still do this by hand."),
 	};
 	// A refusal that means "the post is not as you saw it": reload before trying again.
-	const STALE = ["content_stale_approval", "content_revision_changed", "content_not_editable", "content_in_flight", "content_final"];
+	const STALE = ["content_stale", "content_stale_approval", "content_revision_changed", "content_not_editable", "content_in_flight", "content_final"];
 	function plainError(err) {
 		const code = errorCode(err);
 		return CODES[code] ? CODES[code]() : errorText(err);
