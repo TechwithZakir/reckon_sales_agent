@@ -189,9 +189,7 @@ if __name__ == "__main__":
 
 class StalePayloadTests(Base):
     def test_cutoff_is_seven_days_back(self):
-        from datetime import datetime
-
-        from datetime import timedelta
+        from datetime import datetime, timedelta
 
         with patch("frappe.utils.add_days", lambda d, n: d + timedelta(days=n), create=True):
             self.assertEqual(self.svc.stale_cutoff(datetime(2026, 12, 16, 10, 0)), datetime(2026, 12, 9, 10, 0))
