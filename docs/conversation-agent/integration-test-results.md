@@ -104,6 +104,11 @@ edit (B-14) shows 09:00 and 17:00 after a fresh load. **B-19:** the browser kept
 `rsa_widget_frame.js` because the `?v=` in the page scripts was not bumped (the edit screen still showed the old blank
 time until the file was reloaded with a cache refresh). Bump the `?v=` on every deploy that changes a front-end file.
 
+CA2 pushed 965aaef after this pass: a guard for B-19 (`tests/test_conv_asset_versions.py`, `scripts/conv_asset_versions.py`,
+all conv loaders now `?v=20261216d`), the used-rating-link page checked on load, and the working-hours time zone
+prefilled. Front-end only; **not yet deployed, so not re-tested live** (re-test: open a used rating link, add working hours
+without typing a time zone).
+
 Cleanup: portal made private again, article archived, throwaway visitors erased (two empty conversation shells remain as the deletion record), widget key removed from the browser, language `en`, no setting left changed.
 
 ## Cleanup done
