@@ -642,7 +642,6 @@ class SendingPerCompany(Base):
         sent = [r for r in self.w.rows("WhatsApp Message") if r.get("type") == "Outgoing"]
         self.assertEqual([r["whatsapp_account"] for r in sent], [account_a, account_b])
 
-    @unittest.expectedFailure
     def test_DEFECT_ES4_3_a_company_with_no_account_of_its_own_does_not_send_through_the_default_account(self):
         # ES4-3 (CA1 ES3, providers/channels._whatsapp): with no ``whatsapp_account`` on the Company, no account is put on the
         # Outgoing record and frappe_whatsapp uses its default one, the shared Reckon number. Must raise ChannelUnavailable.
@@ -653,7 +652,6 @@ class SendingPerCompany(Base):
                               "an Outgoing WhatsApp Message with no account would go out from the shared default number")
         self.assertEqual([r for r in self.w.rows("WhatsApp Message") if r.get("type") == "Outgoing"], [])
 
-    @unittest.expectedFailure
     def test_DEFECT_ES4_4_a_disconnected_company_does_not_send(self):
         # ES4-4 (CA1 ES3): disconnect sets whatsapp_enabled 0 and blanks the token but keeps the account name; the send path
         # does not look at either, so it still tries (Meta refuses). It should refuse in plain words before calling the provider.
@@ -783,7 +781,6 @@ class CloudSendAndTemplates(Base):
         self.assertFalse(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_A))
         self.assertTrue(self.w.cache.get(self.WC.TEMPLATE_CACHE + CO_B))
 
-    @unittest.expectedFailure
     def test_DEFECT_ES4_3b_a_company_with_no_connection_and_no_account_does_not_send_through_the_shared_number(self):
         # ES4-3 again through ``default_send``: with no connection of its own, a Company's message takes the shared provider
         # path (by design "exactly as before"), and with no ``whatsapp_account`` in its settings that path sends from the
