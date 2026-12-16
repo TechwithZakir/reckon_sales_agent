@@ -178,6 +178,7 @@ def improve_with(llm, reserve, company: str, query: str, terms: list[str], chunk
 
 ALL_TOKEN_CAP = 12000      # the whole help centre must fit in about this many tokens, or the keyword mode is used
 CHARS_PER_TOKEN = 3        # a safe guess for English and Bangla text
+PROMPT_OVERHEAD_TOKENS = 600   # the question, the instructions and the numbering around the passages
 FIT_SCORES = {"full": 0.85, "partial": 0.5}
 MATCH_SCHEMA = {"type": "object", "properties": {"matches": {"type": "array", "items": {
     "type": "object", "properties": {"n": {"type": "integer"}, "fit": {"type": "string", "enum": ["full", "partial"]}},
@@ -190,7 +191,7 @@ def estimate_tokens(chunks: list[dict]) -> int:
 
 
 def fits(chunks: list[dict], cap: int | None = None) -> bool:
-    return bool(chunks) and estimate_tokens(chunks) <= (cap or ALL_TOKEN_CAP)
+    return bool(chunks) and estimate_tokens(chunks) + PROMPT_OVERHEAD_TOKENS <= (cap or ALL_TOKEN_CAP)
 
 
 def library_text(chunks: list[dict]) -> str:

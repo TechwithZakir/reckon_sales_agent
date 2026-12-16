@@ -72,6 +72,97 @@ class PlainSummary(unittest.TestCase):
         json.dumps(self.K.plain_summary(summary()))
 
 
+class SourceStates(unittest.TestCase):
+    NOW = None
+
+    def state(self, **row):
+        from datetime import datetime
+
+        from reckon_sales_agent.conversations.assistant import knowledge
+
+        return knowledge.source_state(row, datetime(2026, 12, 16, 12, 0))
+
+    def test_every_state_has_a_label_a_tone_and_a_plain_sentence(self):
+        from datetime import datetime, timedelta
+
+        now = datetime(2026, 12, 16, 12, 0)
+        cases = {
+            "Ready": dict(status="Active", chunk_count=4, last_indexed_at=now - timedelta(days=2), source_type="FAQ"),
+            "Reading": dict(status="Processing"),
+            "Paused": dict(status="Paused"),
+            "Could not be read": dict(status="Failed", error="That page could not be read. Check the address and try again."),
+            "Out of date": dict(status="Active", stale=1, stale_since=now - timedelta(days=5), error="Showing the last saved copy."),
+            "Partly read": dict(status="Active", chunk_count=400, error="Partly read: only the first 400 passages are used."),
+        }
+        for label, row in cases.items():
+            out = self.state(**row)
+            self.assertEqual(out["state"], label)
+            self.assertIn(out["tone"], ("green", "orange", "red", "gray"))
+            self.assertEqual(out["text"], out["template"].format(*out["args"]))
+            for word in ("Traceback", "Exception", "None", "stale_since"):
+                self.assertNotIn(word, out["text"])
+
+    def test_out_of_date_says_how_long_the_old_copy_is_still_used(self):
+        from datetime import datetime, timedelta
+
+        now = datetime(2026, 12, 16, 12, 0)
+        out = self.state(status="Active", stale=1, stale_since=now - timedelta(days=40), error="x")
+        self.assertIn("5 days", out["text"])
+        gone = self.state(status="Active", stale=1, stale_since=now - timedelta(days=60), error="x")
+        self.assertIn("about to stop", gone["text"])
+
+    def test_a_web_page_says_how_often_it_refreshes_and_a_failed_one_says_what_to_do(self):
+        from datetime import datetime, timedelta
+
+        now = datetime(2026, 12, 16, 12, 0)
+        web = self.state(status="Active", chunk_count=3, last_indexed_at=now - timedelta(days=1), source_type="Web page", refresh_days=7)
+        self.assertIn("every 7 days", web["text"])
+        self.assertIn("Read yesterday", web["text"])
+        self.assertIn("press Refresh", self.state(status="Failed", error="Boom.")["text"])
+
+    def test_size_limit_messages_give_the_numbers(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+        from reckon_sales_agent.conversations.assistant import knowledge
+
+        with self.assertRaises(ValidationFailed) as ctx:
+            knowledge.validate_document("big.pdf", 12 * 1048576)
+        message = ctx.exception.message_for_user
+        self.assertIn("12.0 MB", message)
+        self.assertIn("10 MB", message)
+        self.assertEqual(knowledge.validate_document("ok.pdf", 1048576), ".pdf")
+
+    def test_every_state_sentence_and_label_has_a_bangla_string(self):
+        import csv
+        from datetime import datetime, timedelta
+
+        from reckon_sales_agent.conversations.assistant import knowledge
+
+        with open(APP / "translations" / "conv_ca7_bn.csv", encoding="utf-8", newline="") as handle:
+            bangla = {row[0]: row[1] for row in csv.reader(handle) if len(row) > 1}
+        now = datetime(2026, 12, 16, 12, 0)
+        rows = [dict(status="Paused"), dict(status="Processing"), dict(status="Failed", error="x"),
+                dict(status="Active", stale=1, stale_since=now - timedelta(days=3)),
+                dict(status="Active", stale=1, stale_since=now - timedelta(days=90)),
+                dict(status="Active", error="Partly read: z", chunk_count=1)]
+        for kind in ("FAQ", "Web page"):
+            for age in (0, 1, 5, None):
+                rows.append(dict(status="Active", chunk_count=3, source_type=kind, refresh_days=7,
+                                 last_indexed_at=None if age is None else now - timedelta(days=age)))
+        for row in rows:
+            out = knowledge.source_state(row, now)
+            self.assertIn(out["state"], bangla)
+            if out["template"] != "{0}":
+                self.assertIn(out["template"], bangla, out["template"])
+                # the same placeholders in the Bangla sentence
+                for i in range(len(out["args"])):
+                    self.assertIn("{" + str(i) + "}", bangla[out["template"]], out["template"])
+
+    def test_the_page_shows_the_state_sentence_translated(self):
+        js = (APP / "reckon_sales_agent" / "page" / "support_assistant" / "support_assistant.js").read_text(encoding="utf-8")
+        self.assertIn("state_template", js)
+        self.assertIn("__(r.state_template, r.state_args)", js)
+
+
 class Overview(unittest.TestCase):
     def setUp(self):
         self.w = S.World().install()

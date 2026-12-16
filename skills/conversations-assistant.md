@@ -24,6 +24,8 @@ Recipes
 - New injection pattern: `answer.INJECTION` (English and Bangla), add to `HOSTILE` in `tests/test_conv_rag_core.py`.
 - Settings numbers for the page: `knowledge.knowledge_summary` (counts) and `knowledge.plain_summary` (plain sentences); API `get_knowledge_summary`.
 - Unique indexes on help content: `patches/add_help_unique_indexes.py` reports duplicates, never deletes them.
+- Source states for the page: `knowledge.source_state` (pure; template + args for translation; Bangla in `translations/conv_ca7_bn.csv`). Partial reads set `error` to `Partly read: ...` (`partial_note`).
+- Live check of a sandbox: `scripts/conv_rag_eval_live.py` (https test hosts only, cookie from env, never production); the token cap boundary test is `TokenCapBoundary`.
 
 Lessons
 - Business-hours must not be relaxable by a flag (found by a test); keep `decide_send` the only gate.

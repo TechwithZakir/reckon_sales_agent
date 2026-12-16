@@ -66,7 +66,8 @@ def validate_document(name: str, size: int) -> str:
     if size <= 0:
         raise ValidationFailed("That file is empty.")
     if size > MAX_DOCUMENT_BYTES:
-        raise ValidationFailed("That file is larger than 10 MB. Split it or upload the text.")
+        raise ValidationFailed(f"That file is {size / 1048576:.1f} MB and the limit is {MAX_DOCUMENT_BYTES // 1048576} MB. "
+                               "Split it into smaller files or upload the text.")
     return ext
 
 
@@ -383,6 +384,71 @@ def _on_index_failed(company: str, doc, message: str) -> None:
         doc.db_set({"status": "Failed", "error": message[:300]})
 
 
+PARTLY_READ = "Partly read: "
+
+
+def partial_note(rows: list[dict]) -> str:
+    """A plain note when a source was longer than what is kept (the source still works; the rest is simply not used). Pure."""
+    if len(rows) >= MAX_CHUNKS_PER_SOURCE:
+        return f"{PARTLY_READ}only the first {MAX_CHUNKS_PER_SOURCE} passages are used. Split the source to use the rest."
+    if sum(len(r.get("text") or "") for r in rows) >= MAX_TEXT_CHARS * 0.98:
+        return (f"{PARTLY_READ}only the first {MAX_TEXT_CHARS // 1000:,},000 characters are used "
+                f"(about {MAX_PDF_PAGES} PDF pages). Split the document to use the rest.").replace(",000,000", ",000")
+    return ""
+
+
+def source_state(row: dict, now=None) -> dict:
+    """What a source's state means, in plain words, for the sources list. Pure. ``row`` has status, stale, stale_since,
+    error, chunk_count, last_indexed_at, refresh_days and source_type. Returns ``state`` (a short label), ``tone`` (green,
+    orange, red, gray), ``text`` (what is happening and what to do) and ``template`` plus ``args`` (the same sentence for the
+    page to translate: ``text == template.format(*args)``)."""
+    from datetime import datetime
+
+    from reckon_sales_agent.conversations.assistant.retrieve import STALE_DROP_DAYS
+
+    now = now or datetime.now()
+    status, kind = row.get("status"), row.get("source_type")
+    last, since = row.get("last_indexed_at"), row.get("stale_since")
+    detail = str(row.get("error") or "")
+
+    def out(state, tone, template, *args):
+        return {"state": state, "tone": tone, "template": template, "args": list(args), "text": template.format(*args)}
+
+    def read_ago():
+        if not isinstance(last, datetime):
+            return ("", [])
+        days = max((now - last).days, 0)
+        if days == 0:
+            return (" Read today.", [])
+        if days == 1:
+            return (" Read yesterday.", [])
+        return (" Read {1} days ago.", [days])
+
+    if status == "Paused":
+        return out("Paused", "gray", "Paused: the assistant does not use this source. Press Resume to use it again.")
+    if status == "Processing":
+        return out("Reading", "orange", "Being read now. This usually takes a minute; the list updates by itself.")
+    if status == "Failed":
+        return out("Could not be read", "red", "{0} Fix the problem, then press Refresh.", detail or "This source could not be read.")
+    if row.get("stale"):
+        if isinstance(since, datetime):
+            days_left = STALE_DROP_DAYS - (now - since).days
+            if days_left > 0:
+                return out("Out of date", "orange", "{0} The last saved copy is still used, but counts for less. It stops being used in {1} days.",
+                           detail or "The last refresh failed.", days_left)
+        return out("Out of date", "orange", "{0} The last saved copy is still used, but counts for less. It is about to stop being used.",
+                   detail or "The last refresh failed.")
+    if detail.startswith(PARTLY_READ):
+        return out("Partly read", "orange", "{0}", detail)
+    tail, ago = read_ago()
+    args = [int(row.get("chunk_count") or 0), *ago]
+    refresh = ""
+    if kind == "Web page":
+        refresh = " Refreshed by itself every {" + str(len(args)) + "} days."
+        args.append(int(row.get("refresh_days") or DEFAULT_REFRESH_DAYS))
+    return out("Ready", "green", "Ready: {0} passages." + tail + refresh, *args)
+
+
 def index_source(company: str, source: str, store: DocumentStore | None = None) -> int:
     """Background job: rebuild one source's chunks. Returns the number of chunks now stored. A failure is recorded on the
     source in plain words and never raises out of the job."""
@@ -402,8 +468,8 @@ def index_source(company: str, source: str, store: DocumentStore | None = None) 
         rows = _rows_for(company, doc, store)
         _replace_chunks(company, source, rows)
         total = frappe.db.count("Conv Knowledge Chunk", {"company": company, "source": source})
-        doc.db_set({"status": "Active", "chunk_count": total, "last_indexed_at": now_datetime(), "error": "", "stale": 0,
-                    "stale_since": None})
+        doc.db_set({"status": "Active", "chunk_count": total, "last_indexed_at": now_datetime(), "error": partial_note(rows),
+                    "stale": 0, "stale_since": None})
         _queue_embeddings(company, source)
         return total
     except ValidationFailed as exc:

@@ -165,13 +165,19 @@ def list_sources(company: str) -> list[dict]:
     frappe = _frappe()
     rows = frappe.get_all("Conv Knowledge Source", filters={"company": company},
                           fields=["name", "title", "source_type", "status", "chunk_count", "last_indexed_at", "error",
-                                  "source_url", "language", "help_portal", "file_name", "stale", "embedding_state"],
+                                  "source_url", "language", "help_portal", "file_name", "stale", "stale_since", "embedding_state",
+                                  "refresh_days"],
                           order_by="modified desc", limit=300)
-    return [{"id": r["name"], "title": r["title"], "kind": r["source_type"], "status": r["status"],
+    from reckon_sales_agent.conversations.assistant.knowledge import source_state
+
+    return [{**{"state": s["state"], "state_tone": s["tone"], "state_text": s["text"],
+                                                        "state_template": s["template"], "state_args": s["args"]}, **{
+             "id": r["name"], "title": r["title"], "kind": r["source_type"], "status": r["status"],
              "chunks": int(r["chunk_count"] or 0), "last_indexed_at": str(r["last_indexed_at"] or ""),
              "error": r["error"] or "", "url": r["source_url"] or "", "language": r["language"] or "",
              "portal": r["help_portal"] or "", "file_name": r["file_name"] or "", "stale": bool(r.get("stale")),
-             "meaning": r.get("embedding_state") or "Not used"} for r in rows]
+             "meaning": r.get("embedding_state") or "Not used"}} for r in rows
+            for s in [source_state(r)]]
 
 
 def knowledge_overview(company: str, ctx) -> dict:

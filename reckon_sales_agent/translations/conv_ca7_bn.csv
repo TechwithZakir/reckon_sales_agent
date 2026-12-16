@@ -1,0 +1,19 @@
+Ready,প্রস্তুত
+Reading,পড়া হচ্ছে
+Could not be read,পড়া যায়নি
+Partly read,আংশিক পড়া হয়েছে
+Paused: the assistant does not use this source. Press Resume to use it again.,"বিরতি: সহকারী এই উৎস ব্যবহার করছে না। আবার ব্যবহার করতে ""চালু করুন"" চাপুন।"
+Being read now. This usually takes a minute; the list updates by itself.,এখন পড়া হচ্ছে। সাধারণত এক মিনিট লাগে; তালিকা নিজে থেকেই আপডেট হবে।
+"{0} Fix the problem, then press Refresh.","{0} সমস্যাটি ঠিক করে ""রিফ্রেশ"" চাপুন।"
+"{0} The last saved copy is still used, but counts for less. It stops being used in {1} days.","{0} সর্বশেষ সংরক্ষিত কপি এখনো ব্যবহার হচ্ছে, তবে কম গুরুত্ব পায়। আর {1} দিন পর এটি ব্যবহার বন্ধ হবে।"
+"{0} The last saved copy is still used, but counts for less. It is about to stop being used.","{0} সর্বশেষ সংরক্ষিত কপি এখনো ব্যবহার হচ্ছে, তবে কম গুরুত্ব পায়। শিগগিরই এটি ব্যবহার বন্ধ হবে।"
+Ready: {0} passages.,প্রস্তুত: {0}টি অংশ।
+Ready: {0} passages. Refreshed by itself every {1} days.,প্রস্তুত: {0}টি অংশ। প্রতি {1} দিনে নিজে থেকে রিফ্রেশ হয়।
+Ready: {0} passages. Read today.,প্রস্তুত: {0}টি অংশ। আজ পড়া হয়েছে।
+Ready: {0} passages. Read today. Refreshed by itself every {1} days.,প্রস্তুত: {0}টি অংশ। আজ পড়া হয়েছে। প্রতি {1} দিনে নিজে থেকে রিফ্রেশ হয়।
+Ready: {0} passages. Read yesterday.,প্রস্তুত: {0}টি অংশ। গতকাল পড়া হয়েছে।
+Ready: {0} passages. Read yesterday. Refreshed by itself every {1} days.,প্রস্তুত: {0}টি অংশ। গতকাল পড়া হয়েছে। প্রতি {1} দিনে নিজে থেকে রিফ্রেশ হয়।
+Ready: {0} passages. Read {1} days ago.,প্রস্তুত: {0}টি অংশ। {1} দিন আগে পড়া হয়েছে।
+Ready: {0} passages. Read {1} days ago. Refreshed by itself every {2} days.,প্রস্তুত: {0}টি অংশ। {1} দিন আগে পড়া হয়েছে। প্রতি {2} দিনে নিজে থেকে রিফ্রেশ হয়।
+Paused,বিরতিতে
+Out of date,পুরনো

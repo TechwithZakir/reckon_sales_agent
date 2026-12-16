@@ -323,6 +323,50 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.E.embed_pending("Acme Ltd")["state"], "Not used")      # not chosen: no cost
         self.assertEqual(self.reserved, [])
 
+    def test_a_web_source_is_rechecked_on_every_refresh_not_only_when_added(self):
+        from reckon_sales_agent.contracts.errors import ValidationFailed
+
+        src = self.source(kind="Web page", title="Shipping", source_url="https://www.acme.com/shipping")
+        self.K.fetch_web = lambda url, fetcher=None: ("Help", "# Shipping\n\nDelivery inside Dhaka takes two days always.")
+        self.assertGreater(self.K.index_source("Acme Ltd", src), 0)
+        # 1. the company took the website off its list: the old copy stays but is marked out of date, in plain words
+        for r in self.w.rows("Conv Assistant Settings"):
+            self.w.tables["Conv Assistant Settings"][r["name"]]["web_allowed_domains"] = "other.example.com"
+        self.K.index_source("Acme Ltd", src)
+        row = self.w.row("Conv Knowledge Source", src)
+        self.assertEqual(row["stale"], 1)
+        self.assertIn("Websites the assistant may read", row["error"])
+        self.assertTrue(self.chunks())
+        # 2. the address now resolves to a private network: refused by the safety check at fetch time, old copy kept
+        for r in self.w.rows("Conv Assistant Settings"):
+            self.w.tables["Conv Assistant Settings"][r["name"]]["web_allowed_domains"] = "www.acme.com"
+
+        def private(url, fetcher=None):
+            raise ValidationFailed("That address cannot be used. Use the public address of a web page (https://...).")
+
+        self.K.fetch_web = private
+        self.K.index_source("Acme Ltd", src)
+        row = self.w.row("Conv Knowledge Source", src)
+        self.assertEqual(row["stale"], 1)
+        self.assertIn("cannot be used", row["error"])
+        self.assertTrue(self.chunks())
+
+    def test_a_long_document_is_used_in_part_and_says_so(self):
+        long_text = "\n\n".join(f"## Part {i}\n" + " ".join(f"word{i}x{j}" for j in range(150)) for i in range(500))
+        src = self.source(kind="Uploaded document", title="Manual", drive_file_id="D1", file_name="manual.md")
+
+        class Store:
+            def read(self, company, file_id):
+                return long_text.encode()
+
+        self.K.extract_isolated = lambda name, data, timeout=40: long_text
+        self.K.index_source("Acme Ltd", src, store=Store())
+        row = self.w.row("Conv Knowledge Source", src)
+        self.assertEqual(row["status"], "Active")
+        self.assertTrue(row["error"].startswith(self.K.PARTLY_READ), row["error"])
+        state = self.K.source_state({**row, "source_type": "Uploaded document"})
+        self.assertEqual(state["state"], "Partly read")
+
     def test_a_page_that_goes_away_becomes_stale_keeps_its_chunks_and_is_dropped_later(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
 

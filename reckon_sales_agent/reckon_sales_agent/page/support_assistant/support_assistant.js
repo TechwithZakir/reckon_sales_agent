@@ -73,8 +73,8 @@
 					${(sum.attention || []).length ? `<ul class="small" style="margin: 6px 0 0 16px">${sum.attention.map((a) => `<li>${e(a.title)}: ${e(a.problem)}</li>`).join("")}</ul>` : ""}</div>` : "";
 				$p.html(`${card}<div style="margin-bottom: 10px"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
 					${rows.length ? `<table class="table table-sm"><thead><tr><th>${__("Source")}</th><th>${__("Kind")}</th><th>${__("Status")}</th><th>${__("Passages")}</th><th></th></tr></thead><tbody>
-					${rows.map((r) => `<tr><td>${e(r.title)}${r.error ? `<div class="text-danger small">${e(r.error)}</div>` : ""}</td><td>${e(__(r.kind))}</td>
-						<td><span class="indicator-pill ${colour[r.status] || "gray"}">${e(__(r.status))}</span>${r.stale ? ` <span class="indicator-pill orange" title="${e(__("The last refresh failed. The old text is still used but counts for less."))}">${__("Out of date")}</span>` : ""}</td><td>${r.chunks}</td>
+					${rows.map((r) => `<tr><td>${e(r.title)}<div class="small text-muted">${e(r.state_template ? __(r.state_template, r.state_args) : (r.state_text || ""))}</div></td><td>${e(__(r.kind))}</td>
+						<td><span class="indicator-pill ${r.state_tone || colour[r.status] || "gray"}">${e(__(r.state || r.status))}</span></td><td>${r.chunks}</td>
 						<td style="text-align: right; white-space: nowrap"><a href="#" class="sa-re" data-id="${e(r.id)}">${__("Refresh")}</a> ·
 							<a href="#" class="sa-pause" data-id="${e(r.id)}" data-paused="${r.status === "Paused" ? 0 : 1}">${r.status === "Paused" ? __("Resume") : __("Pause")}</a> ·
 							<a href="#" class="sa-del" data-id="${e(r.id)}">${__("Remove")}</a></td></tr>`).join("")}</tbody></table>`
