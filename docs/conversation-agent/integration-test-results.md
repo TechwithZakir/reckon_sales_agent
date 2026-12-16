@@ -158,6 +158,23 @@ PROS-001571 (made-up number +8801999000123, Reckon Technologies Ltd.); they cann
 
 Cleanup: 4 WhatsApp Message records deleted, language `en` (read back), no setting changed.
 
+## Seventh step: WhatsApp Connect card (erpdev, after 7d92401)
+
+Looked at only. "Connect WhatsApp" was never pressed (there is no fake Meta on erpdev) and nothing was sent.
+
+| Row | Result | Evidence |
+| --- | --- | --- |
+| Conversations settings > WhatsApp card | PASS | Intro line, state sentence, "Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).", and the Connect WhatsApp button. |
+| State "Not connected" | PASS | The Company has no connection of its own: "Not connected. Connect your own WhatsApp number to chat with customers here." The API answer holds only state, tone, text, the two can-flags, number, name, date and problem. No token or PIN. |
+| Setup answer | PASS | Keys are app_id, config_id, version, extras (no secret). |
+| Bangla | PASS | The whole card is Bangla, including the "Meta charges you directly" line and the button. Only brand names (WhatsApp, Meta, WhatsApp Manager) stay in Latin letters. English restored and read back. |
+| Inbox shows the WhatsApp channel | PASS | The channel list in Conversations shows WhatsApp (seen in the previous pass). |
+| Connected, Expired, Disconnected, Waiting for Meta approval, Reconnect banner in the thread | Not run: no safe way | Each needs a connection row or the platform "Meta app status" switch; making one would change real WhatsApp routing for Reckon Technologies Ltd. Covered by unit tests: `test_whatsapp_signup.py` (states, messages), `test_conv_es3.py` (Reconnect path), `test_es_security.py` (no fallback for a connection that is not live). |
+
+Owner note: erpdev has the Meta App ID but no "WhatsApp Embedded Signup configuration ID", so Connect could not start a real signup there anyway (owner checklist step 5).
+
+Cleanup: language `en`; no record created or changed.
+
 ## Cleanup done
 
 Quick reply "QA test reply" deleted; SLA "QA test SLA" deleted; test visitor, conversation, note, label link removed
