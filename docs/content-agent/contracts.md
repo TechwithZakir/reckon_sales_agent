@@ -108,7 +108,8 @@ matches the approved one.
   "ai_generated": false, "human_reviewed": true, "language": "English", "objective": "", "campaign": "", "idea": "",
   "template": "", "notes": "", "planned_at": "2026-12-20T09:30:00Z", "created_by": "a@b.c", "modified": "…Z",
   "brand_check": {}, "variants": [ VariantView ], "actions": ["edit", "submit", "duplicate", "cancel"],
-  "media_requests": [ { "job_id": "…", "kind": "image", "requested_at": "…Z" } ] }
+  "media_requests": [ { "job_id": "…", "kind": "image", "requested_at": "…Z", "closed_at": null } ],
+  "pending_media_requests": [ { "job_id": "…", "kind": "image", "requested_at": "…Z" } ] }
 ```
 `actions` lists what **this** user may do now (`edit, submit, approve, reject, schedule, publish_now, reschedule, cancel,
 duplicate, mark_posted`). The UI must show only buttons found there.
@@ -158,19 +159,22 @@ Items with no time at all are not on the calendar (they are in `list_items`).
 | `update_item` | `item, title?, language?, campaign?, objective?, notes?, planned_at?, variants?` (full desired set; a channel left out is removed) | ItemView | writer |
 | `attach_media` | `item, asset, revision, channel?` (no channel = all channels) | ItemView | writer |
 | `request_media` | `item, kind` (`image`\|`carousel`\|`video`), `confirm=0` | `{ needs_confirm, estimate:{available, estimated_cost, currency, reason}, job_id?, open_page? }` | writer |
-| `get_media_request` | `item, job_id` (a request made from this post) | `{ job_id, kind, state:"working"\|"ready"\|"failed", pictures:[{asset, revision, kind}], notes:[text], error, quality }` | reader |
+| `get_media_request` | `item, job_id` (a request made from this post) | `{ job_id, kind, state:"working"\|"ready"\|"failed", pictures:[{asset, revision, kind, slide, approved}], notes:[text], error, reason:""\|"budget"\|"quality"\|"provider"\|"unknown", can_retry, slides_total, slides_ready, quality }` (a carousel is `ready` only when every slide has its picture; `slide` is 1-based, 0 for a single picture) | reader |
 | `submit_for_approval` | `item` | ItemView | writer |
 | `reject_item` *(added)* | `item, comment` | ItemView (back to Draft) | manager |
 | `approve_item` | `item, revision, comment?, reviewed=0` | ItemView | manager |
 | `schedule_item` | `item, when` | ItemView | manager |
 | `publish_now` | `item` | ItemView | manager |
-| `reschedule` | `item, when` | ItemView | manager for approved/scheduled; writer may move a Draft/Pending plan time |
+| `reschedule` | `item, when, revision?, modified?` (what the page last saw; a mismatch gives `content_stale`) | ItemView | manager for approved/scheduled; writer may move a Draft/Pending plan time |
 | `cancel_item` | `item` | ItemView | manager (writer: own Draft) |
 | `duplicate_item` | `item` | ItemView of the new Draft (revision 1, no approval, no times, media kept as references) | writer |
 | `mark_posted` *(added)* | `item, channel, url?` | ItemView | manager |
 | `save_template` | `name, kind, body, channels?, language?, tags?, template?` (`template` = edit this one) | LibraryEntry | writer |
 | `save_hashtag_set` *(added)* | `name, tags` (list), `channel?, language?, hashtag_set?` | LibraryEntry | writer |
-| `delete_library_entry` *(added)* | `kind` (`template`\|`hashtag_set`), `id` (the entry's `id` from LibraryEntry) | `{ ok: true }` | writer |
+| `delete_library_entry` *(added)* | `kind` (`template`\|`hashtag_set`), `id` (the entry's `id` from LibraryEntry) | `{ ok: true }` | **manager** (templates are shared) |
+| `copy_library_entry` *(added)* | `kind` (`template`\|`hashtag_set`), `id` | the new LibraryEntry ("Copy of …") | writer |
+| `retry_media_request` *(added)* | `item, job_id, confirm?` (only for a request that failed; a new cost, so same confirm step as `request_media`) | as `request_media` | writer |
+| `close_media_request` *(added)* | `item, job_id` (picture used or dismissed) | `{ ok: true }` | writer |
 | `create_idea` *(added)* | `title, angle?, why_now?, theme?, suggested_channels?, suggested_format?, campaign?, planned_date?` | IdeaView | writer |
 | `set_idea_status` *(added)* | `idea, status` (`Saved`\|`Dismissed`\|`New`) | IdeaView | writer |
 | `update_idea` *(added)* | `idea, status`: same as `set_idea_status` (the name the Ideas page calls) | IdeaView | writer |
@@ -236,7 +240,7 @@ SC4 keeps `agents.social_agent.publish(post)` and `publish_due_posts()` stable (
 `content_too_many_hashtags`, `content_media_required`, `content_media_not_found`, `content_media_not_approved`,
 `content_blocking_issues`, `content_revision_changed`, `content_needs_review`, `content_not_approved`,
 `content_stale_approval`, `content_time_invalid`, `content_time_past`, `content_time_far`, `content_range_too_long`,
-`content_confirm_needed`, `content_ai_limit`, `content_template_invalid`, `content_publish_failed`, `content_manual_only`.
+`content_confirm_needed`, `content_stale`, `content_budget`, `content_media_failed`, `content_ai_limit`, `content_template_invalid`, `content_publish_failed`, `content_manual_only`.
 
 ## 8. Data (DocTypes, all with a required `company` Link, no `unique=1` on company)
 
@@ -252,9 +256,28 @@ roles have read-only permission on the DocType screens. Times are stored as naiv
 * `approve_item` answers `content_needs_review` for an AI draft nobody edited: show "Read it, then confirm you have checked it" and
   resend with `reviewed: 1`.
 * `request_media` first call (no `confirm`) is a cost question. Show `estimate`, then call again with `confirm: 1`. A video returns
-* After `request_media` returns a `job_id`, poll `get_media_request` every few seconds until `state` is `ready` or `failed`. A `ready` request lists the pictures and the quality checks in plain words; `attach_media` adds them only when the person presses Use this picture. Only requests made from the same post can be looked up.
+* After `request_media` returns a `job_id`, poll `get_media_request` every few seconds until `state` is `ready` or `failed`. A `ready` request lists the pictures and the quality checks in plain words; `attach_media` adds them only when the person presses Use this picture. Only requests made from the same post can be looked up. After a page reload, `get_item` returns `pending_media_requests` (open requests from the last two days, newest first); poll `get_media_request` for each. Call `close_media_request` once the picture is used or dismissed. A `failed` request shows `error` in plain words; `retry_media_request` asks again (new cost, confirm step again).
   `open_page: "video-studio"`: open that page instead.
 * Times: send ISO with `Z` or an offset; show them in `timezone` from `hub_summary`/`calendar`.
 * Pictures: `reckon_sales_agent.api_v1_media.asset_file?asset=<asset>&revision=<revision>` (GET, streamed from Drive, permission checked).
 * Text-only Facebook/LinkedIn posts go out through the existing hourly social post job, so their time is accurate to about an hour;
   picture posts use the publishing worker (about five minutes). Say "around this time" in the UI for text-only posts.
+
+
+## 9. SC3 endpoints (`api_v1_content_ai.py`, added 2026-12-16)
+
+Full shapes in `docs/content-agent/ai.md` section 2 and 9. All resolve the Company on the server; AI endpoints reserve the AI quota first.
+
+| Endpoint | Method | Role |
+|---|---|---|
+| `generate_ideas(brief?, count=5, language)` | POST | writer |
+| `generate_variants(item? or topic, channels, language?)` | POST | writer |
+| `suggest_hashtags(channel, topic, language, max_tags?)` | POST | writer |
+| `check_tone(item? or channel+text, hashtags?, language?)` | POST | writer |
+| `repurpose(source_text or url, channels, language)` | POST | writer |
+| `weekly_plan(start, channels?, post_count=10, language, refresh=0)` | POST | writer |
+| `suggest_replies(comment, post_caption?, language)` | POST | writer |
+| `performance(range=30d, channel?)` | GET | writer |
+| `recommendations(range=90d)` | GET | writer |
+| `best_times(channel?)` | GET | writer |
+| `import_metrics(csv_text)` | POST | manager |

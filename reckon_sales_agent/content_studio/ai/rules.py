@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from reckon_sales_agent.content_studio.ai.text import JOINERS, visible_length
 from reckon_sales_agent.content_studio.ai.types import RULES, Context, Finding
 
 _DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -58,7 +59,7 @@ def _add(out: list[Finding], severity: str, code: str, message: str, fix: str, e
 
 
 def rule_findings(text: str, channel: str, ctx: Context, hashtags: tuple[str, ...] | list[str] = (),
-                  outward: bool = True, title: str = "", summary: str = "") -> list[Finding]:
+                  outward: bool = True, title: str = "", summary: str = "", language: str = "English") -> list[Finding]:
     """All deterministic findings for one piece of copy. ``outward`` copy never carries competitor names. ``title`` and
     ``summary`` are the extra parts of an email newsletter or blog post (and a YouTube Shorts title)."""
     out: list[Finding] = []
@@ -75,7 +76,7 @@ def rule_findings(text: str, channel: str, ctx: Context, hashtags: tuple[str, ..
         if len(body) > rule.max_chars:
             _add(out, "blocking", "too_long", f"This is {len(body):,} characters and {label} allows {rule.max_chars:,}.",
                  "Shorten it to fit, or split it into two posts.")
-        elif rule.see_more_at and len(body) > rule.see_more_at:
+        elif rule.see_more_at and visible_length(body) > rule.see_more_at:
             _add(out, "warning", "see_more", f"{label.title()} shows only the first {rule.see_more_at} characters before \"see more\".",
                  "Put the main point and the call to action first.")
         if len(hashtags) > rule.max_hashtags:
@@ -84,6 +85,12 @@ def rule_findings(text: str, channel: str, ctx: Context, hashtags: tuple[str, ..
         elif len(hashtags) > rule.recommended_hashtags:
             _add(out, "warning", "many_hashtags", f"{len(hashtags)} hashtags is more than works well on {label} (about {rule.recommended_hashtags}).",
                  "Keep the few that match the post best.")
+        for tag in hashtags:
+            if any(j in tag for j in JOINERS):
+                _add(out, "warning", "hashtag_joiner", "A hashtag has an invisible joining character that can split it in two on some channels.",
+                     "Retype the hashtag without it.", tag)
+            if language == "Bangla" and tag.lstrip("#").isascii() is False and visible_length(tag) > 30:
+                _add(out, "warning", "hashtag_long", "This Bangla hashtag is long and hard to read.", "Use a shorter hashtag.", tag)
         if rule.has_title:
             if rule.title_required and not title.strip():
                 _add(out, "blocking", "title_missing", f"{label.title()} needs a title.", "Write a short title.")

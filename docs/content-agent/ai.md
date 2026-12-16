@@ -33,7 +33,7 @@ Errors are plain sentences (`frappe.throw`). GET endpoints are `type: "GET"` in 
 | POST `repurpose` | `source_text` or `url` (not both), `channels, language` | `{variants: [VariantDraft], source_title}` |
 | POST `weekly_plan` | `start` (any date in the week), `channels?, post_count=10 (max 14), language, refresh=0` | `{start (Monday), posts: [PlannedPost], note, cached}` |
 | POST `suggest_replies` | `comment, post_caption?, language` | `{replies: [{text, tone}], note}`. Draft only |
-| GET `performance` | `range` (`7d 30d 90d 365d all`), `channel?` | `{summary, top_posts, channels, has_data}` |
+| GET `performance` | `range` (`7d 30d 90d 365d all`), `channel?` | `{range, summary, top_posts, posts, channels, weekly, freshness, notes, has_data}` (section 4a) |
 | GET `recommendations` | `range=90d` | `{recommendations: [{kind, basis, text, ...}]}` (rule based, costs no AI) |
 | GET `best_times` | `channel?` | `{timezone: "Asia/Dhaka", channels: [{channel, basis: own|general, label, posts, posts_needed?, slots: [{weekday, day, time}]}]}` |
 | POST `import_metrics` (manager) | `csv_text` | `{imported, created, updated, errors: [{line, message}], message}` |
@@ -150,3 +150,42 @@ upsert, Company scoping with a recording Frappe double). All with fakes; no netw
 * Patches: none. A new DocType only; migrate creates the table.
 * Site config (optional, sandbox only): `rsa_content_allow_fake: 1`.
 * Port proposals for SC1's `ports.py` (none needed to work): `ToneRequest` could carry `hashtags` and per-variant title/summary (the adapter reads them from `VariantDraft`, which already has them); `MetricsReader.read` could return `posted_at`.
+
+## 9. Rollups, freshness and the hourly job (added 2026-12-16)
+
+### 4a. `performance` reply
+* `posts`: every post's latest numbers, newest first (max 50): `variant, channel, title, impressions, reach, engagement,
+  engagement_rate, rate_known, video_views, posted_at, captured_at, snapshots, not_reported`.
+* `channels`: adds `rate_known` (false when the channel gave no views or reach: show "not reported", never 0%) and `reported`
+  (the counts the channel gives at all). `summary.engagement_rate` leaves posts with no views out of the rate.
+* `weekly`: `{weeks: [{week_start (Monday, Dhaka), in_progress, posts, reach, impressions, engagement, engagement_rate}] x 6,
+  change: {from_week, to_week, engagement_pct, reach_pct, rate_points} | null, message}`. `change` is given only when the last
+  two full weeks each have 2 or more posts; a zero baseline gives `null` for the percentage.
+* `freshness`: `{last_updated, age_hours, stale, has_data, message}`. Stale = newest api snapshot older than 48 hours, or newest
+  import older than 14 days; `message` is plain words ("These numbers are 4 days old. The channel connection may need attention").
+* `notes`: plain sentences about partial numbers ("Linkedin did not report views or reach, so the reaction rate cannot be
+  worked out for it").
+* Best times keep the 20-posts-with-a-post-time minimum per channel; below it the general table and its label are used.
+
+### Hourly insights job (`insights_sync.py`, SC4/SC1 wiring)
+Idempotent: a snapshot's time is cut to the hour, so a rerun in the same hour updates the same Content Metric rows; a later hour adds
+a snapshot and the latest one counts. Tested in `tests/test_insights_rollups.py`: rerun, new hour, skipped posts, one failing
+account, negative or missing numbers from a channel, companies kept apart.
+
+### Bangla rules (`ai/text.py`, `ai/rules.py`)
+* Hard limits count code points (what the platforms count). "See more" and readability use visible letters: vowel signs, hasanta,
+  candrabindu, nukta and joiners are not counted and a conjunct counts once (বিদ্যালয় is 4).
+* Hashtags keep Bangla vowel signs and conjuncts (the earlier cleaner dropped them: fixed). Joiners are removed; number-only tags
+  are dropped; a typed hashtag with a joiner is a warning.
+* Data-block markers inside pasted text are neutralised before the prompt is built, so a page, an upload or a comment cannot close
+  its quote (`defang`).
+
+### A native speaker must still review
+1. Whether a Bangla caption or reply reads naturally for Bangladesh, and the politeness level (আপনি) for each brand.
+2. Whether the visible-letter "see more" estimate matches where Facebook and Instagram really cut Bangla text on phones.
+3. Whether hashtags with conjuncts (যুক্তাক্ষর) become tappable links on Facebook, Instagram, TikTok and X; and whether a hashtag
+   should avoid ZWNJ for a particular word.
+4. The Bangla fake outputs are test stubs, not copy to ship; the real model's Bangla needs the checklist in section 5.
+5. Eid, Ramadan and Puja dates in `ai/seasons.py` (approximate).
+6. Bangla comment language detection: a comment with any Bangla letter gets a Bangla reply; mixed Banglish comments need a human look.
+7. Price and date patterns for words such as লাখ, হাজার, কোটি (not recognised as prices yet: a native speaker should list the forms customers use).

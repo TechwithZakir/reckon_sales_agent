@@ -275,6 +275,17 @@ class PerformanceTests(unittest.TestCase):
             out = mod.performance("90d")
             self.assertEqual((out["summary"]["posts"], len(out["top_posts"]), len(out["channels"]), out["has_data"]), (6, 5, 2, True))
 
+    def test_rollups_weekly_freshness_and_partial_number_notes(self):
+        with api(USER, self.world()) as (mod, _w, _s):
+            out = mod.performance("all")
+            self.assertTrue({"posts", "weekly", "freshness", "notes", "top_posts", "channels", "summary"} <= set(out))
+            self.assertEqual(len(out["weekly"]["weeks"]), 6)
+            self.assertTrue(out["freshness"]["stale"])                 # snapshots are from 1 Dec, "now" is 14 Dec
+            self.assertEqual(out["posts"][0]["not_reported"], ["impressions"])
+        with api() as (mod, _w, _s):
+            out = mod.performance()
+            self.assertEqual((out["freshness"]["has_data"], out["weekly"]["change"], out["notes"]), (False, None, []))
+
     def test_empty_company(self):
         with api() as (mod, _w, _s):
             out = mod.performance()

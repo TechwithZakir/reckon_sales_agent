@@ -320,12 +320,18 @@ def suggest_replies(comment: str, post_caption: str = "", language: str = "Engli
 
 @frappe.whitelist(methods=["GET"])
 def performance(range: str = "30d", channel: str | None = None) -> dict:  # noqa: A002 - the JS contract names it "range"
-    """Totals, top posts and a channel comparison for the Company over the range."""
+    """Rollups for the Performance page: totals, top posts, every post, channel comparison, week over week, how fresh the
+    numbers are and plain notes about partial numbers. A number a channel did not report is never shown as a zero."""
     _require_user()
     company = _company()
-    rows = _metric_rows(company, _since(range), _channel_filter(channel))
+    chosen = _channel_filter(channel)
+    rows = _metric_rows(company, _since(range), chosen)
+    all_rows = rows if range == "all" else _metric_rows(company, None, chosen)   # freshness and weeks look further back
+    now = _now()
     return {"range": range, "summary": metrics_mod.summary(rows), "top_posts": metrics_mod.top_posts(rows, 5),
-            "channels": metrics_mod.channel_comparison(rows), "has_data": bool(rows)}
+            "posts": metrics_mod.per_post(rows, 50), "channels": metrics_mod.channel_comparison(rows),
+            "weekly": metrics_mod.week_over_week(all_rows, now), "freshness": metrics_mod.freshness(all_rows, now),
+            "notes": metrics_mod.coverage_notes(rows), "has_data": bool(rows)}
 
 
 @frappe.whitelist(methods=["GET"])

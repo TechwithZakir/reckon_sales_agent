@@ -160,11 +160,11 @@ def channel_comparison(rows: list[MetricRow]) -> list[dict]:
     out = []
     for channel, posts in by_channel.items():
         seen = sum(exposure(p) for p in posts)
-        total = sum(engagement(p) for p in posts)
+        total = sum(engagement(p) for p in posts if exposure(p))
         out.append({"channel": channel, "posts": len(posts), "impressions": sum(p.impressions for p in posts),
-                    "reach": sum(p.reach for p in posts), "engagement": total, "video_views": sum(p.video_views for p in posts),
-                    "engagement_rate": round(total / seen, 4) if seen else 0.0,
-                    "avg_engagement": round(total / len(posts), 1)})
+                    "reach": sum(p.reach for p in posts), "engagement": sum(engagement(p) for p in posts), "video_views": sum(p.video_views for p in posts),
+                    "engagement_rate": round(total / seen, 4) if seen else 0.0, "rate_known": seen > 0,
+                    "reported": reported_fields(posts), "avg_engagement": round(total / len(posts), 1)})
     out.sort(key=lambda r: (r["engagement_rate"], r["engagement"]), reverse=True)
     return out
 
@@ -172,9 +172,9 @@ def channel_comparison(rows: list[MetricRow]) -> list[dict]:
 def summary(rows: list[MetricRow]) -> dict:
     posts = latest_per_variant(rows)
     seen = sum(exposure(p) for p in posts)
-    total = sum(engagement(p) for p in posts)
+    total = sum(engagement(p) for p in posts if exposure(p))
     return {"posts": len(posts), "impressions": sum(p.impressions for p in posts), "reach": sum(p.reach for p in posts),
-            "engagement": total, "video_views": sum(p.video_views for p in posts),
+            "engagement": sum(engagement(p) for p in posts), "video_views": sum(p.video_views for p in posts),
             "engagement_rate": round(total / seen, 4) if seen else 0.0}
 
 
@@ -185,6 +185,108 @@ def best_hashtags(rows: list[MetricRow], limit: int = 10, min_posts: int = 3) ->
             scores[tag.lower()].append(rate(row))
     ranked = sorted(((sum(v) / len(v), tag) for tag, v in scores.items() if len(v) >= min_posts), reverse=True)
     return [tag for _score, tag in ranked[:limit]]
+
+
+# --------------------------------------------------------------------------- rollups for the Performance page
+
+STALE_API_HOURS = 48
+STALE_IMPORT_DAYS = 14
+MIN_POSTS_PER_WEEK = 2
+
+
+def reported_fields(posts: list[MetricRow]) -> list[str]:
+    """Counts that at least one of these posts reports. A count that is 0 everywhere was most likely not given by the channel."""
+    return [c for c in COUNTS if any(getattr(p, c) for p in posts)]
+
+
+def per_post(rows: list[MetricRow], limit: int = 50) -> list[dict]:
+    """Every post's latest numbers, newest first, with what its snapshots do not report (a missing number is not a zero)."""
+    snapshots: dict[str, int] = defaultdict(int)
+    for r in rows:
+        snapshots[r.variant] += 1
+    posts = sorted(latest_per_variant(rows), key=lambda r: to_dhaka(r.posted_at or r.captured_at), reverse=True)
+    out = []
+    for r in posts[:limit]:
+        view = _post_view(r)
+        view.update({"snapshots": snapshots[r.variant], "rate_known": exposure(r) > 0,
+                     "captured_at": to_dhaka(r.captured_at).isoformat(),
+                     "not_reported": [c for c in ("impressions", "reach") if not getattr(r, c)] if exposure(r) else list(COUNTS[:2])})
+        out.append(view)
+    return out
+
+
+def _monday(value: datetime) -> datetime:
+    local = to_dhaka(value)
+    return (local - timedelta(days=local.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def week_over_week(rows: list[MetricRow], now: datetime, weeks: int = 6) -> dict:
+    """Per Bangladesh week (Monday start) of posting: posts, reach, engagement and rate, plus last full week vs the one before.
+    The change is given only when both weeks have at least ``MIN_POSTS_PER_WEEK`` posts; otherwise the page shows ``message``."""
+    this_week = _monday(now)
+    buckets: dict[datetime, list[MetricRow]] = defaultdict(list)
+    for r in latest_per_variant(rows):
+        week = _monday(r.posted_at or r.captured_at)
+        if week > this_week - timedelta(days=7 * weeks):
+            buckets[week].append(r)
+    series = []
+    for i in range(weeks - 1, -1, -1):
+        start = this_week - timedelta(days=7 * i)
+        posts = buckets.get(start, [])
+        seen = sum(exposure(p) for p in posts)
+        total = sum(engagement(p) for p in posts)
+        series.append({"week_start": start.date().isoformat(), "in_progress": i == 0, "posts": len(posts),
+                       "reach": sum(p.reach for p in posts), "impressions": sum(p.impressions for p in posts),
+                       "engagement": total, "engagement_rate": round(total / seen, 4) if seen else 0.0})
+    last, before = series[-2], series[-3] if weeks >= 3 else None
+    out = {"weeks": series, "change": None, "message": ""}
+    if before is None or last["posts"] < MIN_POSTS_PER_WEEK or before["posts"] < MIN_POSTS_PER_WEEK:
+        out["message"] = (f"There are not enough posts to compare weeks yet (at least {MIN_POSTS_PER_WEEK} posts in each of "
+                          f"the two weeks).")
+        return out
+
+    def pct(new: float, old: float) -> float | None:
+        return round((new - old) / old * 100, 1) if old else None
+
+    out["change"] = {"from_week": before["week_start"], "to_week": last["week_start"],
+                     "engagement_pct": pct(last["engagement"], before["engagement"]),
+                     "reach_pct": pct(last["reach"], before["reach"]),
+                     "rate_points": round((last["engagement_rate"] - before["engagement_rate"]) * 100, 2)}
+    return out
+
+
+def freshness(rows: list[MetricRow], now: datetime) -> dict:
+    """How old the numbers are, with a plain message when they are out of date."""
+    if not rows:
+        return {"last_updated": "", "age_hours": None, "stale": False, "has_data": False,
+                "message": "There are no numbers yet. They appear after a post has been published for a while, or after an import."}
+    latest = max(rows, key=lambda r: r.captured_at)
+    age = to_dhaka(now) - to_dhaka(latest.captured_at)
+    hours = max(0, int(age.total_seconds() // 3600))
+    has_api = any(r.source == "api" for r in rows)
+    stale = hours > (STALE_API_HOURS if has_api else STALE_IMPORT_DAYS * 24)
+    message = ""
+    if stale and has_api:
+        message = f"These numbers are {hours // 24} days old. The channel connection may need attention; check Channels."
+    elif stale:
+        message = f"These numbers were last imported {hours // 24} days ago. Import a newer file to refresh them."
+    return {"last_updated": to_dhaka(latest.captured_at).isoformat(), "age_hours": hours, "stale": stale, "has_data": True,
+            "message": message}
+
+
+def coverage_notes(rows: list[MetricRow]) -> list[str]:
+    """One plain sentence per channel whose numbers are partial, so a missing number is never read as a zero."""
+    by_channel: dict[str, list[MetricRow]] = defaultdict(list)
+    for r in latest_per_variant(rows):
+        by_channel[r.channel].append(r)
+    notes = []
+    for channel, posts in sorted(by_channel.items()):
+        name = channel.replace("_", " ").title()
+        if not any(exposure(p) for p in posts):
+            notes.append(f"{name} did not report views or reach, so the reaction rate cannot be worked out for it.")
+        elif any(not exposure(p) for p in posts):
+            notes.append(f"Some {name} posts have no views yet; they are left out of the rate.")
+    return notes
 
 
 # --------------------------------------------------------------------------- best times

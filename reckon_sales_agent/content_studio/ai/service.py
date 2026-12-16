@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from reckon_sales_agent.content_studio import metrics as metrics_mod
 from reckon_sales_agent.content_studio.ai import seasons
 from reckon_sales_agent.content_studio.ai.rules import norm, rule_findings
+from reckon_sales_agent.content_studio.ai.text import clean_tag
 from reckon_sales_agent.content_studio.ai.types import (
     CHANNELS,
     LANGUAGES,
@@ -52,8 +53,12 @@ MAX_COUNT = 12
 UNTRUSTED = frozenset({"brief", "topic", "source_text", "draft", "comment", "post_caption", "saved_ideas", "campaigns",
                        "company_summary", "brand_summary", "approved_facts", "banned_claims", "hashtag_sets",
                        "brand_tags", "best_past_tags"})
-_TAG = re.compile(r"[^\w]", re.U)
 _DAY_TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+def defang(text) -> str:
+    """Take the data-block markers out of free text, so pasted text cannot close its own quote and write instructions."""
+    return str(text).replace("DATA>>>", "DATA ›››").replace("<<<DATA", "‹‹‹DATA")
 
 
 def content_registry() -> SkillRegistry:
@@ -143,7 +148,7 @@ def clean_tags(tags, channel: str | None = None, limit: int | None = None) -> tu
     """Tags without # or spaces, unique, in order, capped for the channel."""
     seen: list[str] = []
     for tag in tags or []:
-        word = _TAG.sub("", str(tag).lstrip("#").replace(" ", "_").replace("-", "_"))[:50]
+        word = clean_tag(tag)
         if word and word.lower() not in (s.lower() for s in seen):
             seen.append(word)
     cap = limit if limit is not None else (RULES[channel].recommended_hashtags if channel in RULES else 15)
@@ -205,6 +210,7 @@ class ContentAI:
     # ------------------------------------------------------------ the one place a model is called
 
     def _run(self, skill: str, values: dict, model: type[BaseModel], language: str, max_tokens: int, extra_check=None):
+        values = {k: (defang(v) if k in UNTRUSTED else v) for k, v in values.items()}
         run = self.runner.run(skill, values, UNTRUSTED, model, language, max_tokens, extra_check)
         if run.data is not None:
             return run.data
@@ -263,7 +269,7 @@ class ContentAI:
         tags = clean_tags(tags, channel)
         rule = RULES[channel]
         title, summary = title.strip()[:rule.title_max] if rule.has_title else "", summary.strip()[:rule.summary_max] if rule.has_summary else ""
-        findings = rule_findings(caption, channel, ctx, tags, title=title, summary=summary)
+        findings = rule_findings(caption, channel, ctx, tags, title=title, summary=summary, language=language)
         return VariantDraft(channel, language, caption.strip(), tags, title, summary, tuple(findings))
 
     def write_variant(self, ctx: Context, channel: str, topic: str, language: str | None = None) -> VariantDraft:
@@ -326,7 +332,7 @@ class ContentAI:
         body = str(text or "")
         if len(body) > MAX_SOURCE:
             raise BadRequest(f"Keep the post under {MAX_SOURCE:,} characters.")
-        findings = rule_findings(body, channel, ctx, tuple(hashtags or ()), title=title, summary=summary)
+        findings = rule_findings(body, channel, ctx, tuple(hashtags or ()), title=title, summary=summary, language=language)
         note, tone_ok = "", True
         if (body.strip() or title.strip()) and self.has_llm:
             values = {"draft": "\n".join(p for p in (title, summary, body) if p)[:4000], "channel": channel, "language": language,
