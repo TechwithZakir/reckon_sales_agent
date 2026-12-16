@@ -95,5 +95,12 @@ class SurfaceTests(unittest.TestCase):
         self.assertIn("this.render_quality(q)", js)
 
 
+    def test_advice_names_the_counts_behind_the_percentage(self):
+        row = sq.finish({"found": 45, "approved": 4, "rejected": 0, "units": None})
+        self.assertEqual(row["verdict"], "keep")
+        self.assertIn("{1} of {2}", row["verdict_text"])
+        self.assertEqual(row["verdict_args"], [100.0, 4, 4])
+
+
 if __name__ == "__main__":
     unittest.main()

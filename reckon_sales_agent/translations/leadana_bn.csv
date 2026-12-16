@@ -12,6 +12,6 @@ Units per approved lead,প্রতি অনুমোদিত লিডে �
 Our advice,আমাদের পরামর্শ
 "Too few leads to judge yet ({0} so far, at least {1} needed).","বিচার করার মতো লিড এখনও কম (এখন পর্যন্ত {0}টি, কমপক্ষে {1}টি দরকার)।"
 No leads reviewed yet. Review some to see if this source is worth keeping.,এখনও কোনো লিড পর্যালোচনা হয়নি। এই উৎস রাখা সার্থক কি না দেখতে কিছু লিড পর্যালোচনা করুন।
-Worth keeping: {0}% of reviewed leads were approved.,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে।
-"Mixed results: {0}% of reviewed leads were approved. Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে। রাখুন, তবে নজর রাখুন।"
-Not worth keeping at the moment: only {0}% of reviewed leads were approved.,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে।
+Worth keeping: {0}% of reviewed leads were approved ({1} of {2}).,রাখা সার্থক: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।
+"Mixed results: {0}% of reviewed leads were approved ({1} of {2}). Keep it, but watch it.","মিশ্র ফলাফল: পর্যালোচিত লিডের {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)। রাখুন, তবে নজর রাখুন।"
+Not worth keeping at the moment: only {0}% of reviewed leads were approved ({1} of {2}).,এই মুহূর্তে রাখা সার্থক নয়: পর্যালোচিত লিডের মাত্র {0}% অনুমোদিত হয়েছে ({2}টির মধ্যে {1}টি)।

@@ -32,10 +32,10 @@ def verdict(found: int, approved: int, rejected: int, min_sample: int = MIN_SAMP
         return {"code": "unreviewed", "text": "No leads reviewed yet. Review some to see if this source is worth keeping."}
     pct = rate(approved, decided) or 0.0
     if pct >= KEEP_RATE:
-        return {"code": "keep", "text": "Worth keeping: {0}% of reviewed leads were approved."}
+        return {"code": "keep", "text": "Worth keeping: {0}% of reviewed leads were approved ({1} of {2})."}
     if pct >= WEAK_RATE:
-        return {"code": "mixed", "text": "Mixed results: {0}% of reviewed leads were approved. Keep it, but watch it."}
-    return {"code": "drop", "text": "Not worth keeping at the moment: only {0}% of reviewed leads were approved."}
+        return {"code": "mixed", "text": "Mixed results: {0}% of reviewed leads were approved ({1} of {2}). Keep it, but watch it."}
+    return {"code": "drop", "text": "Not worth keeping at the moment: only {0}% of reviewed leads were approved ({1} of {2})."}
 
 
 def finish(row: dict, min_sample: int = MIN_SAMPLE) -> dict:
@@ -46,7 +46,7 @@ def finish(row: dict, min_sample: int = MIN_SAMPLE) -> dict:
     row["verdict"] = v["code"]
     row["verdict_text"] = v["text"]
     row["verdict_args"] = ([row["found"], min_sample] if v["code"] == "too_few"
-                           else [row["approval_rate"]] if v["code"] in ("keep", "mixed", "drop") else [])
+                           else [row["approval_rate"], row["approved"], decided] if v["code"] in ("keep", "mixed", "drop") else [])
     return row
 
 

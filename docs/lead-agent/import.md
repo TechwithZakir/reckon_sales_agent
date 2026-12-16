@@ -75,3 +75,8 @@ phone number alone as a duplicate:
 - **Repeated in the file:** the same phone and the same business name.
 - **Do-not-contact list:** unchanged. A phone on that list blocks every row that uses it, whatever the name.
 - **CRM leads:** unchanged (phone alone), because CRM keys carry no business name.
+
+### Known limit
+
+Phone numbers on CRM leads are still matched on the phone alone (CRM keys carry no business name), so a shared
+switchboard number held by a CRM lead can still make a row show as "Already in your CRM". Accepted for now.
