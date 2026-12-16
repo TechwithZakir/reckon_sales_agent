@@ -4717,3 +4717,25 @@ The monthly limit for new prospects is used up. Continue after it renews or the 
 The Company no longer exists.,কোম্পানিটি আর নেই।
 The person who started this import can no longer import people.,যিনি এই ইম্পোর্ট শুরু করেছিলেন তিনি আর মানুষ ইম্পোর্ট করতে পারবেন না।
 The import stopped because of a problem. It can be continued.,একটি সমস্যার কারণে ইম্পোর্ট থেমে গেছে। এটি চালিয়ে যাওয়া যাবে।
+Delete a person's data,একজন ব্যক্তির তথ্য মুছুন
+"Fill in one or more. We look only in your company and show how many records match, never their details.","এক বা একাধিক ঘর পূরণ করুন। আমরা শুধু আপনার কোম্পানিতে খুঁজি এবং কতগুলো রেকর্ড মিলেছে তা দেখাই, তাদের তথ্য কখনও দেখাই না।"
+The person asked us to delete their data,ব্যক্তি নিজে তার তথ্য মুছে ফেলতে বলেছেন
+We kept the details by mistake,আমরা ভুল করে তথ্যগুলো রেখেছিলাম
+Other,অন্যান্য
+See what will be deleted,কী কী মুছে যাবে দেখুন
+"Give an email address, a phone number or a prospect ID.",ইমেইল ঠিকানা
+Nothing found for this person.,এই ব্যক্তির কোনো তথ্য পাওয়া যায়নি।
+Campaign members,ক্যাম্পেইন সদস্য
+Research notes,গবেষণার নোট
+{0} of them are also in your CRM. Delete those there too.,এর মধ্যে {0}টি আপনার সিআরএমেও আছে। সেগুলো সেখান থেকেও মুছুন।
+"Only a scrambled fingerprint of the email and phone is kept, so this person is not added again. This cannot be undone.","শুধু ইমেইল ও ফোনের একটি এলোমেলো ছাপ রাখা হয়, যাতে এই ব্যক্তিকে আবার যোগ না করা হয়। এটি ফেরানো যাবে না।"
+Type ERASE to confirm,নিশ্চিত করতে ERASE লিখুন
+Delete this person's data,এই ব্যক্তির তথ্য মুছুন
+The data was deleted.,তথ্য মুছে ফেলা হয়েছে।
+Type {0} to confirm.,নিশ্চিত করতে {0} লিখুন।
+"Where did this person agree to hear from us? For example: filled in our website form, replied YES to our message, or told us in the shop.","এই ব্যক্তি কোথায় আমাদের কাছ থেকে জানতে রাজি হয়েছেন? যেমন: আমাদের ওয়েবসাইটের ফর্ম পূরণ করেছেন, আমাদের বার্তার উত্তরে YES লিখেছেন, অথবা দোকানে বলেছেন।"
+The day they agreed.,যেদিন তিনি রাজি হয়েছেন।
+"I confirm these people shared their contact details with us, or have a real business reason to hear from us, and they can ask us to stop at any time.","আমি নিশ্চিত করছি এই মানুষগুলো নিজেরা আমাদের সাথে যোগাযোগের তথ্য দিয়েছেন, অথবা আমাদের কাছ থেকে জানার বাস্তব ব্যবসায়িক কারণ আছে, এবং তারা যেকোনো সময় থামাতে বলতে পারেন।"
+Save only details that the business shows publicly for business contact.,শুধু সেই তথ্য সংরক্ষণ করুন যা ব্যবসাটি ব্যবসায়িক যোগাযোগের জন্য প্রকাশ্যে দেখায়।
+Check where this contact came from before you approve a first message.,প্রথম বার্তা অনুমোদনের আগে দেখুন এই যোগাযোগের তথ্য কোথা থেকে এসেছে।
+"These are your own rules, not legal advice. Ask your lawyer to check them.","এগুলো আপনার নিজের নিয়ম, আইনি পরামর্শ নয়। আইনজীবীকে দিয়ে যাচাই করিয়ে নিন।"
