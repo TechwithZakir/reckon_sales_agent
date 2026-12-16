@@ -59,6 +59,8 @@ class SignupModuleTests(unittest.TestCase):
         disconnect = read("agents", "whatsapp_signup.py").split("def disconnect(")[1].split("\ndef ")[0]
         self.assertIn('"access_token": ""', disconnect)
         self.assertIn('"register_pin": ""', disconnect)
+        self.assertIn("settings.whatsapp_account = None", disconnect)
+        self.assertIn('if account and settings.get("whatsapp_account") == account', disconnect)
 
     def test_every_graph_call_lives_in_the_provider_adapter(self):
         agent = read("agents", "whatsapp_signup.py")
@@ -100,7 +102,7 @@ class SignupModuleTests(unittest.TestCase):
         self.assertIn("if owner and owner != company else None", finish)   # an account some other Company's settings use
         disconnect = agent.split("def disconnect(")[1].split("\ndef ")[0]
         self.assertIn('account = row.get("whatsapp_account")', disconnect)    # only the account this connection made
-        self.assertIn('if settings.get("whatsapp_account") == account:', disconnect)
+        self.assertIn('if account and settings.get("whatsapp_account") == account', disconnect)   # never the shared account
         self.assertNotIn("Default WhatsApp", agent)
 
     def test_the_account_token_is_only_written_when_the_provider_field_is_encrypted(self):

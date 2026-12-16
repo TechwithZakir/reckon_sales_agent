@@ -292,8 +292,9 @@ def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
     if account and frappe.db.exists("WhatsApp Account", account) and _account_token_is_encrypted():
         frappe.db.set_value("WhatsApp Account", account, "token", "")  # its status field is left as the provider app has it
     settings = frappe.get_doc("Sales Agent Settings", company)
-    if settings.get("whatsapp_account") == account:
+    if account and settings.get("whatsapp_account") == account:  # only this connection's own account, never the shared one
         settings.whatsapp_enabled = 0
+        settings.whatsapp_account = None  # so a number this Company released can move to the Company that owns it
         settings.save(ignore_permissions=True)
     _audit(company, "whatsapp_disconnected", {"phone_number_id": row["phone_number_id"]})
     return True
