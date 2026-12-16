@@ -58,6 +58,15 @@ def is_customer_message(data: dict, own_numbers=()) -> bool:
     return sender not in mine
 
 
+def resolve_company(account, companies_using_it) -> str | None:
+    """The Company for a WhatsApp account, from the settings on the server (never from the message or the request).
+
+    Exactly one Company may use an account. If none does, or two do, the message is not filed under anyone: guessing between
+    two tenants would put one customer's chat in another Company's inbox."""
+    found = sorted({c for c in companies_using_it if c})
+    return found[0] if str(account or "").strip() and len(found) == 1 else None
+
+
 def inbox_needed(account, existing_whatsapp_inboxes) -> bool:
     """Should the WhatsApp inbox be made now? Yes when the Company has chosen a WhatsApp account and has no WhatsApp inbox
     yet, so the connected number is visible in Chat and channels before the first customer writes."""

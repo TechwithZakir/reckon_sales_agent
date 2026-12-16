@@ -502,3 +502,58 @@ class WhatsAppOnePathTests(unittest.TestCase):
         self.assertIn("_manager()", body)
         self.assertIn("current_company()", body)
         self.assertIn("@rate_limit", src.split("def ensure_whatsapp_inbox()", 1)[0][-120:])
+
+
+class WhatsAppSharedAccountAndInboxTests(unittest.TestCase):
+    APP = Path(__file__).parents[1] / "reckon_sales_agent"
+
+    def read(self, rel):
+        return (self.APP / rel).read_text(encoding="utf-8")
+
+    def test_the_company_comes_from_the_account_setting_and_never_from_a_guess(self):
+        from reckon_sales_agent.conversations.channels.whatsapp import resolve_company
+
+        self.assertEqual(resolve_company("Default WhatsApp - RTL", ["Company A"]), "Company A")
+        self.assertEqual(resolve_company("Default WhatsApp - RTL", ["Company A", "Company A"]), "Company A")
+        self.assertIsNone(resolve_company("Default WhatsApp - RTL", []))                    # nobody uses it: not filed
+        self.assertIsNone(resolve_company("Default WhatsApp - RTL", ["Company A", "Company B"]))  # shared: ambiguous
+        self.assertIsNone(resolve_company("", ["Company A"]))
+
+    def test_the_live_hook_reads_the_company_from_the_settings_only(self):
+        engine = self.read("campaigns/engine.py")
+        body = engine.split("def handle_whatsapp(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("_account_company(doc.get(\"whatsapp_account\"))", body)
+        self.assertNotIn("frappe.form_dict", body)
+        self.assertNotIn("frappe.local.request", body)
+
+    def test_the_old_path_and_the_new_thread_are_one_record(self):
+        chat = self.read("agents/chat.py")
+        receive = chat.split("def receive_chat(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("intake.receive_message(", receive)                      # the one entry for every channel
+        self.assertIn('INBOX_CHANNEL.get(channel, "Website")', receive)
+        self.assertIn('"WhatsApp": "WhatsApp"', chat)                          # a WhatsApp message lands in a WhatsApp inbox
+        get_conv = self.read("api_v1_conversations.py").split("def get_conversation(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("service.get(c.company, conv_id)", get_conv)             # the thread loads the same Sales Conversation
+        intake = self.read("conversations/intake.py")
+        self.assertIn("service.find_or_open(company, inbound.inbox, prospect, thread, inbound.channel", intake)
+
+    def test_the_inbox_filter_finds_a_whatsapp_inbox_by_channel(self):
+        from reckon_sales_agent.conversations import service
+
+        self.assertIn("WhatsApp", service.CHANNELS)
+        self.assertEqual(service.validate_filters({"channel": "WhatsApp"}).channel, ("WhatsApp",))
+        source = self.read("conversations/service.py")
+        self.assertIn('filters={"company": company, "channel_type": ["in", list(filters.channel)]}', source)
+
+    def test_the_inbox_list_shows_every_inbox_of_the_company_with_its_health(self):
+        body = self.read("api_v1_conversations_inboxes.py").split("def list_inboxes()", 1)[1].split("@frappe.whitelist", 1)[0]
+        self.assertIn('filters={"company": company}', body)
+        self.assertIn("_row(doc)", body)
+        self.assertIn('"health": _health(doc)', self.read("api_v1_conversations_inboxes.py"))
+
+    def test_one_whatsapp_inbox_per_company(self):
+        intake = self.read("conversations/intake.py").split("def default_inbox(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("service._company_lock(company)", intake)                # two messages at once make one inbox
+        self.assertIn("if rows:\n        return rows[0].name", intake)         # an existing inbox is always reused
+        ensure = self.read("api_v1_conversations_inboxes.py").split("def ensure_whatsapp_inbox()", 1)[1].split("@frappe.whitelist", 1)[0]
+        self.assertIn("inbox_needed(account, existing)", ensure)

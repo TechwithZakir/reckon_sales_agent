@@ -145,3 +145,11 @@ customer writes. The contact is matched by Company + normalised phone (verified 
 after the `type` check: `from reckon_sales_agent.conversations.channels.whatsapp import is_customer_message` and
 `if not is_customer_message({"type": doc.get("type"), "from": doc.get("from"), "message": doc.get("message") or doc.get("attach")}): return`
 (echo of our own number needs the account's number, which the account record does not hold; Outgoing is already excluded).
+
+### WA1 addendum: one shared account, one inbox per Company
+
+`whatsapp.resolve_company(account, companies)` is the rule: the Company comes only from `Sales Agent Settings.whatsapp_account` on the
+server, and only when exactly one Company uses the account; zero or two give None (the message is not filed). Tests also show that the
+inbox list holds the WhatsApp inbox, that `channel = WhatsApp` filters by the inbox's channel type, that `receive_chat` goes through
+`intake.receive_message` (so a conversation made by the old path is the same `Sales Conversation` the new thread loads), and that
+`default_inbox` reuses the Company's WhatsApp inbox (one per Company, under the Company lock).
