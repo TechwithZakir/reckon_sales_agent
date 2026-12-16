@@ -76,6 +76,19 @@ class DataProtectionPage {
 			<div class="form-group"><label>${__("Type the prospect ID again to confirm")}</label><input class="form-control dp-confirm" ${dis}></div>
 			${edit ? `<button class="btn btn-danger btn-sm dp-erase">${__("Erase data")}</button>` : ""}
 			<hr>
+			<h4>${__("Delete a person's data")}</h4>
+			<p class="text-muted">${__("Fill in one or more. We look only in your company and show how many records match, never their details.")}</p>
+			<div class="form-group"><label>${__("Email")}</label><input class="form-control dp-p-email" ${dis}></div>
+			<div class="form-group"><label>${__("Phone")}</label><input class="form-control dp-p-phone" ${dis}></div>
+			<div class="form-group"><label>${__("Prospect ID")}</label><input class="form-control dp-p-id" ${dis}></div>
+			<div class="form-group"><label>${__("Reason")}</label>
+				<select class="form-control dp-p-reason" ${dis}>
+					<option value="requested">${__("The person asked us to delete their data")}</option>
+					<option value="wrong_person">${__("We kept the details by mistake")}</option>
+					<option value="other">${__("Other")}</option></select></div>
+			${edit ? `<button class="btn btn-default btn-sm dp-p-preview">${__("See what will be deleted")}</button>` : ""}
+			<div class="dp-p-out" style="margin-top:8px" aria-live="polite"></div>
+			<hr>
 			<h4>${__("Check a prospect before contacting")}</h4>
 			<div class="form-inline"><input class="form-control input-sm dp-check-id" placeholder="${__("Prospect ID")}">
 				<button class="btn btn-default btn-sm dp-check">${__("Check")}</button></div>
@@ -90,6 +103,36 @@ class DataProtectionPage {
 		this.$body.find(".dp-save").on("click", () => this.save());
 		this.$body.find(".dp-erase").on("click", () => this.erase());
 		this.$body.find(".dp-check").on("click", () => this.check());
+		this.$body.find(".dp-p-preview").on("click", () => this.personPreview());
+	}
+
+	personArgs() {
+		const b = this.$body;
+		return { email: b.find(".dp-p-email").val().trim(), phone: b.find(".dp-p-phone").val().trim(), prospect: b.find(".dp-p-id").val().trim() };
+	}
+
+	personPreview() {
+		const args = this.personArgs();
+		if (!args.email && !args.phone && !args.prospect) return frappe.show_alert({ message: __("Give an email address, a phone number or a prospect ID."), indicator: "orange" });
+		this.call("get_person_erasure_preview", args).then((r) => {
+			const m = r.message;
+			const out = this.$body.find(".dp-p-out");
+			if (!m.found) return out.html(`<p class="text-muted">${__("Nothing found for this person.")}</p>`);
+			out.html(`<ul><li>${__("Prospects")}: ${m.prospects}</li><li>${__("Campaign members")}: ${m.campaign_members}</li>
+				<li>${__("Research notes")}: ${m.research_notes}</li></ul>
+				${m.in_crm ? `<p class="text-muted">${__("{0} of them are also in your CRM. Delete those there too.", [m.in_crm])}</p>` : ""}
+				<p>${__("Only a scrambled fingerprint of the email and phone is kept, so this person is not added again. This cannot be undone.")}</p>
+				<div class="form-inline"><input class="form-control input-sm dp-p-confirm" placeholder="${__("Type ERASE to confirm")}">
+				<button class="btn btn-danger btn-sm dp-p-erase">${__("Delete this person's data")}</button></div>`);
+			out.find(".dp-p-erase").on("click", () => {
+				this.call("erase_person", { ...args, reason: this.$body.find(".dp-p-reason").val(), confirm: out.find(".dp-p-confirm").val().trim() }, "POST").then(() => {
+					frappe.show_alert({ message: __("The data was deleted."), indicator: "green" });
+					out.empty();
+					this.$body.find(".dp-p-email, .dp-p-phone, .dp-p-id").val("");
+					this.loadLog();
+				});
+			});
+		});
 	}
 
 	save() {

@@ -15,7 +15,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from reckon_sales_agent.constants import APPROVER_ROLES
-from reckon_sales_agent.dataprotection import service
+from reckon_sales_agent.dataprotection import person, service
 from reckon_sales_agent.dataprotection.policy import NOTICE_BN, NOTICE_EN
 from reckon_sales_agent.tenant import current_company
 
@@ -77,6 +77,52 @@ def erase_prospect(prospect: str, reason: str = "", full=0, confirm: str = "") -
                                     full=bool(int(full or 0)), requested_by=frappe.session.user)
     frappe.db.commit()
     return result
+
+
+@frappe.whitelist(methods=["GET"])
+def get_person_erasure_preview(email: str = "", phone: str = "", prospect: str = "") -> dict:
+    """Step 1 of deleting a person's data: how many records would go. Counts only, nothing personal."""
+    _require_approver()
+    company = current_company()
+    try:
+        return service.preview_person_erasure(company, prospect=prospect, email=email, phone=phone)
+    except ValueError:
+        frappe.throw(_("Give an email address, a phone number or a prospect ID."))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=60)
+def erase_person(email: str = "", phone: str = "", prospect: str = "", reason: str = "requested", full=0,
+                 confirm: str = "") -> dict:
+    """Step 2: deletes one person's data in the caller's Company. ``confirm`` must be the word ERASE."""
+    _require_approver()
+    company = current_company()
+    if not person.confirmed(confirm):
+        frappe.throw(_("Type {0} to confirm.").format(person.CONFIRM_WORD))
+    try:
+        result = service.erase_person(company, prospect=prospect, email=email, phone=phone, reason=reason,
+                                      full=bool(int(full or 0)), requested_by=frappe.session.user)
+    except ValueError:
+        frappe.throw(_("Give an email address, a phone number or a prospect ID."))
+    frappe.db.commit()
+    return result
+
+
+@frappe.whitelist(methods=["GET"])
+def get_consent_wording() -> dict:
+    """Plain-language texts for the places that record where a person's details came from. Not legal advice."""
+    _require_viewer()
+    current_company()  # the wording is the same for everyone, but only a user with a Company may read it
+    return {
+        "consent_source": _("Where did this person agree to hear from us? For example: filled in our website form, "
+                            "replied YES to our message, or told us in the shop."),
+        "consent_date": _("The day they agreed."),
+        "import_statement": _("I confirm these people shared their contact details with us, or have a real business "
+                              "reason to hear from us, and they can ask us to stop at any time."),
+        "extension": _("Save only details that the business shows publicly for business contact."),
+        "review_queue": _("Check where this contact came from before you approve a first message."),
+        "disclaimer": _("These are your own rules, not legal advice. Ask your lawyer to check them."),
+    }
 
 
 @frappe.whitelist(methods=["GET"])

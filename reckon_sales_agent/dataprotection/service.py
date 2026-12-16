@@ -10,7 +10,7 @@ import frappe
 from frappe.utils import add_days, today
 
 from reckon_sales_agent.dataprotection import classify as classify_mod
-from reckon_sales_agent.dataprotection import erasure, gate
+from reckon_sales_agent.dataprotection import erasure, gate, person
 from reckon_sales_agent.dataprotection.policy import Policy, policy_from_dict
 
 ERASURE_SOURCE = "erasure"
@@ -82,10 +82,72 @@ def erase_prospect(company: str, name: str, *, reason: str = "Requested by the p
     for entry_type, value in suppress_values:
         _keep_hash_only(company, entry_type, value, reason)
     frappe.db.set_value("Sales Prospect", name, updates, update_modified=True)
-    doc.add_comment("Info", f"Personal data erased ({'full' if full else 'contact details'}). Reason: {reason[:140]}. "
+    doc.add_comment("Info", f"Personal data erased ({'full' if full else 'contact details'}). "
                     f"By: {requested_by or frappe.session.user}.")
     return {"prospect": name, "erased": sorted(k for k in updates if updates[k] in ("", None, 0, "{}")),
             "kept_hashes": [t for t, _ in suppress_values], "full": bool(full)}
+
+
+def _find_person(company: str, ids: dict) -> dict:
+    """Names of everything in this Company that belongs to the person. Only this Company's rows are searched."""
+    prospects: set[str] = set()
+    if ids["prospect"]:
+        if frappe.db.get_value("Sales Prospect", ids["prospect"], "company") == company:
+            prospects.add(ids["prospect"])
+    if ids["email"]:
+        prospects.update(frappe.get_all("Sales Prospect", filters={"company": company, "email": ids["email"]}, pluck="name"))
+    if ids["phone"]:
+        prospects.update(frappe.get_all("Sales Prospect", filters={"company": company, "normalized_phone": ids["phone"]},
+                                        pluck="name"))
+    members: set[str] = set()
+    base = {"company": company}
+    if prospects:
+        members.update(frappe.get_all("Sales Campaign Member", filters={**base, "prospect": ["in", sorted(prospects)]},
+                                      pluck="name"))
+    if ids["email"]:
+        members.update(frappe.get_all("Sales Campaign Member", filters={**base, "email": ids["email"]}, pluck="name"))
+    if ids["phone"]:
+        members.update(frappe.get_all("Sales Campaign Member", filters={**base, "phone": ids["phone"]}, pluck="name"))
+    reports = (set(frappe.get_all("Sales Research Report", filters={**base, "prospect": ["in", sorted(prospects)]},
+                                  pluck="name")) if prospects else set())
+    crm = (set(frappe.get_all("Sales Prospect", filters={"company": company, "name": ["in", sorted(prospects)],
+                                                         "crm_lead": ["is", "set"]}, pluck="name")) if prospects else set())
+    return {"prospects": prospects, "members": members, "reports": reports, "crm": crm}
+
+
+def preview_person_erasure(company: str, *, prospect=None, email=None, phone=None) -> dict:
+    """Counts only. Shows nothing personal, so it can be read before the confirm step."""
+    found = _find_person(company, person.identifiers(prospect, email, phone))
+    return person.summarise(found["prospects"], found["members"], found["reports"], found["crm"])
+
+
+def erase_person(company: str, *, prospect=None, email=None, phone=None, reason: str = "requested", full: bool = False,
+                 requested_by: str | None = None) -> dict:
+    """Erases one person's data in this Company. Safe to run again: erased rows have nothing left to remove and the
+    do-not-contact entries are added only once. Returns counts."""
+    ids = person.identifiers(prospect, email, phone)
+    code = person.clean_reason(reason)
+    label = person.REASONS[code]
+    found = _find_person(company, ids)
+    typed = [("Email", ids["email"])] if ids["email"] else []
+    typed += [("Phone", ids["phone"])] if ids["phone"] else []
+    for name in sorted(found["prospects"]):
+        erase_prospect(company, name, reason=label, full=full, requested_by=requested_by)
+    for entry_type, value in typed:  # also keep the hash of what was typed when no prospect holds it any more
+        _keep_hash_only(company, entry_type, value, label)
+    for name in sorted(found["members"]):
+        frappe.db.set_value("Sales Campaign Member", name, person.MEMBER_UPDATES, update_modified=True)
+    for name in sorted(found["reports"]):
+        report = frappe.get_doc("Sales Research Report", name)
+        for field in person.REPORT_TEXT_FIELDS:
+            report.set(field, "")
+        report.set("facts", [])
+        report.save(ignore_permissions=True)
+    counts = person.summarise(found["prospects"], found["members"], found["reports"], found["crm"])
+    frappe.logger("data_protection").info("person erased: company=%s prospects=%s members=%s notes=%s by=%s", company,
+                                          counts["prospects"], counts["campaign_members"], counts["research_notes"],
+                                          requested_by or frappe.session.user)
+    return counts
 
 
 def erasure_log(company: str) -> list[dict]:
