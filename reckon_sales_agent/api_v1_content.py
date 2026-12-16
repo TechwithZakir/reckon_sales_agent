@@ -115,6 +115,14 @@ def _flag(value: Any) -> bool:
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
+def _int(value: Any) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        frappe.throw(_("That version number is not valid."), frappe.ValidationError)
+        return 0
+
+
 def _commit(result):
     frappe.db.commit()
     return result
@@ -245,6 +253,24 @@ def get_media_request(item: str, job_id: str) -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=30, seconds=3600)
+def retry_media_request(item: str, job_id: str, confirm: int = 0) -> dict:
+    """Ask again for a picture that did not work. A new request, so it shows the cost first and needs ``confirm``."""
+    _require_user()
+    return _commit(_call(default_content_service().retry_media_request, _company(), _user(), _text(item, 140),
+                         _text(job_id, 140), _flag(confirm)))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=120, seconds=3600)
+def close_media_request(item: str, job_id: str) -> dict:
+    """The picture was used or dismissed: it no longer comes back in ``pending_media_requests`` after a reload."""
+    _require_user()
+    return _commit(_call(default_content_service().close_media_request, _company(), _user(), _text(item, 140),
+                         _text(job_id, 140)))
+
+
+@frappe.whitelist(methods=["POST"])
 @rate_limit(limit=120, seconds=3600)
 def submit_for_approval(item: str) -> dict:
     _require_user()
@@ -283,10 +309,12 @@ def publish_now(item: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=120, seconds=3600)
-def reschedule(item: str, when: str) -> dict:
-    """Move a post to another time. Managers move approved posts; writers may move the plan time of a draft."""
+def reschedule(item: str, when: str, revision: int | None = None, modified: str | None = None) -> dict:
+    """Move a post to another time. Managers move approved posts; writers may move the plan time of a draft.
+    ``revision`` and ``modified`` (what the page last saw) make a stale move fail with ``content_stale``."""
     _require_user()
-    return _commit(_call(default_content_service().reschedule, _company(), _user(), _text(item, 140), _text(when, 40)))
+    return _commit(_call(default_content_service().reschedule, _company(), _user(), _text(item, 140), _text(when, 40),
+                         None if revision in (None, "") else _int(revision), _text(modified, 40) or None))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -339,8 +367,18 @@ def save_hashtag_set(name: str, tags: Any, channel: str | None = None, language:
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=60, seconds=3600)
-def delete_library_entry(kind: str, id: str) -> dict:
+def copy_library_entry(kind: str, id: str) -> dict:
+    """Copy a template or hashtag set so it can be changed without touching the shared one."""
     _require_user()
+    from reckon_sales_agent.content_studio import templates
+
+    return _commit(_call(templates.copy_entry, _deps(), _company(), _user(), _text(kind, 20), _text(id, 140)))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=60, seconds=3600)
+def delete_library_entry(kind: str, id: str) -> dict:
+    _require_manager()
     from reckon_sales_agent.content_studio import templates
 
     return _commit(_call(templates.delete_entry, _deps(), _company(), _user(), _text(kind, 20), _text(id, 140)))

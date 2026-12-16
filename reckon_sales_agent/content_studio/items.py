@@ -19,7 +19,12 @@ from reckon_sales_agent.content_studio import workflow as wf
 from reckon_sales_agent.content_studio.ports import Deps, VariantDraft
 from reckon_sales_agent.content_studio.publishing_bridge import PublishBridge, variant_text
 from reckon_sales_agent.content_studio.workflow import ContentError, denied, not_found
-from reckon_sales_agent.contracts.errors import PermissionDenied
+from reckon_sales_agent.contracts.errors import (
+    BudgetExceeded,
+    PermissionDenied,
+    ProviderRejected,
+    ProviderUnavailable,
+)
 
 MAX_TITLE, MAX_NOTES, MAX_VARIANTS = 140, 2000, len(cr.CHANNELS)
 _URL = re.compile(r"^https?://[^\s<>\"']{4,490}$", re.I)
@@ -124,7 +129,17 @@ class ContentService:
             "brand_check": row.get("brand_check") or {},
             "variants": [self.variant_view(company, v, labels) for v in sorted(variants, key=lambda x: cr.CHANNELS.index(x["channel"]))],
             "actions": wf.actions_for(row, variants, is_manager=is_manager, is_owner=row.get("created_by") == user),
-            "media_requests": [{**m, "requested_at": cal.iso(m.get("requested_at"))} for m in row.get("media_requests") or []]}
+            "media_requests": [{**m, "requested_at": cal.iso(m.get("requested_at")), "closed_at": cal.iso(m.get("closed_at"))}
+                               for m in row.get("media_requests") or []],
+            "pending_media_requests": self._pending_media(row)}
+
+    def _pending_media(self, row: dict) -> list[dict]:
+        """Picture requests still open (not used, dismissed or retried) from the last two days, newest first. The page asks
+        ``get_media_request`` for each one after a reload, so a picture that was being made is not lost."""
+        cutoff = self.clock() - 2 * 86400
+        open_ones = [m for m in row.get("media_requests") or [] if not m.get("closed_at") and (m.get("requested_at") or 0) >= cutoff]
+        return [{"job_id": m["job_id"], "kind": m.get("kind") or "image", "requested_at": cal.iso(m.get("requested_at"))}
+                for m in reversed(open_ones)][:5]
 
     def summary(self, row: dict, variants: list[dict]) -> dict:
         first = next((v for v in variants if (v.get("caption") or "").strip()), None)
@@ -367,12 +382,57 @@ class ContentService:
             if not estimate.get("available", True):
                 raise ContentError(estimate.get("reason") or "Making pictures is not available right now.",
                                    "content_confirm_needed")
-            job = self.d.media_requests.create(company, user, kind, brief, row.get("campaign") or "")
+            try:
+                job = self.d.media_requests.create(company, user, kind, brief, row.get("campaign") or "")
+            except BudgetExceeded as exc:
+                raise ContentError("The picture budget for this month is used up. Ask an administrator to raise it.",
+                                   "content_budget") from exc
+            except (ProviderUnavailable, ProviderRejected) as exc:
+                raise ContentError("The picture service could not start this. Try again in a few minutes.",
+                                   "content_media_failed") from exc
             requests = list(row.get("media_requests") or []) + [{"job_id": job, "kind": kind, "requested_at": self.clock()}]
             self.repo.update("item", item, media_requests=requests[-20:])
             self._audit(company, user, "media_requested", item, kind)
             self._commit()
         return {"needs_confirm": False, "estimate": estimate, "job_id": job}
+
+    def retry_media_request(self, company: str, user: str, item: str, job_id: str, confirm: bool = False) -> dict:
+        """Ask again for a picture that did not work. It is a new request (a new cost), so the person confirms again."""
+        wf.guard(self.d.checks, company, user, "create")
+        row, _ = self._load(company, item)
+        mine = {m.get("job_id"): m for m in row.get("media_requests") or []}
+        if job_id not in mine:
+            raise not_found()
+        current = self.get_media_request(company, user, item, job_id)
+        if current["state"] != "failed":
+            raise ContentError("That picture did not fail, so there is nothing to retry.", "content_not_editable")
+        out = self.request_media(company, user, item, mine[job_id].get("kind") or "image", confirm)
+        if out.get("job_id"):
+            with self.repo.locked(f"content-item:{item}"):
+                fresh, _ = self._load(company, item)
+                marked = [{**m, "retried_as": out["job_id"], "closed_at": self.clock()} if m.get("job_id") == job_id else m
+                          for m in fresh.get("media_requests") or []]
+                self.repo.update("item", item, media_requests=marked)
+                self._commit()
+        return out
+
+    def close_media_request(self, company: str, user: str, item: str, job_id: str) -> dict:
+        """The person used or dismissed this picture request, so it no longer comes back after a reload."""
+        wf.guard(self.d.checks, company, user, "create")
+        with self.repo.locked(f"content-item:{item}"):
+            row, _ = self._load(company, item)
+            found = False
+            marked = []
+            for m in row.get("media_requests") or []:
+                if m.get("job_id") == job_id:
+                    found = True
+                    m = {**m, "closed_at": m.get("closed_at") or self.clock()}
+                marked.append(m)
+            if not found:
+                raise not_found()
+            self.repo.update("item", item, media_requests=marked)
+            self._commit()
+        return {"ok": True}
 
     def get_media_request(self, company: str, user: str, item: str, job_id: str) -> dict:
         """How a picture asked for from this post is doing. Only requests made from this post can be looked up."""
@@ -532,12 +592,34 @@ class ContentService:
             self.repo.update("item", row["name"], **fields)
         return status
 
-    def reschedule(self, company: str, user: str, item: str, when) -> dict:
+    def _assert_fresh(self, company: str, row: dict, revision, modified) -> None:
+        """The page sends what it last saw. If the post moved on since, the person must reload before moving it."""
+        stale = ContentError("This post was changed by someone else. Reload it, then try again.", "content_stale")
+        if revision not in (None, "") and int(revision) != int(row["revision"]):
+            raise stale
+        if modified not in (None, "") and row.get("modified"):
+            seen = cal.parse_time(modified, self.tz(company))
+            if abs(seen - cal.to_epoch(row["modified"])) > 1.0:
+                raise stale
+
+    def _assert_places(self, variants: list[dict]) -> None:
+        for v in variants:
+            if v["status"] in ("Published", "Cancelled"):
+                continue
+            rule = cr.rule(v["channel"])
+            if rule.account_platform and not (v.get("account") or ""):
+                raise ContentError(f"{rule.label}: choose where to post (which connected page or account) before moving this post.",
+                                   "content_account_invalid")
+
+    def reschedule(self, company: str, user: str, item: str, when, revision=None, modified=None) -> dict:
         wf.guard(self.d.checks, company, user, "create")
         manager = self._is_manager(company, user)
         at = cal.parse_future(when, self.tz(company), self.clock())
         with self.repo.locked(f"content-item:{item}"):
             row, variants = self._load(company, item)
+            if row["status"] in ("Scheduled", "Publishing", "Failed", "Partly Published", "Approved"):
+                row, variants = self._sync(company, user, row, variants)   # learn what the publisher did before judging
+            self._assert_fresh(company, row, revision, modified)
             if row["status"] == "Publishing":
                 raise ContentError("This post is being sent right now. Try again in a minute.", "content_in_flight")
             if row["status"] in wf.FINAL or row["status"] not in cal.RESCHEDULABLE:
@@ -549,6 +631,7 @@ class ContentService:
                 if not manager:
                     raise denied("Ask a manager to move an approved post.")
                 self._assert_current(row, variants)
+                self._assert_places(variants)
                 updates = self.bridge.reschedule(company, user, variants, at)
                 for name, fields in updates.items():
                     self.repo.update("variant", name, **fields)

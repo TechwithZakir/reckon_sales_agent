@@ -110,13 +110,13 @@ class LibraryTests(Base):
         t = templates.save_template(self.d, "acme", "usr@acme", "One", "caption", "text")
         again = templates.save_template(self.d, "acme", "usr@acme", "Renamed", "caption", "new text", template=t["id"])
         self.assertEqual((again["id"], again["title"], again["text"]), (t["id"], "Renamed", "new text"))
-        self.assertEqual(templates.delete_entry(self.d, "acme", "usr@acme", "template", t["id"]), {"ok": True})
+        self.assertEqual(templates.delete_entry(self.d, "acme", "mgr@acme", "template", t["id"]), {"ok": True})
         self.assertEqual(library.library(self.d, "acme", "usr@acme", "caption")["total"], 0)
 
     def test_other_companies_templates_look_missing(self):
         t = templates.save_template(self.d, "acme", "usr@acme", "Mine", "caption", "text")
         h = templates.save_hashtag_set(self.d, "acme", "usr@acme", "Tags", "a")
-        self.assertEqual(self.code(templates.delete_entry, self.d, "beta", "usr@beta", "template", t["id"]), "content_not_found")
+        self.assertEqual(self.code(templates.delete_entry, self.d, "beta", "mgr@beta", "template", t["id"]), "content_not_found")
         self.assertEqual(self.code(templates.save_template, self.d, "beta", "usr@beta", "x", "caption", "y", template=t["id"]),
                          "content_not_found")
         self.assertEqual(self.code(templates.save_hashtag_set, self.d, "beta", "usr@beta", "x", "a", hashtag_set=h["id"]),
@@ -129,7 +129,7 @@ class LibraryTests(Base):
             self.assertEqual(self.code(templates.save_template, self.d, "acme", "usr@acme", *args), "content_template_invalid")
         self.assertEqual(self.code(templates.save_hashtag_set, self.d, "acme", "usr@acme", "n", ""), "content_template_invalid")
         self.assertEqual(self.code(library.library, self.d, "acme", "usr@acme", "videos"), "content_template_invalid")
-        self.assertEqual(self.code(templates.delete_entry, self.d, "acme", "usr@acme", "media", "x"), "content_template_invalid")
+        self.assertEqual(self.code(templates.delete_entry, self.d, "acme", "mgr@acme", "media", "x"), "content_template_invalid")
 
     def test_applying_a_hashtag_set_counts_a_use(self):
         h = templates.save_hashtag_set(self.d, "acme", "usr@acme", "Tags", "a b")

@@ -110,8 +110,31 @@ def save_hashtag_set(deps: Deps, company: str, user: str, name: str, tags, chann
     return hashtag_entry(deps.repo.get("hashtags", created))
 
 
-def delete_entry(deps: Deps, company: str, user: str, kind: str, entry: str) -> dict:
+def copy_entry(deps: Deps, company: str, user: str, kind: str, entry: str) -> dict:
+    """A writer can copy a template or hashtag set to change it without touching the shared one."""
     wf.guard(deps.checks, company, user, "create")
+    repo_kind = {"template": "template", "hashtag_set": "hashtags"}.get(kind)
+    if not repo_kind:
+        raise ContentError("Only templates and hashtag sets can be copied here.", "content_template_invalid", "kind")
+    row = deps.repo.get(repo_kind, entry) if _ID.match(str(entry or "")) else None
+    if not row or row["company"] != company:
+        raise not_found("That entry cannot be found.", f"{kind} {entry} not in {company}")
+    if repo_kind == "template":
+        fields = {"template_name": f"Copy of {row['template_name']}"[:140], "kind": row["kind"], "body": row["body"],
+                  "channels": list(row.get("channels") or []), "language": row.get("language") or "English",
+                  "tags": list(row.get("tags") or [])}
+    else:
+        fields = {"set_name": f"Copy of {row['set_name']}"[:140], "tags": list(row.get("tags") or []),
+                  "channel": row.get("channel") or "", "language": row.get("language") or "English"}
+    created = deps.repo.create(repo_kind, {"company": company, "usage_count": 0, **fields})
+    deps.audit.record(company, user, "library_copied", created, kind)
+    deps.repo.commit()
+    return template_entry(deps.repo.get("template", created)) if repo_kind == "template" \
+        else hashtag_entry(deps.repo.get("hashtags", created))
+
+
+def delete_entry(deps: Deps, company: str, user: str, kind: str, entry: str) -> dict:
+    wf.guard(deps.checks, company, user, "approve")        # shared by the whole team: a manager removes it
     repo_kind = {"template": "template", "hashtag_set": "hashtags"}.get(kind)
     if not repo_kind:
         raise ContentError("Only templates and hashtag sets can be deleted here.", "content_template_invalid", "kind")

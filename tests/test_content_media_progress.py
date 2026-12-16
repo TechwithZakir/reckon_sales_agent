@@ -23,7 +23,7 @@ class PureTests(unittest.TestCase):
         out = mp.view("J", "image", {"status": "needs_review", "asset": "A1", "revision": 2,
                                      "quality_notes": ["Text is easy to read.", "see https://x.example/y?token=1", "Logo is clear."]})
         self.assertEqual(out["state"], "ready")
-        self.assertEqual(out["pictures"], [{"asset": "A1", "revision": 2, "kind": "image", "approved": False}])
+        self.assertEqual(out["pictures"], [{"asset": "A1", "revision": 2, "kind": "image", "slide": 0, "approved": False}])
         self.assertTrue(out["needs_approval"])
         done = mp.view("J", "image", {"status": "needs_review", "asset": "A1", "revision": 2}, None, {"A1": "approved"})
         self.assertFalse(done["needs_approval"])
@@ -35,7 +35,7 @@ class PureTests(unittest.TestCase):
         self.assertEqual([p["asset"] for p in out["pictures"]], ["A1", "A2"])
 
     def test_failure_is_plain_and_never_carries_a_link(self):
-        self.assertEqual(mp.view("J", "image", {"status": "failed", "error": "Out of budget."})["error"], "Out of budget.")
+        self.assertEqual(mp.view("J", "image", {"status": "failed", "error": "The model was busy."})["error"], "The model was busy.")
         self.assertEqual(mp.view("J", "image", {"status": "failed", "error": "GET https://a.example?key=1"})["error"],
                          mp.GENERIC_PROBLEM)
         self.assertEqual(mp.view("J", "image", {"status": "failed"})["error"], mp.GENERIC_PROBLEM)

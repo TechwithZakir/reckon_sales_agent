@@ -16,8 +16,9 @@ SRC = Path(__file__).parents[1] / "reckon_sales_agent" / "api_v1_content.py"
 GETS = ("hub_summary", "channel_rules", "list_ideas", "list_items", "get_item", "calendar", "library", "get_media_request")
 POSTS = ("create_item", "update_item", "attach_media", "request_media", "submit_for_approval", "reject_item", "approve_item",
          "schedule_item", "publish_now", "reschedule", "cancel_item", "duplicate_item", "mark_posted", "save_template",
-         "save_hashtag_set", "delete_library_entry", "create_idea", "set_idea_status", "update_idea")
-MANAGER_ONLY = ("reject_item", "approve_item", "schedule_item", "publish_now", "mark_posted")
+         "save_hashtag_set", "delete_library_entry", "create_idea", "set_idea_status", "update_idea",
+         "copy_library_entry", "retry_media_request", "close_media_request")
+MANAGER_ONLY = ("reject_item", "approve_item", "schedule_item", "publish_now", "mark_posted", "delete_library_entry")
 
 
 @contextmanager
@@ -79,7 +80,7 @@ class ApiTests(unittest.TestCase):
     def test_writers_cannot_use_the_manager_endpoints(self):
         name = self.w.approved_item()
         args = {"reject_item": (name,), "approve_item": (name, 1), "schedule_item": (name, "2027-02-01T10:00:00Z"),
-                "publish_now": (name,), "mark_posted": (name, "x")}
+                "publish_now": (name,), "mark_posted": (name, "x"), "delete_library_entry": ("template", "x")}
         with content_api(self.w, roles=USER) as (mod, _, _):
             for fn in MANAGER_ONLY:
                 err = self.fails(getattr(mod, fn), *args[fn])
@@ -149,10 +150,15 @@ class ApiTests(unittest.TestCase):
             tags = mod.save_hashtag_set("Eid", "eid sale")
             self.assertEqual(saved["channels"], ["facebook"])
             self.assertEqual(mod.library(kind="hashtag_set")["items"][0]["tags"], ["#eid", "#sale"])
-            self.assertEqual(mod.delete_library_entry("hashtag_set", tags["id"]), {"ok": True})
+            copied = mod.copy_library_entry("hashtag_set", tags["id"])
+            self.assertEqual(copied["title"], "Copy of Eid")
+            with self.assertRaises(FrappeThrow):                       # a writer cannot delete a shared entry
+                mod.delete_library_entry("hashtag_set", tags["id"])
             idea = mod.create_idea("Idea", suggested_channels='["x"]')
             self.assertEqual(mod.set_idea_status(idea["name"], "Dismissed")["status"], "Dismissed")
             self.assertEqual(mod.list_ideas(status="Dismissed")["total"], 1)
+        with content_api(self.w, roles=MANAGER, user="mgr@acme") as (mod, _, _):
+            self.assertEqual(mod.delete_library_entry("hashtag_set", tags["id"]), {"ok": True})
 
     def test_replies_never_hold_a_secret_a_drive_id_or_a_link_to_a_file(self):
         picture = self.w.picture()

@@ -33,22 +33,56 @@ def clean_notes(notes, limit: int = 5) -> list[str]:
     return out
 
 
+def why_failed(job: dict) -> str:
+    """budget, quality, provider or unknown: lets the page say what to do next (the text itself is always plain)."""
+    text = " ".join(str(job.get("error") or "").lower().split())
+    if "budget" in text or "limit" in text and "month" in text:
+        return "budget"
+    if str(job.get("quality_status") or "").lower() in ("failed", "rejected", "blocked") or "quality" in text:
+        return "quality"
+    if text:
+        return "provider"
+    return "unknown"
+
+
+PROBLEM_TEXT = {
+    "budget": "The picture budget for this month is used up. Ask an administrator to raise it, then try again.",
+    "quality": "The picture did not pass the quality checks. Try again, or change the post text first.",
+    "provider": GENERIC_PROBLEM,
+    "unknown": GENERIC_PROBLEM,
+}
+
+
 def view(job_id: str, kind: str, job: dict, slides: list[dict] | None = None, approvals: dict | None = None) -> dict:
     """What the composer shows for one request. ``job`` is the Media Studio job view; ``slides`` the carousel's slide views."""
     state = state_of(job.get("status") or "")
     pictures: list[dict] = []
+    total = len(slides) if slides else 1
     if state == "ready":
-        for one in (slides or [job]):
+        for number, one in enumerate(slides or [job], start=1):
             if one.get("asset") and one.get("revision"):
                 pictures.append({"asset": one["asset"], "revision": int(one["revision"]), "kind": "image",
+                                 "slide": number if slides else 0,
                                  "approved": (approvals or {}).get(one["asset"]) == "approved"})
+    # A carousel is ready only when every slide has its picture; a slide that failed fails the whole request.
+    ready_count = len(pictures)
+    if state == "ready" and slides and len(pictures) < total:
+        pictures = []
+        failed_slide = any(state_of(one.get("status") or "") == "failed" for one in slides)
+        state = "failed" if failed_slide else "working"
+        if failed_slide:
+            job = {**job, "error": next((one.get("error") for one in slides if state_of(one.get("status") or "") == "failed"), "")}
     if state == "ready" and not pictures:
         state = "working"
     error = ""
+    reason = ""
     if state == "failed":
+        reason = why_failed(job)
         message = " ".join(str(job.get("error") or "").split())[:200]
-        error = message if message and "http" not in message.lower() and "token" not in message.lower() else GENERIC_PROBLEM
+        safe = message and "http" not in message.lower() and "token" not in message.lower() and "key" not in message.lower()
+        error = PROBLEM_TEXT[reason] if reason in ("budget", "quality") else (message if safe else GENERIC_PROBLEM)
     return {"job_id": job_id, "kind": kind, "state": state, "pictures": pictures,
             "needs_approval": any(not p["approved"] for p in pictures),
-            "notes": clean_notes(job.get("quality_notes")), "error": error,
+            "notes": clean_notes(job.get("quality_notes")), "error": error, "reason": reason, "can_retry": state == "failed",
+            "slides_total": total if slides else 0, "slides_ready": ready_count if slides else 0,
             "quality": str(job.get("quality_status") or "")[:40]}
