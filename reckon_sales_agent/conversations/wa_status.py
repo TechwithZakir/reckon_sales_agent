@@ -110,7 +110,9 @@ def apply(update: WaUpdate) -> bool:
 
     if not update.account or not update.message_ids:
         return False
-    company = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": update.account}, "name")
+    from reckon_sales_agent.conversations import wa_routing
+
+    company = wa_routing.company_for_account(update.account)  # exactly one Company uses an account
     if not company:
         return False
     keys = [intake.idem_key(company, "WhatsApp", i) for i in update.message_ids]
