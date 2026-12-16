@@ -420,5 +420,16 @@ class WidgetOpensAsAPanelOnDesktop(unittest.TestCase):
         self.assertIn("mobile: window.innerWidth < 520", read(ROOT / "reckon_sales_agent/public/js/rsa_widget.js"))
 
 
+class ConversationPagesLoadTheirFilesInOrder(unittest.TestCase):
+    """Found in the erpdev integration test: the inbox came up blank now and then ("e is not a function"), the app
+    script having run before the helper script that defines `e`."""
+
+    def test_the_three_pages_load_one_file_at_a_time(self):
+        for name in ("sales_inbox", "conversation_reports", "conversation_settings"):
+            js = read(ROOT / f"reckon_sales_agent/reckon_sales_agent/page/{name}/{name}.js")
+            self.assertIn("inOrderRequire(FILES", js, name)
+            self.assertNotIn("frappe.require(FILES", js, name)
+
+
 if __name__ == "__main__":
     unittest.main()

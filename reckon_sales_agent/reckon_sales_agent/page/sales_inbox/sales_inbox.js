@@ -12,6 +12,10 @@
 		A + "js/conv/conv_contact.js" + V + ".js", A + "js/conv/conv_app.js" + V + ".js",
 	];
 
+	// One file at a time, in order: loading them side by side let the app script run before the helpers it needs
+	// (a blank page with "e is not a function" now and then).
+	const inOrderRequire = (files, done) => { const next = (i) => (i >= files.length ? done() : frappe.require(files[i], () => next(i + 1))); next(0); };
+
 	frappe.pages["sales-inbox"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Conversations"), single_column: true });
 		page.add_inner_button(__("Reports"), () => frappe.set_route("conversation-reports"));
@@ -22,7 +26,7 @@
 		const $mount = $('<div class="cv-host"></div>').appendTo(page.main);
 		$mount.html(`<div class="rsa-ui-empty" role="status"><p>${frappe.utils.escape_html(__("Loading"))}</p></div>`);
 		wrapper.cvReady = new Promise((resolve) => {
-			frappe.require(FILES, () => {
+			inOrderRequire(FILES, () => {
 				$mount.empty();
 				wrapper.conv = new window.rsa_conv.ConvApp(page, $mount);
 				resolve(wrapper.conv);
