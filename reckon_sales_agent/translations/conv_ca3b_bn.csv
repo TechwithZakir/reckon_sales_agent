@@ -22,3 +22,82 @@ Saved safely and never shown again.,"নিরাপদে সংরক্ষি
 The Turnstile site key does not look right. Copy it again from Cloudflare.,Turnstile সাইট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
 The Turnstile secret key does not look right. Copy it again from Cloudflare.,Turnstile সিক্রেট কী সঠিক মনে হচ্ছে না। Cloudflare থেকে আবার কপি করুন।
 Add your Turnstile site key and secret key before turning the human check on.,মানুষ যাচাই চালু করার আগে Turnstile সাইট কী ও সিক্রেট কী দিন।
+"A key for Anthropic, OpenAI or a local server","Anthropic, OpenAI বা লোকাল সার্ভারের একটি কী"
+A phone to connect callers to,কলারদের যুক্ত করার জন্য একটি ফোন
+AI turned on for this Company,এই কোম্পানির জন্য AI চালু
+API key or token,API কী বা টোকেন
+API keys,API কী
+ARI address (HTTPS),ARI ঠিকানা (HTTPS)
+An outgoing Email Account to send from,যে ইমেইল অ্যাকাউন্ট থেকে পাঠানো হবে (আউটগোয়িং)
+Anthropic docs,Anthropic নির্দেশিকা
+Apify docs,Apify নির্দেশিকা
+Apify token,Apify টোকেন
+App review,অ্যাপ রিভিউ
+Asterisk ARI,Asterisk ARI
+BulkSMSBD,BulkSMSBD
+"Brave is the default. Every other provider switched on joins Smart Sources. Monthly budgets per provider are set in the <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> form.","Brave ডিফল্ট। চালু করা অন্য প্রতিটি প্রদানকারী Smart Sources-এ যোগ হয়। প্রদানকারী অনুযায়ী মাসিক বাজেট <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> ফর্মে ঠিক করা হয়।"
+Business verification,ব্যবসা যাচাই
+Checked: this connection works.,যাচাই হয়েছে: এই সংযোগ কাজ করছে।
+Choose the WhatsApp account,WhatsApp অ্যাকাউন্ট বেছে নিন
+Connect a Page for lead ads,লিড বিজ্ঞাপনের জন্য একটি পেজ যুক্ত করুন
+Connect your Facebook Page,আপনার Facebook পেজ যুক্ত করুন
+Connect your Instagram account,আপনার Instagram অ্যাকাউন্ট যুক্ত করুন
+Connect your LinkedIn page,আপনার LinkedIn পেজ যুক্ত করুন
+Default places provider chosen,ডিফল্ট স্থান প্রদানকারী বাছাই করা হয়েছে
+Done.,সম্পন্ন।
+Enter a tracking domain and save it first.,আগে একটি ট্র্যাকিং ডোমেইন লিখে সংরক্ষণ করুন।
+Facebook Login,Facebook লগইন
+"Fill this in the panel, then press Save. The reference links below show where to find it.",প্যানেলে এটি পূরণ করে সংরক্ষণ চাপুন। কোথায় পাবেন তা নিচের রেফারেন্স লিংকে দেখুন।
+Frappe documentation,Frappe নির্দেশিকা
+Google Maps Platform terms,Google Maps Platform শর্তাবলী
+Google Places key,Google Places কী
+Google Search terms accepted,Google Search শর্তাবলী গ্রহণ করা হয়েছে
+Google terms,Google শর্তাবলী
+Graph API,Graph API
+Instagram platform,Instagram প্ল্যাটফর্ম
+Lead ads,লিড বিজ্ঞাপন
+LinkedIn developer docs,LinkedIn ডেভেলপার নির্দেশিকা
+Local server address,লোকাল সার্ভারের ঠিকানা
+Messaging services,মেসেজিং সার্ভিস
+Messenger platform,Messenger প্ল্যাটফর্ম
+No setup steps for this integration.,এই ইন্টিগ্রেশনের জন্য কোনো সেটআপ ধাপ নেই।
+Ollama,Ollama
+Open Chat and channels,চ্যাট ও চ্যানেল খুলুন
+OpenAI docs,OpenAI নির্দেশিকা
+OpenAI key,OpenAI কী
+Places API overview,Places API পরিচিতি
+SSL Wireless,SSL Wireless
+ScrapingBee docs,ScrapingBee নির্দেশিকা
+Scrapingdog docs,Scrapingdog নির্দেশিকা
+SendGrid docs,SendGrid নির্দেশিকা
+SendGrid event webhook,SendGrid ইভেন্ট ওয়েবহুক
+Sender ID,প্রেরকের আইডি
+SerpAPI docs,SerpAPI নির্দেশিকা
+Show the chat on your website,আপনার ওয়েবসাইটে চ্যাট দেখান
+Signed event webhook key,স্বাক্ষরিত ইভেন্ট ওয়েবহুক কী
+Speech to text (OpenAI),কথা থেকে লেখা (OpenAI)
+"The service did not accept the saved key or sign-in. Check it in this panel, or sign in again.","সেবাটি সংরক্ষিত কী বা সাইন-ইন গ্রহণ করেনি। এই প্যানেলে যাচাই করুন, অথবা আবার সাইন ইন করুন।"
+The service had a problem on its side. Try again in a few minutes.,সেবাটির নিজের দিকে সমস্যা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+"There is a newer website chat with more options (look and feel, spam review, human check, files).","আরও অপশনসহ নতুন ওয়েবসাইট চ্যাট আছে (চেহারা, স্প্যাম পর্যালোচনা, মানুষ যাচাই, ফাইল)।"
+Turn AI on,AI চালু করুন
+Turn Apify on,Apify চালু করুন
+Turn Brave Search on,Brave Search চালু করুন
+Turn Google Places on,Google Places চালু করুন
+Turn SMS on,SMS চালু করুন
+Turn WhatsApp on,WhatsApp চালু করুন
+Turn publishing on,প্রকাশ চালু করুন
+Turn the voice assistant on,ভয়েস সহকারী চালু করুন
+Turn transcription on,ট্রান্সক্রিপশন চালু করুন
+Twilio SMS and RCS,Twilio SMS ও RCS
+Twilio Voice,Twilio Voice
+Twilio docs,Twilio নির্দেশিকা
+Verified from address,যাচাইকৃত প্রেরকের ঠিকানা
+WhatsApp Cloud API,WhatsApp Cloud API
+WhatsApp Embedded Signup,WhatsApp Embedded Signup
+Your website addresses,আপনার ওয়েবসাইটের ঠিকানা
+frappe_whatsapp configuration,frappe_whatsapp কনফিগারেশন
+vLLM,vLLM
+"{0} answered, but not as this site. Point the domain at this server and add it to the site.","{0} সাড়া দিয়েছে, কিন্তু এই সাইট হিসেবে নয়। ডোমেইনটি এই সার্ভারে নির্দেশ করুন এবং সাইটে যোগ করুন।"
+{0} could not be reached over https. Check its DNS record and certificate.,{0} https দিয়ে পাওয়া যায়নি। এর DNS রেকর্ড ও সার্টিফিকেট দেখুন।
+{0} of {1} steps done.,{1}টির মধ্যে {0}টি ধাপ সম্পন্ন।
+{0} reaches this site over https. Links in new emails will use it.,{0} https দিয়ে এই সাইটে পৌঁছায়। নতুন ইমেইলের লিংক এটি ব্যবহার করবে।

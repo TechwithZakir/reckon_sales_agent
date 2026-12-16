@@ -104,3 +104,11 @@ in CA1; Drive `upload_inbound_attachment` / `open_attachment`.
   Another Company's file id answers the same plain refusal. The Drive module's own files are unchanged.
 * **Not done here**: real-browser QA and a migrate on erpdev (needs a deploy, which was not authorised in this session), and
   anything needing the owner's real channel credentials (WhatsApp, Meta, Telegram, SMTP).
+
+## Integrations page sweep (CA3 phase 4)
+
+Every `__()` string on the Integrations page and the Limits block has Bangla (checked by `test_conv_integrations_page`). Setup
+steps and reference names from `channel_guide.py` are translated in the page; the rules summary is now built from `done_count` and
+`total`. Provider errors go through `plain_error` (Test toast, connect-back, account rows); the tracking test answers are
+translated on the server. The old Website chat tile now links to Chat and channels; neither is removed (owner decides).
+Bangla for these is in `translations/conv_ca3b_bn.csv` (lead merges into `bn.csv`).

@@ -350,7 +350,7 @@ def rules_guide(checks: list[tuple[str, bool]]) -> dict:
     done = sum(1 for _, ok in checks if ok)
     steps = [{"title": label, "detail": "Done." if ok else FALLBACK_DETAIL, "done": bool(ok)} for label, ok in checks]
     summary = f"{done} of {len(checks)} steps done." if checks else "No setup steps for this integration."
-    return {"source": "rules", "summary": summary, "steps": steps, "watch_out": []}
+    return {"source": "rules", "summary": summary, "steps": steps, "watch_out": [], "done_count": done, "total": len(checks)}
 
 
 def ai_guide(checks: list[tuple[str, bool]], data: dict) -> dict:

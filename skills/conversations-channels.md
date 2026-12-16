@@ -18,3 +18,7 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
   `w.captcha_answers`. A message to test the "hold" range needs a clock gap (`w.clock.now += ...`) or the burst rule blocks it.
 - **Telegram**: `providers/telegram.py` is the only caller of api.telegram.org (never pass library error text on: it holds the token
   address). Webhook secret in `X-Telegram-Bot-Api-Secret-Token`. Customer files: `storage/conversation_files.py`, Drive only.
+- **Integrations page text**: every visible string in `sales_channels.js` goes through `__()`, and server step names in
+  `channel_guide.py` are translated in the page (`__(st.title)`); `tests/test_conv_integrations_page.py` fails when one has no
+  Bangla entry in `bn.csv` or `conv_ca3b_bn.csv`. Provider errors are shown only through `plain_error` (account rows, the Test
+  button's toast, the connect-back message). The old Website chat tile links to Chat and channels (both are kept).

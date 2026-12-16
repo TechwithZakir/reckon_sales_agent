@@ -486,18 +486,16 @@ def check_tracking_domain() -> dict:
 
     domain = valid_domain(get_settings(current_company()).get("tracking_domain"))
     if not domain:
-        return {"ok": False, "detail": "Enter a tracking domain and save it first."}
+        return {"ok": False, "detail": _("Enter a tracking domain and save it first.")}
     url = f"https://{domain}/api/method/ping"
     try:
         validate_url(url)
         response = requests.get(url, timeout=8, allow_redirects=False)
-    except Exception as exc:
-        return {"ok": False, "detail": f"{domain} could not be reached over https ({type(exc).__name__}). Check its DNS record "
-                                       "and certificate."}
+    except Exception:
+        return {"ok": False, "detail": _("{0} could not be reached over https. Check its DNS record and certificate.").format(domain)}
     if response.status_code == 200 and "pong" in response.text:
-        return {"ok": True, "detail": f"{domain} reaches this site over https. Links in new emails will use it."}
-    return {"ok": False, "detail": f"{domain} answered, but not as this site (status {response.status_code}). Point the domain at "
-                                   "this server and add it to the site."}
+        return {"ok": True, "detail": _("{0} reaches this site over https. Links in new emails will use it.").format(domain)}
+    return {"ok": False, "detail": _("{0} answered, but not as this site. Point the domain at this server and add it to the site.").format(domain)}
 
 
 # The system provider's settings (Sales Agent Platform Settings): shown and saved only to vendor roles.

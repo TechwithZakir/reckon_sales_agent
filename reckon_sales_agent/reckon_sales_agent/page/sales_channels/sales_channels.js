@@ -36,6 +36,8 @@
 		if (code === "200" || code === "10" || code === "299" || /permission/i.test(t)) return __("Facebook did not allow this. Ask your system provider to check the Meta app, then sign in with Facebook again.");
 		if (code === "4" || code === "17" || code === "32" || code === "613" || /rate limit|too many/i.test(t)) return __("Facebook asked us to slow down. Try again in a few minutes.");
 		if (/timed? ?out|connection|network/i.test(t)) return __("We could not reach the service. Try again in a few minutes.");
+		if (/\b(401|403)\b|unauthori[sz]ed|forbidden|invalid.*(key|token|credential|secret)|bad credentials|authenticat/i.test(t)) return __("The service did not accept the saved key or sign-in. Check it in this panel, or sign in again.");
+		if (/\b(5\d\d)\b|server error|unavailable|bad gateway/i.test(t)) return __("The service had a problem on its side. Try again in a few minutes.");
 		return __("This connection needs attention. Press Test, or sign in again.");
 	};
 
@@ -275,7 +277,7 @@ function social(d, platforms, onText) {
 		load() {
 			const params = new URLSearchParams(window.location.search);
 			if (params.get("connected")) frappe.show_alert({ message: __("Connected {0} account(s).", [params.get("connected")]), indicator: "green" });
-			if (params.get("connect_error")) frappe.msgprint({ title: __("Not connected"), message: e(params.get("connect_error")), indicator: "orange" });
+			if (params.get("connect_error")) frappe.msgprint({ title: __("Not connected"), message: e(plain_error(params.get("connect_error"))), indicator: "orange" });
 			if (params.get("skipped")) frappe.msgprint({ title: __("Some pages were not connected"), message: e(params.get("skipped")), indicator: "orange" });
 			if (params.get("connected") || params.get("connect_error")) window.history.replaceState(null, "", window.location.pathname);
 			return this.call("overview").then((d) => this.render(d));
@@ -373,8 +375,8 @@ function social(d, platforms, onText) {
 		ai_help(p, key) {
 			const out = p.find(".sch-help-ai-out").html(`<div class="sch-muted"><span class="sch-spin"></span> ${__("Reading your setup…")}</div>`);
 			return this.call("guide", { key }).then((g) => {
-				out.html(`<div class="sch-help-head"><b>${e(g.source === "ai" ? __("AI guide") : __("Your setup"))}</b><span class="sch-muted">${e(g.summary)}</span></div>
-					${this.steps(g.steps.map((st) => [st.done, `<b>${e(st.title)}</b> ${e(st.detail)}`]))}
+				out.html(`<div class="sch-help-head"><b>${e(g.source === "ai" ? __("AI guide") : __("Your setup"))}</b><span class="sch-muted">${e(g.source === "rules" ? (g.total ? __("{0} of {1} steps done.", [g.done_count, g.total]) : __("No setup steps for this integration.")) : g.summary)}</span></div>
+					${this.steps(g.steps.map((st) => [st.done, `<b>${e(__(st.title))}</b> ${e(__(st.detail))}`]))}
 					${(g.watch_out || []).map((w) => `<div class="sch-note small">${e(w)}</div>`).join("")}`);
 			}).catch(() => out.html(`<div class="sch-muted">${__("The AI guide is not available right now. The quick help above still applies.")}</div>`));
 		}
@@ -430,7 +432,7 @@ function social(d, platforms, onText) {
 			const links = (this.data.references || {})[key];
 			if (!links || !links.length) return "";
 			return `<section><h4>${__("Reference")}</h4><div class="sch-guides">${links.map(([label, url]) =>
-				`<a class="btn btn-default btn-sm" href="${e(url)}" target="_blank" rel="noopener">${e(label)} ↗</a>`).join("")}</div></section>`;
+				`<a class="btn btn-default btn-sm" href="${e(url)}" target="_blank" rel="noopener">${e(__(label))} ↗</a>`).join("")}</div></section>`;
 		}
 
 		open(key) {
@@ -757,7 +759,9 @@ function social(d, platforms, onText) {
 						<span>${__("Status")}</span><b>${d.ai.error ? e(d.ai.error) : d.ai.on ? __("On") : __("Off")}</b></div>`)
 					+ `<div class="sch-note small">${__("The AI provider and model are managed by your system provider (Claude, OpenAI or a local model).")}</div>`;
 			case "webchat":
-				return this.section(__("Settings"), `<div class="sch-fields">
+				return `<div class="sch-note small">${__("There is a newer website chat with more options (look and feel, spam review, human check, files).")}
+						<a href="#" class="sch-open-chat-channels">${__("Open Chat and channels")}</a></div>`
+					+ this.section(__("Settings"), `<div class="sch-fields">
 						<label class="sch-switch"><input type="checkbox" class="sch-wc-on" ${d.webchat.enabled ? "checked" : ""}><span></span>${__("Show the chat on our website")}</label>
 						<label>${__("Title")}<input class="form-control sch-wc-title" maxlength="80" value="${e(d.webchat.title)}"></label>
 						<label>${__("Welcome message")}<textarea class="form-control sch-wc-welcome" rows="2" maxlength="500">${e(d.webchat.welcome)}</textarea></label>
@@ -887,6 +891,7 @@ function social(d, platforms, onText) {
 
 		bind(p, key, d) {
 			p.find(".sch-wa-signup").on("click", () => this.wa_signup());
+			p.find(".sch-open-chat-channels").on("click", (ev) => { ev.preventDefault(); frappe.set_route("conversation-inboxes"); });
 			p.find(".sch-copy-url").on("click", (ev) => frappe.utils.copy_to_clipboard(ev.currentTarget.dataset.url));
 				p.find(".sch-track-btn").on("click", () => frappe.xcall("reckon_sales_agent.api_channels.check_tracking_domain")
 					.then((r) => p.find(".sch-track-out").css("color", r.ok ? "var(--green-600, #0ca30c)" : "var(--red-500, #d03b3b)").text(r.detail)));
@@ -900,7 +905,15 @@ function social(d, platforms, onText) {
 			const account = (ev) => $(ev.currentTarget).closest(".sch-account").data("name");
 			p.find(".sch-on").on("change", (ev) => this.call("set_account", { account: account(ev), enabled: ev.currentTarget.checked ? 1 : 0 }).then((r) => this.refresh(r)));
 			p.find(".sch-msg").on("change", (ev) => this.call("set_account", { account: account(ev), receive_messages: ev.currentTarget.checked ? 1 : 0 }).then((r) => this.refresh(r)));
-			p.find(".sch-test").on("click", (ev) => this.call("check_account", { account: account(ev) }).then((r) => this.refresh(r, __("Checked"))));
+			p.find(".sch-test").on("click", (ev) => {
+				const name = account(ev);
+				this.call("check_account", { account: name }).then((r) => {
+					const row = ((r && r.accounts) || []).find((a) => a.name === name);
+					this.refresh(r);
+					if (row && row.last_error) frappe.show_alert({ message: plain_error(row.last_error), indicator: "orange" }, 8);
+					else frappe.show_alert({ message: __("Checked: this connection works."), indicator: "green" });
+				});
+			});
 			p.find(".sch-save").on("click", (ev) => {
 				const data = {};
 				p.find("[data-f]").each((_, el) => { data[el.dataset.f] = el.type === "checkbox" ? (el.checked ? 1 : 0) : el.value; });
