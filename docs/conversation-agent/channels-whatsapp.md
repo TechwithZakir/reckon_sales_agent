@@ -22,9 +22,15 @@ The comparison is constant time, on the raw bytes (`request.get_data()`, never r
 
 ### Wiring (lead-owned `hooks.py`) - do this only after confirming the path
 
-The assumed path is `POST /api/method/frappe_whatsapp.utils.webhook.webhook` (constant `WEBHOOK_PATH`).
+The path is `POST /api/method/frappe_whatsapp.utils.webhook.webhook` (constant `WEBHOOK_PATH`). **Confirmed from Meta's configuration**
+(the lead saw the production callback `https://app.reckon.tech/api/method/frappe_whatsapp.utils.webhook.webhook` with the `messages` field
+subscribed). Still verify it on the bench (step 1) before wiring.
 
-1. **Confirm on the bench** (read only): `grep -rn "def post\|whitelist\|def webhook" apps/frappe_whatsapp/frappe_whatsapp/utils/webhook.py`,
+**Meta's GET verification (`hub.mode`, `hub.verify_token`, `hub.challenge`) must pass through untouched.** The hook checks POST only, so a
+GET to the same path is never blocked, never logged and never needs a signature (a test proves it, even with a secret saved and no
+signature header).
+
+1. **Confirm on the bench** (read only, for the code side): `grep -rn "def post\|whitelist\|def webhook" apps/frappe_whatsapp/frappe_whatsapp/utils/webhook.py`,
    and look at the callback URL shown in Meta's webhook settings and in Integrations (WhatsApp). If the path differs (for example a
    `?` query or another module), change `WEBHOOK_PATH` first.
 2. Check the app secret is saved (Sales Agent Platform Settings, Meta app secret). Without it the hook only warns.

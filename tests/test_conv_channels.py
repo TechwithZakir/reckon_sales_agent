@@ -637,3 +637,31 @@ class WhatsAppWebhookGuardTests(unittest.TestCase):
                     sys.modules.pop(k, None)
                 else:
                     sys.modules[k] = v
+
+    def test_metas_get_verification_is_never_blocked_even_with_a_secret_and_no_signature(self):
+        import types
+
+        from reckon_sales_agent.conversations.channels import whatsapp
+
+        logged = []
+        request = types.SimpleNamespace(method="GET", path=whatsapp.WEBHOOK_PATH, headers={},
+                                        args={"hub.mode": "subscribe", "hub.challenge": "123", "hub.verify_token": "t"},
+                                        get_data=lambda: b"")
+        frappe = types.SimpleNamespace(local=types.SimpleNamespace(request=request),
+                                       AuthenticationError=type("AuthenticationError", (Exception,), {}),
+                                       log_error=lambda **kw: logged.append(kw))
+        platform = types.SimpleNamespace(get=lambda k: "set", get_password=lambda k, raise_exception=False: "s3cret")
+        saved = {k: sys.modules.get(k) for k in ("frappe", "reckon_sales_agent.usage")}
+        sys.modules["frappe"] = frappe
+        sys.modules["reckon_sales_agent.usage"] = types.SimpleNamespace(platform_settings=lambda: platform)
+        try:
+            for path in (whatsapp.WEBHOOK_PATH, whatsapp.WEBHOOK_PATH + "/"):
+                request.path = path
+                whatsapp.enforce_webhook_signature()   # must return without raising
+            self.assertEqual(logged, [])
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    sys.modules.pop(k, None)
+                else:
+                    sys.modules[k] = v
