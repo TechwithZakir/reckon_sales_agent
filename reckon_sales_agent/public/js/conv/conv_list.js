@@ -95,8 +95,8 @@
 		const items = (arr, kind, ic, nfn) => arr.map((x) => navBtn(`${kind}:${x.name}`, ic(x), x.title || x.name, nfn ? nfn(x) : 0, active)).join("");
 		return `<div class="cv-rail-top">
 			<div class="cv-company" title="${e(__("Your company"))}">${avatar(m.companyName || "·", "s")}<span class="cv-company-n">${e(m.companyName || __("Conversations"))}</span></div>
-			<button type="button" class="cv-ibtn cv-rail-fold cv-wide-only" data-act="fold-rail" aria-label="${e(__("Hide the menu"))}" title="${e(__("Hide the menu"))}">${icon("collapse")}</button>
-			<button type="button" class="cv-ibtn cv-rail-unfold" data-act="unfold-rail" aria-label="${e(__("Show the menu"))}" title="${e(__("Show the menu"))}">${icon("panel-left")}</button>
+			<button type="button" class="cv-ibtn cv-rail-fold cv-wide-only" data-act="fold-rail" aria-expanded="true" aria-label="${e(__("Hide the menu"))}" title="${e(__("Hide the menu"))}">${icon("collapse")}</button>
+			<button type="button" class="cv-ibtn cv-rail-unfold" data-act="unfold-rail" aria-expanded="false" aria-label="${e(__("Show the menu"))}" title="${e(__("Show the menu"))}">${icon("panel-left")}</button>
 		</div>
 		<div class="cv-rail-search">
 			<label class="cv-search"><span class="cv-sr">${e(__("Search conversations"))}</span>${icon("search")}<input type="search" data-role="search" placeholder="${e(__("Search conversations"))}" value="${e(m.text || "")}" autocomplete="off" maxlength="120"></label>
@@ -146,7 +146,7 @@
 			return `<span class="cv-chip cv-lab-${e(rc.labelColour(l && l.colour))}">${e(plain(l ? l.title : n, 18))}</span>`;
 		}).join("") + ((row.labels || []).length > 3 ? `<span class="cv-chip cv-lab-gray">+${e((row.labels || []).length - 3)}</span>` : "");
 		const name = plain(row.contact_name, 60) || __("Visitor");
-		return `<li role="option" aria-selected="${c.selected ? "true" : "false"}"><button type="button" class="cv-card${c.selected ? " on" : ""}${unread ? " unread" : ""}" data-id="${e(row.name)}">
+		return `<li><button type="button"${c.selected ? ' aria-current="true"' : ""} class="cv-card${c.selected ? " on" : ""}${unread ? " unread" : ""}" data-id="${e(row.name)}">
 			<span class="cv-card-top"><span class="cv-card-ch">${channelIcon(row.channel)}<span>${e(plain(inboxTitle, 28))}</span></span>${assignee ? `<span class="cv-card-as" title="${e(__("Assigned to"))}">${icon("user")}${e(assignee)}</span>` : `<span class="cv-card-as none">${e(__("Not assigned"))}</span>`}</span>
 			<span class="cv-card-main">${avatar(row.contact_name, "m", row.channel)}
 				<span class="cv-card-body">
@@ -185,7 +185,7 @@
 		if (st.loading && !st.rows.length) return `<div class="cv-skel" role="status" aria-label="${e(__("Loading"))}">${"<div class=\"cv-skel-card\"></div>".repeat(5)}</div>`;
 		if (st.error) return `<div class="cv-state cv-state-bad" role="alert"><p>${e(st.error)}</p><button type="button" class="cv-btn" data-act="reload">${e(__("Try again"))}</button></div>`;
 		if (!st.rows.length) return `<div class="cv-state" role="status">${icon("inbox", "cv-state-i")}<p>${e(st.emptyText || __("Nothing here yet."))}</p></div>`;
-		return `<ul class="cv-cards" role="listbox" aria-label="${e(__("Conversations"))}">${st.rows.map((r) => cardHtml(r, { model: st.model, now: st.now, selected: st.current === r.name })).join("")}</ul>${
+		return `<ul class="cv-cards" aria-label="${e(__("Conversations"))}">${st.rows.map((r) => cardHtml(r, { model: st.model, now: st.now, selected: st.current === r.name })).join("")}</ul>${
 			st.more ? `<div class="cv-more" role="status">${st.loading ? e(__("Loading more...")) : `<button type="button" class="cv-linkbtn" data-act="more">${e(__("Show more"))}</button>`}</div>` : ""}`;
 	}
 

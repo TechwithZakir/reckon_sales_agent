@@ -24,3 +24,13 @@ is Guest. If it still appears right after a fresh sign-in, check the user's role
 Socket.io errors on port 9000 in nginx mean the site's socket.io process is not running or nginx does not proxy `/socket.io` to it.
 That is bench/server configuration, not our code. Fix on the server: start `node socketio.js` (supervisor/`bench start`), and make sure
 the nginx `location /socket.io` points at that port. Not touched (no deploy).
+
+## Accessibility pass (2026-12-16)
+- Conversation list is now a plain list of buttons; the open one carries `aria-current="true"`. The old `listbox`/`option` roles promised arrow-key behaviour that did not exist and put a button inside an option.
+- Menu fold/unfold buttons carry `aria-expanded`, so the folded strip says what it does.
+- Tabs (list, thread, details, settings, reports) move with Left/Right/Home/End (reversed in RTL), one handler in `conv_app.js`.
+- Focus rings inside scrolling lists use a negative offset so they are not clipped; muted text fallback darkened to #5b6270 (about 5.5:1 on the grey panels).
+- Already in place: `:focus-visible` ring, reduced motion, forced colours, RTL, 44px targets on phones.
+- Bangla: line-height 1.5 to 1.55 and `overflow-wrap: anywhere` on names, previews, bubbles, details (checked at 375/768/1100 in the earlier mock QA).
+- Needs a real phone or the owner: screen-reader pass (TalkBack/VoiceOver), live data with very long Bangla names, keyboard walk on the sandbox once signed in.
+- JS version string is `?v=20261216a`.

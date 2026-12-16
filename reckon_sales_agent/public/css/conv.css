@@ -10,7 +10,7 @@
 	--cv-bg2: #f6f7f9;
 	--cv-line: var(--aura-line, var(--border-color, #e3e5ea));
 	--cv-text: var(--text-color, #1f2937);
-	--cv-muted: var(--aura-muted, var(--text-muted, #6b7280));
+	--cv-muted: var(--aura-muted, var(--text-muted, #5b6270));
 	--cv-in-bg: #eef0f3; --cv-in-text: #1f2937;
 	--cv-out-bg: #2a78d6; --cv-out-text: #ffffff;
 	--cv-note-bg: #fff4d6; --cv-note-line: #f0cf7a; --cv-note-text: #5b4300;
@@ -467,3 +467,9 @@
 /* found in the browser: with flex-wrap the full-width tabs squeezed onto the title's line; stack head parts instead */
 .cv-list-head { display: block; }
 .cv-list-head > .cv-list-title { width: 100%; }
+
+/* CA6 accessibility: focus rings stay inside scrolling lists (no clipping), the menu strip and tabs show a clear focus. */
+.cv .cv-card:focus-visible, .cv .cv-nav:focus-visible, .cv .cv-tab:focus-visible, .cv .cv-ibtn:focus-visible { outline-offset: -2px; }
+.cv-card[aria-current="true"] { background: var(--cv-accent-soft); box-shadow: inset 3px 0 0 var(--cv-accent); }
+[dir="rtl"] .cv-card[aria-current="true"] { box-shadow: inset -3px 0 0 var(--cv-accent); }
+@media (forced-colors: active) { .cv-card[aria-current="true"] { outline: 2px solid Highlight; } }

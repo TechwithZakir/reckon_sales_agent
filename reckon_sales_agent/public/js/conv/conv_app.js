@@ -263,6 +263,14 @@
 		// ---- events ------------------------------------------------------------------------------------------------------
 		bind() {
 			const r = this.$root;
+			r.on("keydown", '[role="tab"]', (ev) => {
+				const k = ev.key; if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "Home" && k !== "End") return;
+				const rtl = getComputedStyle(ev.currentTarget).direction === "rtl";
+				const tabs = $(ev.currentTarget).closest('[role="tablist"]').find('[role="tab"]').toArray(); if (tabs.length < 2) return;
+				let i = tabs.indexOf(ev.currentTarget);
+				if (k === "Home") i = 0; else if (k === "End") i = tabs.length - 1; else i = (i + ((k === "ArrowRight") !== rtl ? 1 : -1) + tabs.length) % tabs.length;
+				ev.preventDefault(); tabs[i].focus(); tabs[i].click();
+			});
 			r.on("click", "[data-view]", (ev) => this.chooseView(ev.currentTarget.dataset.view));
 			r.on("click", "[data-group]", (ev) => { const g = ev.currentTarget.dataset.group; this.ui.closedGroups[g] = !this.ui.closedGroups[g]; this.savePrefs(); this.renderRail(); });
 			r.on("click", "[data-tab]", (ev) => { this.f.tab = ev.currentTarget.dataset.tab; this.loadList(); });

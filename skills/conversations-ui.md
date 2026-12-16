@@ -54,3 +54,9 @@ Each loader holds one `V = "?v=YYYYMMDDx"`; bump it, `rc.V` in `conv_i18n.js` an
 ## Rule: a hidden pane must keep a way back
 Never `display: none` a pane that holds the only control that shows it. Fold to a slim strip with its own button, move focus to
 that button, and give users a reset (Reset layout in the `?` dialog). Scope fold rules to the widths where the pane is a column.
+
+## Accessibility rules (CA6)
+- Lists of conversations are `ul > li > button` with `aria-current="true"` on the open one. Never use `role="listbox"` unless arrow-key navigation is built.
+- Every tablist gets the shared Left/Right/Home/End handler in `conv_app.js`; do not add per-tab key code.
+- Fold/unfold and group headers carry `aria-expanded`.
+- Focus rings in scrolling panes use `outline-offset: -2px`.

@@ -208,8 +208,8 @@ class TestWiring(unittest.TestCase):
         self.assertIn(".cv.rail-folded .cv-rail-unfold { display: inline-flex; }", wide_css)
         # The button that is always reachable keeps its place in the same top row, with a name for screen readers.
         lst = (JS / "conv_list.js").read_text(encoding="utf-8")
-        self.assertIn('data-act="unfold-rail" aria-label="${e(__("Show the menu"))}"', lst)
-        self.assertIn('data-act="fold-rail" aria-label="${e(__("Hide the menu"))}"', lst)
+        self.assertIn('data-act="unfold-rail" aria-expanded="false" aria-label="${e(__("Show the menu"))}"', lst)
+        self.assertIn('data-act="fold-rail" aria-expanded="true" aria-label="${e(__("Hide the menu"))}"', lst)
         app = (JS / "conv_app.js").read_text(encoding="utf-8")
         self.assertIn('case "fold-rail": case "unfold-rail":', app)
         self.assertIn(".focus()", app.split('case "unfold-rail"', 1)[1][:600])  # focus stays on the toggle

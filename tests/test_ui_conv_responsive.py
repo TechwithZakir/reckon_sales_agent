@@ -118,3 +118,32 @@ class TestPagesAndTemplates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConvAccessibilityTests(unittest.TestCase):
+    """CA6: keyboard and screen-reader rules for the inbox."""
+
+    def _read(self, rel):
+        import pathlib
+        return (pathlib.Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "public" / rel).read_text(encoding="utf-8")
+
+    def test_conversation_list_is_a_list_of_buttons_not_a_listbox(self):
+        src = self._read("js/conv/conv_list.js")
+        self.assertNotIn('role="listbox"', src)
+        self.assertNotIn('role="option"', src)
+        self.assertIn('aria-current="true"', src)
+
+    def test_menu_fold_buttons_say_if_the_menu_is_open(self):
+        src = self._read("js/conv/conv_list.js")
+        self.assertIn('data-act="fold-rail" aria-expanded="true"', src)
+        self.assertIn('data-act="unfold-rail" aria-expanded="false"', src)
+
+    def test_tabs_can_be_moved_with_arrow_keys(self):
+        src = self._read("js/conv/conv_app.js")
+        for needle in ('"ArrowRight"', '"ArrowLeft"', '"Home"', '"End"', '[role="tab"]'):
+            self.assertIn(needle, src)
+
+    def test_focus_ring_reduced_motion_and_forced_colours(self):
+        css = self._read("css/conv.css")
+        for needle in (":focus-visible", "prefers-reduced-motion: reduce", "forced-colors: active", "outline-offset: -2px"):
+            self.assertIn(needle, css)
