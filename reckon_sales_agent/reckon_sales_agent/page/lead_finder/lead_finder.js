@@ -483,40 +483,58 @@
 				const list = this.state.chips[key] || (this.state.chips[key] = []);
 				values.forEach((v) => !list.some((x) => x.toLowerCase() === v.toLowerCase()) && list.push(v));
 				this.draw_chips(panel.find(`.lfs-chips[data-chip="${key}"]`));
+				if (this.state.terr_notes) this.state.terr_notes();
 			};
 			const opt = (value, text, sel) => `<option value="${e(value)}" ${sel ? "selected" : ""}>${e(text)}</option>`;
 			const bn = (x) => (x.bn ? `${x.name} (${x.bn})` : x.name);
 			const draw = () => {
 				const T = this.state.territory;
-				if (!T) return $t.html(`<div class="hint">${__("Loading places and business types...")}</div>`);
+				if (this.state.territory_error) {
+					return $t.html(`<div class="lfs-terr-msg" role="alert"><span>${__("We could not load the places right now. Please try again in a moment.")}</span>
+						<button type="button" class="btn btn-default btn-sm lfs-terr-retry">${__("Try again")}</button></div>`)
+						.find(".lfs-terr-retry").on("click", load);
+				}
+				if (!T) return $t.html(`<div class="hint" role="status">${__("Loading places and business types...")}</div>`);
 				const code = form.country || "BD";
 				const pick = (this.state.pick = this.state.pick || { division: "", district: "" });
 				const div = T.bangladesh.find((d) => d.name === pick.division);
 				const dist = div && div.districts.find((d) => d.name === pick.district);
 				const country = T.countries.find((c) => c.code === code) || T.countries[0];
+				const noCities = code !== "BD" && !(country.cities || []).length;
 				const wide = code === "BD"
-					? `<select class="form-control lfs-pick-div"><option value="">${__("Division (all Bangladesh)")}</option>
+					? `<select class="form-control lfs-pick-div" aria-label="${__("Division")}"><option value="">${__("Division (all Bangladesh)")}</option>
 						${T.bangladesh.map((d) => opt(d.name, bn(d), d.name === pick.division)).join("")}</select>
-					   <select class="form-control lfs-pick-dist" ${div ? "" : "disabled"}><option value="">${__("District")}</option>
+					   <select class="form-control lfs-pick-dist" aria-label="${__("District")}" ${div ? "" : "disabled"}><option value="">${__("District")}</option>
 						${(div ? div.districts : []).map((d) => opt(d.name, bn(d), d.name === pick.district)).join("")}</select>
-					   <select class="form-control lfs-pick-area" ${dist && dist.areas.length ? "" : "disabled"}><option value="">${__("Area")}</option>
+					   <select class="form-control lfs-pick-area" aria-label="${__("Area")}" ${dist && dist.areas.length ? "" : "disabled"}><option value="">${__("Area")}</option>
 						${(dist ? dist.areas : []).map((a) => opt(a.label, bn(a))).join("")}</select>`
-					: `<select class="form-control lfs-pick-city"><option value="">${__("City")}</option>
+					: `<select class="form-control lfs-pick-city" aria-label="${__("City")}"><option value="">${__("City")}</option>
 						${country.cities.map((c) => opt(c, c)).join("")}</select>`;
 				$t.html(`<div class="lfs-grid2">
 					<div class="lfs-field"><label>${__("Country to search in")}</label>
-						<select class="form-control lfs-pick-country">${T.countries.map((c) => opt(c.code, bn(c), c.code === code)).join("")}</select>
+						<select class="form-control lfs-pick-country" aria-label="${__("Country to search in")}">${T.countries.map((c) => opt(c.code, bn(c), c.code === code)).join("")}</select>
 						<div class="hint">${__("Phone numbers and local-business checks follow this country.")}</div></div>
 					<div class="lfs-field"><label>${__("Add a place")}</label>
-						<div class="lfs-pickrow">${wide}<button type="button" class="btn btn-default btn-sm lfs-pick-add">${__("Add")}</button></div>
+						<div class="lfs-pickrow">${wide}<button type="button" class="btn btn-default btn-sm lfs-pick-add" aria-label="${__("Add this place")}">${__("Add")}</button></div>
+						${noCities ? `<div class="lfs-terr-empty">${__("No cities are listed for this country. Add the whole country to search all of it.")}</div>` : ""}
+						<div class="lfs-terr-empty lfs-terr-noplace" role="status"></div>
 						<div class="hint">${code === "BD"
 							? __("Pick a division, district or area. Add a whole district to search each of its areas.")
 							: __("Pick a major city, or add the whole country.")}
 							${__("Big places are split into smaller areas automatically when you ask for more than {0} leads from one search.", [T.result_cap])}</div></div>
 					<div class="lfs-field" style="grid-column:1/-1"><label>${__("Business types (adds English and Bangla search words)")}</label>
 						<div class="lfs-cats">${T.categories.map((c) => `<button type="button" class="lfs-cat ${(form.cats || []).includes(c.id) ? "on" : ""}"
-							data-id="${e(c.id)}" title="${e(c.keywords.concat(c.keywords_bn).join(", "))}">${e(c.label)} <span class="bn">${e(c.label_bn)}</span></button>`).join("")}</div></div>
+							aria-pressed="${(form.cats || []).includes(c.id) ? "true" : "false"}" data-id="${e(c.id)}" title="${e(c.keywords.concat(c.keywords_bn).join(", "))}">${e(c.label)} <span class="bn">${e(c.label_bn)}</span></button>`).join("")}</div>
+						<div class="lfs-terr-empty lfs-terr-nocat" role="status"></div></div>
 				</div>`);
+				const notes = () => {
+					const noPlace = !(this.state.chips.locations || []).length;
+					$t.find(".lfs-terr-noplace").text(noPlace ? __("No place chosen yet. Pick one above and press Add, or the agent searches your whole market.") : "").toggle(noPlace);
+					const noCat = !(form.cats || []).length;
+					$t.find(".lfs-terr-nocat").text(noCat ? __("No business type chosen yet. Tap one to add its search words.") : "").toggle(noCat);
+				};
+				this.state.terr_notes = notes;
+				notes();
 				$t.find(".lfs-pick-country").on("change", (ev) => {
 					form.country = ev.target.value;
 					this.state.pick = { division: "", district: "" };
@@ -546,15 +564,25 @@
 						cats.push(cat.id);
 						addTo("keywords", words);
 					}
-					$(ev.currentTarget).toggleClass("on");
+					$(ev.currentTarget).toggleClass("on").attr("aria-pressed", $(ev.currentTarget).hasClass("on") ? "true" : "false");
+					notes();
 				});
 			};
-			if (!this.state.territory) {
-				frappe.xcall("reckon_sales_agent.api_territory.territory_catalog").then((r) => {
-					this.state.territory = r;
-					draw();
-				});
-			}
+			const load = () => {
+				this.state.territory_error = false;
+				draw();
+				frappe.call({ method: "reckon_sales_agent.api_territory.territory_catalog", type: "GET", silent: true })
+					.then((r) => {
+						if (!r || !r.message) throw new Error("empty");
+						this.state.territory = r.message;
+						draw();
+					})
+					.catch(() => {
+						this.state.territory_error = true;
+						draw();
+					});
+			};
+			if (!this.state.territory) load();
 			draw();
 		}
 
@@ -571,6 +599,7 @@
 		// Redraws one chip box only, so other typed fields on the page are untouched.
 		draw_chips($box, focus = false) {
 			const key = $box.data("chip");
+			if (key === "locations" && this.state.terr_notes) setTimeout(() => this.state.terr_notes(), 0);
 			const list = this.state.chips[key] || (this.state.chips[key] = []);
 			$box.html(list.map((v, i) =>
 				`<span class="lfs-chip">${e(v)}<button type="button" data-i="${i}" aria-label="${__("Remove")}">×</button></span>`).join("")

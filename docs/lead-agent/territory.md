@@ -38,3 +38,10 @@ The picker adds the keywords to the profile's keywords; the AI planner is told t
 - `api_studio.save_targeting` hardcodes `country: "Bangladesh"` on location rows; it should keep the `country` the page now sends
   (match it with `gazetteer.country_code`). `profile_locations` should return `country` so the picker reloads it.
 - Runner: call `saturation_followups` and use `market_country_code` where phone numbers are normalised (`discovery/normalize.py`).
+
+## Picker states (polish)
+The picker loads `territory_catalog` with a silent GET and shows a plain "could not load" message with a Try again button on
+failure (no raw error text). With no place chosen it says so and names the next step (pick one and press Add); the same for
+business types; a country with no listed cities offers "add the whole country". Selects carry aria-labels, category buttons
+use `aria-pressed`, controls are at least 40px tall, wrap at 390px and show a focus ring. New Bangla strings are staged in
+`translations/leadterr_bn.csv`. Tests: `tests/test_ui_leadterr.py`.

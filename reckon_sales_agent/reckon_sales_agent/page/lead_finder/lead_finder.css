@@ -156,3 +156,17 @@
 .lfs-cat .bn { color: var(--lfs-muted); margin-left: 4px; }
 .lfs-cat.on { background: var(--lfs-accent); border-color: var(--lfs-accent); color: #fff; }
 .lfs-cat.on .bn { color: inherit; opacity: .85; }
+
+/* Territory picker states, phone width and keyboard */
+.lfs-terr-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--lfs-line); border-radius: 10px; }
+.lfs-terr-empty { margin-top: 6px; font-size: 12px; color: var(--lfs-muted); }
+.lfs-pickrow select, .lfs-pickrow .btn, .lfs-terr .form-control, .lfs-terr-msg .btn { min-height: 40px; }
+.lfs-cat { min-height: 40px; }
+.lfs-cat:focus-visible, .lfs-pickrow .btn:focus-visible, .lfs-pickrow select:focus-visible, .lfs-terr-msg .btn:focus-visible,
+.lfs-terr .form-control:focus-visible { outline: 2px solid var(--lfs-accent, #6d4cff); outline-offset: 2px; }
+.lfs-terr { max-width: 100%; }
+@media (max-width: 480px) {
+	.lfs-pickrow select { flex: 1 1 100%; min-width: 0; }
+	.lfs-pickrow .btn { flex: 1 1 100%; }
+	.lfs-cat { max-width: 100%; white-space: normal; }
+}
