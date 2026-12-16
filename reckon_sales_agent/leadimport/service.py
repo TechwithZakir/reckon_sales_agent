@@ -95,10 +95,14 @@ def load_known(company: str, leads: list[clean.Lead], crm: set | None = None) ->
     phones = {lead.phone for lead in leads if lead.phone}
     domains = {lead.domain for lead in leads if lead.domain}
     names = {lead.name_key for lead in leads if lead.name_key and lead.city}
-    for column, key, values in (("email", "e", emails), ("normalized_phone", "p", phones), ("domain", "d", domains)):
+    for column, key, values in (("email", "e", emails), ("domain", "d", domains)):
         for part in _chunks(values):
             for value in frappe.get_all("Sales Prospect", filters={**base, column: ["in", part]}, pluck=column):
                 known.prospect_keys.add((key, str(value).lower() if key == "e" else value))
+    for part in _chunks(phones):
+        for row in frappe.get_all("Sales Prospect", filters={**base, "normalized_phone": ["in", part]},
+                                  fields=["normalized_phone", "business_name"]):
+            known.prospect_phone_names.setdefault(row.normalized_phone, set()).add(row.business_name or "")
     for part in _chunks(names):
         for row in frappe.get_all("Sales Prospect", filters={**base, "normalized_name": ["in", part]},
                                   fields=["normalized_name", "city"]):

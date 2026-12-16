@@ -182,5 +182,41 @@ class ConnectorUsesTheSharedMapperTests(unittest.TestCase):
         self.assertEqual(list(CSVImportConnector("business_name\n").discover(DiscoveryQuery("", "", "q", 10))), [])
 
 
+class SharedPhoneTests(unittest.TestCase):
+    """One phone can serve different businesses (switchboard): the phone alone is not a duplicate."""
+
+    PHONE = "+8801711000000"
+
+    def known(self, *names):
+        return rules.Known(prospect_phone_names={self.PHONE: set(names)})
+
+    def lead(self, name, phone=PHONE, email=""):
+        return clean.Lead(row=2, business_name=name, phone=phone, email=email)
+
+    def test_same_phone_different_business_is_imported(self):
+        self.assertEqual(rules.classify(self.lead("Rahim Pharmacy"), self.known("Karim Garments Ltd")), rules.IMPORT)
+
+    def test_same_phone_same_business_is_a_duplicate(self):
+        self.assertEqual(rules.classify(self.lead("Karim Garments Limited"), self.known("Karim Garments Ltd")), rules.PROSPECT)
+
+    def test_same_phone_and_no_name_is_a_duplicate(self):
+        self.assertEqual(rules.classify(self.lead(""), self.known("Karim Garments Ltd")), rules.PROSPECT)
+
+    def test_same_email_still_duplicates_whatever_the_name(self):
+        known = rules.Known(prospect_keys={("e", "a@x.com")})
+        self.assertEqual(rules.classify(self.lead("Totally Different", email="a@x.com"), known), rules.PROSPECT)
+
+    def test_repeat_in_file_needs_same_phone_and_same_name(self):
+        seen: set = set()
+        known = rules.Known()
+        self.assertEqual(rules.classify(self.lead("Karim Garments Ltd"), known, seen), rules.IMPORT)
+        self.assertEqual(rules.classify(self.lead("Rahim Pharmacy"), known, seen), rules.IMPORT)
+        self.assertEqual(rules.classify(self.lead("Karim Garments Ltd"), known, seen), rules.REPEAT)
+
+    def test_do_not_contact_phone_still_blocks_every_name(self):
+        known = rules.Known(suppressed_keys={("p", self.PHONE)})
+        self.assertEqual(rules.classify(self.lead("Anyone At All"), known), rules.SUPPRESSED)
+
+
 if __name__ == "__main__":
     unittest.main()

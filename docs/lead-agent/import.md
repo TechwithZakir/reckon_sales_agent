@@ -63,3 +63,15 @@ endpoints `api_leadimport.py`, screen `page/capture_studio` (Import tab only).
 `tests/test_leadimport_core.py` (mapper, cleaning, classification, Sheets link rules, error file, connector),
 `tests/test_leadimport_service.py` (preview and worker on the fake site: suppression, duplicates, repeats, permission loss,
 budget stop and resume, crash and resume, tenant checks), `tests/test_leadimport_ui.py` (endpoint shape, Bangla coverage).
+
+## Shared phone numbers
+
+One phone number can serve different businesses (a switchboard, a shared mobile). The import therefore no longer treats a
+phone number alone as a duplicate:
+
+- **Already in your prospects:** the phone counts only when the business name is also alike
+  (`PHONE_NAME_THRESHOLD`, 0.8, the same rule as entity resolution). A row without a business name cannot be told apart
+  and still counts as the same. Email and website matches are unchanged.
+- **Repeated in the file:** the same phone and the same business name.
+- **Do-not-contact list:** unchanged. A phone on that list blocks every row that uses it, whatever the name.
+- **CRM leads:** unchanged (phone alone), because CRM keys carry no business name.

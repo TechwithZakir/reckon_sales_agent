@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from reckon_sales_agent.discovery.entity import PHONE_NAME_THRESHOLD, name_similarity
 from reckon_sales_agent.leadimport.clean import Lead
 
 IMPORT = "import"
@@ -31,6 +32,7 @@ class Known:
 
     prospect_keys: set[tuple[str, str]] = field(default_factory=set)   # ("e"|"p"|"d", value)
     prospect_name_city: set[tuple[str, str]] = field(default_factory=set)  # (normalized name, lower-case city)
+    prospect_phone_names: dict[str, set[str]] = field(default_factory=dict)  # phone -> business names holding it
     crm_keys: set[tuple[str, str]] = field(default_factory=set)
     suppressed_keys: set[tuple[str, str]] = field(default_factory=set)  # ("e", email), ("p", phone), ("d", domain)
 
@@ -43,22 +45,44 @@ def suppression_keys(lead: Lead) -> list[tuple[str, str]]:
     return out
 
 
+def phone_is_same_business(lead: Lead, known: Known) -> bool:
+    """A phone already held by a prospect counts as a duplicate only if the business name also matches.
+
+    One number can serve different businesses (a switchboard, a shared mobile), so the phone alone is not enough.
+    A row with no business name cannot be told apart, so it counts as the same."""
+    names = known.prospect_phone_names.get(lead.phone) if lead.phone else None
+    if not names:
+        return False
+    if not lead.business_name:
+        return True
+    return any(name_similarity(lead.business_name, n) >= PHONE_NAME_THRESHOLD for n in names)
+
+
+def repeat_keys(lead: Lead) -> list[tuple[str, str]]:
+    """Keys for spotting the same business twice in one file: email and domain alone, phone only together with the name."""
+    out = [k for k in lead.keys() if k[0] != "p"]
+    if lead.phone:
+        out.append(("p", f"{lead.phone}|{lead.name_key}"))
+    return out
+
+
 def classify(lead: Lead, known: Known, seen: set[tuple[str, str]] | None = None) -> str:
     """The outcome for one lead. ``seen`` collects keys of leads already accepted from this file (updated here)."""
     if lead.error:
         return REJECTED
     keys = lead.keys()
+    repeats = repeat_keys(lead)
     if any(k in known.suppressed_keys for k in suppression_keys(lead)):
         return SUPPRESSED
-    if seen is not None and any(k in seen for k in keys):
+    if seen is not None and any(k in seen for k in repeats):
         return REPEAT
-    if any(k in known.prospect_keys for k in keys) or (
+    if any(k in known.prospect_keys for k in keys if k[0] != "p") or phone_is_same_business(lead, known) or (
             lead.name_key and lead.city and (lead.name_key, lead.city.lower()) in known.prospect_name_city):
         return PROSPECT
     if any(k in known.crm_keys for k in keys):
         return CRM
     if seen is not None:
-        seen.update(keys)
+        seen.update(repeats)
     return IMPORT
 
 
