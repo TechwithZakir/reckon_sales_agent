@@ -17,11 +17,13 @@ class TenantAccountTests(unittest.TestCase):
     def test_inbound_is_filed_under_the_accounts_company(self):
         engine = read("campaigns", "engine.py")
         handler = engine.split("def handle_whatsapp(")[1].split("\ndef ")[0]
-        self.assertIn('company = _account_company(doc.get("whatsapp_account"))', handler)
+        self.assertIn("company = wa_routing.company_for_doc(doc)", handler)
         self.assertIn('if not company or not phone:', handler)
         self.assertNotIn('"normalized_phone": normalized}', engine.split("def handle_whatsapp(")[0][-10:])
         helper = engine.split("def _account_company(")[1].split("\ndef ")[0]
-        self.assertIn('{"whatsapp_account": account}', helper)
+        self.assertIn("wa_routing.company_for_account(account)", helper)
+        routing = read("conversations", "wa_routing.py")
+        self.assertIn('{"whatsapp_account": account}', routing.split("def company_for_account(")[1].split("\ndef ")[0])
 
     def test_window_update_is_per_company(self):
         source = read("agents", "engagement_agent.py").split("def record_whatsapp_inbound(")[1].split("\ndef ")[0]
