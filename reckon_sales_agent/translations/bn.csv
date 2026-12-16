@@ -4933,3 +4933,7 @@ Google Search · SerpAPI,গুগল সার্চ · SerpAPI
 Search Browser Bot,সার্চ ব্রাউজার বট
 Rows per page,প্রতি পাতায় সারি
 {0} per page,প্রতি পাতায় {0}টি
+You do not have access to orders.,অর্ডার দেখার অনুমতি আপনার নেই।
+Orders could not be loaded right now.,এখন অর্ডার লোড করা যায়নি।
+No orders found for this customer.,এই গ্রাহকের কোনো অর্ডার পাওয়া যায়নি।
+Delivered {0},{0} পৌঁছেছে

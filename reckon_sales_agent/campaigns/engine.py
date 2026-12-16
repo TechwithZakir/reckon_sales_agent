@@ -653,6 +653,9 @@ def handle_whatsapp(doc, method=None) -> None:
 
 def handle_whatsapp_status(doc, method=None) -> None:
     """``WhatsApp Message.on_update``: Meta's delivered / read / failed receipts for a campaign message we sent."""
+    from reckon_sales_agent.conversations import wa_status
+
+    wa_status.on_whatsapp_message(doc)  # never raises
     if doc.get("type") != "Outgoing" or doc.get("reference_doctype") != "Sales Outreach Message":
         return
     kind = {"delivered": "delivered", "read": "read", "failed": "failed"}.get(str(doc.get("status") or "").lower())
