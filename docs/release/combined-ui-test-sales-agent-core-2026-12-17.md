@@ -60,3 +60,18 @@ Counts after the second pass: PASS 20, FAIL 6 (D-1 and D-7 fixed in code and wai
 ## Notes
 - The Administrator's language was switched to Bangla by another tester during this run; I did not change it and did not restore it.
 - Not run: any production page, any deploy or bench command.
+
+## Re-test after 89486de (erpdev, Administrator, Claude in Chrome)
+
+| Check | Result | Evidence |
+|---|---|---|
+| D-1 Approval Inbox no longer offers an expired draft | PASS | The two broken-thumbnail pictures are gone; only a valid test video (Download, Approve, Do not approve) is listed |
+| D-7 Google Drive page focus rings | PASS | Reconnect, Disconnect and remove and the other buttons now show a 3 px solid outline |
+| Sidebar: Health check item opens | PASS | Click goes to `operations-dashboard`, "Everything looks fine" |
+| Sidebar: icons for Sales Analytics, Review new leads, Conversation reports | PASS | Each row has a 16x16 SVG icon (the Health check row too); drawn shape not checked by eye |
+| Health check in Bangla | PASS | No English sentences left on the page |
+| Sidebar in Bangla | PASS | No English labels left (Meetings, Social Content Agent fixed) |
+| Agent Studio home in Bangla | FAIL (D-8) | Cards translated, but the agent lane titles and the Needs-you step titles are still English (they have no rows in `bn.csv`: staged in `agent-studio-lanes-bn-strings.csv`). Funnel labels (Researched, Contacted, ...) also stay English although `bn.csv` has rows for them: likely the translation cache on the server, check after a cache clear. The activity feed lines are English log text |
+| Regression: Media Studio, Video Studio, Usage | PASS | Loaded in English with no error dialog; keyboard rings unchanged |
+
+Language was switched to bn for the check and set back to en (verified). No tab left open.
