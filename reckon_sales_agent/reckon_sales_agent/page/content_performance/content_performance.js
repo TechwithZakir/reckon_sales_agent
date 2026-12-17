@@ -1,7 +1,7 @@
 // Performance: top posts, best times, channel comparison, plain-language advice, and a file import for channels that cannot be read directly.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217c";
+	const V = "?v=20261217d";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-performance"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Performance"), single_column: true });
@@ -101,7 +101,7 @@
 			const d = new frappe.ui.Dialog({
 				title: __("Add results from a file"),
 				fields: [
-					{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm."))}</p><input type="file" accept=".csv,text/csv" data-file="1" aria-label="${e(__("Results file"))}"><div class="rsa-ct-muted" data-msg="1"></div>` },
+					{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(__("Choose a CSV file with one row per post per day. The first row names the columns: variant, captured_at, posted_at, impressions, reach, likes, comments, shares, clicks, saves, video_views. Adding the same file twice does no harm."))}</p><p>${e(__("The variant column is the code shown under each channel's pictures in the Post Composer, once the post is saved."))}</p><input type="file" accept=".csv,text/csv" data-file="1" aria-label="${e(__("Results file"))}"><div class="rsa-ct-muted" data-msg="1"></div>` },
 				],
 				primary_action_label: __("Add the results"),
 				primary_action: () => {

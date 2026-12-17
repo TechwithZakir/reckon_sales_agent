@@ -112,7 +112,7 @@ class ContentService:
                 "scheduled_for": cal.iso(v.get("scheduled_for")), "publication": v.get("publication") or "",
                 "publication_doctype": v.get("publication_doctype") or "", "external_id": v.get("external_id") or "",
                 "external_url": v.get("external_url") or "", "last_error": v.get("last_error") or "",
-                "manual": bool(v.get("manual")), "issues": issues}
+                "manual": bool(v.get("manual")), "issues": issues, "variant": v.get("name") or ""}
 
     def item_view(self, company: str, user: str, row: dict, variants: list[dict]) -> dict:
         is_manager = self._is_manager(company, user)

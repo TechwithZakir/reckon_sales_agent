@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217c";
+	const V = "?v=20261217d";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -137,7 +137,7 @@
 			this.channels = []; this.drafts = {};
 			(it.variants || []).forEach((v) => {
 				if (this.channels.indexOf(v.channel) < 0) this.channels.push(v.channel);
-				this.drafts[v.channel] = { caption: v.caption || "", hashtags: tagText(v.hashtags), link: v.link || "", media: v.media || [], account: v.account, error: v.last_error, vstatus: v.status };
+				this.drafts[v.channel] = { caption: v.caption || "", hashtags: tagText(v.hashtags), link: v.link || "", media: v.media || [], account: v.account, error: v.last_error, vstatus: v.status, variant: v.variant || "" };
 			});
 			if (!this.channels.length && it.channels) it.channels.forEach((c) => this.pickChannel(c, true));
 			if (this.channels.indexOf(this.active) < 0) this.active = this.channels[0] || "";
@@ -242,6 +242,7 @@
 					<button class="btn btn-xs btn-default" data-media="carousel">${e(__("Ask for a set of slides"))}</button>
 					<button class="btn btn-xs btn-default" data-media="video">${e(__("Ask for a new video"))}</button></div>
 				<div class="rsa-ct-picjobs" data-slot="picjobs" aria-live="polite">${this.picJobsHtml()}</div>
+				${d.variant ? `<div class="rsa-ct-muted">${e(__("Code for a results file: {0}", [d.variant]))}</div>` : ""}
 				${r.media === "required" && !(d.media || []).length ? `<div class="rsa-ct-muted">${e(__("{0} needs a picture or video.", [r.label]))}</div>` : ""}
 			</div>${sug}`;
 		}
