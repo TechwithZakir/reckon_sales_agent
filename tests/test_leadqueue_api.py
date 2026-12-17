@@ -621,7 +621,7 @@ class PageFilesTests(unittest.TestCase):
         import csv
         base = ROOT / "reckon_sales_agent"
         have = set()
-        for name in ("bn.csv", "leadconsent_bn.csv", "lead_r2_bn.csv", "lead_r3_bn.csv", "sa_r2_bn.csv"):
+        for name in ("bn.csv", "leadconsent_bn.csv", "lead_r2_bn.csv", "lead_r3_bn.csv", "sa_r2_bn.csv", "sa_r3_bn.csv"):
             with open(base / "translations" / name, encoding="utf8") as fh:
                 have |= {r[0] for r in csv.reader(fh) if r}
         js = (base / "reckon_sales_agent" / "page" / "sales_review" / "sales_review.js").read_text(encoding="utf8")
