@@ -100,7 +100,7 @@ Lead
 ## Conversations (support desk, website chat, Help Center, Support assistant)
 Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint plan, `step0-report.md`). Owner approved D1 to D16 as recommended.
 - [x] Step 0 (lead): contracts frozen, `conversations/` stubs and types, `tests/conv_fakes.py`, 34 DocTypes, shared DocType fields, constants, hooks, sidebar, patch slot, third-party notice (2026-12-14; not yet committed)
-- [x] CA1: Core desk (data, services, API, realtime, migration patch); built 2026-12-14, nothing run on a bench
+- [x] CA1: Core desk (data, services, API, realtime, migration patch); built 2026-12-14; live on erpdev and production since 2026-12-16
 - [x] CA2: Inbox UI, settings and reports pages; built 2026-12-14, not seen in a browser
 - [x] CA3: Channels and website widget; built 2026-12-14, no real channel account tried
 - [x] CA4: Help Center and Support assistant; built 2026-12-14, scripted fake model only
@@ -108,7 +108,9 @@ Source: `docs/conversation-agent/` (design, contracts frozen 2026-12-14, sprint 
 - [x] CA6: responsive desktop and mobile UI built; phone/tablet check on the sandbox in progress
 - [x] CA7: Support assistant knowledge base and RAG built (fake model; default Anthropic only: keyword search plus Claude rerank through the common integration, no separate key; per-Company modes "Claude reads all articles" and an optional, off-by-default vector search that needs a separate embeddings provider; rework in progress)
 - [x] CA8: Support assistant data skills built; Desk screen in progress
-- [ ] Sandbox acceptance as a real user: Help Center site, assistant answering, WhatsApp/Facebook (needs owner's Meta credentials), wildcard DNS suffix (owner), captcha, spam review queue
+- [x] Browser integration run on erpdev 2026-12-16/17 (`docs/conversation-agent/integration-test-results.md`): inbox, widget, rules, hours, rating, Help Center, privacy, Bangla, phone width, keyboard; defects B-1 to B-19 fixed and re-tested
+- [x] WhatsApp in the Conversations inbox (WA1-WA5) and per-customer Embedded Signup (ES1-ES4, CA6 banner): deployed 2026-12-16 (7d92401); shared account "Default WhatsApp - RTL" verified unchanged; real send/receive tested on production
+- [ ] Open (owner): Meta app secret then wire `before_request` signature hook (`test_es_security` ES4-2 marker), Meta App Review for `whatsapp_business_management` (pack in `docs/conversation-agent/meta-app-review-whatsapp-management.md`), Tech Provider status, wildcard DNS for help centers, Anthropic key then CA7 live eval, real Facebook/Telegram channel checks
 - Production: distribution.reckon.tech migrated to ec31a16 on 2026-12-14 with a database backup first; not used in a browser yet
 - Gate: `test_conv_*` suites green, tenant matrix and sources guard pass, sandbox acceptance signed off
 
@@ -128,6 +130,7 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 | Date | Phase | Note | Commit |
 |---|---|---|---|
 | 2026-12-09 | 0 | Checklist created | |
+| 2026-12-17 | Conv | Per-customer WhatsApp package deployed with backups; CI green (#465, 5,061 tests); F-4/F-5/F-8/F-9 fixes assigned to the Sprint 6 session; remaining items need owner keys or Meta | 6ae1079 |
 | 2026-12-09 | 0 | Track A (audit, gap, architecture, ADR-001..010) and Track B (CLAUDE.md, .claude/agents, templates, registers, skills scaffold, backlog) written; contracts.md proposed. Awaiting owner approval | see git log |
 | 2026-12-09 | 1, 2 | Runtime (RSA-201..210) and Drive storage (RSA-601..608, API for 609) written by two parallel sessions; hooks, constants, after_migrate registered by lead; ruff clean, 1283 tests pass. Google OAuth client for sandbox created. Bench run pending | see git log |
 | 2026-12-09 | 1, 2 | Sandbox bench run found two bugs the mocked tests missed: Drive scope read from an empty field (66a3b33) and checkpoint writes from LangGraph threads on Frappe's single DB connection (8be0165). Both fixed and re-verified on the sandbox | 66a3b33, 8be0165 |
