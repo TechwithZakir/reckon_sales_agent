@@ -5087,3 +5087,439 @@ Switched off the Chrome extension,ক্রোম এক্সটেনশন �
 Deleted a content library,কনটেন্ট লাইব্রেরি মুছে ফেলা হয়েছে
 Save to Reckon browser extension allowed,"""Save to Reckon"" ব্রাউজার এক্সটেনশনের অনুমতি দেওয়া হয়েছে"
 Save to Reckon browser extension switched off,"""Save to Reckon"" ব্রাউজার এক্সটেনশন বন্ধ করা হয়েছে"
+people,জন
+View,দেখুন
+Message,মেসেজ
+"An automation follows people through steps: send a message, wait, branch on what they did, tag them, or hand them to your team.","অটোমেশন মানুষকে ধাপে ধাপে অনুসরণ করে: মেসেজ পাঠায়, অপেক্ষা করে, তারা কী করল সে অনুযায়ী পথ ঠিক করে, ট্যাগ দেয় বা আপনার টিমের হাতে তুলে দেয়।"
+This automation is switched on. Changing it switches it off until you check it and switch it on again.,এই অটোমেশন চালু আছে। এডিট করলে এটি বন্ধ হয়ে যাবে; দেখে নিয়ে আবার চালু করতে হবে।
+Switch this automation on? Its messages are written as drafts and follow your approval and sending rules. People start when the trigger happens.,এই অটোমেশন চালু করবেন? এর মেসেজ খসড়া হিসেবে লেখা হবে এবং আপনার অনুমোদন ও পাঠানোর নিয়ম মানবে। ট্রিগার ঘটলে মানুষ ফ্লোতে ঢুকবে।
+here,এখানে
+"Click a step to change it. Use the + buttons to add steps, and the other tabs to check problems, try a person through the flow, or see who is in it.","ধাপ এডিট করতে সেটিতে ক্লিক করুন। ধাপ যোগ করতে + বাটন ব্যবহার করুন। সমস্যা দেখতে, একজনকে ফ্লোতে চালিয়ে দেখতে বা কারা আছে দেখতে অন্য ট্যাব ব্যবহার করুন।"
+fit,ফিট
+zoom,জুম
+deselect,বাছাই বাতিল
+"Only approved Email, SMS and WhatsApp templates are listed. The message is written as a draft for the person, and follows your approval, consent, sending hours and pacing","শুধু অনুমোদিত ইমেইল, এসএমএস ও হোয়াটসঅ্যাপ টেমপ্লেট দেখানো হয়েছে। মেসেজটি ওই ব্যক্তির জন্য খসড়া হিসেবে লেখা হয় এবং আপনার অনুমোদন, সম্মতি, পাঠানোর সময় ও গতির নিয়ম মানে"
+replies,উত্তর
+campaigns,ক্যাম্পেইন
+Website chat: {0},ওয়েবসাইট চ্যাট: {0}
+Chat,চ্যাট
+Hello! How can we help?,হ্যালো! আমরা কীভাবে সাহায্য করতে পারি?
+your bot,আপনার বট
+Your own app (API): {0},আপনার নিজের অ্যাপ (এপিআই): {0}
+This channel is on,এই চ্যানেল চালু আছে
+New meeting,নতুন মিটিং
+Agenda,এজেন্ডা
+All meetings,সব মিটিং
+still to come,আসতে বাকি
+Next 7 days,আগামী 7 দিন
+booked,বুক করা
+interested leads,আগ্রহী লিড
+Needs an outcome,ফলাফল লিখতে হবে
+meetings that ended,শেষ হওয়া মিটিং
+"Held, 30 days","হয়েছে, 30 দিনে"
+no data yet,এখনও কোনো তথ্য নেই
+{0}% did not happen,{0}% মিটিং হয়নি
+"Search by lead, phone, email or note","লিড, ফোন, ইমেইল বা নোট দিয়ে সার্চ করুন"
+Whose meetings,কার মিটিং
+Everyone,সবাই
+Only mine,শুধু আমার
+Join,যোগ দিন
+Also in the salesperson's Google Calendar,সেলসপার্সনের গুগল ক্যালেন্ডারেও আছে
+Google Calendar,গুগল ক্যালেন্ডার
+Open {0},{0} খুলুন
+No time yet,এখনও সময় ঠিক হয়নি
+invitation,আমন্ত্রণ
+Tomorrow,আগামীকাল
+Coming up,আসছে
+Booked meetings by day. Reminders arrive a day and an hour before.,দিন অনুযায়ী বুক করা মিটিং। রিমাইন্ডার আসে এক দিন ও এক ঘণ্টা আগে।
+No meetings match.,কোনো মিটিং মেলেনি।
+"Nothing booked. Press New meeting, or wait for interested leads to appear above.","কিছু বুক করা নেই। ""নতুন মিটিং"" চাপুন, অথবা আগ্রহী লিড ওপরে আসা পর্যন্ত অপেক্ষা করুন।"
+Previous week,আগের সপ্তাহ
+This week,এই সপ্তাহ
+Next week,পরের সপ্তাহ
+Cancel this meeting? It leaves the calendar.,এই মিটিং বাতিল করবেন? এটি ক্যালেন্ডার থেকে সরে যাবে।
+Let the agent propose three times and draft the invitation,এজেন্ট তিনটি সময়ের প্রস্তাব দিক ও আমন্ত্রণের খসড়া লিখুক
+Link or place,লিংক বা জায়গা
+Times proposed: the invitation waits for your approval,সময়ের প্রস্তাব দেওয়া হয়েছে: আমন্ত্রণ আপনার অনুমোদনের অপেক্ষায় আছে
+This lead already has an open meeting,এই লিডের একটি মিটিং আগে থেকেই খোলা আছে
+Not set yet,এখনও ঠিক করা হয়নি
+Open lead,লিড খুলুন
+Add to a calendar,ক্যালেন্ডারে যোগ করুন
+"What was agreed, or what to prepare","কী ঠিক হয়েছে, বা কী প্রস্তুতি নিতে হবে"
+Cancel meeting,মিটিং বাতিল করুন
+Office 365,Office 365
+Outlook.com,Outlook.com
+"Download .ics (Apple, any app)",.ics ডাউনলোড করুন (অ্যাপল বা যেকোনো অ্যাপ)
+Open in Desk calendar,ডেস্ক ক্যালেন্ডারে খুলুন
+This meeting is also in the salesperson's connected Google Calendar.,এই মিটিং সেলসপার্সনের কানেক্ট করা গুগল ক্যালেন্ডারেও আছে।
+Connect your Google Calendar in Desk (Google Calendar) and new meetings are added to it automatically.,ডেস্কে (গুগল ক্যালেন্ডার) আপনার গুগল ক্যালেন্ডার কানেক্ট করুন; নতুন মিটিং নিজে থেকেই সেখানে যোগ হবে।
+Calendar links are not available for this meeting.,এই মিটিংয়ের জন্য ক্যালেন্ডার লিংক নেই।
+Type your website: the AI reads it and fills in what you sell and who buys it. Correct anything it got wrong.,আপনার ওয়েবসাইট লিখুন: এআই সেটি পড়ে আপনি কী বিক্রি করেন ও কারা কেনে তা পূরণ করে দেবে। ভুল থাকলে ঠিক করে নিন।
+Messages may only state facts you approved. The AI drafts them from your website; you approve the true ones.,মেসেজে শুধু আপনার অনুমোদন করা তথ্যই থাকতে পারবে। এআই আপনার ওয়েবসাইট থেকে খসড়া করে; যেগুলো সঠিক সেগুলো আপনি অনুমোদন করুন।
+"Who signs your emails, the address the law requires in them, who makes the calls, and who gets the daily digest.","ইমেইলে কার নামে সই যাবে, আইন অনুযায়ী যে ঠিকানা দিতে হয়, কল কে করবেন এবং দৈনিক ডাইজেস্ট কে পাবেন।"
+Where the agents look for leads. Your provider switches the sources on; you confirm you may use them.,"এজেন্টরা কোথায় লিড খোঁজে। উৎসগুলো আপনার প্রোভাইডার চালু করে; সেগুলো ব্যবহার করতে পারবেন কি না, তা আপনি নিশ্চিত করেন।"
+Let the agents run every hour within your rules. Launching campaigns and sending messages always wait for you.,এজেন্টরা আপনার নিয়মের মধ্যে প্রতি ঘণ্টায় কাজ চালাক। ক্যাম্পেইন চালু করা ও মেসেজ পাঠানো সবসময় আপনার অপেক্ষায় থাকে।
+"We may use these sources to find businesses, under the sources' terms and our provider's retention rules.",উৎসগুলোর শর্ত ও আমাদের প্রোভাইডারের ডেটা রাখার নিয়ম মেনে আমরা এগুলো দিয়ে ব্যবসা খুঁজতে পারি।
+"They do the rest: add the lead to the CRM with a demo task, schedule the callback, or retry tomorrow.","বাকিটা তারা করে: ডেমো টাস্কসহ লিডকে সিআরএমে যোগ করে, কলব্যাক শিডিউল করে, অথবা কাল আবার চেষ্টা করে।"
+Image,ছবি
+saved,সেভ করা
+Changed after approval: approve it again before it is used.,অনুমোদনের পর বদলানো হয়েছে: ব্যবহারের আগে আবার অনুমোদন করুন।
+"Click a field to put it where your cursor is. The word after the bar is the fallback, used when a person has no value, so nobody gets a blank greeting.","কার্সার যেখানে আছে সেখানে বসাতে একটি ফিল্ডে ক্লিক করুন। বারের পরের শব্দটি ফলব্যাক; কারও তথ্য না থাকলে সেটি বসে, তাই কেউ ফাঁকা সম্বোধন পাবে না।"
+characters,অক্ষর
+Different content for different people. The first rule that matches is shown; everyone else sees the fallback.,মানুষভেদে আলাদা কনটেন্ট। যে নিয়মটি আগে মেলে সেটি দেখানো হয়; বাকি সবাই ফলব্যাক দেখে।
+value,মান
+Links are shortened and tracked automatically when the message is sent. The sender ID comes from your SMS provider in Integrations. Replies land in Conversations.,মেসেজ পাঠানোর সময় লিংক নিজে থেকেই ছোট করা ও ট্র্যাক করা হয়। সেন্ডার আইডি আসে ইন্টিগ্রেশনে থাকা আপনার এসএমএস প্রোভাইডার থেকে। উত্তর আসে কনভারসেশনে।
+"When someone taps a button, the reply lands in Conversations, where the AI drafts an answer for you to approve.",কেউ বাটনে ট্যাপ করলে উত্তর কনভারসেশনে আসে; সেখানে এআই আপনার অনুমোদনের জন্য একটি উত্তরের খসড়া লিখে দেয়।
+"The agent does not send LinkedIn messages. As a campaign step it creates a task for a person, with this message ready to paste.","এজেন্ট লিংকডইনে মেসেজ পাঠায় না। ক্যাম্পেইনের ধাপ হিসেবে এটি একজন মানুষের জন্য টাস্ক বানায়, আর মেসেজটি পেস্ট করার জন্য তৈরি থাকে।"
+"With a variant, the campaign splits the audience between the subject lines and shows which one opens more.",ভ্যারিয়েন্ট থাকলে ক্যাম্পেইন অডিয়েন্সকে সাবজেক্ট লাইনগুলোর মধ্যে ভাগ করে এবং কোনটি বেশি খোলা হয় তা দেখায়।
+leads,লিড
+qualified,যোগ্য
+searching,সার্চ চলছে
+live,চালু
+drafts,খসড়া
+channels,চ্যানেল
+held,হয়েছে
+published,প্রকাশিত
+accounts,অ্যাকাউন্ট
+suppressed,বাদ দেওয়া
+open,খোলা
+pilots,পাইলট
+measured,মাপা হয়েছে
+Social,সোশ্যাল
+Content,কনটেন্ট
+Compliance,কমপ্লায়েন্স
+Data Quality,ডেটার মান
+CRM,সিআরএম
+Lead Finder,লিড ফাইন্ডার
+Customer audiences,গ্রাহকের অডিয়েন্স
+Deals in CRM,সিআরএমের ডিল
+Content cancelled,কনটেন্ট বাতিল হয়েছে
+Content created,কনটেন্ট তৈরি হয়েছে
+Content library deleted,কনটেন্ট লাইব্রেরি মুছে ফেলা হয়েছে
+Content Library deleted,কনটেন্ট লাইব্রেরি মুছে ফেলা হয়েছে
+{0} lead(s) wrote last; answer them in Conversations.,{0}টি লিড সবার শেষে মেসেজ করেছে; কনভারসেশনে তাদের উত্তর দিন।
+{0} connected account(s) stopped working; posts and messages wait.,কানেক্ট করা {0}টি অ্যাকাউন্ট কাজ করছে না; পোস্ট ও মেসেজ অপেক্ষায় থাকবে।
+{0} lead(s) need your decision.,{0}টি লিডে আপনার সিদ্ধান্ত দরকার।
+This inbox was not found.,এই ইনবক্স পাওয়া যায়নি।
+This inbox is not a website chat.,এই ইনবক্স ওয়েবসাইট চ্যাট নয়।
+Only a website chat has an embed code.,শুধু ওয়েবসাইট চ্যাটের এমবেড কোড থাকে।
+"Add your website under Allowed websites first, or the chat stays hidden.","আগে অনুমোদিত ওয়েবসাইটে আপনার সাইট যোগ করুন, না হলে চ্যাট লুকানো থাকবে।"
+Choose one of: {0}.,এগুলোর একটি বেছে নিন: {0}।
+That choice was not found in your company.,ওই পছন্দটি আপনার কোম্পানিতে পাওয়া যায়নি।
+Enter a whole number.,পূর্ণ সংখ্যা লিখুন।
+"Connect your {0} account in Integrations first, then choose it here.","আগে ইন্টিগ্রেশনে আপনার {0} অ্যাকাউন্ট কানেক্ট করুন, তারপর এখানে বেছে নিন।"
+Choose your company's email account. Set it up first under Email settings.,আপনার কোম্পানির ইমেইল অ্যাকাউন্ট বেছে নিন। আগে ইমেইল সেটিংসে সেটি সেট করুন।
+Choose one of your WhatsApp numbers.,আপনার হোয়াটসঅ্যাপ নম্বরগুলোর একটি বেছে নিন।
+Choose people from the list.,তালিকা থেকে মানুষ বেছে নিন।
+{0} is not part of your team.,{0} আপনার টিমের সদস্য নন।
+"This inbox has conversations, so it cannot be deleted. Switch it off instead.","এই ইনবক্সে কনভারসেশন আছে, তাই মোছা যাবে না। এর বদলে বন্ধ করে দিন।"
+Only an API inbox has an API key.,শুধু এপিআই ইনবক্সের এপিআই কী থাকে।
+This inbox already has a key. Use “Make a new key” to replace it.,এই ইনবক্সে আগে থেকেই একটি কী আছে। বদলাতে “নতুন কী তৈরি করুন” ব্যবহার করুন।
+Copy this key now. For your safety it is not shown again.,এই কী এখনই কপি করুন। নিরাপত্তার জন্য এটি আর দেখানো হবে না।
+The old key no longer works. Copy this one now; it is not shown again.,পুরোনো কী আর কাজ করবে না। নতুনটি এখনই কপি করুন; এটি আর দেখানো হবে না।
+Only an API inbox has a webhook.,শুধু এপিআই ইনবক্সের ওয়েবহুক থাকে।
+The address must start with https:// and have no spaces.,ঠিকানা https:// দিয়ে শুরু হতে হবে এবং এতে স্পেস থাকা যাবে না।
+This address is not a public website address we can send to.,"এটি এমন পাবলিক ওয়েবসাইটের ঠিকানা নয়, যেখানে আমরা পাঠাতে পারি।"
+Copy the secret now; it is not shown again.,সিক্রেটটি এখনই কপি করুন; এটি আর দেখানো হবে না।
+Address saved.,ঠিকানা সেভ হয়েছে।
+Your server answered. The test worked.,আপনার সার্ভার সাড়া দিয়েছে। টেস্ট সফল হয়েছে।
+A test email was sent to {0}.,{0} ঠিকানায় একটি টেস্ট ইমেইল পাঠানো হয়েছে।
+The chat is ready. Open your website to see the bubble.,চ্যাট তৈরি হয়েছে। বাবল দেখতে আপনার ওয়েবসাইট খুলুন।
+The connection looks fine. Send a message to this account from your phone and it will appear in Conversations.,"কানেকশন ঠিক আছে। আপনার ফোন থেকে এই অ্যাকাউন্টে একটি মেসেজ পাঠান, সেটি কনভারসেশনে দেখা যাবে।"
+A short checklist that sets the AI sales team up for your business. Most steps are done for you; check them and fix anything that is wrong.,আপনার ব্যবসার জন্য এআই সেলস টিম সাজানোর একটি ছোট চেকলিস্ট। বেশিরভাগ ধাপ আপনার হয়ে করা আছে; দেখে নিন এবং ভুল থাকলে ঠিক করুন।
+"Your day at a glance: what needs you, how many leads you have found and contacted, and what the AI agents have been doing.","এক নজরে আপনার দিন: কী কী আপনার সিদ্ধান্তের অপেক্ষায়, কতজন লিড পাওয়া ও যোগাযোগ করা হয়েছে, আর এআই এজেন্টরা কী করছে।"
+"Describe who you sell to and the agent finds businesses, researches them and scores how well they fit.","আপনি কাদের কাছে বিক্রি করেন তা বলুন; এজেন্ট ব্যবসা খুঁজে বের করে, রিসার্চ করে ও কতটা মানানসই তার স্কোর দেয়।"
+"Messages that follow people automatically: welcome new signups, follow up if they did not open, tag the interested ones.","যেসব মেসেজ নিজে থেকেই মানুষকে ফলো করে: নতুন সাইনআপকে স্বাগত জানায়, না খুললে ফলো-আপ করে, আগ্রহীদের ট্যাগ দেয়।"
+"Press Simulate to see what happens, then Switch on. Changing it later switches it off until you check it.","কী হয় দেখতে ""সিমুলেট"" চাপুন, তারপর ""চালু করুন"" চাপুন। পরে বদলালে আপনি না দেখা পর্যন্ত এটি বন্ধ থাকবে।"
+Lets the AI do routine work without asking each time. Sending to customers always keeps its safety checks.,এআই প্রতিবার জিজ্ঞেস না করেই নিয়মিত কাজ করতে পারবে। গ্রাহকের কাছে পাঠানোর নিরাপত্তা যাচাই সবসময় থাকে।
+"Nothing is sent to a customer without a person’s approval, unless a manager has switched autopilot on.",ম্যানেজার অটোপাইলট চালু না করলে কারও অনুমোদন ছাড়া গ্রাহকের কাছে কিছু যায় না।
+"Every business or person the agents have found, with how well they fit. Most people work from “Review new leads” instead.","এজেন্টদের পাওয়া প্রতিটি ব্যবসা বা মানুষ, কতটা মানানসই তাসহ। বেশিরভাগ মানুষ এর বদলে “নতুন লিড রিভিউ করুন” থেকে কাজ করেন।"
+Your signup forms. Change them from “Signup forms and lists”; this list is only for finding one quickly.,আপনার সাইনআপ ফর্ম। বদলাতে “সাইনআপ ফর্ম ও তালিকা” ব্যবহার করুন; এই তালিকা শুধু দ্রুত একটি খুঁজে পেতে।
+Count people,মানুষ গুনুন
+"{0} people: {1} with an email, {2} with a phone","{0} জন: {1} জনের ইমেইল, {2} জনের ফোন আছে"
+Submitted,জমা হয়েছে
+Write with AI,এআই দিয়ে লিখুন
+Write the sequence with AI,এআই দিয়ে সিকোয়েন্স লিখুন
+Write,লিখুন
+Check Content,কনটেন্ট চেক করুন
+No issues found,কোনো সমস্যা পাওয়া যায়নি
+{0} issue(s) to review,রিভিউ করার মতো {0}টি সমস্যা
+Actions,অ্যাকশন
+{0} drafts created,{0}টি খসড়া তৈরি হয়েছে
+{0} messages processed,{0}টি মেসেজ প্রসেস হয়েছে
+AI insight,এআই ইনসাইট
+Replied outside the CRM,সিআরএমের বাইরে উত্তর দেওয়া হয়েছে
+Stop follow-up,ফলো-আপ বন্ধ করুন
+Job,কাজ
+Review Queue,রিভিউ কিউ
+Review,রিভিউ
+Sent for approval,অনুমোদনের জন্য পাঠানো হয়েছে
+Prospect updated,প্রসপেক্ট আপডেট হয়েছে
+CRM copilot,সিআরএম কো-পাইলট
+Campaign history,ক্যাম্পেইনের ইতিহাস
+score,স্কোর
+sent,পাঠানো
+opened,খোলা হয়েছে
+clicked,ক্লিক করেছে
+replied,উত্তর দিয়েছে
+This person has not been in a campaign yet.,এই ব্যক্তি এখনও কোনো ক্যাম্পেইনে ছিলেন না।
+Propose CRM change,সিআরএম পরিবর্তনের প্রস্তাব
+Propose a CRM change,সিআরএম পরিবর্তনের প্রস্তাব করুন
+Propose,প্রস্তাব করুন
+Merge Into...,এতে মার্জ করুন...
+Keep this prospect,এই প্রসপেক্ট রাখুন
+Merge duplicate,ডুপ্লিকেট মার্জ করুন
+Scored,স্কোর করা হয়েছে
+Synced to CRM,সিআরএমে সিঙ্ক হয়েছে
+Human override,মানুষের সিদ্ধান্ত
+Possible duplicate of {0}.,সম্ভবত {0}-এর ডুপ্লিকেট।
+Leave empty to remove the override.,সিদ্ধান্তটি সরাতে ফাঁকা রাখুন।
+Check Connection,কানেকশন চেক করুন
+Connected: {0},কানেক্ট করা আছে: {0}
+Publish Now,এখনই প্রকাশ করুন
+Approve this post for publishing?,প্রকাশের জন্য এই পোস্ট অনুমোদন করবেন?
+Publish to the selected accounts now?,বাছাই করা অ্যাকাউন্টে এখনই প্রকাশ করবেন?
+{0} captions written; review them,{0}টি ক্যাপশন লেখা হয়েছে; রিভিউ করুন
+The connector is ready to run.,কানেক্টর চালানোর জন্য তৈরি।
+"Approve this campaign? Members are added from approved, qualified prospects.",এই ক্যাম্পেইন অনুমোদন করবেন? অনুমোদিত ও যোগ্য প্রসপেক্ট থেকে সদস্য যোগ হবে।
+{0} members added,{0}জন সদস্য যোগ হয়েছে
+Asking Claude for search ideas...,Claude থেকে সার্চের আইডিয়া নেওয়া হচ্ছে...
+Apply AI Suggestions,এআইয়ের পরামর্শ প্রয়োগ করুন
+Preview Searches,সার্চ প্রিভিউ
+Planned searches,যে সার্চ চলবে
+Max results,সর্বোচ্চ ফলাফল
+"Add keywords, segments or industries first.","আগে কীওয়ার্ড, সেগমেন্ট বা ইন্ডাস্ট্রি যোগ করুন।"
+Run {0} searches now?,এখনই {0}টি সার্চ চালাবেন?
+Stop this job after the current search?,চলতি সার্চের পর এই কাজ থামাবেন?
+"Opens are approximate: some mail apps load images in advance, and scanners are filtered when they identify themselves.","খোলার সংখ্যা মোটামুটি: কিছু মেইল অ্যাপ আগে থেকেই ছবি লোড করে, আর স্ক্যানার নিজের পরিচয় দিলে তা বাদ দেওয়া হয়।"
+"Sending is switched off, so campaigns run as tests and reach nobody. Turn it on in Sales Agent Settings when you are ready.","পাঠানো বন্ধ আছে, তাই ক্যাম্পেইন টেস্ট হিসেবে চলে, কারও কাছে যায় না। প্রস্তুত হলে সেলস এজেন্ট সেটিংসে চালু করুন।"
+"Sending is switched off, so the campaign runs as a test and reaches nobody until you turn it on in Sales Agent Settings.","পাঠানো বন্ধ আছে, তাই সেলস এজেন্ট সেটিংসে চালু না করা পর্যন্ত ক্যাম্পেইন টেস্ট হিসেবে চলে, কারও কাছে যায় না।"
+Bounced,বাউন্স হয়েছে
+days,দিন
+read,পড়া হয়েছে
+clicks,ক্লিক
+Each person gets one subject line. Keep the better one once every subject has enough sends to compare.,প্রত্যেকে একটি করে সাবজেক্ট লাইন পায়। সব সাবজেক্টে তুলনা করার মতো যথেষ্ট মেসেজ গেলে ভালোটি রেখে দিন।
+Creating it does not send anything. A person approves the campaign first; that is the one decision for the whole sequence.,এটি বানালে কিছু পাঠানো হয় না। আগে একজন মানুষ ক্যাম্পেইন অনুমোদন করেন; পুরো সিকোয়েন্সের জন্য ওটাই একমাত্র সিদ্ধান্ত।
+Start from:,শুরু করুন:
+Lead Finder leads,লিড ফাইন্ডারের লিড
+CRM leads,সিআরএমের লিড
+CRM contacts,সিআরএমের কন্টাক্ট
+counted,গোনা হয়েছে
+Start a campaign,ক্যাম্পেইন শুরু করুন
+Businesses the Lead Finder found and you approved.,লিড ফাইন্ডারের পাওয়া ও আপনার অনুমোদন করা ব্যবসা।
+"Leads in your CRM, by status, source or owner.","আপনার সিআরএমের লিড, স্ট্যাটাস, উৎস বা মালিক অনুযায়ী।"
+Everyone in your CRM contacts.,আপনার সিআরএম কন্টাক্টের সবাই।
+People behind a deal you won.,আপনার জেতা ডিলের পেছনের মানুষ।
+Saved segment,সেভ করা সেগমেন্ট
+A rule set made in Capture Studio.,ক্যাপচার স্টুডিওতে বানানো নিয়মের সেট।
+Save audience,অডিয়েন্স সেভ করুন
+Give the audience a name.,অডিয়েন্সের একটি নাম দিন।
+Choose a saved segment.,সেভ করা একটি সেগমেন্ট বেছে নিন।
+"Tick at least one person, or switch to ""Everyone who matches"".","অন্তত একজনকে টিক দিন, অথবা ""যারা মেলে সবাই"" বেছে নিন।"
+Say how these people agreed to be messaged.,এরা কীভাবে মেসেজ পেতে রাজি হয়েছেন তা লিখুন।
+"e.g. Dhaka pharmacies, new this month","যেমন: ঢাকার ফার্মেসি, এই মাসে নতুন"
+Who do you want to reach?,কাদের কাছে পৌঁছাতে চান?
+Note (optional),নোট (ঐচ্ছিক)
+"Tick only if these people agreed to be texted or messaged on WhatsApp. Without it, SMS and WhatsApp steps skip them.","শুধু তখনই টিক দিন, যখন এরা এসএমএস বা হোয়াটসঅ্যাপে মেসেজ পেতে রাজি। টিক না দিলে এসএমএস ও হোয়াটসঅ্যাপ ধাপে এদের বাদ দেওয়া হয়।"
+"How they agreed (e.g. signup form, written consent)","কীভাবে রাজি হয়েছেন (যেমন সাইনআপ ফর্ম, লিখিত সম্মতি)"
+Where it was found,কোথায় পাওয়া গেছে
+Lead status (choose any),লিডের স্ট্যাটাস (যেকোনোটি বেছে নিন)
+No statuses set up yet.,এখনও কোনো স্ট্যাটাস সেট করা নেই।
+Choose,বেছে নিন
+Everyone who matches,যারা মেলে সবাই
+Stays up to date as your records change.,রেকর্ড বদলালে নিজে থেকেই আপডেট থাকে।
+I will choose people,আমি নিজে মানুষ বেছে নেব
+Tick the people you want from the list below.,নিচের তালিকা থেকে যাদের চান তাদের টিক দিন।
+people match,জন মেলে
+chosen,বাছাই করা
+Choose all {0} matching,মিলে যাওয়া সব {0} জনকে বেছে নিন
+Choose this page,এই পাতার সবাইকে বেছে নিন
+Choose a saved segment to see who is in it.,কারা আছে দেখতে সেভ করা একটি সেগমেন্ট বেছে নিন।
+No one matches yet. Loosen a filter.,এখনও কেউ মেলেনি। একটি ফিল্টার একটু ঢিলা করুন।
+signups,সাইনআপ
+confirmed,নিশ্চিত
+Forms collect signups from your website or a page of their own. Each signup is recorded with how they agreed.,"ফর্ম আপনার ওয়েবসাইট বা নিজস্ব পাতা থেকে সাইনআপ নেয়। কে কীভাবে রাজি হয়েছেন, প্রতিটি সাইনআপের সঙ্গে তা রেকর্ড হয়।"
+"One address per line, e.g. https://www.example.com. Empty means any website.","প্রতি লাইনে একটি ঠিকানা, যেমন https://www.example.com। ফাঁকা রাখলে যেকোনো ওয়েবসাইট চলবে।"
+Add at least one rule.,অন্তত একটি নিয়ম যোগ করুন।
+addresses,ঠিকানা
+Company default,কোম্পানির ডিফল্ট
+Human only,শুধু মানুষ
+This meeting has no time yet.,এই মিটিংয়ের এখনও সময় ঠিক হয়নি।
+Sign in to use the agents.,এজেন্ট ব্যবহার করতে সাইন ইন করুন।
+You do not have access to this page.,এই পাতায় আপনার অ্যাক্সেস নেই।
+You do not have access to campaigns.,ক্যাম্পেইনে আপনার অ্যাক্সেস নেই।
+Only a manager can add people to a campaign.,শুধু ম্যানেজার ক্যাম্পেইনে মানুষ যোগ করতে পারেন।
+Thank you!,ধন্যবাদ!
+Too many signups just now. Please try again in a little while.,এখন অনেক সাইনআপ হচ্ছে। একটু পরে আবার চেষ্টা করুন।
+Fix these first,আগে এগুলো ঠিক করুন
+Describe what you sell and who buys it first.,আগে আপনি কী বিক্রি করেন ও কারা কেনে তা লিখুন।
+Market brief · {0},মার্কেট ব্রিফ · {0}
+The brief is not ready yet.,মার্কেট ব্রিফ এখনও তৈরি হয়নি।
+{0} of {1},{0}/{1}
+You do not have access to Social Content Agent.,সোশ্যাল কনটেন্ট এজেন্টে আপনার অ্যাক্সেস নেই।
+Choose where to post from the list.,তালিকা থেকে কোথায় পোস্ট করবেন তা বেছে নিন।
+Choose which version of the picture to use.,ছবির কোন সংস্করণ ব্যবহার করবেন তা বেছে নিন।
+Numbers saved.,সংখ্যাগুলো সেভ হয়েছে।
+You do not have access to the Social Content Agent.,সোশ্যাল কনটেন্ট এজেন্টে আপনার অ্যাক্সেস নেই।
+Choose a channel from the list.,তালিকা থেকে একটি চ্যানেল বেছে নিন।
+"Give either the text or a web address, not both.","লেখা অথবা ওয়েব ঠিকানা দিন, দুটো একসঙ্গে নয়।"
+Nothing was imported. Fix the problems listed and try again.,কিছুই ইম্পোর্ট হয়নি। তালিকার সমস্যাগুলো ঠিক করে আবার চেষ্টা করুন।
+This post has no channel versions to check yet.,এই পোস্টে যাচাই করার মতো কোনো চ্যানেল সংস্করণ এখনো নেই।
+Google Drive was not connected.,গুগল ড্রাইভ কানেক্ট হয়নি।
+You cannot connect Google Drive.,আপনি গুগল ড্রাইভ কানেক্ট করতে পারবেন না।
+You do not have access to lead matching.,লিড ম্যাচিংয়ে আপনার অ্যাক্সেস নেই।
+Choose a {0}.,একটি {0} বেছে নিন।
+Ask a Sales Agent admin or manager to open the Operations Dashboard.,অপারেশনস ড্যাশবোর্ড খুলতে সেলস এজেন্টের অ্যাডমিন বা ম্যানেজারকে বলুন।
+You do not have access to publishing.,প্রকাশ করার অ্যাক্সেস আপনার নেই।
+Choose which version of the picture to post.,ছবির কোন সংস্করণ পোস্ট করবেন তা বেছে নিন।
+Choose the prospect to merge into.,কোন প্রসপেক্টের সঙ্গে মার্জ করবেন তা বেছে নিন।
+A prospect that is already merged cannot be merged again.,"যে প্রসপেক্ট আগেই মার্জ হয়েছে, তাকে আবার মার্জ করা যায় না।"
+There is no merge to undo for this prospect.,এই প্রসপেক্টের ফিরিয়ে নেওয়ার মতো কোনো মার্জ নেই।
+This prospect was itself merged into another one; undo that merge first.,এই প্রসপেক্ট নিজেও অন্য একজনের সঙ্গে মার্জ হয়েছে; আগে সেই মার্জ ফিরিয়ে নিন।
+"The duplicate has changed since the merge, so it cannot be undone safely.","মার্জের পর ডুপ্লিকেটটি বদলে গেছে, তাই নিরাপদে ফিরিয়ে নেওয়া যাবে না।"
+Approve the prospect before syncing it to the CRM.,সিআরএমে সিঙ্ক করার আগে প্রসপেক্টটি অনুমোদন করুন।
+The business name is only held temporarily under the source's terms; research the website first to confirm it before creating a CRM lead.,উৎসের শর্ত অনুযায়ী ব্যবসার নামটি শুধু সাময়িকভাবে রাখা হয়েছে; সিআরএম লিড বানানোর আগে ওয়েবসাইট রিসার্চ করে নামটি নিশ্চিত করুন।
+You have no active Company assignment.,আপনাকে কোনো সক্রিয় কোম্পানিতে যুক্ত করা হয়নি।
+Records can only be created for your own Company.,শুধু আপনার নিজের কোম্পানির জন্য রেকর্ড বানানো যাবে।
+Company cannot be changed after it is set.,কোম্পানি একবার ঠিক হয়ে গেলে আর বদলানো যায় না।
+Only administrators can assign a Company to an unowned record.,মালিকবিহীন রেকর্ডে কোম্পানি ঠিক করতে পারেন শুধু অ্যাডমিনরা।
+{0} {1} belongs to a different Company.,{0} {1} অন্য কোম্পানির।
+"Your plan runs {0} discovery job(s) at a time, and {1} is still running. Wait for it to finish, or open it and cancel it.","আপনার প্ল্যানে একসঙ্গে {0}টি অনুসন্ধানের কাজ চলে, এবং {1} এখনো চলছে। এটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, অথবা এটি খুলে বাতিল করুন।"
+This lead has no phone number.,এই লিডের কোনো ফোন নম্বর নেই।
+{0} has no active Sales Agent subscription. Vendors can list their own companies under Sales Agent Platform Settings > Internal Companies.,{0} কোম্পানির কোনো সক্রিয় সেলস এজেন্ট সাবস্ক্রিপশন নেই। ভেন্ডাররা নিজেদের কোম্পানি সেলস এজেন্ট প্ল্যাটফর্ম সেটিংস > ইন্টারনাল কোম্পানিতে যোগ করতে পারেন।
+{0} already has an open meeting. Reschedule that one instead.,{0} এর জন্য একটি মিটিং আগে থেকেই খোলা আছে। এর বদলে সেটির শিডিউল বদলান।
+Choose the account to post to.,কোন অ্যাকাউন্টে পোস্ট করবেন তা বেছে নিন।
+That account is not available for this post.,এই পোস্টের জন্য ওই অ্যাকাউন্টটি ব্যবহার করা যাবে না।
+That account was not found.,ওই অ্যাকাউন্টটি পাওয়া যায়নি।
+Approved here. Install the frappe_whatsapp app to submit it to Meta for approval; until then it cannot be sent.,এখানে অনুমোদিত হয়েছে। মেটার অনুমোদনের জন্য জমা দিতে frappe_whatsapp অ্যাপ ইনস্টল করুন; তার আগে এটি পাঠানো যাবে না।
+The number was removed from the lead.,নম্বরটি লিড থেকে সরানো হয়েছে।
+This task did not come from a campaign call step.,এই টাস্কটি ক্যাম্পেইনের কল ধাপ থেকে আসেনি।
+Choose the date to call back (today or later).,কবে ফিরতি কল করবেন সেই তারিখ বেছে নিন (আজ বা তার পরের কোনো দিন)।
+Call back: {0},ফিরতি কল: {0}
+Try again: {0},আবার চেষ্টা করুন: {0}
+Only drafts can be approved.,শুধু খসড়া অনুমোদন করা যায়।
+That audience belongs to another Company.,ওই অডিয়েন্স অন্য কোম্পানির।
+This campaign is a pilot. Add people through its own audience so the pilot limits and hold-out apply.,এই ক্যাম্পেইনটি একটি পাইলট। পাইলটের সীমা ও হোল্ড-আউট কাজ করার জন্য এর নিজস্ব অডিয়েন্সের মাধ্যমে মানুষ যোগ করুন।
+This campaign is finished.,এই ক্যাম্পেইন শেষ হয়ে গেছে।
+Say how these people agreed to hear from you (for example: customers who asked for our newsletter).,এই মানুষেরা কীভাবে আপনার কাছ থেকে শুনতে রাজি হয়েছেন তা লিখুন (যেমন: যেসব গ্রাহক আমাদের নিউজলেটার চেয়েছেন)।
+Web crawling is disabled by the platform vendor.,প্ল্যাটফর্ম ভেন্ডার ওয়েব ক্রলিং বন্ধ রেখেছেন।
+Connector type {0} is not available yet.,{0} ধরনের কানেক্টর এখনো পাওয়া যায় না।
+{0} is not a lead search provider.,{0} লিড খোঁজার প্রোভাইডার নয়।
+Connector {0} is disabled.,কানেক্টর {0} বন্ধ আছে।
+Review the source policy before enabling {0}.,{0} চালু করার আগে উৎসের নীতি রিভিউ করুন।
+Enable AI in Sales Agent Settings (and ask your provider to enable it) first.,আগে সেলস এজেন্ট সেটিংসে এআই চালু করুন (এবং আপনার প্রোভাইডারকেও চালু করতে বলুন)।
+Add at least one keyword or industry.,অন্তত একটি কীওয়ার্ড বা ইন্ডাস্ট্রি যোগ করুন।
+"Every planned search has already run. Preview the searches again, then start.","পরিকল্পনা করা সব সার্চ ইতিমধ্যে চালানো হয়েছে। সার্চগুলো আবার প্রিভিউ করুন, তারপর শুরু করুন।"
+Monthly discovery limit reached.,মাসিক অনুসন্ধানের সীমা শেষ হয়েছে।
+{0} search(es) failed: {1},{0}টি সার্চ সফল হয়নি: {1}
+{0} belongs to another Company.,{0} অন্য কোম্পানির।
+Canva is not set up on this site yet. Ask the system administrator.,এই সাইটে Canva এখনো সেট আপ করা হয়নি। সিস্টেম অ্যাডমিনকে বলুন।
+Contact Already Exists,কন্টাক্ট আগেই আছে
+Contact already exists with Email: {0},এই ইমেইল দিয়ে কন্টাক্ট আগেই আছে: {0}
+No {0} provider is switched on in Sales Agent Platform Settings.,সেলস এজেন্ট প্ল্যাটফর্ম সেটিংসে কোনো {0} প্রোভাইডার চালু নেই।
+Enter the Twilio Account SID and auth token in Sales Agent Settings → Twilio.,সেলস এজেন্ট সেটিংস → টুইলিওতে টুইলিও অ্যাকাউন্ট SID ও অথ টোকেন দিন।
+Add your mobile number to your user profile: Twilio rings it first.,আপনার ব্যবহারকারীর প্রোফাইলে মোবাইল নম্বর যোগ করুন: টুইলিও প্রথমে সেই নম্বরে কল করে।
+Twilio refused the call: {0},টুইলিও কলটি নেয়নি: {0}
+Twilio did not answer: {0},টুইলিও সাড়া দেয়নি: {0}
+Runs are kept as an audit trail and cannot be deleted.,"রান অডিট ট্রেইল হিসেবে রাখা হয়, তাই মোছা যায় না।"
+The budget cannot be negative.,বাজেট শূন্যের কম হতে পারে না।
+Check the brand colours and logo reference: {0},ব্র্যান্ডের রং ও লোগোর রেফারেন্স দেখে নিন: {0}
+The picture,ছবিটি
+The post,পোস্টটি
+The campaign,ক্যাম্পেইনটি
+The idea,আইডিয়াটি
+The template,টেমপ্লেটটি
+This post cannot change from {0} to {1}.,এই পোস্ট {0} থেকে {1} অবস্থায় যেতে পারে না।
+A post needs an approval before it can be {0}.,{0} হওয়ার আগে পোস্টের অনুমোদন লাগবে।
+{0} cannot be negative.,{0} শূন্যের কম হতে পারে না।
+The account,অ্যাকাউন্টটি
+The asset,মিডিয়াটি
+An approval record cannot be deleted.,অনুমোদনের রেকর্ড মোছা যায় না।
+That version does not exist.,ওই সংস্করণটি নেই।
+An approval record cannot be changed.,অনুমোদনের রেকর্ড বদলানো যায় না।
+A picture is approved only once it is saved in Google Drive.,ছবি গুগল ড্রাইভে সেভ হলে তবেই অনুমোদন করা যায়।
+This picture cannot move from {0} to {1}.,এই ছবি {0} থেকে {1} অবস্থায় যেতে পারে না।
+A version that failed its automatic checks cannot be approved.,যে সংস্করণ স্বয়ংক্রিয় যাচাইয়ে পাস করেনি তা অনুমোদন করা যায় না।
+An approved version needs its Drive file and who approved it.,অনুমোদিত সংস্করণের গুগল ড্রাইভ ফাইল এবং কে অনুমোদন করেছেন তা থাকতে হবে।
+There is no approval record for this version.,এই সংস্করণের কোনো অনুমোদনের রেকর্ড নেই।
+A saved version cannot be changed. Create a new version instead.,সেভ করা সংস্করণ বদলানো যায় না। এর বদলে নতুন সংস্করণ বানান।
+This version cannot move from {0} to {1}.,এই সংস্করণ {0} থেকে {1} অবস্থায় যেতে পারে না।
+The connection belongs to another Company.,কানেকশনটি অন্য কোম্পানির।
+The carousel job,ক্যারাউসেল কাজটি
+The source asset,সোর্স মিডিয়াটি
+The storage job,স্টোরেজ কাজটি
+This job cannot move from {0} to {1}.,এই কাজ {0} থেকে {1} অবস্থায় যেতে পারে না।
+The job,কাজটি
+A cost cannot be negative.,খরচ শূন্যের কম হতে পারে না।
+This usage record cannot move from {0} to {1}.,এই ব্যবহারের রেকর্ড {0} থেকে {1} অবস্থায় যেতে পারে না।
+A job is complete only when its file is verified in Google Drive.,কাজের ফাইল গুগল ড্রাইভে যাচাই হলে তবেই কাজটি সম্পন্ন হয়।
+The picture version of a post cannot be changed.,পোস্টের ছবির সংস্করণ বদলানো যায় না।
+The price cannot be negative.,দাম শূন্যের কম হতে পারে না।
+Enter the price per image.,প্রতিটি ছবির দাম লিখুন।
+Enter the price per unit.,প্রতি ইউনিটের দাম লিখুন।
+This model is already in the registry.,এই মডেলটি রেজিস্ট্রিতে আগেই আছে।
+Audit records cannot be changed.,অডিট রেকর্ড বদলানো যায় না।
+Audit records cannot be deleted.,অডিট রেকর্ড মোছা যায় না।
+Set the AI model.,এআই মডেল ঠিক করুন।
+Confirm the Google Maps Platform terms review before enabling Places.,প্লেসেস চালু করার আগে গুগল ম্যাপস প্ল্যাটফর্মের শর্ত রিভিউ করা হয়েছে বলে নিশ্চিত করুন।
+{0} must be between {1} and {2}.,{0} অবশ্যই {1} থেকে {2} পর্যন্ত হতে হবে।
+Only a System Manager can change {0}.,শুধু সিস্টেম ম্যানেজার {0} বদলাতে পারেন।
+That WhatsApp account already belongs to another Company.,ওই হোয়াটসঅ্যাপ অ্যাকাউন্ট আগে থেকেই অন্য কোম্পানির।
+Say how these people agreed to receive SMS or WhatsApp messages.,এই মানুষেরা কীভাবে এসএমএস বা হোয়াটসঅ্যাপ মেসেজ পেতে রাজি হয়েছেন তা লিখুন।
+The minimum fit score must be between 0 and 100.,ন্যূনতম মানানসই স্কোর অবশ্যই 0 থেকে 100 পর্যন্ত হতে হবে।
+Add the people for this audience.,এই অডিয়েন্সের জন্য মানুষ যোগ করুন।
+"Row {0}: choose the record, or clear the record type.","সারি {0}: রেকর্ড বেছে নিন, অথবা রেকর্ডের ধরন মুছে দিন।"
+"Row {0}: add a valid email or phone, or pick a record.","সারি {0}: সঠিক ইমেইল বা ফোন নম্বর দিন, অথবা একটি রেকর্ড বেছে নিন।"
+"The flow changed, so the automation is paused. Check it and switch it on again.","ফ্লো বদলেছে, তাই অটোমেশন থামানো হয়েছে। দেখে নিন, তারপর আবার চালু করুন।"
+The flow is not valid.,ফ্লোটি সঠিক নয়।
+{0} already has a business profile.,{0} কোম্পানির ব্যবসার প্রোফাইল আগেই আছে।
+Step numbers must be unique.,ধাপের নম্বর আলাদা আলাদা হতে হবে।
+End date is before start date.,শেষের তারিখ শুরুর তারিখের পরে হতে হবে।
+"The campaign changed after approval, so it needs approval again before it sends.","অনুমোদনের পর ক্যাম্পেইন বদলেছে, তাই পাঠানোর আগে আবার অনুমোদন লাগবে।"
+Delays cannot be negative.,অপেক্ষার সময় শূন্যের কম হতে পারে না।
+Step {0}: an email needs a subject.,ধাপ {0}: ইমেইলের জন্য সাবজেক্ট লাগবে।
+The thank-you address must start with https://.,ধন্যবাদ পাতার ঠিকানা https:// দিয়ে শুরু হতে হবে।
+"Write the agreement text visitors tick, or switch the agreement off.","ভিজিটররা যে সম্মতির লেখায় টিক দেবেন তা লিখুন, অথবা সম্মতি বন্ধ করুন।"
+The form's fields are not valid.,ফর্মের ঘরগুলো সঠিক নয়।
+Target count must be between 1 and 5000.,টার্গেটের সংখ্যা অবশ্যই 1 থেকে 5000 পর্যন্ত হতে হবে।
+Results per search must be between 1 and 60.,প্রতি সার্চে ফলাফল অবশ্যই 1 থেকে 60 পর্যন্ত হতে হবে।
+Changed after approval: agents will not use it until it is approved again.,অনুমোদনের পর বদলেছে: আবার অনুমোদন না হওয়া পর্যন্ত এজেন্টরা এটি ব্যবহার করবে না।
+Messages are drafted by the campaign.,মেসেজের খসড়া ক্যাম্পেইন নিজেই করে।
+Only draft messages can be edited.,শুধু খসড়া মেসেজ এডিট করা যায়।
+Website must be an http or https address.,ওয়েবসাইট অবশ্যই http বা https ঠিকানা হতে হবে।
+Weights must be positive and add up to more than zero.,প্রতিটি ওয়েট ধনাত্মক হতে হবে এবং মোট শূন্যের বেশি হতে হবে।
+Thresholds must satisfy 0 <= review <= qualify <= 100.,"রিভিউয়ের সীমা কোয়ালিফাইয়ের সীমার চেয়ে বেশি হতে পারবে না, আর দুটোই 0 থেকে 100 পর্যন্ত হতে হবে।"
+The segment's rules are not valid.,সেগমেন্টের নিয়মগুলো সঠিক নয়।
+This {0} is already connected to another Company. Disconnect it there first.,এই {0} আগে থেকেই অন্য কোম্পানিতে কানেক্ট করা আছে। আগে সেখানে ডিসকানেক্ট করুন।
+A published post cannot be edited; create a new post.,প্রকাশিত পোস্ট এডিট করা যায় না; নতুন পোস্ট বানান।
+"The post changed after approval, so it needs approval again before it publishes.","অনুমোদনের পর পোস্ট বদলেছে, তাই প্রকাশের আগে আবার অনুমোদন লাগবে।"
+{0} is not a valid {1}.,{0} একটি সঠিক {1} নয়।
+This value is already on the suppression list ({0}).,এই মানটি আগে থেকেই বাদ দেওয়ার তালিকায় আছে ({0})।
+Usage records cannot be changed.,ব্যবহারের রেকর্ড বদলানো যায় না।
+Usage records cannot be deleted.,ব্যবহারের রেকর্ড মোছা যায় না।
+Choose at least one event.,অন্তত একটি ইভেন্ট বেছে নিন।
+The review job,রিভিউ কাজটি
+The video job,ভিডিও কাজটি
+This scene already exists.,এই দৃশ্য আগেই আছে।
+This scene cannot move from {0} to {1}.,এই দৃশ্য {0} থেকে {1} অবস্থায় যেতে পারে না।
+Google Drive is not set up on this site yet. Ask the system administrator.,এই সাইটে গুগল ড্রাইভ এখনো সেট আপ করা হয়নি। সিস্টেম অ্যাডমিনকে বলুন।
+Tasks must be a list.,টাস্ক অবশ্যই একটি তালিকা হতে হবে।
+Decision must be approve or reject.,সিদ্ধান্ত হতে হবে অনুমোদন অথবা বাদ দিন।
+The objective must be a set of details.,উদ্দেশ্য অবশ্যই কয়েকটি তথ্যের সেট আকারে দিতে হবে।
+Choose a page number.,একটি পাতার নম্বর বেছে নিন।
+That version number is not valid.,সংস্করণের নম্বরটি সঠিক নয়।
+Choose a time range from the list.,তালিকা থেকে একটি সময়সীমা বেছে নিন।
+Unknown review action.,রিভিউয়ের কাজটি অজানা।
+Sales Agent research,সেলস এজেন্ট রিসার্চ
+Connector JSON must be an object.,কানেক্টরের জেসন অবশ্যই একটি অবজেক্ট হতে হবে।
+Connector JSON is not valid.,কানেক্টরের জেসন সঠিক নয়।
+No discovery job given.,কোনো অনুসন্ধানের কাজ দেওয়া হয়নি।
+A run cannot go from {0} to {1}.,একটি রান {0} থেকে {1} অবস্থায় যেতে পারে না।
+Unknown design status.,ডিজাইনের অবস্থা অজানা।
+Unknown post status.,পোস্টের অবস্থা অজানা।
+"Choose caption, post or week.","ক্যাপশন, পোস্ট বা সপ্তাহ বেছে নিন।"
+Unknown approval status.,অনুমোদনের অবস্থা অজানা।
+Unknown job status.,কাজের অবস্থা অজানা।
+"Choose economy, standard or premium.","ইকোনমি, স্ট্যান্ডার্ড বা প্রিমিয়াম বেছে নিন।"
+"Choose image, video, voice or transcription.","ছবি, ভিডিও, ভয়েস বা ট্রান্সক্রিপশন বেছে নিন।"
+Unknown scene status.,দৃশ্যের অবস্থা অজানা।

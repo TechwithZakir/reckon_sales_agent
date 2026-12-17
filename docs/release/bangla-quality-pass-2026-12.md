@@ -145,3 +145,82 @@ Batch 1 sweep: about 1,300 further rows had a term replaced file-wide (the chang
 - Review-queue statuses now say রিভিউ instead of যাচাই; confirm with the product owner.
 - Discovery is অনুসন্ধান in the glossary; a few DocType labels still say আবিষ্কার and need one decision.
 - CI for these commits could not be read when this report was written (GitHub rate limit). Read it before deploy.
+
+---
+
+# Round 2 (2026-12-17)
+
+## Commits
+- `ed8ddb5` tester fixes on existing rows (108 rows digits/hyphen/ডুপ্লিকেট plus 32 hyphen-English rows and 5 hand edits).
+- Next commit: 436 new rows appended to `bn.csv` (269 staged rows rewritten + 167 Python messages). `bn.csv` now has 5,525 rows.
+
+## Decisions
+
+- **Conversation**: one word everywhere, **কনভারসেশন** (Banglish, matches the module name; the tester suggested কথোপকথন, but the file had 0 কথোপকথন left after batch 1 and 1,000+ কনভারসেশন uses, so switching back would touch every row). No row uses both now.
+- **Digits**: **Latin digits 0-9 everywhere** (the tester also suggested this). Reason: numbers inserted by code (`{0}`) are always Latin, so Bangla digits in the fixed text would give mixed lines like `১টির মধ্যে 1`. 90 rows that had Bangla digits were converted. If the owner wants Bangla digits, the code that fills `{0}` must format them first; do not switch the csv alone.
+- **No English word with a hyphen inside Bangla**: 32 rows rewritten with the Banglish name (সেলস এজেন্ট সেটিংসে, ব্রেভোতে, ক্লডের, স্মার্ট সোর্সে). Hyphen after Bangla words fixed too (`দিন-এর` → `দিনের`).
+- **Duplicates**: সম্ভাব্য ডুপ্লিকেট instead of সম্ভাব্য পুনরাবৃত্তি. **Reject** is বাদ দিন; বাতিল only for Cancel.
+- **'x of y'**: `{1}টির মধ্যে {0}টি` style; `of {0}` is `{0} থেকে`.
+- **Confirmed**: "Something went wrong." keeps "আবার চেষ্টা করুন।"; review-queue statuses keep রিভিউ.
+
+## Python messages (item 3)
+A scan of `_("…")` literals in non-test Python files found 167 with no row. 147 user-facing and 20 developer-style messages were translated and appended (the developer ones are short and plain, so they were included). Messages built by string concatenation or f-strings are not caught by this scan.
+
+## Round 2: rows to confirm with a native speaker
+
+- `{0} of {1}` → {0}/{1} : English does not say whether these are counts; shown as a plain ratio
+- `Human override` → মানুষের সিদ্ধান্ত : unclear what is overridden (score or status); kept the earlier wording
+- `Leave empty to remove the override.` → সিদ্ধান্তটি সরাতে ফাঁকা রাখুন। : same: unclear what override refers to
+- `Actions` → অ্যাকশন : could mean a column of buttons (অ্যাকশন) or work items (কাজ)
+- `Job` → কাজ : background job; may read better as জব
+- `Held, 30 days` → হয়েছে, 30 দিনে : terse label for meetings held in the last 30 days
+- `pilots` → পাইলট : metric label; meaning of pilots unclear
+- `suppressed` → বাদ দেওয়া : metric label; may mean do-not-contact entries
+- `Desk` → ডেস্ক : rendered Frappe Desk as ডেস্ক in the calendar rows
+- `Office 365` → Office 365 : kept product name in Latin script, as for Outlook.com
+- `Asking Claude for search ideas...` → Claude থেকে সার্চের আইডিয়া নেওয়া হচ্ছে... : reworded to avoid a hyphen suffix on Claude
+- `{0} {1} belongs to a different Company.` → {0} {1} অন্য কোম্পানির। : {0} is a DocType label, {1} a record name; word order may read oddly
+- `Your plan runs {0} discovery job(s) at a time, and {1} is still running. Wait fo` → আপনার প্ল্যানে একসঙ্গে {0}টি অনুসন্ধানের কাজ চলে, এবং {1} এখনো চলছে। এটি শেষ হওয়া পর্যন্ত : {1} is a job name/ID; '{0}টি' number+suffix
+- `{0} has no active Sales Agent subscription. Vendors can list their own companies` → {0} কোম্পানির কোনো সক্রিয় সেলস এজেন্ট সাবস্ক্রিপশন নেই। ভেন্ডাররা নিজেদের কোম্পানি সেলস এ : assumed {0} is a Company name; UI path labels translated per existing bn.csv rows
+- `{0} already has an open meeting. Reschedule that one instead.` → {0} এর জন্য একটি মিটিং আগে থেকেই খোলা আছে। এর বদলে সেটির শিডিউল বদলান। : assumed {0} is a person/lead name
+- `Try again: {0}` → আবার চেষ্টা করুন: {0} : task title; could be 'আবার কল করুন'
+- `Enter the Twilio Account SID and auth token in Sales Agent Settings → Twilio.` → সেলস এজেন্ট সেটিংস → টুইলিওতে টুইলিও অ্যাকাউন্ট SID ও অথ টোকেন দিন। : Twilio written in Bangla script; the tab label in the UI may still be Latin if not translated in bn.csv
+- `The picture` → ছবিটি : fragment used as subject label in '{0} belongs to another Company.'; translated as noun+টি
+- `The post` → পোস্টটি : fragment subject label
+- `The campaign` → ক্যাম্পেইনটি : fragment subject label
+- `The idea` → আইডিয়াটি : fragment subject label
+- `The template` → টেমপ্লেটটি : fragment subject label
+- `A post needs an approval before it can be {0}.` → {0} হওয়ার আগে পোস্টের অনুমোদন লাগবে। : {0} is a lowercased translated status (e.g. approved/scheduled); exact Bangla form depends on status rows
+- `The account` → অ্যাকাউন্টটি : fragment subject label
+- `The asset` → মিডিয়াটি : fragment subject label (media)
+- `The carousel job` → ক্যারাউসেল কাজটি : fragment subject label
+- `The source asset` → সোর্স মিডিয়াটি : fragment subject label
+- `The storage job` → স্টোরেজ কাজটি : fragment subject label
+- `The job` → কাজটি : fragment subject label
+- `{0} must be between {1} and {2}.` → {0} অবশ্যই {1} থেকে {2} পর্যন্ত হতে হবে। : {0} is a field label; check it reads well with real labels
+- `{0} already has a business profile.` → {0} কোম্পানির ব্যবসার প্রোফাইল আগেই আছে। : assumed {0} is a Company name
+- `Thresholds must satisfy 0 <= review <= qualify <= 100.` → রিভিউয়ের সীমা কোয়ালিফাইয়ের সীমার চেয়ে বেশি হতে পারবে না, আর দুটোই 0 থেকে 100 পর্যন্ত হ : reworded in plain language rather than literal inequality
+- `The review job` → রিভিউ কাজটি : fragment subject label
+- `The video job` → ভিডিও কাজটি : fragment subject label
+
+## Round 2: read these first
+
+1. An automation follows people through steps: send a message, wait, branch on what they did, → অটোমেশন মানুষকে ধাপে ধাপে অনুসরণ করে: মেসেজ পাঠায়, অপেক্ষা করে, তারা কী করল সে অনুযায়ী পথ ঠিক করে, ট্যাগ দেয় বা আপনার টিমের হাতে তুলে দেয়।
+2. Switch this automation on? Its messages are written as drafts and follow your approval and → এই অটোমেশন চালু করবেন? এর মেসেজ খসড়া হিসেবে লেখা হবে এবং আপনার অনুমোদন ও পাঠানোর নিয়ম মানবে। ট্রিগার ঘটলে মানুষ ফ্লোতে ঢুকবে।
+3. Click a field to put it where your cursor is. The word after the bar is the fallback, used → কার্সার যেখানে আছে সেখানে বসাতে একটি ফিল্ডে ক্লিক করুন। বারের পরের শব্দটি ফলব্যাক; কারও তথ্য না থাকলে সেটি বসে, তাই কেউ ফাঁকা সম্বোধন পাবে না।
+4. Tick only if these people agreed to be texted or messaged on WhatsApp. Without it, SMS and → শুধু তখনই টিক দিন, যখন এরা এসএমএস বা হোয়াটসঅ্যাপে মেসেজ পেতে রাজি। টিক না দিলে এসএমএস ও হোয়াটসঅ্যাপ ধাপে এদের বাদ দেওয়া হয়।
+5. Creating it does not send anything. A person approves the campaign first; that is the one  → এটি বানালে কিছু পাঠানো হয় না। আগে একজন মানুষ ক্যাম্পেইন অনুমোদন করেন; পুরো সিকোয়েন্সের জন্য ওটাই একমাত্র সিদ্ধান্ত।
+6. Opens are approximate: some mail apps load images in advance, and scanners are filtered wh → খোলার সংখ্যা মোটামুটি: কিছু মেইল অ্যাপ আগে থেকেই ছবি লোড করে, আর স্ক্যানার নিজের পরিচয় দিলে তা বাদ দেওয়া হয়।
+7. Human override → মানুষের সিদ্ধান্ত
+8. {0} of {1} → {0}/{1}
+9. Your plan runs {0} discovery job(s) at a time, and {1} is still running. Wait for it to fi → আপনার প্ল্যানে একসঙ্গে {0}টি অনুসন্ধানের কাজ চলে, এবং {1} এখনো চলছে। এটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, অথবা এটি খুলে বাতিল করুন।
+10. The business name is only held temporarily under the source's terms; research the website  → উৎসের শর্ত অনুযায়ী ব্যবসার নামটি শুধু সাময়িকভাবে রাখা হয়েছে; সিআরএম লিড বানানোর আগে ওয়েবসাইট রিসার্চ করে নামটি নিশ্চিত করুন।
+11. Approved here. Install the frappe_whatsapp app to submit it to Meta for approval; until th → এখানে অনুমোদিত হয়েছে। মেটার অনুমোদনের জন্য জমা দিতে frappe_whatsapp অ্যাপ ইনস্টল করুন; তার আগে এটি পাঠানো যাবে না।
+12. This campaign is a pilot. Add people through its own audience so the pilot limits and hold → এই ক্যাম্পেইনটি একটি পাইলট। পাইলটের সীমা ও হোল্ড-আউট কাজ করার জন্য এর নিজস্ব অডিয়েন্সের মাধ্যমে মানুষ যোগ করুন।
+13. {0} has no active Sales Agent subscription. Vendors can list their own companies under Sal → {0} কোম্পানির কোনো সক্রিয় সেলস এজেন্ট সাবস্ক্রিপশন নেই। ভেন্ডাররা নিজেদের কোম্পানি সেলস এজেন্ট প্ল্যাটফর্ম সেটিংস > ইন্টারনাল কোম্পানিতে যোগ করতে পারেন।
+14. A post needs an approval before it can be {0}. → {0} হওয়ার আগে পোস্টের অনুমোদন লাগবে।
+15. The flow changed, so the automation is paused. Check it and switch it on again. → ফ্লো বদলেছে, তাই অটোমেশন থামানো হয়েছে। দেখে নিন, তারপর আবার চালু করুন।
+16. Say how these people agreed to hear from you (for example: customers who asked for our new → এই মানুষেরা কীভাবে আপনার কাছ থেকে শুনতে রাজি হয়েছেন তা লিখুন (যেমন: যেসব গ্রাহক আমাদের নিউজলেটার চেয়েছেন)।
+
+- Fragments such as "The picture", "The post" are subjects of "{0} belongs to another Company." and were translated as noun+টি; they read well only in that sentence.
+- CI for these commits has not been read (GitHub rate limit).
