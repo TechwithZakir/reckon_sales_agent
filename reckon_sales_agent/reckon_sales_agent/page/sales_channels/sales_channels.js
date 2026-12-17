@@ -65,6 +65,8 @@
 
 	const CATEGORIES = [["all", __("All")], ["messaging", __("Messaging")], ["social", __("Social & leads")],
 		["voice", __("Calls & SMS")], ["email", __("Email")], ["ai", __("AI & team")]];
+	// Every tile the gallery can show for this person: the tiles, the extensions' tiles, and the system provider's (staff only).
+	const all_tiles = (d) => [...INTEGRATIONS, ...ext_tiles(), ...(d.is_vendor ? PLATFORM_TILES : [])];
 	const STATE_LABEL = { on: __("Connected"), warn: __("Needs attention"), off: __("Not connected"), na: __("Unavailable") };
 
 	// What a non-technical owner should ask their IT person for, per integration. Plain words; no jargon.
@@ -296,7 +298,7 @@ function social(d, platforms, onText) {
 
 		load() {
 			const params = new URLSearchParams(window.location.search);
-			if (params.get("connected")) frappe.show_alert({ message: __("Connected {0} account(s).", [params.get("connected")]), indicator: "green" });
+			if (params.get("connected")) frappe.show_alert({ message: (Number(params.get("connected")) === 1 ? __("Connected 1 account.") : __("Connected {0} accounts.", [params.get("connected")])), indicator: "green" });
 			if (params.get("connect_error")) frappe.msgprint({ title: __("Not connected"), message: e(plain_error(params.get("connect_error"))), indicator: "orange" });
 			if (params.get("skipped")) frappe.msgprint({ title: __("Some pages were not connected"), message: e(params.get("skipped")), indicator: "orange" });
 			if (params.get("connected") || params.get("connect_error")) window.history.replaceState(null, "", window.location.pathname);
@@ -311,17 +313,18 @@ function social(d, platforms, onText) {
 		render(d) {
 			d.ext = d.ext || {};
 			this.data = d;
-			const shown = [...INTEGRATIONS.filter((i) => !i.platform), ...ext_tiles()];
-			const states = shown.map((i) => tile_state(i, d)[0]);
+			// The same tiles as the filter chips below count when no category and no search is chosen (they must agree).
+			const states = all_tiles(d).map((i) => tile_state(i, d)[0]);
 			const connected = states.filter((s) => s === "on").length, attention = states.filter((s) => s === "warn").length;
 			this.$root.html(`
 				<div class="sch-hero">
+			const available = states.filter((s) => s === "off").length;
 					<div><h2>${__("Integrations")}</h2>
 						<p>${__("Connect the channels your leads use. Each one feeds Conversations and the agents.")}</p></div>
 					${d.is_vendor ? this.company_switch(d) : ""}
 					<div class="sch-stats"><div><b>${connected}</b><span>${__("connected")}</span></div>
 						<div class="${attention ? "warn" : ""}"><b>${attention}</b><span>${__("need attention")}</span></div>
-						<div><b>${shown.length - connected - attention}</b><span>${__("available")}</span></div></div>
+						<div><b>${available}</b><span>${__("not connected")}</span></div></div>
 				</div>
 				<div class="sch-limits"></div>
 					${d.vendor ? this.vendor_strip(d.vendor) : ""}
@@ -346,7 +349,7 @@ function social(d, platforms, onText) {
 
 		render_tiles() {
 			const d = this.data;
-			const base = [...INTEGRATIONS, ...ext_tiles(), ...(d.is_vendor ? PLATFORM_TILES : [])].filter((i) => (this.cat === "all" || i.cat === this.cat)
+			const base = all_tiles(d).filter((i) => (this.cat === "all" || i.cat === this.cat)
 				&& (!this.q || `${i.name} ${i.desc}`.toLowerCase().includes(this.q)));
 			// Connected, not connected, needs attention, unavailable: counted over what the category and search show.
 			const status = this.status || "all";

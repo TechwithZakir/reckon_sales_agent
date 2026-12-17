@@ -89,6 +89,18 @@
 		} catch (err) { /* help is a convenience: never break a page for it */ }
 	}
 
-	frappe.router.on("change", () => { setTimeout(attach, 600); setTimeout(attach, 2500); });
+	// The browser tab says the same as the sidebar item (Desk only sets it the first time a page opens).
+	function sync_title() {
+		try {
+			const key = (frappe.get_route() || [])[0];
+			const page = frappe.container && frappe.container.page && frappe.container.page.page;
+			if (!page || typeof page.title !== "string" || !page.title) return;
+			if (!GUIDE[key] && !String(window.location.pathname).startsWith("/desk/sales-agent")) return;
+			const title = GUIDE[key] ? GUIDE[key].title : page.title;
+			if (document.title !== title) document.title = title;
+		} catch (err) { /* a tab title is never worth breaking a page */ }
+	}
+
+	frappe.router.on("change", () => { setTimeout(sync_title, 100); setTimeout(sync_title, 800); setTimeout(attach, 600); setTimeout(attach, 2500); });
 	$(document).ready(() => setTimeout(attach, 1500));
 })();

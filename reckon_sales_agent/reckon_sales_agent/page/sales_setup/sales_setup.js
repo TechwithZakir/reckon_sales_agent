@@ -3,7 +3,7 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["sales-setup"].on_page_load = function (wrapper) {
-		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Get Started"), single_column: true });
+		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Get started"), single_column: true });
 		page.add_inner_button(__("Agent Studio"), () => frappe.set_route("sales-agent"));
 		wrapper.setup = new Setup(page);
 	};

@@ -103,10 +103,10 @@
 			const e = M().e;
 			return `<div class="rsa-inbox-item" data-run="${e(r.name)}">
 				<div class="grow"><b>${e((r.objective || __("An agent run")).slice(0, 120))}</b>
-					<div class="rsa-media-muted">${e(r.approval_action || __("Waiting for your approval"))}${r.estimated_cost ? " · " + e(format_currency(r.estimated_cost, "USD")) : ""}</div></div>
+					<div class="rsa-media-muted">${e(r.approval_action || __("Waiting for your approval"))}${r.estimated_cost ? " · " + e(window.rsa_media.money(r.estimated_cost)) : ""}</div></div>
 				<div class="rsa-media-actions">
 					<button class="btn btn-xs btn-primary" data-act="run-approve">${e(__("Approve"))}</button>
-					<button class="btn btn-xs btn-default" data-act="run-reject">${e(__("Do not approve"))}</button>
+					<button class="btn btn-xs btn-default" data-act="run-reject">${e(__("Reject"))}</button>
 				</div></div>`;
 		}
 
@@ -119,22 +119,22 @@
 				<div class="rsa-media-actions">
 					<button class="btn btn-xs btn-primary" data-act="post-now">${e(__("Approve and post now"))}</button>
 					<button class="btn btn-xs btn-default" data-act="post-later">${e(__("Approve for later"))}</button>
-					<button class="btn btn-xs btn-default" data-act="post-reject">${e(__("Do not approve"))}</button>
+					<button class="btn btn-xs btn-default" data-act="post-reject">${e(__("Reject"))}</button>
 				</div></div>`;
 		}
 
 		act(el) {
 			const kind = el.dataset.act;
-			if (kind === "refresh") return this.load();
+			if (kind === "refresh") return Promise.resolve(this.load()).then(() => frappe.show_alert({ message: __("Up to date."), indicator: "green" }, 2));
 			if (kind === "run-approve" || kind === "run-reject") return this.decideRun($(el).closest("[data-run]").data("run"), kind === "run-approve");
 			if (kind.startsWith("post-")) return this.decidePost($(el).closest("[data-post]").data("post"), kind);
 		}
 
 		decideRun(run, approve) {
 			const d = new frappe.ui.Dialog({
-				title: approve ? __("Approve this step?") : __("Do not approve this step?"),
+				title: approve ? __("Approve this step?") : __("Reject this step?"),
 				fields: [{ fieldtype: "Small Text", fieldname: "comment", label: approve ? __("Comment (optional)") : __("Why not? (the next try will use this)"), reqd: approve ? 0 : 1 }],
-				primary_action_label: approve ? __("Approve") : __("Do not approve"),
+				primary_action_label: approve ? __("Approve") : __("Reject"),
 				primary_action: (v) => {
 					d.disable_primary_action();
 					call("decide_run", { execution_id: run, decision: approve ? "approve" : "reject", comment: v.comment || "" }, "POST")
@@ -155,7 +155,7 @@
 					frappe.show_alert({ message: text, indicator: "green" });
 					this.load();
 				});
-			if (kind === "post-reject") return frappe.confirm(M().e(__("Do not approve this post? It will not be sent.")), () => finish({ decision: "reject" }, __("Saved. This post will not be sent.")));
+			if (kind === "post-reject") return frappe.confirm(M().e(__("Reject this post? It will not be sent.")), () => finish({ decision: "reject" }, __("Saved. This post will not be sent.")));
 			if (kind === "post-now") return frappe.confirm(M().e(__("Approve this post and send it now?")), () => finish({ decision: "approve" }, __("Approved. It is being posted.")));
 			const d = new frappe.ui.Dialog({
 				title: __("Choose when to post"),

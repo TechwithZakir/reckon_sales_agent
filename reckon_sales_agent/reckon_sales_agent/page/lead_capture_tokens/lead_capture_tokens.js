@@ -106,8 +106,8 @@
 				card.append(h("p", { class: "lct-muted" }, __("Ask a Sales Agent admin or manager to allow the extension first (the switch above).")));
 				return card;
 			}
-			const label = h("input", { type: "text", class: "form-control", maxlength: 60, placeholder: __("A name for this computer, for example: Rahim’s laptop") });
-			const btn = h("button", { class: "btn btn-primary btn-sm", onclick: () => this.issue(label) }, __("Create connection"));
+			const label = h("input", { type: "text", class: "form-control", maxlength: 60, "aria-label": __("Name for this computer"), placeholder: __("A name for this computer, for example: Rahim’s laptop") });
+			const btn = h("button", { class: "btn btn-primary btn-sm", onclick: () => this.issue(label, btn) }, __("Create connection"));
 			card.append(
 				h("p", { class: "lct-muted" }, __("Create one connection for each computer. It lets the extension save businesses to your company as you, and it stops working after {0} days or when you switch it off below.", [s.token_days])),
 				h("div", { class: "lct-row" }, label, btn));
@@ -130,14 +130,33 @@
 				h("div", { class: "lct-row" }, h("button", { class: "btn btn-default btn-sm", onclick: () => { this.fresh = null; this.render(); } }, __("I have copied it, hide it"))));
 		}
 
-		async issue(input) {
+		fieldError(input, message) {
+			const row = input.closest(".lct-row") || input.parentElement;
+			const old = row.parentElement.querySelector(".lct-fielderr");
+			if (old) old.remove();
+			input.setAttribute("aria-invalid", message ? "true" : "false");
+			if (!message) return false;
+			row.after(h("div", { class: "lct-fielderr", role: "alert" }, message));
+			input.focus();
+			return true;
+		}
+
+		async issue(input, btn) {
+			if (this.issuing) return; // a second click while the first is still running does nothing
 			const name = (input.value || "").trim();
-			if (!name) return frappe.msgprint(__("Give this connection a name first."));
+			if (!name) return this.fieldError(input, __("Give this connection a name first."));
+			if (/[<>]/.test(name)) return this.fieldError(input, __("Use letters and numbers for the name. The signs < and > are not allowed."));
+			this.fieldError(input, "");
+			this.issuing = true;
+			if (btn) btn.disabled = true;
 			try {
 				this.fresh = (await this.call(API, "issue_token", { label: name })).message;
 				input.value = "";
 			} catch (err) {
 				return;
+			} finally {
+				this.issuing = false;
+				if (btn) btn.disabled = false;
 			}
 			this.load();
 		}

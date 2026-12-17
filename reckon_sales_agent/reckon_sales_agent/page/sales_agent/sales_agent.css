@@ -6,21 +6,21 @@
 	--ags-line: var(--aura-line, var(--border-color, #e3e5ea));
 	--ags-text: var(--aura-text, var(--text-color, #1f2328));
 	--ags-muted: var(--aura-muted, var(--text-muted, #6b7280));
-	--ags-ok: #16a34a;
-	--ags-warn: #d97706;
-	--ags-bad: #dc2626;
-	--Research: #2563eb;
-	--Content: #9333ea;
-	--Governance: #0f766e;
-	--Engagement: #ea580c;
-	--Analytics: #ca8a04;
-	--Data-Quality: #0891b2;
-	--Conversations: #db2777;
-	--Meetings: #4f46e5;
-	--Social: #65a30d;
-	--Compliance: #b91c1c;
-	--Deals: #0d9488;
-	--Customers: #7c3aed;
+	--ags-ok: var(--aura-ok-fg, #16a34a);
+	--ags-warn: var(--aura-warn-fg, #d97706);
+	--ags-bad: var(--aura-bad-fg, #dc2626);
+	--Research: var(--blue-600, #2563eb);
+	--Content: var(--purple-600, #9333ea);
+	--Governance: var(--teal-700, #0f766e);
+	--Engagement: var(--orange-600, #ea580c);
+	--Analytics: var(--yellow-600, #ca8a04);
+	--Data-Quality: var(--cyan-600, #0891b2);
+	--Conversations: var(--pink-600, #db2777);
+	--Meetings: var(--indigo-600, #4f46e5);
+	--Social: var(--lime-600, #65a30d);
+	--Compliance: var(--aura-bad-fg, #b91c1c);
+	--Deals: var(--teal-600, #0d9488);
+	--Customers: var(--violet-600, #7c3aed);
 	color: var(--ags-text);
 	max-width: 1180px;
 	margin: 0 auto;
@@ -64,7 +64,7 @@
 	display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ags-lane.needs_you { border-color: var(--ags-warn); }
 .ags-lane-head { display: flex; gap: 10px; align-items: flex-start; }
-.ags-lane-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; }
+.ags-lane-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--white, #fff); }
 .ags-status { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--ags-soft); color: var(--ags-muted); }
 .ags-status.working { background: color-mix(in srgb, var(--ags-ok) 15%, transparent); color: var(--ags-ok); }
 .ags-status.needs_you { background: color-mix(in srgb, var(--ags-warn) 15%, transparent); color: var(--ags-warn); }
@@ -94,7 +94,7 @@
 .ags-event { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ags-line); font-size: 13px; }
 .ags-event:last-child { border-bottom: 0; }
 .ags-when { white-space: nowrap; }
-.ags-dot { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: #fff; background: var(--Governance); }
+.ags-dot { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: var(--white, #fff); background: var(--Governance); }
 
 .ags-seg, .ags-draft { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 1px solid var(--ags-line); border-radius: 10px; font-weight: normal; }
 .ags-seg input, .ags-draft input { margin-top: 3px; }
@@ -159,7 +159,7 @@
 .ags-chip b { margin-left: 4px; color: var(--ags-text); }
 .ags-chip.on, .ags-view.on { border-color: var(--ags-accent, var(--aura-accent, #6d4cff)); background: var(--ags-soft); color: var(--ags-accent, var(--aura-accent, #6d4cff)); }
 .ags-lane { cursor: pointer; transition: box-shadow .15s, border-color .15s, transform .15s; display: flex; flex-direction: column; gap: 8px; }
-.ags-lane:hover, .ags-lane:focus-visible { box-shadow: 0 6px 20px rgba(0, 0, 0, .08); transform: translateY(-1px); outline: none; border-color: var(--ags-accent, var(--aura-accent, #6d4cff)); }
+.ags-lane:hover, .ags-lane:focus-visible { box-shadow: 0 6px 20px color-mix(in srgb, var(--aura-text, #0f172a) 8%, transparent); transform: translateY(-1px); outline: none; border-color: var(--ags-accent, var(--aura-accent, #6d4cff)); }
 .ags-status.needs_you[role="button"] { cursor: pointer; }
 .ags-status.needs_you[role="button"]:hover { filter: brightness(.92); text-decoration: underline; }
 .ags-lane-foot { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
@@ -177,3 +177,12 @@
 /* Section labels in the agent details dialog and the studio, in the theme font */
 .ags h4 { margin: 14px 0 6px; font-family: var(--aura-font, inherit); font-size: 12px; font-weight: 600; text-transform: uppercase;
 	letter-spacing: .05em; color: var(--ags-muted); }
+
+/* Long names (even ones with no spaces) wrap instead of being cut off or pushing the card wider. */
+.ags :is(b, span, div, p, small, a) { overflow-wrap: anywhere; }
+.ags-lane :is(b, span, small) { min-width: 0; }
+
+/* On a phone or tablet, buttons and fields are big enough to touch (at least 36 px). */
+@media (max-width: 768px) {
+	.ags :is(button, .btn, select, input:not([type=checkbox], [type=radio])) { min-height: 36px; }
+}

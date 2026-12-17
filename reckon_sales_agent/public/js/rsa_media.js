@@ -102,7 +102,7 @@
 					<a class="btn btn-xs btn-default" href="${e(fileUrl(a.name, true, null, isVideo(a)))}">${e(__("Download"))}</a>
 					${Number(a.revision || 1) > 1 ? `<button class="btn btn-xs btn-default" data-versions="1">${e(__("Versions"))}</button>` : ""}
 					${decide ? `<button class="btn btn-xs btn-primary" data-decide="approve">${e(__("Approve"))}</button>
-						<button class="btn btn-xs btn-default" data-decide="reject">${e(__("Do not approve"))}</button>` : ""}
+						<button class="btn btn-xs btn-default" data-decide="reject">${e(__("Reject"))}</button>` : ""}
 					${opts.studio && !isVideo(a) ? `<button class="btn btn-xs btn-default" data-vary="1">${e(__("Make variations"))}</button>` : ""}
 					${opts.studio && approved && !isVideo(a) ? `<button class="btn btn-xs btn-default" data-post="1">${e(__("Post it"))}</button>` : ""}
 				</div>
@@ -114,12 +114,12 @@
 	function decide(asset, revision, decision, done) {
 		const approving = decision === "approve";
 		const d = new frappe.ui.Dialog({
-			title: approving ? __("Approve this picture?") : __("Do not approve this picture?"),
+			title: approving ? __("Approve this picture?") : __("Reject this picture?"),
 			fields: [
 				{ fieldtype: "HTML", fieldname: "preview", options: `<img alt="" style="max-width:100%;max-height:260px;border-radius:8px" src="${e(fileUrl(asset))}">` },
 				{ fieldtype: "Small Text", fieldname: "comment", label: approving ? __("Comment (optional)") : __("Why not? (the next try will use this)"), reqd: approving ? 0 : 1 },
 			],
-			primary_action_label: approving ? __("Approve") : __("Do not approve"),
+			primary_action_label: approving ? __("Approve") : __("Reject"),
 			primary_action: (values) => {
 				d.disable_primary_action();
 				call("decide_approval", { asset, revision, decision, comment: values.comment || "" }, "POST")
@@ -159,5 +159,18 @@
 		return load();
 	}
 
-	window.rsa_media = { API, e, JOB, FINISHED, APPROVAL, PRESETS, SHAPES, badge, card, decide, call, canApprove, fileUrl, isVideo, isImage, showVersions, mountApprovals };
+	// Money in US dollars, written the same way everywhere ("$0.00", no stray space).
+	const money = (n) => new Intl.NumberFormat(frappe.boot.lang || "en", { style: "currency", currency: "USD" }).format(Number(n) || 0);
+
+	// A plain error shown right under the field that needs fixing; an empty message clears it.
+	function fieldError($root, selector, message) {
+		$root.find(".rsa-media-fielderr").remove();
+		const $f = $root.find(selector).attr("aria-invalid", message ? "true" : "false");
+		if (!message) return false;
+		$f.after(`<div class="rsa-media-fielderr" role="alert">${e(message)}</div>`);
+		$f.trigger("focus");
+		return true;
+	}
+
+	window.rsa_media = { money, fieldError, API, e, JOB, FINISHED, APPROVAL, PRESETS, SHAPES, badge, card, decide, call, canApprove, fileUrl, isVideo, isImage, showVersions, mountApprovals };
 })();

@@ -26,6 +26,7 @@
 
 	const M = () => window.rsa_media;
 	const V = () => window.rsa_video;
+	const money = (n) => window.rsa_media.money(n);
 
 	class VideoStudio {
 		constructor(page) {
@@ -198,9 +199,14 @@
 		plan() {
 			const v = this.values();
 			if (v.brief.length < 3) {
-				frappe.msgprint(__("Describe the video in a few words first."));
+				M().fieldError(this.$body, "[data-f=brief]", __("Describe the video in a few words first."));
 				return;
 			}
+			if (v.brief.length > 4000) {
+				M().fieldError(this.$body, "[data-f=brief]", __("Keep the description under 4,000 characters."));
+				return;
+			}
+			M().fieldError(this.$body, "[data-f=brief]", "");
 			const $b = this.$body.find("[data-act=plan]").prop("disabled", true);
 			V().call("create_storyboard", { ...v, idempotency_key: this.key }, "POST").then(
 				(ref) => {
@@ -292,7 +298,7 @@
 				const total = () => {
 					const sum = $d.find("[data-s=seconds]").map((_, el) => Number(el.value) || 0).get().reduce((a, b) => a + b, 0);
 					$d.find(".rsa-video-total").html(`<b>${e(__("Total length"))}:</b> ${e(V().seconds(sum))}
-						· <b>${e(__("Expected cost"))}:</b> ${cost ? e(format_currency(cost, "USD")) : e(__("not shown yet"))}
+						· <b>${e(__("Expected cost"))}:</b> ${cost ? e(money(cost)) : e(__("not shown yet"))}
 						<div class="rsa-media-muted">${e(__("The cost can change a little if you change the seconds. Nothing is posted until you approve the finished video."))}</div>`);
 				};
 				$d.on("input", "[data-s=seconds]", total);
@@ -327,7 +333,7 @@
 			}).get();
 			delete board.total_seconds;
 			const cost = Number(job.estimated_cost) || 0;
-			const text = cost ? __("This is expected to cost about {0}. Approve the plan and start making the video?", [format_currency(cost, "USD")]) : __("Approve the plan and start making the video?");
+			const text = cost ? __("This is expected to cost about {0}. Approve the plan and start making the video?", [money(cost)]) : __("Approve the plan and start making the video?");
 			frappe.confirm(M().e(text), () => {
 				$d.find("[data-act=approve]").prop("disabled", true);
 				V().call("approve_storyboard", { job_id: id, storyboard: JSON.stringify(board) }, "POST").then(

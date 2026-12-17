@@ -181,7 +181,8 @@
 			if (pages <= 1) return "";
 			const near = [...new Set([1, pages, page - 1, page, page + 1])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
 			let last = 0;
-			const btn = (label, to, extra = "") => `<button type="button" class="btn btn-xs btn-default ags-pg ${extra}" data-page="${to}" ${extra.includes("off") ? "disabled" : ""}>${label}</button>`;
+			const name = (label, to) => (label === "‹" ? __("Previous page") : label === "›" ? __("Next page") : __("Page {0}", [to]));
+			const btn = (label, to, extra = "") => `<button type="button" class="btn btn-xs btn-default ags-pg ${extra}" data-page="${to}" aria-label="${name(label, to)}" ${to === page && label !== "‹" && label !== "›" ? 'aria-current="page"' : ""} ${extra.includes("off") ? "disabled" : ""}>${label}</button>`;
 			return btn("‹", page - 1, page === 1 ? "off" : "")
 				+ near.map((n) => { const gap = n - last > 1 ? '<span class="ags-gap">…</span>' : ""; last = n; return gap + btn(n, n, n === page ? "btn-primary" : ""); }).join("")
 				+ btn("›", page + 1, page === pages ? "off" : "");

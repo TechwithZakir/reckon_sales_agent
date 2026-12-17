@@ -23,7 +23,7 @@
 	const SLIDES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 	const M = () => window.rsa_media;
-	const money = (n) => format_currency(n, "USD");
+	const money = (n) => window.rsa_media.money(n);
 
 	class MediaStudio {
 		constructor(page) {
@@ -182,9 +182,14 @@
 
 		valid(v) {
 			if (v.brief.length < 3) {
-				frappe.msgprint(__("Describe what you want in a few words first."));
+				M().fieldError(this.$body, "[data-f=brief]", __("Describe what you want in a few words first."));
 				return false;
 			}
+			if (v.brief.length > 4000) {
+				M().fieldError(this.$body, "[data-f=brief]", __("Keep the description under 4,000 characters."));
+				return false;
+			}
+			M().fieldError(this.$body, "[data-f=brief]", "");
 			if (this.refs.length > 6) {
 				frappe.msgprint(__("Use at most 6 guide pictures."));
 				return false;
@@ -228,12 +233,17 @@
 		}
 
 		make() {
+			if (this.making) return; // a second click while the cost check or the question is open does nothing
 			const v = this.values();
 			if (!this.valid(v)) return;
+			this.making = true;
+			const $make = this.$body.find("[data-act=make]").prop("disabled", true);
+			const free = () => { this.making = false; $make.prop("disabled", false); };
+			let started = false;
 			const e = M().e;
 			const carousel = v.asset_type === "carousel";
 			const go = () => {
-				const $b = this.$body.find("[data-act=make]").prop("disabled", true);
+				started = true;
 				const args = { ...v, idempotency_key: this.key };
 				if (carousel) args.slide_count = this.slideCount();
 				M().call(carousel ? "create_carousel" : "create_generation", args, "POST").then(
@@ -244,20 +254,23 @@
 						this.key = frappe.utils.get_random(12);
 						frappe.show_alert({ message: __("Started. It will appear under “In progress”."), indicator: "green" });
 						this.show("jobs");
+						free();
 					},
-					() => $b.prop("disabled", false)
+					free
 				);
 			};
 			M().call("estimate_cost", v, "POST").then(
 				(r) => {
 					if (r && r.available && r.within_budget === false) {
 						this.$body.find(".rsa-media-cost").html(this.costText(r));
+						free();
 						return;
 					}
 					const text = r && r.available ? __("This is expected to cost about {0}. Start?", [money(r.estimated_cost)]) : __("Start making this now?");
-					frappe.confirm(e(text), go);
+					const dlg = frappe.confirm(e(text), go, free);
+					if (dlg && dlg.$wrapper) dlg.$wrapper.one("hidden.bs.modal", () => { if (!started) free(); });
 				},
-				() => {}
+				free
 			);
 		}
 
@@ -266,7 +279,7 @@
 			const d = new frappe.ui.Dialog({
 				title: __("Make a new version"),
 				fields: [
-					{ fieldtype: "HTML", fieldname: "preview", options: `<img alt="" style="max-width:100%;max-height:200px;border-radius:8px" src="${M().e(M().fileUrl(asset))}">` },
+					{ fieldtype: "HTML", fieldname: "preview", options: `<img alt="" class="rsa-media-vary-preview" src="${M().e(M().fileUrl(asset))}">` },
 					{ fieldtype: "Small Text", fieldname: "change", label: __("What should be different?"), reqd: 1, description: __("The picture you have now stays as it is. The new version waits for your approval.") },
 				],
 				primary_action_label: __("Make it"),

@@ -15,6 +15,7 @@ Agent Studio's Needs-you inbox, "wait" steps are work already in progress.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 
 from reckon_sales_agent.runtime import guard
@@ -39,11 +40,32 @@ class Step:
         return asdict(self)
 
 
+_COUNT_S = re.compile(r"(?P<n>\d+) (?P<noun>[A-Za-z][A-Za-z -]*?)\(s\)(?P<rest>[^.;:,]*)")
+_ONE_VERB = ((" need ", " needs "), (" have ", " has "), (" are ", " is "), (" wait ", " waits "), (" show ", " shows "))
+
+
+def fix_plural(text: str) -> str:
+    """"1 lead(s) need" becomes "1 lead needs" and "24 lead(s) need" becomes "24 leads need". Text without "(s)" is unchanged."""
+    def one(m: re.Match) -> str:
+        n, noun, rest = int(m.group("n")), m.group("noun"), m.group("rest")
+        if n == 1:
+            for many, single in _ONE_VERB:
+                if (rest + " ").startswith(many) or rest.startswith(many):
+                    rest = single + rest[len(many):]
+                    break
+            return f"{n} {noun}{rest}"
+        return f"{n} {noun}s{rest}"
+    return _COUNT_S.sub(one, text or "")
+
+
 def plan(state: dict) -> list[Step]:
     """The next steps for a pipeline snapshot. ``state`` holds counts and names only, never contact data."""
     auto = bool(state.get("autopilot"))
     steps: list[Step] = []
-    add = steps.append
+
+    def add(step: Step) -> None:
+        step.title, step.detail = fix_plural(step.title), fix_plural(step.detail)
+        steps.append(step)
 
     if state.get("crm_stalled"):
         add(Step("CRM", "crm_next_steps", ASK, f"{state['crm_stalled']} deals need a next step",

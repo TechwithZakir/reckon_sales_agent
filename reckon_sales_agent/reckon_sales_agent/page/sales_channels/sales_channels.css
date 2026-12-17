@@ -7,7 +7,7 @@
 	--sch-line: var(--aura-line, var(--border-color, #e3e5ea));
 	--sch-text: var(--aura-text, var(--text-color, #1f2328));
 	--sch-muted: var(--aura-muted, var(--text-muted, #6b7280));
-	--sch-ok: #0f9d58; --sch-warn: #d97706; --sch-bad: #d03b3b;
+	--sch-ok: var(--aura-ok-fg, #0f9d58); --sch-warn: var(--aura-warn-fg, #d97706); --sch-bad: var(--aura-bad-fg, #d03b3b);
 	max-width: 1180px; margin: 0 auto; padding: 8px 4px 48px; color: var(--sch-text);
 }
 .sch-muted, .sch-desc { color: var(--sch-muted); font-size: 12px; }
@@ -45,11 +45,11 @@
 .sch-tile { display: flex; flex-direction: column; gap: 10px; text-align: left; padding: 14px; min-height: 168px; color: inherit;
 	background: var(--sch-card); border: 1px solid var(--sch-line); border-radius: 14px; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .sch-tile:hover, .sch-tile:focus-visible { border-color: color-mix(in srgb, var(--sch-accent) 50%, var(--sch-line));
-	box-shadow: 0 6px 18px rgba(15, 23, 42, .07); transform: translateY(-1px); outline: none; }
+	box-shadow: 0 6px 18px color-mix(in srgb, var(--aura-text, #0f172a) 7%, transparent); transform: translateY(-1px); outline: none; }
 .sch-tile.warn { border-color: color-mix(in srgb, var(--sch-warn) 45%, var(--sch-line)); }
 .sch-tile.na { opacity: .78; }
-.sch-logo { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; color: #fff;
-	background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+.sch-logo { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--white, #fff);
+	background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white, #fff) 15%, transparent); }
 .sch-logo b { font-size: 15px; font-weight: 750; letter-spacing: -0.02em; text-transform: lowercase; }
 .sch-tile-body { display: flex; flex-direction: column; gap: 3px; flex: 1; }
 .sch-tile-body b { font-size: 14px; font-weight: 620; }
@@ -65,9 +65,9 @@
 /* slide-in panel */
 /* Above Aura's tool dock (1030), below Frappe's dialogs (1050) so confirmations stay on top. */
 .sch-drawer { position: fixed; inset: 0; z-index: 1045; pointer-events: none; }
-.sch-scrim { position: absolute; inset: 0; background: rgba(15, 23, 42, .35); opacity: 0; transition: opacity .2s; }
+.sch-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--aura-text, #0f172a) 35%, transparent); opacity: 0; transition: opacity .2s; }
 .sch-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--modal-bg, var(--bg-color, #fff)); color: var(--sch-text);
-	box-shadow: -12px 0 32px rgba(15, 23, 42, .18); transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; }
+	box-shadow: -12px 0 32px color-mix(in srgb, var(--aura-text, #0f172a) 18%, transparent); transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; }
 .sch-drawer.open { pointer-events: auto; }
 .sch-drawer.open .sch-scrim { opacity: 1; }
 .sch-drawer.open .sch-panel { transform: none; }
@@ -86,8 +86,8 @@
 	font-size: 13px !important; cursor: pointer; position: relative; }
 .sch-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .sch-switch span { width: 34px; height: 20px; border-radius: 999px; background: var(--sch-line); position: relative; flex: none; transition: background .15s; }
-.sch-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
+.sch-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--white, #fff);
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--aura-text, #0f172a) 20%, transparent); transition: transform .15s; }
 .sch-switch input:checked + span { background: var(--sch-ok); }
 .sch-switch input:checked + span::after { transform: translateX(14px); }
 .sch-switch input:focus-visible + span { outline: 2px solid var(--sch-accent); outline-offset: 2px; }
@@ -98,7 +98,7 @@
 .sch-steps { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .sch-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
 .sch-steps i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--sch-line); flex: none; display: grid; place-items: center;
-	font-style: normal; font-size: 11px; color: #fff; }
+	font-style: normal; font-size: 11px; color: var(--white, #fff); }
 .sch-steps li.done i { background: var(--sch-ok); border-color: var(--sch-ok); }
 .sch-steps li.done span { color: var(--sch-muted); }
 .sch-url { display: grid; gap: 4px; margin: 0 0 10px; font-size: 12px; color: var(--sch-muted); }

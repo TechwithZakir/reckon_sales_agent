@@ -64,12 +64,12 @@
 	function decide(asset, revision, decision, done) {
 		const approving = decision === "approve";
 		const d = new frappe.ui.Dialog({
-			title: approving ? __("Approve this video?") : __("Do not approve this video?"),
+			title: approving ? __("Approve this video?") : __("Reject this video?"),
 			fields: [
 				{ fieldtype: "HTML", fieldname: "preview", options: player(asset) },
 				{ fieldtype: "Small Text", fieldname: "comment", label: approving ? __("Comment (optional)") : __("Why not? (the next try will use this)"), reqd: approving ? 0 : 1 },
 			],
-			primary_action_label: approving ? __("Approve") : __("Do not approve"),
+			primary_action_label: approving ? __("Approve") : __("Reject"),
 			primary_action: (values) => {
 				d.disable_primary_action();
 				M.call("decide_approval", { asset, revision, decision, comment: values.comment || "" }, "POST")
@@ -96,7 +96,7 @@
 				<div class="rsa-media-actions">
 					<a class="btn btn-xs btn-default" href="${e(fileUrl(a.name, true))}">${e(__("Download"))}</a>
 					${can ? `<button class="btn btn-xs btn-primary" data-decide="approve">${e(__("Approve"))}</button>
-						<button class="btn btn-xs btn-default" data-decide="reject">${e(__("Do not approve"))}</button>` : ""}
+						<button class="btn btn-xs btn-default" data-decide="reject">${e(__("Reject"))}</button>` : ""}
 					${opts.studio && a.approval_status === "approved" ? `<button class="btn btn-xs btn-default" data-size="1">${e(__("Make another size"))}</button>` : ""}
 				</div>
 			</div>

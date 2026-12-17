@@ -5,10 +5,10 @@
 .rsa-drive-sec h3 { margin: 0; font-size: 15px; font-weight: 650; }
 .rsa-drive-row { display: flex; align-items: center; gap: 8px; }
 .rsa-drive-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.rsa-drive-dot.ok { background: #1b7f4b; } .rsa-drive-dot.bad { background: #b42318; }
+.rsa-drive-dot.ok { background: var(--aura-ok-fg, #1b7f4b); } .rsa-drive-dot.bad { background: var(--aura-bad-fg, #b42318); }
 .rsa-drive-muted { color: var(--rd-muted); font-size: 12px; }
 .rsa-drive-box { border: 1px dashed var(--rd-line); border-radius: 10px; padding: 12px 14px; }
 .rsa-drive-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Keyboard users must see where they are: every button, link and field on this page gets a clear focus ring. */
-.rsa-drive :is(button, input, select, textarea, a):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+.rsa-drive :is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--aura-accent, #2b6cb0); outline-offset: 2px; }
