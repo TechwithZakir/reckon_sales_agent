@@ -115,3 +115,33 @@ Contrast: an automatic probe could not read the gradient page background, so it 
 Run and cancel buttons: Agent Runs has no run or cancel button on the page (nothing to press); on Home "Run agents now" was not pressed (it would start real runs). Not tested.
 
 State left as found: Inbox `listHidden` is true (as I found it), theme dark, language `en`.
+
+## Round 3 status (erpdev after deploy 9b91493, Administrator, English)
+
+Re-test of the 25 bugs on the deployed build. Commit with the Round 3 fixes: see the last row of this section (needs a re-deploy before it shows).
+
+| Bug | Round 3 result | Note |
+|---|---|---|
+| SA-001 double click "Make it" | fix not live yet | Code fixed in round 2; the page still loaded the old helper script (cache tag). Tag bumped, re-test after re-deploy |
+| SA-002 double click create | not re-tested (no test data allowed) | Code guard in place |
+| SA-003 long brief | not re-tested | Server message already existed |
+| SA-004 tab title | fixed | Tab title follows every sidebar page (checked on all 64 routes) |
+| SA-005 long names | fixed (CSS) | |
+| SA-006 missing-value popup | reopened, fixed in code | Meetings dialog still showed Frappe "Missing Values Required"; now answered under the field. Needs re-deploy |
+| SA-007 `<` `>` names | not re-tested | |
+| SA-008 money format | fix not live yet | Same cache tag cause as SA-001 |
+| SA-009, SA-010, SA-012, SA-019, SA-023 | open / info | not code bugs or not reproduced (see round 2 notes) |
+| SA-011 names for controls | partly fixed | Pager buttons (arrows and page numbers) on tables had no names: fixed in code. Frappe list icon buttons still unnamed |
+| SA-013 wide tables | no problem found | Tables sit in scrolling wrappers; no page scrolls sideways |
+| SA-014 touch size | not re-tested at 768 px | |
+| SA-015 page titles | fixed | Inbox page title says "Inbox" while the header says "Conversations" (Conversations owner) |
+| SA-016 "(s)" wording | partly fixed | Home and Get started clean. Three more found and fixed in code: "website chat(s)" (Integrations), "creative(s)" (Sales Analytics), "source(s)" (Review new leads). Other "(s)" in agent log texts remain |
+| SA-017 refresh feedback | not re-tested | |
+| SA-018 clipped text | fixed | |
+| SA-020 inbox list collapse | fixed | "The list is hidden. Show the list" appears and restores |
+| SA-021 inbox menu collapse | fixed | Menu hides and the open button brings it back |
+| SA-022 Integrations counts | fixed | Tiles 15 / 8 / 22 match the chips |
+| SA-024 Aura theme | fixed in CSS | |
+| SA-025 Reject wording | reopened, fixed in code | Approval Inbox still said "Do not approve" because browsers kept the old rsa_media.js (`?v=20261213a`); tag now `20261217a` in 4 pages. Needs re-deploy |
+
+New in round 3: the hard-coded `?v=20261213a` helper tag (the cause of SA-001/008/025 not showing), the Meetings dialog popup, pager button names, three "(s)" strings. Not fixed: the "Book" time prompt on a meeting still uses Frappe's required-field popup.
