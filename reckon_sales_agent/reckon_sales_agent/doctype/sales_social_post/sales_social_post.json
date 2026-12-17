@@ -125,7 +125,7 @@
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "label": "Image",
-   "description": "Must be a public file: Facebook and Instagram fetch it by URL."
+   "description": "The picture for this post. Pick it in the Post Composer; the platform needs to be able to open it."
   },
   {
    "fieldname": "alt_text",

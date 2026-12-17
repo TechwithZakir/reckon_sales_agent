@@ -5873,3 +5873,48 @@ Turn off test mode?,পরীক্ষা মোড বন্ধ করবেন
 Your customers will be able to see it.,আপনার গ্রাহকরা এটি দেখতে পাবেন।
 Your help center will no longer be visible to the public.,আপনার সহায়তা কেন্দ্র আর সবার কাছে দেখা যাবে না।
 The time to finish cannot be shorter than the time to answer.,শেষ করার সময় উত্তর দেওয়ার সময়ের চেয়ে কম হতে পারে না।
+Give the form a name.,ফর্মের একটি নাম দিন।
+Give the segment a name.,সেগমেন্টের একটি নাম দিন।
+Give the automation a name.,অটোমেশনের একটি নাম দিন।
+Audience saved.,অডিয়েন্স সংরক্ষিত হয়েছে।
+Change autopilot settings,অটোপাইলট সেটিংস পরিবর্তন করুন
+Continuing your unfinished campaign: {0}. Use Start over for a blank one.,"আপনার অসমাপ্ত ক্যাম্পেইন চালু আছে: {0}। নতুন করে শুরু করতে ""নতুন করে শুরু"" চাপুন।"
+Back to all automations,সব অটোমেশনে ফিরে যান
+Zoom out,ছোট করুন
+Zoom in,বড় করুন
+Fit the whole automation on screen (shortcut F),পুরো অটোমেশন স্ক্রিনে আনুন (শর্টকাট F)
+Basic checks only,শুধু সাধারণ যাচাই
+"No templates match these filters. Try ""All"" or clear the search.","এই ফিল্টারে কোনো টেমপ্লেট মেলেনি। ""সব"" বেছে নিন বা অনুসন্ধান মুছুন।"
+You have no templates yet. Choose New template to write your first one.,"এখনো কোনো টেমপ্লেট নেই। প্রথমটি লিখতে ""নতুন টেমপ্লেট"" চাপুন।"
+No templates have been written yet.,এখনো কোনো টেমপ্লেট লেখা হয়নি।
+A message activity record needs an event type. These records are created automatically.,বার্তা কার্যকলাপের রেকর্ডে ইভেন্টের ধরন লাগে। এগুলো নিজে থেকেই তৈরি হয়।
+A background task needs a task type. These records are created automatically.,ব্যাকগ্রাউন্ড কাজে কাজের ধরন লাগে। এগুলো নিজে থেকেই তৈরি হয়।
+Show the posts that need another try,যে পোস্টগুলো আবার চেষ্টা করতে হবে সেগুলো দেখান
+Posts that did not go out,যে পোস্টগুলো যায়নি
+Connected. You post this one by hand,সংযুক্ত আছে। এটি আপনি নিজে পোস্ট করেন
+Picture from {0},{0}-এর ছবি
+Video from {0},{0}-এর ভিডিও
+Give your idea a few words.,আপনার আইডিয়াটি কয়েকটি শব্দে লিখুন।
+Give it a name.,একটি নাম দিন।
+Not yet,এখনই নয়
+Choose where to post first.,আগে কোথায় পোস্ট হবে তা বেছে নিন।
+Keep it,রেখে দিন
+"Connect your Facebook Page, Instagram account or LinkedIn page here. The easy way is the Connect button on the Integrations page. If you enter the details yourself, you need the account’s ID number and its access key. The key is kept safe and is never shown again.","আপনার ফেসবুক পেজ, ইনস্টাগ্রাম অ্যাকাউন্ট বা লিংকডইন পেজ এখানে যুক্ত করুন। সবচেয়ে সহজ উপায় হলো ইন্টিগ্রেশন পাতার সংযোগ বোতাম। নিজে লিখলে অ্যাকাউন্টের আইডি নম্বর ও অ্যাক্সেস কী লাগবে। কী নিরাপদে রাখা হয় এবং আর কখনো দেখানো হয় না।"
+"This account could not be reached. Press Check Connection, or connect it again from the Integrations page.","এই অ্যাকাউন্টে পৌঁছানো যায়নি। সংযোগ যাচাই চাপুন, অথবা ইন্টিগ্রেশন পাতা থেকে আবার সংযুক্ত করুন।"
+Up to date.,হালনাগাদ আছে।
+Previous page,আগের পৃষ্ঠা
+Next page,পরের পৃষ্ঠা
+Page {0},পৃষ্ঠা {0}
+Name for this computer,এই কম্পিউটারের নাম
+Use letters and numbers for the name. The signs < and > are not allowed.,নামের জন্য অক্ষর ও সংখ্যা ব্যবহার করুন। < ও > চিহ্ন চলবে না।
+Reject this picture?,এই ছবিটি বাদ দেবেন?
+Reject this video?,এই ভিডিওটি বাদ দেবেন?
+Reject this step?,এই ধাপটি বাদ দেবেন?
+Reject this post? It will not be sent.,এই পোস্টটি বাদ দেবেন? এটি পাঠানো হবে না।
+Connected 1 account.,১টি অ্যাকাউন্ট যুক্ত হয়েছে।
+Connected {0} accounts.,{0}টি অ্যাকাউন্ট যুক্ত হয়েছে।
+not connected,যুক্ত নয়
+Select {0},{0} বাছাই করুন
+The picture for this post. Pick it in the Post Composer; the platform needs to be able to open it.,এই পোস্টের ছবি। পোস্ট কম্পোজার থেকে ছবি বাছাই করুন; প্ল্যাটফর্মকে ছবিটি খুলতে পারতে হবে।
+"The number that identifies your page or account: your Facebook Page ID, your Instagram business account ID, or your LinkedIn organization ID.","আপনার পেজ বা অ্যাকাউন্ট চেনার নম্বর: ফেসবুক পেজ আইডি, ইনস্টাগ্রাম বিজনেস অ্যাকাউন্ট আইডি বা লিংকডইন অর্গানাইজেশন আইডি।"
+The access key your platform gave you for posting. It is stored safely and never shown again.,পোস্ট করার জন্য প্ল্যাটফর্ম আপনাকে যে অ্যাক্সেস কী দিয়েছে। এটি নিরাপদে রাখা হয় এবং আর দেখানো হয় না।

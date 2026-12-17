@@ -77,14 +77,14 @@
    "fieldtype": "Data",
    "label": "Page / Account / Organization ID",
    "reqd": 1,
-   "description": "Facebook Page ID; Instagram professional account (IG user) ID; LinkedIn organization ID or URN."
+   "description": "The number that identifies your page or account: your Facebook Page ID, your Instagram business account ID, or your LinkedIn organization ID."
   },
   {
    "fieldname": "access_token",
    "fieldtype": "Password",
    "label": "Access Token",
    "reqd": 1,
-   "description": "A long-lived Page access token (Facebook/Instagram) or an organization admin token with w_organization_social (LinkedIn). Stored encrypted; never shown again."
+   "description": "The access key your platform gave you for posting. It is stored safely and never shown again."
   },
   {
    "fieldname": "token_expires_on",
