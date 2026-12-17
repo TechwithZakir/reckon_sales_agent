@@ -103,3 +103,61 @@ SC-021 (a Saved mark after every save), SC-023 and SC-024 (focus ring and focus 
 SC-026 (no inline styles), SC-028 (one name per page).
 
 Not fixed here: SC-014, SC-015, SC-017 (shared DocType JSON and the Aura theme app, sent to the lead as exact edits) and SC-022 (needs the browser Network tab).
+
+## Round 3 status (re-test on erpdev after `9b91493`, rounds 2 commits `35157bf` and `9ea4dea`)
+
+Re-tested as Administrator, language `en`, dark theme (light checked on all six pages), after a hard refresh. Widths 390 and 768 px: no sideways scroll on any of the six pages. Records made: `QA2-` (post, caption, long caption, idea); all cleaned (see the end).
+
+| ID | Status | What I saw |
+|---|---|---|
+| SC-001 | Fixed | Tab title was right on every in-app move (Hub, Calendar, Composer, Library, Ideas, Performance). One note: on a first visit the title took longer than 2.5 s to change (Ideas still showed "Content Library" at 2.5 s, correct at 5 s). |
+| SC-002 | Fixed | With the composer already loaded, "+" on 22 Dec opens it with "2026-12-22 09:00". See SC-029 for past days. |
+| SC-003 | Fixed | The "Did not go out" tile now shows the two failed posts on the Hub itself. |
+| SC-004 | Fixed | Confirm box shows `QA2-<b>cap</b> 😀 বাংলা` exactly as typed, with No / Yes. See SC-030. |
+| SC-005 | Fixed | Double click on Save in "Save this caption": one library entry. |
+| SC-006 | Fixed | Double click on Save idea: one idea. |
+| SC-007 | Fixed | A 300-letter name wraps inside the card, no cut-off. |
+| SC-008 | Fixed (Library box and Ideas box) | A name of only spaces shows "Give it a name." / "Give your idea a few words." under the box. The Composer empty topic was not re-tested. |
+| SC-009 | Fixed | 2020-01-01 shows "That time has already passed. Choose a time later than now." under the field. |
+| SC-010 | Fixed | Preview card follows the dark theme, text readable. |
+| SC-011 | Fixed | Disabled buttons now carry a hint ("Choose a channel.", "Facebook has no words yet.", "Save your changes first."). |
+| SC-012 | Fixed | Box has "Keep it" and "Cancel this post". Escape keeps the post (still Draft). |
+| SC-013 | Fixed | One `hub_summary` request on a Hub load. |
+| SC-014 | Open, as decided | Titles still read "Sales Social Account / Post". |
+| SC-015 | Partly fixed | The Image field text is now plain (no "public file" hint). The field is still an "Attach Image" field, which stores the file in Frappe File, not Drive. Open for the lead (shared DocType JSON). |
+| SC-016 | Fixed, one leftover | Banner and red message are plain words now. "Last Error" still shows raw provider text: "Facebook Page: (#200) Provide valid app ID" (see SC-031). |
+| SC-017 | Open | Access Token box is still a bright grey block in dark (Aura rule, outside this repo, as noted). |
+| SC-018 | Still open (low) | Hub says "Connected. You post this one by hand" while the Integrations card says "Instagram: Professional accounts: posts, messages and comments" and is Connected. The status now agrees, the "by hand" wording still does not match the card text. |
+| SC-019 | Fixed | Pictures read "Picture from Dec 17", "Video from Dec 10". |
+| SC-020 | Fixed | Social publishing card now shows "Off", not "Not connected". |
+| SC-021 | Fixed | "Saved." appeared after a date-only change. |
+| SC-022 | Still open (now with URLs) | Requests over 3 s on the Library page, all from Drive file proxies: `/api/method/reckon_sales_agent.api_v1_media.asset_file` 8806 ms, 7645 ms, 6405 ms, 5290 ms and `/api/method/reckon_sales_agent.api_v1_video.video_file` 4032 ms. Hub, Calendar, Composer, Ideas, Performance: nothing over 3 s. Likely file: the `asset_file` and `video_file` handlers (thumbnails are fetched from Drive one by one on every visit). |
+| SC-023 | Fixed | Visible focus ring on the focused channel chip. |
+| SC-024 | Fixed | Space toggles the chip and keyboard focus stays on it. |
+| SC-025 | Fixed | Dark scan of all six pages: no solid pale blocks. Light theme looks right too (Performance note, badges). |
+| SC-026 | Fixed | No inline styles left in the Content page scripts except one data-driven width on the Performance meter (`content_views.js:106`, `style="width:${pct}%"`). That one is needed for the value; it could be set by script if the lead wants zero. No hard-coded hex in page scripts; `content.css` has hex only as last fallback inside `var(--aura-…, …)` on lines 5 to 13. |
+| SC-027 | Fixed | Setting `--aura-accent` to red turned the "+" buttons and today's border red. |
+| SC-028 | Fixed | Sidebar, page heading, top buttons and tab title use the same six names. (Only "Post Composer" and "Performance" lack the word "Content", which looks intended.) |
+
+**Counts:** 28 re-tested: 23 fixed, 1 partly fixed (SC-015), 4 still open (SC-014 by decision, SC-017 outside this repo, SC-018, SC-022). Reopened: 0. New: 3 (all low).
+
+### New bugs found in round 3
+
+| ID | Page | Steps | Expected | Actual | Severity | Likely file |
+|---|---|---|---|---|---|---|
+| SC-029 | Calendar to Post Composer | Press "+" on a day that is already past (for example 5 Dec, today is 17 Dec). | Either the "+" is not offered for past days or the composer says why the day is not used. | Composer opens with "Go out on" empty, and no message says the day was ignored. | low | `content_studio.js:98` (past day is silently dropped) and `content_calendar.js` |
+| SC-030 | Content Library, Delete confirm | Save a caption whose name is 300 letters with no spaces, press Delete. | The name wraps or is cut inside the box. | The name runs past the right edge of the confirm box. | low | `content_library.js` confirm text (needs `overflow-wrap:anywhere` on the confirm box or a shortened name) |
+| SC-031 | Social account form | Open an account whose last check failed (Facebook "Reckon CoPilot"). | Plain words in "Last Error". | Shows the raw provider text "(#200) Provide valid app ID". | low | shared DocType JSON / `social_accounts.py` (where Last Error is written) |
+
+## Not tested in round 3
+
+- AI actions (plan, write, check tone, new ideas, hashtags): real provider calls, AI is paused.
+- Check Connection, Publish Now, Submit for Approval, Connect buttons: real provider or send actions. No account was connected.
+- Real mouse drag in the Calendar and non-manager refusal: the tool cannot drag; no non-manager user.
+- Composer empty topic message and the Performance upload dialog were not repeated.
+- The accent was tested by overriding `--aura-accent` on the page for a moment; the saved user setting was not changed.
+
+## Round 3 clean-up
+
+- Library: both `QA2-` captions deleted. Ideas: `QA2 idea` set to "Not now". Post `gobiu078o9` ("QA2-r3 topic") is Cancelled (posts cannot be hard-deleted).
+- Round 1 records are still Cancelled or Dismissed (ids above). Language `en`, theme restored to dark (page only), no setting changed, localStorage not cleared, no account connected, nothing sent.
