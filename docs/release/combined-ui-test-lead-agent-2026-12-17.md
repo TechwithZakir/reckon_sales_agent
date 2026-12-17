@@ -58,3 +58,10 @@ PASS 20, FAIL 3, BLOCKED 2.
 | Bangla | Sales Analytics advice lines, "Lead import", "Completed" | PASS | No English left except campaign names (data) and "1 hour ago" (Desk's own time text) | D-2, D-3 fixed and deployed |
 | Phone width 390 px | Review queue rows | PASS | Rows end at 381 px (was 396); page width stays 386 | overflow fixed |
 | Language | Administrator back to English | PASS | Read back as en | |
+
+### Added to the re-test (after 89486de)
+
+| Area | Page or flow | Result | Evidence | Defect |
+|---|---|---|---|---|
+| Entity | Review queue "Compare" dialog with two throwaway duplicates | PASS | Dialog shows both records side by side, "Match 100%", two preview buttons; Merge worked (status Merged); undo returned it to Pending; throwaways deleted | |
+| Bangla | "Running" | PASS (by file) | Row is in `bn.csv`; no job was running to see it on screen | |
