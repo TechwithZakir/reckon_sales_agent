@@ -213,6 +213,8 @@
 			const top = keepScroll ? keepScroll.scrollTop : 0;
 			this.q("lbody").html(rc.list.bodyHtml({ rows: this.rows, loading: this.loading, more: this.more, error: this.error, current: this.current, model: this.model, now: new Date(), emptyText: empty }));
 			if (keepScroll) keepScroll.scrollTop = top;
+			// A cut name keeps its full text as a tooltip (set here, as text, never built into the markup).
+			this.q("lbody").find(".cv-card-name").each((i, el) => { el.title = el.textContent; });
 		}
 		renderLive(s) {
 			const st = s || this.live.state;
