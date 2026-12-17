@@ -152,3 +152,36 @@ Counts after round 1b: 10 pages or areas, 27 bugs in total (blocker 0, high 3, m
 | CV-027 | Fixed | One rule: create = "Add a ...", confirm button = the action plus Cancel, "Start a conversation", "My conversations". Bangla staged in `translations/conv_qa1_bn.csv` |
 
 Still BLOCKED: data export download (needs the owner's own yes), Try it (cannot tell the fake model from a real one), Merge (real data).
+
+## Round 3 status (erpdev, deploy 9b91493, assets v20261217j, Administrator, English)
+
+Re-tested live in Chrome. Nothing real was sent. A throwaway quick reply (`QA1-r3`) was created and deleted. localStorage was not cleared.
+
+| Bug | Round 3 | Evidence |
+|---|---|---|
+| CV-001 | Verified fixed | Article History lists the versions |
+| CV-002 | Verified fixed | All six Support assistant tabs open and use the Aura card and tab look |
+| CV-003, CV-019 | Verified fixed | Menu, List, Details and Show all work; the `m` key toggles the menu; Show all resets; the empty thread says "The list is hidden." and offers "Show the list"; the layout is kept after refresh and after Back/Forward |
+| CV-004, CV-005 | Verified fixed | Three fast clicks on Save made one quick reply |
+| CV-006 | Verified fixed | A finish time of 30 under an answer time of 60 shows "The time to finish cannot be shorter than the time to answer." and saves nothing |
+| CV-007, CV-008 | Verified fixed (the dialog); see CV-028 | Empty Add shows "Please fill in ..." inline; account pickers start hidden; Cancel is there |
+| CV-009, CV-010 | Verified fixed (Reports page loads with labelled From and To and bar captions) | |
+| CV-012 | Verified fixed | Delete says "Delete this?", names the item, and has Cancel and Delete |
+| CV-016 | Verified fixed | `/conversation-settings/quick-replies` opens `/conversation-settings/canned` |
+| CV-020..CV-023 | Verified fixed for pages | No inline styles on Chat and channels, Help Center, Conversation settings; Reports and Support assistant keep only the script-set bar widths and heights. Dialog primary buttons (Delete, Add) are near-white with dark text in dark mode. That is the platform dialog style, readable, not changed. |
+| CV-027 | Verified fixed | "Add a topic", "Add a channel", Delete/Cancel, "Start a new conversation" |
+| CV-011, CV-013, CV-015, CV-017, CV-024, CV-025, CV-026 | Not re-tested live | Covered by unit tests. The list has no conversations (every status), so Block, the erased-person list, and Merge had nothing to act on; "Start a conversation" only has Send, so it was not used. CV-013 needs a live chat visitor. |
+| CV-014 | Not changed (by design) | |
+| CV-018 | Partly fixed | The tab is still not in the address |
+| Sales Inbox | Loads | `/desk/sales-inbox` opens `/desk/sales-agent/sales-inbox`, signed in, no page error |
+
+New in round 3:
+
+| ID | Where | Steps | Expected | Actual | Sev | Status |
+|---|---|---|---|---|---|---|
+| CV-028 | Chat and channels, every dialog | Choose **Add a channel** | The dialog opens with "Website" chosen and a hint | A console error `Cannot read properties of undefined (reading 'find')` at `present()`: Frappe dialogs expose `$wrapper`, not `$wrap`. The channel picker opens blank, the dialog role and Escape/Tab trap are missing (also on Settings and Held messages). | medium | Fixed in `3e9ade6` (`conversation_inboxes.js`), test added; needs a re-deploy |
+
+Observation, not yet a bug: Conversation reports counts 6 conversations in the last 30 days while the list shows none under any status. If those are erased people's conversations, the report should leave them out too.
+
+Not testable here: phone width (the Chrome window cannot be made narrow through the tool).
+
