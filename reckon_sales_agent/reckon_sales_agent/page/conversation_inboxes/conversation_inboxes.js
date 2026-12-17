@@ -34,7 +34,8 @@
 		present(dialog) {
 			const opener = this.opener;
 			dialog.show();
-			const $wrap = dialog.$wrap;
+			const $wrap = dialog.$wrapper || dialog.$wrap;
+			if (!$wrap) return;
 			const box = $wrap.find(".modal-dialog").attr({ role: "dialog", "aria-modal": "true", "aria-label": dialog.title || "" });
 			const focusables = () => $wrap.find("a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])").filter(":visible").toArray();
 			$wrap.off("keydown.rsaDialog").on("keydown.rsaDialog", (ev) => {

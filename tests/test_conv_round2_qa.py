@@ -145,5 +145,13 @@ class Aura(unittest.TestCase):
         self.assertIn("conv_pages.css", text(PAGES / "support_assistant" / "support_assistant.js"))
 
 
+class DialogWrapper(unittest.TestCase):
+    def test_present_uses_the_frappe_dialog_wrapper(self):
+        # CV-028: Frappe dialogs expose $wrapper; `$wrap` is undefined, which threw in present() and left the channel picker blank.
+        src = text(PAGES / "conversation_inboxes" / "conversation_inboxes.js")
+        self.assertIn("dialog.$wrapper", src)
+        self.assertNotIn("const $wrap = dialog.$wrap;", src)
+
+
 if __name__ == "__main__":
     unittest.main()
