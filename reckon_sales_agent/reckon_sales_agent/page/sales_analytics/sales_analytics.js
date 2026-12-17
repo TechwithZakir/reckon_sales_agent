@@ -75,9 +75,9 @@
 				<div class="sad-kpis"></div>
 				<div class="sad-grid"><div class="sad-card sad-trend"></div><div class="sad-card sad-funnel"></div></div>
 				<div class="sad-grid even"><div class="sad-card sad-activity"></div><div class="sad-card sad-calls"></div></div>
-				<div class="sad-card sad-channels sad-mb12"></div>
+				<div class="sad-card sad-channels"></div>
 				<div class="sad-grid even"><div class="sad-card sad-segments"></div><div class="sad-card sad-sources"></div></div>
-				<div class="sad-card sad-camp sad-mb12"></div>
+				<div class="sad-card sad-camp"></div>
 				<div class="sad-card sad-advice"></div>`);
 			this.bind_tabs();
 			this.$root.find(".sad-seg button").on("click", (ev) => { this.days = Number(ev.currentTarget.dataset.days); this.load(); });
@@ -129,8 +129,8 @@
 						[__("Qualified"), num(t.qualified)], [__("Deals won"), num(t.won)],
 						[__("Cost per lead"), money(t.cost_per_lead)], [__("Cost per qualified lead"), money(t.cost_per_qualified)]].map(([name, value]) =>
 						`<div class="sad-kpi"><div class="label">${e(name)}</div><div class="value">${value}</div></div>`).join("")}</div>
-				<div class="sad-card sad-yield sad-mb12"></div>
-					<div class="sad-card sad-quality sad-mb12"></div>
+				<div class="sad-card sad-yield"></div>
+					<div class="sad-card sad-quality"></div>
 				<div class="sad-card sad-failed"></div>`);
 			this.bind_tabs();
 			this.$root.find("[data-by]").on("click", (ev) => { this.by = ev.currentTarget.dataset.by; this.load(); });
