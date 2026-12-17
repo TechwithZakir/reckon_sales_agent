@@ -136,3 +136,16 @@ Re-tested in the browser on 2026-12-17: Campaign Studio (wizard, audience dialog
 New this round: none beyond the CL-007 reopening. Wizard Next with no audience or template showed only a toast; it is now anchored inline on the empty box.
 
 Counts after Round 3: 19 fixed, 1 partly fixed (CL-021), 1 not a bug (CL-012), 1 reopened and fixed pending deploy (CL-007), 4 open (CL-008, CL-013, CL-014, CL-018; all need a lead edit or are a Frappe default).
+
+## Round 4 status (erpdev after deploy of f75fab1, Administrator, English, dark and light)
+
+| Item | Round 4 status | Evidence |
+|---|---|---|
+| CL-007 | Fixed | A blank save through the desk form command is refused for Sales Communication Event ("needs a campaign, person or message") and Sales Discovery Job ("needs a campaign or a reference"). Service-side inserts still work, as intended |
+| CL-014 | Fixed | New template was named `TPL-01612` (readable, TPL- series); deleted afterwards |
+| Wizard inline message | Fixed | Step 2 Next with no audience shows "Choose who should receive it." inline under the empty box |
+| Light theme | Pass | Campaign Studio, Message templates (empty state), Capture Studio, Automation Studio, Get started: no text under 3:1 contrast (the only hits were gradient primary buttons, white on purple, which the scan cannot read); layout unchanged from dark |
+| CL-008, CL-013, CL-018 | Open, lead-owned | unchanged |
+| CL-021 | Partly fixed | only `font-size: Npx` remains |
+
+No new bugs. Counts after Round 4: 21 fixed, 1 partly fixed (CL-021), 1 not a bug (CL-012), 3 open and lead-owned (CL-008, CL-013, CL-018). All QA5- records deleted; the light theme was checked by setting the page attribute only (user theme not changed).
