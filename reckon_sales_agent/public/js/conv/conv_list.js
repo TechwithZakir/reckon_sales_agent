@@ -150,7 +150,7 @@
 			<span class="cv-card-top"><span class="cv-card-ch">${channelIcon(row.channel)}<span>${e(plain(inboxTitle, 28))}</span></span>${assignee ? `<span class="cv-card-as" title="${e(__("Assigned to"))}">${icon("user")}${e(assignee)}</span>` : `<span class="cv-card-as none">${e(__("Not assigned"))}</span>`}</span>
 			<span class="cv-card-main">${avatar(row.contact_name, "m", row.channel)}
 				<span class="cv-card-body">
-					<span class="cv-card-line"><b class="cv-card-name">${e(name)}</b><span class="cv-card-id">#${e(row.display_id)}</span><time datetime="${e(row.last_activity_at)}">${e(relTime(row.last_activity_at, c.now))}</time></span>
+					<span class="cv-card-line"><b class="cv-card-name" title="${e(name)}">${e(name)}</b><span class="cv-card-id">#${e(row.display_id)}</span><time datetime="${e(row.last_activity_at)}">${e(relTime(row.last_activity_at, c.now))}</time></span>
 					<span class="cv-card-prev">${mine ? icon("reply", "cv-prev-i") : ""}<span class="cv-card-prev-t">${e(plain(row.preview, 140)) || `<i>${e(__("No messages yet"))}</i>`}</span>${unread ? `<span class="cv-unread" aria-label="${e(__("{0} unread", [unread]))}">${e(unread > 99 ? "99+" : unread)}</span>` : ""}</span>
 				</span></span>
 			<span class="cv-card-foot">${prioIcon(row.priority)}${row.status && row.status !== "Open" ? `<span class="cv-chip cv-st-${e(String(row.status).toLowerCase())}">${e(rc.statusLabel(row.status))}</span>` : ""}${labelChips}${slaHtml(chip)}</span>
