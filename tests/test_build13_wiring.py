@@ -66,7 +66,7 @@ class DoctypeTests(unittest.TestCase):
 
 class PageTests(unittest.TestCase):
     def test_pages_are_allowed_and_registered(self):
-        for page, title in (("capture-studio", "Capture Studio"), ("automation-studio", "Automation Studio")):
+        for page, title in (("capture-studio", "Signup forms and lists"), ("automation-studio", "Automation Studio")):
             self.assertIn(page, constants.ALLOWED_PAGES)
             folder = page.replace("-", "_")
             meta = json.loads(read("reckon_sales_agent", "page", folder, f"{folder}.json"))

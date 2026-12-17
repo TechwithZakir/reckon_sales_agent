@@ -4,10 +4,12 @@ frappe.pages["data-protection"].on_page_load = function (wrapper) {
 		title: __("Data Protection"),
 		single_column: true,
 	});
+	wrapper.page = page;
 	wrapper.dp = new DataProtectionPage(page);
 };
 
 frappe.pages["data-protection"].on_page_show = function (wrapper) {
+	wrapper.page && wrapper.page.set_title(__("Data Protection"));
 	wrapper.dp && wrapper.dp.load();
 };
 
@@ -17,10 +19,20 @@ const RSA_DP_STATUSES = ["Pending", "Deferred", "Rejected", "Approved", "Merged"
 class DataProtectionPage {
 	constructor(page) {
 		this.page = page;
-		this.$body = $('<div class="rsa-dp" style="padding: 12px 0; max-width: 820px"></div>').appendTo(page.main);
+		this.$body = $('<div class="rsa-dp"></div>').appendTo(page.main);
 		// Keyboard users must see where they are: every field and button here gets a clear focus ring.
 		if (!document.getElementById("rsa-dp-focus")) {
-			$(`<style id="rsa-dp-focus">.rsa-dp :is(button, input, select, textarea, a):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+			$(`<style id="rsa-dp-focus">
+				.rsa-dp { padding: 12px 0; max-width: 820px; }
+				.rsa-dp :is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }
+				.rsa-dp .checkbox { margin: 10px 0; }
+				.rsa-dp .checkbox label { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+				.rsa-dp .checkbox input[type=checkbox] { margin-top: 3px; flex: none; }
+				.rsa-dp .dp-days-grid { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 6px; }
+				.rsa-dp .dp-days-grid label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-weight: 400; }
+				.rsa-dp .dp-days-grid .form-control { width: 96px; }
+				.rsa-dp .dp-out { margin-top: 8px; }
+			</style>`).appendTo(document.head);
 		}
 	}
 
@@ -45,9 +57,9 @@ class DataProtectionPage {
 		const edit = this.data.can_edit;
 		const dis = edit ? "" : "disabled";
 		const days = RSA_DP_STATUSES.map(
-			(s) => `<label style="display:inline-block;margin-right:12px">${this.esc(__(s))}
+			(s) => `<label>${this.esc(__(s))}
 				<input type="number" min="1" max="3650" class="form-control input-sm dp-days" data-status="${s}"
-				value="${this.esc(p.retention_days[s])}" ${dis} style="width:90px"></label>`
+				value="${this.esc(p.retention_days[s])}" ${dis}></label>`
 		).join("");
 		this.$body.html(`
 			<p class="text-muted">${__("These are your own rules for contacting businesses you found. They are not legal advice: ask your lawyer to confirm them.")}</p>
@@ -65,7 +77,7 @@ class DataProtectionPage {
 					<option value="block">${__("Do not allow")}</option></select></div>
 			<div class="checkbox"><label><input type="checkbox" class="dp-block" ${dis}> ${__("Do not allow contact outside these countries")}</label></div>
 			<div class="checkbox"><label><input type="checkbox" class="dp-notice" ${dis}> ${__("Remind me that the first message must say where we found their details and how to stop")}</label></div>
-			<div class="form-group"><label>${__("How long to keep a prospect (days) before their contact details are erased")}</label><div>${days}</div></div>
+			<div class="form-group"><label>${__("How long to keep a prospect (days) before their contact details are erased")}</label><div class="dp-days-grid">${days}</div></div>
 			<div class="form-group"><label>${__("First message notice (English)")}</label>
 				<textarea class="form-control dp-nen" rows="3" ${dis}>${this.esc(p.notice_en)}</textarea></div>
 			<div class="form-group"><label>${__("First message notice (Bangla)")}</label>
@@ -91,12 +103,12 @@ class DataProtectionPage {
 					<option value="wrong_person">${__("We kept the details by mistake")}</option>
 					<option value="other">${__("Other")}</option></select></div>
 			${edit ? `<button class="btn btn-default btn-sm dp-p-preview">${__("See what will be deleted")}</button>` : ""}
-			<div class="dp-p-out" style="margin-top:8px" aria-live="polite"></div>
+			<div class="dp-p-out dp-out" aria-live="polite"></div>
 			<hr>
 			<h4>${__("Check a prospect before contacting")}</h4>
 			<div class="form-inline"><input class="form-control input-sm dp-check-id" placeholder="${__("Prospect ID")}">
 				<button class="btn btn-default btn-sm dp-check">${__("Check")}</button></div>
-			<div class="dp-check-out" style="margin-top:8px" aria-live="polite"></div>
+			<div class="dp-check-out dp-out" aria-live="polite"></div>
 			<hr>
 			<h4>${__("Erasure log")}</h4>
 			<div class="dp-log"></div>`);

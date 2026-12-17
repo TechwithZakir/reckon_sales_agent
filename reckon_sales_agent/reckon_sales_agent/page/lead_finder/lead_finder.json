@@ -2,7 +2,7 @@
  "doctype": "Page",
  "name": "lead-finder",
  "page_name": "lead-finder",
- "title": "Lead Finder Studio",
+ "title": "Find customers",
  "icon": "search",
  "module": "Reckon Sales Agent",
  "standard": "Yes",
@@ -24,7 +24,7 @@
   }
  ],
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-10-26 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator"
 }

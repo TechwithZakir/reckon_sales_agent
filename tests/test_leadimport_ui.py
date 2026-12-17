@@ -18,7 +18,7 @@ API = ast.parse((APP / "api_leadimport.py").read_text(encoding="utf-8"))
 
 def translations() -> set[str]:
     known: set[str] = set()
-    for name in ("bn.csv", "leadimport_bn.csv", "leadconsent_bn.csv"):
+    for name in ("bn.csv", "leadimport_bn.csv", "leadconsent_bn.csv", "lead_r2_bn.csv"):
         with (APP / "translations" / name).open(encoding="utf-8", newline="") as fh:
             known |= {row[0] for row in csv.reader(fh) if row}
     return known

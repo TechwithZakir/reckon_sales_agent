@@ -4,7 +4,7 @@
 	frappe.pages["lead-finder"].on_page_load = function (wrapper) {
 		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
 		if (!document.getElementById("rsa-focus-lead-finder")) {
-			$(`<style id="rsa-focus-lead-finder">.page-container[data-page-route="lead-finder"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+			$(`<style id="rsa-focus-lead-finder">.page-container[data-page-route="lead-finder"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }</style>`).appendTo(document.head);
 		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Lead Finder Studio"), single_column: true });
 		page.add_inner_button(__("Prospect Review"), () => frappe.set_route("sales-review"));
@@ -208,7 +208,7 @@
 					${this.chip_field("biz_size_signals", __("Signs of a good customer"), __("e.g. several branches, own warehouse"), stored.size_signals)}
 					${this.chip_field("biz_competitors", __("Competitors (never leads)"), __("Company names"), stored.competitors)}
 				</div>
-				<div class="lfs-field" style="margin-top:14px"><label>${__("Your best customers (Name | website | industry)")}</label>
+				<div class="lfs-field lfs-mt14"><label>${__("Your best customers (Name | website | industry)")}</label>
 					<textarea class="form-control lfs-best" rows="3" placeholder="${__("One per line. The agent looks for businesses like these.")}">${e(biz.best_customers)}</textarea>
 					<div class="hint"><button type="button" class="btn btn-xs btn-default lfs-import">${__("Import from won CRM deals")}</button></div></div>
 				<div class="lfs-brief"></div></div>`).appendTo(body);
@@ -260,20 +260,20 @@
 
 		render_brief(el, b) {
 			if (b.status === "Researching") {
-				el.html(`<div class="lfs-panel" style="margin-top:16px"><h3>${__("Researching your market...")}</h3>
+				el.html(`<div class="lfs-panel lfs-mt16"><h3>${__("Researching your market...")}</h3>
 					<p class="lead">${__("Reading the web about your industries, customers and competitors. This usually takes one to two minutes.")}</p>
 					<div class="lfs-progress indeterminate"><div></div></div></div>`);
 				return;
 			}
 			if (b.status === "Failed") {
-				el.html(`<div class="lfs-note bad" style="margin-top:16px"><b>${__("Market research failed")}</b>: ${e(b.error || "")}</div>`);
+				el.html(`<div class="lfs-note bad lfs-mt16"><b>${__("Market research failed")}</b>: ${e(b.error || "")}</div>`);
 				return;
 			}
 			const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (x) { return url; } };
 			const chips = (items, cls = "") => (items || []).map((v) => `<span class="lfs-chip lfs-mini ${cls}">${e(v)}</span>`).join("");
 			const approved = b.status === "Approved";
-			el.html(`<div class="lfs-panel" style="margin-top:16px">
-				<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+			el.html(`<div class="lfs-panel lfs-mt16">
+				<div class="lfs-between">
 					<h3>${__("Your market brief")}</h3>
 					<span class="lfs-state ${approved ? "Done" : "Running"}">${approved ? __("Approved") : __("Ready to review")}</span></div>
 				<p class="lead">${e(b.summary || "")}</p>
@@ -356,7 +356,10 @@
 			}
 			const setup = $('<div class="lfs-setup"></div>').appendTo(panel);
 			if (this.state.connectorType) this.render_source_setup(setup);
-			this.actions(body, { back: () => this.go(1), next: () => this.go(3), nextLabel: __("Continue") }).find(".lfs-next").prop("disabled", !this.state.connector);
+			const $act = this.actions(body, { back: () => this.go(1), next: () => this.go(3), nextLabel: __("Continue") });
+			// A greyed-out button must say why: tell people what is missing, in words next to the button.
+			$act.find(".lfs-next").prop("disabled", !this.state.connector).attr("title", this.state.connector ? "" : __("Choose and set up a source first"));
+			if (!this.state.connector) $(`<p class="lfs-hint" role="status"></p>`).text(__("Choose and set up a source first, then press Continue.")).insertAfter($act);
 		}
 
 		pick_source(c) {
@@ -376,12 +379,12 @@
 				return;
 			}
 			const ownData = ["fixture", "manual_import"].includes(c.type);
-			el.html(`<div class="lfs-panel" style="margin-top:14px">
+			el.html(`<div class="lfs-panel lfs-mt14">
 				<h3>${__("Set up {0}", [e(c.title)])}</h3>
-				${c.needs_urls ? `<div class="lfs-field" style="margin:10px 0"><label>${__("Directory start URLs (one per line)")}</label>
+				${c.needs_urls ? `<div class="lfs-field lfs-my10"><label>${__("Directory start URLs (one per line)")}</label>
 					<textarea class="form-control lfs-urls" rows="3" placeholder="https://directory.example/members?q={keyword}&city={location}"></textarea>
 					<div class="hint">${__("{keyword} and {location} are filled in for each search.")}</div></div>` : ""}
-				${ownData ? "" : `<label class="lfs-toggle" style="margin:10px 0"><input type="checkbox" class="lfs-policy">
+				${ownData ? "" : `<label class="lfs-toggle lfs-my10"><input type="checkbox" class="lfs-policy">
 					<span><span class="t">${__("I confirm we may use this source")}</span><br>
 					<span class="d">${__("Data is kept per your provider's retention rules and the source's terms.")}</span></span></label>`}
 				<button class="btn btn-primary btn-sm lfs-enable">${__("Enable source")}</button>
@@ -460,7 +463,7 @@
 			if (this.data.ai_available) {
 				const ai = panel.find(".lfs-ai").html(`<div class="lfs-note">${lfs_icon("spark", 14)}
 					${__("Let AI suggest more keywords, Bangla variants and buyer types.")}
-					<button class="btn btn-xs btn-default lfs-suggest" style="margin-left:8px">${__("Suggest with AI")}</button></div>`);
+					<button class="btn btn-xs btn-default lfs-suggest lfs-ml8">${__("Suggest with AI")}</button></div>`);
 				ai.find(".lfs-suggest").on("click", () => this.save_profile(panel).then((name) =>
 					frappe.xcall("reckon_sales_agent.api.suggest_targeting", { profile: name }).then((s) => {
 						if (!s) return;
@@ -526,7 +529,7 @@
 							? __("Pick a division, district or area. Add a whole district to search each of its areas.")
 							: __("Pick a major city, or add the whole country.")}
 							${__("Big places are split into smaller areas automatically when you ask for more than {0} leads from one search.", [T.result_cap])}</div></div>
-					<div class="lfs-field" style="grid-column:1/-1"><label>${__("Business types (adds English and Bangla search words)")}</label>
+					<div class="lfs-field lfs-span"><label>${__("Business types (adds English and Bangla search words)")}</label>
 						<div class="lfs-cats">${T.categories.map((c) => `<button type="button" class="lfs-cat ${(form.cats || []).includes(c.id) ? "on" : ""}"
 							aria-pressed="${(form.cats || []).includes(c.id) ? "true" : "false"}" data-id="${e(c.id)}" title="${e(c.keywords.concat(c.keywords_bn).join(", "))}">${e(c.label)} <span class="bn">${e(c.label_bn)}</span></button>`).join("")}</div>
 						<div class="lfs-terr-empty lfs-terr-nocat" role="status"></div></div>
@@ -659,19 +662,19 @@
 				<div class="lfs-grid2">
 					<div class="lfs-field"><label>${__("Campaign name")}</label><input class="form-control lfs-cname" value="${e(s.campaign_name)}"></div>
 					<div class="lfs-field"><label>${__("Leads to find per run")}: <b class="lfs-count-v">${s.target_count}</b></label>
-						<input type="range" class="lfs-count" min="5" max="${this.data.max_results_per_job}" step="5" value="${s.target_count}" style="width:100%">
+						<input type="range" class="lfs-count" min="5" max="${this.data.max_results_per_job}" step="5" value="${s.target_count}" class="lfs-w100">
 						<div class="hint">${__("Your plan allows up to {0} per run.", [this.data.max_results_per_job])}</div></div>
 					<div class="lfs-field"><label>${__("When")}</label><div class="lfs-seg lfs-mode">
 						${[["now", __("Run now")], ["both", __("Now + repeat")], ["schedule", __("Schedule only")]]
 							.map(([v, l]) => `<button type="button" data-v="${v}" class="${s.mode === v ? "on" : ""}">${e(l)}</button>`).join("")}</div></div>
-					<div class="lfs-field lfs-sched" style="${s.mode === "now" ? "display:none" : ""}"><label>${__("Repeat")}</label>
-						<div style="display:flex; gap:8px"><select class="form-control lfs-freq">
+					<div class="lfs-field lfs-sched ${s.mode === "now" ? "lfs-hide" : ""}"><label>${__("Repeat")}</label>
+						<div class="lfs-row8"><select class="form-control lfs-freq">
 							${["Daily", "Weekly", "Monthly"].map((f) => `<option value="${f}" ${s.schedule === f ? "selected" : ""}>${__(f)}</option>`).join("")}</select>
 						<input type="time" class="form-control lfs-time" value="${e(s.run_at_time)}"></div>
 						<div class="hint">${__("Runs in the background at this time (server time).")}</div></div>
 					<label class="lfs-toggle"><input type="checkbox" class="lfs-research" ${s.auto_research ? "checked" : ""}>
 						<span><span class="t">${__("Research websites automatically")}</span><br><span class="d">${__("Find emails, social profiles and buying signals, then score each lead.")}</span></span></label>
-					<label class="lfs-toggle" style="${this.data.ai_available ? "" : "opacity:.5"}"><input type="checkbox" class="lfs-aiplan" ${s.use_ai_planner ? "checked" : ""} ${this.data.ai_available ? "" : "disabled"}>
+					<label class="lfs-toggle ${this.data.ai_available ? "" : "lfs-dim"}"><input type="checkbox" class="lfs-aiplan" ${s.use_ai_planner ? "checked" : ""} ${this.data.ai_available ? "" : "disabled"}>
 						<span><span class="t">${__("Widen searches with AI")}</span><br><span class="d">${__("Adds related keywords and Bangla variants each run.")}</span></span></label>
 				</div>
 				<div class="lfs-preview"></div></div>`).appendTo(body);
@@ -686,7 +689,7 @@
 				s.mode = ev.currentTarget.dataset.v;
 				panel.find(".lfs-mode button").removeClass("on");
 				$(ev.currentTarget).addClass("on");
-				panel.find(".lfs-sched").toggle(s.mode !== "now");
+				panel.find(".lfs-sched").toggleClass("lfs-hide", s.mode === "now");
 			});
 			const $a = this.actions(body, { back: () => (sync(), this.go(3)), next: () => (sync(), this.go(5)), nextLabel: __("Review & launch") });
 			$('<button class="btn btn-default btn-sm">' + __("Preview searches") + "</button>").prependTo($a.find(".right")).on("click", () => {
@@ -753,9 +756,9 @@
 		}
 
 		render_progress(body) {
-			const panel = $(`<div class="lfs-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+			const panel = $(`<div class="lfs-panel"><div class="lfs-between">
 				<h3 class="lfs-title">${__("Discovery in progress")}</h3><span class="lfs-state Queued lfs-status">${__("Queued")}</span></div>
-				<div class="lfs-progress indeterminate" style="margin-top:12px"><div></div></div>
+				<div class="lfs-progress indeterminate lfs-mt12"><div></div></div>
 				<div class="lfs-stats">
 					<div class="lfs-stat"><div class="v lfs-s-search">0/0</div><div class="k">${__("Searches done")}</div></div>
 					<div class="lfs-stat"><div class="v lfs-s-new">0</div><div class="k">${__("New leads")}</div></div>
@@ -832,7 +835,7 @@
 				<div class="lfs-row"><div class="main"><div><a href="/desk/sales-discovery-campaign/${encodeURIComponent(c.name)}">${e(c.campaign_name)}</a></div>
 				<div class="meta">${c.schedule ? e(__("{0} at {1} · next {2}", [__(c.schedule), hhmm(c.run_at_time) || "—", c.next_run_on || "—"])) : e(__("Manual"))}
 				· ${e(__("{0} leads", [c.prospects_found || 0]))}</div></div>
-				<div style="display:flex;gap:6px;align-items:center"><span class="lfs-state ${e(c.status)}">${e(__(c.status))}</span>
+				<div class="lfs-row6"><span class="lfs-state ${e(c.status)}">${e(__(c.status))}</span>
 				${c.last_job ? `<button class="btn btn-xs btn-default lfs-watch" data-job="${e(c.last_job)}">${__("Progress")}</button>` : ""}</div></div>`).join("")}</div>`);
 			el.find(".lfs-watch").on("click", (ev) => {
 				this.state.job = ev.currentTarget.dataset.job;

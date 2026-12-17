@@ -81,3 +81,36 @@ In the Review queue I ticked "Select this page" before my search filter had appl
 
 Deleted: prospects PROS-001583, 1584, 1585, 1587; CRM Lead CRM-LEAD-2026-00053 and its 2 notes; campaign member SCM-001592; suppression entry; import jobs IMP-01581, IMP-01582, IMP-01586 with their usage rows;
 the throwaway qualification and research report; all their activity rows. Left: IMP-01575 (earlier pass) and one Error Log entry from LA-002. Language read `en` at the end; I never changed it.
+
+## Round 2 fix status (2026-12-17)
+
+Fixed in code, not yet deployed (the lead sends one combined deploy). Re-test in round 3.
+
+| ID | Status | Where |
+|---|---|---|
+| LA-001 | fixed | `capture_studio.css` (sheet row wraps, grid children can shrink) |
+| LA-002 | fixed | `leadimport/clean.py` (a name with `<` or `>` is refused at import with a plain reason, so Approve never meets it) |
+| LA-003 | fixed | `sales_review.js` (Defer and Research again ask first, with the count) |
+| LA-004 | fixed | `sales_review.js` (tab choice goes in the address through route options; Back restores the tab) |
+| LA-005 | fixed | `sales_review.js` (`emptyText()`) |
+| LA-006 | fixed | `api_v1_leadqueue.py` (plain wording) |
+| LA-007 | fixed | `sales_review.js`, `capture_studio.js` (singular and plural strings) |
+| LA-008 | fixed | `capture_studio.js` (statement error next to the box, focus moves there) |
+| LA-009 | fixed | `sales_review.js` (own dialog: specific button labels, campaign and list names, titled empty case, inline "Please fill in") |
+| LA-010 | fixed | `api_v1_leadqueue.py` (`check_tag_text` refuses `<`/`>` and over-long tags instead of changing them silently) |
+| LA-011 | fixed | `sales_review.js`, `prospect_map.js` (`set_title` on every show) |
+| LA-012 | fixed | `lead_finder.js` (hint and tooltip beside the disabled Continue) |
+| LA-013 | fixed | `prospect_rules.py`, `sales_prospect.py` (bad email refused, not erased; script addresses refused), `leadimport/clean.py` |
+| LA-014 | fixed | `prospect_rules.py`, `sales_prospect.py` (plain length message) |
+| LA-015 | fixed (list titles) | `*_list.js` in the five DocType folders set the list title to the sidebar name |
+| LA-016 | fixed (message) | `sales_suppression_entry.py`; the random record names need a DocType JSON change (lead-owned, sent to the lead) |
+| LA-017 | fixed | `sales_prospect_list.js` (no pill for an unscored prospect) |
+| LA-018 | fixed | `prospect_map.js` (heat levels mixed from `--aura-accent` and `--aura-solid`; works in dark) |
+| LA-019 | needs lead | sidebar highlight for Coverage Map and Data Protection (workspace sidebar JSON is lead-owned) |
+| LA-020 | fixed | `sales_analytics.js` (label room from the text width, no end labels on a narrow chart) |
+| LA-021 | fixed | `limits_math.plain_ai_pause`, `api_limits.py`, `rsa_limits.js` |
+| LA-022 | fixed except the Save to Reckon page | Aura tokens and classes in the review, map, analytics, finder, capture and data-protection pages; the token page has uncommitted edits from another session, so it is left for them |
+| LA-023 | fixed | `data_protection.js` (checkbox rows, labelled number grid) |
+| LA-024 | fixed | page titles and page JSON equal the sidebar names (Find customers, Review new leads, Signup forms and lists) |
+
+Chart series colours in Sales Analytics (orange, green, yellow, pink) and the data-driven bar widths stay as colours and `style="width:..."`, because a line must keep its colour and a width comes from the data. The first series follows the theme accent.

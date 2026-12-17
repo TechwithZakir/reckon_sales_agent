@@ -69,15 +69,15 @@
 					<div class="sad-filters">
 						<div class="sad-seg" role="group" aria-label="${__("Period")}">${[7, 30, 90, 180].map((n) =>
 							`<button data-days="${n}" class="${n === this.days ? "on" : ""}">${e(label[n])}</button>`).join("")}</div>
-						<select class="form-control sad-campaign"><option value="">${__("All campaigns")}</option>
+						<select class="form-control sad-campaign" aria-label="${__("Campaign")}"><option value="">${__("All campaigns")}</option>
 							${(d.campaign_options || []).map((c) => `<option value="${e(c.name)}" ${c.name === this.campaign ? "selected" : ""}>${e(c.campaign_name)}</option>`).join("")}</select>
 					</div></div>
 				<div class="sad-kpis"></div>
 				<div class="sad-grid"><div class="sad-card sad-trend"></div><div class="sad-card sad-funnel"></div></div>
 				<div class="sad-grid even"><div class="sad-card sad-activity"></div><div class="sad-card sad-calls"></div></div>
-				<div class="sad-card sad-channels" style="margin-bottom:12px"></div>
+				<div class="sad-card sad-channels sad-mb12"></div>
 				<div class="sad-grid even"><div class="sad-card sad-segments"></div><div class="sad-card sad-sources"></div></div>
-				<div class="sad-card sad-camp" style="margin-bottom:12px"></div>
+				<div class="sad-card sad-camp sad-mb12"></div>
 				<div class="sad-card sad-advice"></div>`);
 			this.bind_tabs();
 			this.$root.find(".sad-seg button").on("click", (ev) => { this.days = Number(ev.currentTarget.dataset.days); this.load(); });
@@ -129,8 +129,8 @@
 						[__("Qualified"), num(t.qualified)], [__("Deals won"), num(t.won)],
 						[__("Cost per lead"), money(t.cost_per_lead)], [__("Cost per qualified lead"), money(t.cost_per_qualified)]].map(([name, value]) =>
 						`<div class="sad-kpi"><div class="label">${e(name)}</div><div class="value">${value}</div></div>`).join("")}</div>
-				<div class="sad-card sad-yield" style="margin-bottom:12px"></div>
-					<div class="sad-card sad-quality" style="margin-bottom:12px"></div>
+				<div class="sad-card sad-yield sad-mb12"></div>
+					<div class="sad-card sad-quality sad-mb12"></div>
 				<div class="sad-card sad-failed"></div>`);
 			this.bind_tabs();
 			this.$root.find("[data-by]").on("click", (ev) => { this.by = ev.currentTarget.dataset.by; this.load(); });
@@ -235,7 +235,10 @@
 				<div class="plot"></div>${this.table_details([__("Day"), ...series.map((s) => s.label)],
 					dates.map((day, i) => [frappe.datetime.str_to_user(day), ...series.map((s) => t[s.key][i])]))}`);
 			const plot = el.find(".plot");
-			const W = Math.max(280, plot.width()), H = 220, L = 34, R = 76, T = 10, B = 24;
+			const W = Math.max(280, plot.width()), H = 220, L = 34, T = 10, B = 24;
+			// End labels are only drawn when there is room beside the lines; the legend above always names every line.
+			const narrow = W < 520;
+			const R = narrow ? 12 : Math.min(150, 20 + 6.5 * Math.max(...series.map((x) => x.label.length)));
 			const max = Math.max(1, ...series.flatMap((s) => t[s.key]));
 			const nice = Math.max(1, Math.ceil(max / 4)) * 4;
 			const x = (i) => L + (t.days === 1 ? 0 : (i * (W - L - R)) / (t.days - 1));
@@ -249,16 +252,16 @@
 			// Direct labels at the line ends, nudged apart so they never collide.
 			// Preview: labels near zero piled onto the axis, so after spacing them they are lifted back inside the plot.
 			const ends = series.map((s) => ({ s, y: y(t[s.key][t.days - 1]) })).sort((a, b) => a.y - b.y);
-			ends.forEach((end, i) => { if (i && end.y - ends[i - 1].y < 13) end.y = ends[i - 1].y + 13; });
+			ends.forEach((end, i) => { if (i && end.y - ends[i - 1].y < 16) end.y = ends[i - 1].y + 16; });
 			const overflow = ends.length ? ends[ends.length - 1].y - (H - B - 6) : 0;
 			if (overflow > 0) ends.forEach((end) => { end.y -= overflow; });
 			svg += series.map((s) => {
 				const pts = t[s.key].map((v, i) => `${x(i)},${y(v)}`).join(" ");
 				return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
 			}).join("");
-			svg += ends.map((end) => `<text class="lbl" x="${W - R + 8}" y="${end.y + 4}">${e(end.s.label)}</text>`).join("");
-			svg += `<line class="cross" y1="${T}" y2="${H - B}" style="display:none"/>
-				${series.map((s) => `<circle class="dot" data-k="${s.key}" r="4" fill="${s.color}" stroke="${this.color("--surface") || "#fff"}" stroke-width="2" style="display:none"/>`).join("")}
+			svg += (narrow ? [] : ends).map((end) => `<text class="lbl" x="${W - R + 8}" y="${end.y + 4}">${e(end.s.label)}</text>`).join("");
+			svg += `<line class="cross" y1="${T}" y2="${H - B}"/>
+				${series.map((s) => `<circle class="dot" data-k="${s.key}" r="4" fill="${s.color}" stroke="${this.color("--surface")}" stroke-width="2"/>`).join("")}
 				<rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
 			plot.html(`<svg width="${W}" height="${H}" role="img" aria-label="${__("Daily activity line chart")}">${svg}</svg>`);
 			const $svg = plot.find("svg");
@@ -350,7 +353,7 @@
 					<div><b>${num(c.interested)}</b><span>${__("interested")}</span></div></div>
 				<div class="sad-hbars">${rows.map(([k, name]) => `<div class="row"><span>${e(name)}</span>
 					<div><div class="fill" style="width:${(100 * (outcomes[k] || 0)) / max}%"></div></div><span class="n">${num(outcomes[k] || 0)}</span></div>`).join("")}</div>
-				<div class="sub" style="margin-top:12px">${__("AI triage verdicts")}</div>
+				<div class="sub sad-mt12">${__("AI triage verdicts")}</div>
 				<div class="sad-hbars">${[["approve", __("Looks like a fit")], ["reject", __("Misfit")], ["unsure", __("Unsure")]].map(([k, name]) =>
 					`<div class="row"><span>${e(name)}</span><div><div class="fill" style="width:${(100 * (triage[k] || 0)) / tmax}%;background:var(--s3)"></div></div>
 					<span class="n">${num(triage[k] || 0)}</span></div>`).join("")}</div>`);

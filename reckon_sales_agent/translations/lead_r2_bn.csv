@@ -1,0 +1,29 @@
+No prospects match these filters. Clear the filters to see everyone.,এই ফিল্টারের সাথে কোনো প্রসপেক্ট মেলেনি। সবাইকে দেখতে ফিল্টার মুছে দিন।
+Nothing selected,কিছু বাছাই করা হয়নি
+Please fill in: {0},অনুগ্রহ করে পূরণ করুন: {0}
+Approve this prospect? An approved lead is copied to the CRM.,এই প্রসপেক্ট অনুমোদন করবেন? অনুমোদিত লিড CRM-এ কপি হবে।
+Reject this prospect?,এই প্রসপেক্ট বাতিল করবেন?
+Put this prospect aside for later?,এই প্রসপেক্ট পরের জন্য সরিয়ে রাখবেন?
+Put {0} prospects aside for later?,{0}টি প্রসপেক্ট পরের জন্য সরিয়ে রাখবেন?
+Research this prospect again? This uses your research allowance.,এই প্রসপেক্ট আবার গবেষণা করবেন? এতে আপনার গবেষণার কোটা খরচ হবে।
+Research {0} prospects again? This uses your research allowance.,{0}টি প্রসপেক্ট আবার গবেষণা করবেন? এতে আপনার গবেষণার কোটা খরচ হবে।
+1 row found in {0},{0}-এ ১টি সারি পাওয়া গেছে
+Import 1 row,১টি সারি আমদানি করুন
+1 email address looks wrong and will be left out,"১টি ইমেইল ঠিকানা ভুল মনে হচ্ছে, তাই বাদ যাবে"
+1 phone number looks wrong and will be left out,"১টি ফোন নম্বর ভুল মনে হচ্ছে, তাই বাদ যাবে"
+1 website looks wrong and will be left out,"১টি ওয়েবসাইট ভুল মনে হচ্ছে, তাই বাদ যাবে"
+"Say where these people come from, in a few words. This is saved with each person.","এই মানুষগুলো কোথা থেকে এসেছেন, কয়েকটি কথায় লিখুন। এটি প্রত্যেকের সাথে সংরক্ষিত থাকে।"
+Choose and set up a source first,আগে একটি উৎস বেছে নিয়ে ঠিক করুন
+"Choose and set up a source first, then press Continue.","আগে একটি উৎস বেছে নিয়ে ঠিক করুন, তারপর এগিয়ে যান চাপুন।"
+AI is paused. {0},এআই থেমে আছে। {0}
+The AI key is not valid. Ask your administrator to update it.,এআই কী সঠিক নয়। অ্যাডমিনকে এটি বদলাতে বলুন।
+The AI account has no credit left. Ask your administrator to top it up.,এআই অ্যাকাউন্টে আর ক্রেডিট নেই। অ্যাডমিনকে রিচার্জ করতে বলুন।
+The AI provider reported a problem. The agents use simple rules until it is fixed.,এআই সরবরাহকারী একটি সমস্যার কথা জানিয়েছে। ঠিক না হওয়া পর্যন্ত এজেন্টরা সহজ নিয়মে কাজ করবে।
+Tags cannot contain the signs < or >.,ট্যাগে < বা > চিহ্ন ব্যবহার করা যায় না।
+A tag can be up to {0} characters long.,একটি ট্যাগ সর্বোচ্চ {0} অক্ষরের হতে পারে।
+Turning on the skipped-records log in the settings will keep them from now on.,সেটিংসে বাদ-পড়া রেকর্ডের লগ চালু করলে এখন থেকে সেগুলো রাখা হবে।
+"The name contains the sign < or >, which is not allowed","নামে < বা > চিহ্ন আছে, যা ব্যবহার করা যায় না"
+Names cannot contain the signs < or >.,নামে < বা > চিহ্ন ব্যবহার করা যায় না।
+A name can be up to {0} characters long. This one has {1}.,একটি নাম সর্বোচ্চ {0} অক্ষরের হতে পারে। এটিতে আছে {1}টি।
+"This email address does not look right. Check it, or leave it empty.","এই ইমেইল ঠিকানাটি ঠিক মনে হচ্ছে না। যাচাই করুন, অথবা ফাঁকা রাখুন।"
+Choose a reason from the list: {0}.,তালিকা থেকে একটি কারণ বেছে নিন: {0}।

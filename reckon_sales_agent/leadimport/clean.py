@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from reckon_sales_agent.campaigns import tags as tag_rules
@@ -23,6 +24,9 @@ NO_CONTACT = "No email, phone or website"
 BAD_EMAIL = "Invalid email address"
 BAD_PHONE = "Invalid phone number"
 BAD_WEBSITE = "Invalid website"
+BAD_NAME = "The name contains the sign < or >, which is not allowed"
+# javascript:, data:, mailto: and the like are not web addresses (host:port is fine).
+_SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*:(?!//|\d)", re.I)
 
 
 @dataclass
@@ -75,7 +79,7 @@ def _clip(text, limit: int) -> str:
 def _website(raw: str) -> str:
     """A tidy https address, or '' when the value is not a web address."""
     text = normalize_space(raw)
-    if not text or " " in text:
+    if not text or " " in text or _SCHEME.match(text):
         return ""
     domain = normalize_domain(text)
     if not domain or "." not in domain:
@@ -109,6 +113,9 @@ def clean_row(row: list[str], mapping: list[str], number: int, default_country: 
         lead.business_name = lead.contact_name
     if not lead.business_name:
         lead.error = NO_NAME
+    elif re.search(r"[<>]", lead.business_name + lead.contact_name):
+        # A record with these signs cannot be saved later (Frappe refuses them in names), so say so now, not at Approve.
+        lead.error = BAD_NAME
     elif not (lead.email or lead.phone or lead.website):
         # Say which value was wrong when there was one; otherwise there was simply nothing to reach them by.
         lead.error = lead.warnings[0] if lead.warnings else NO_CONTACT

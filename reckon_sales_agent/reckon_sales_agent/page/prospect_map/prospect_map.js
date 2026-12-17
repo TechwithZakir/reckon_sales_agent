@@ -8,12 +8,14 @@ frappe.pages["prospect-map"].on_page_load = function (wrapper) {
 };
 
 frappe.pages["prospect-map"].on_page_show = function (wrapper) {
+	// The tab title must follow the page when it is reached from a link that carries filters.
+	wrapper.page && wrapper.page.set_title(__("Coverage Map"));
 	wrapper.coverage && wrapper.coverage.load();
 };
 
 const RSA_MAP_API = "reckon_sales_agent.api_v1_prospectmap.";
-// One hue, light to dark: readable by colour-blind people, and every cell also shows its number.
-const RSA_HEAT = ["#f4f6f8", "#d6e6f5", "#9cc4e8", "#5a9bd5", "#2b6cb0"];
+// One hue (the theme accent), light to dark: readable by colour-blind people, and every cell also shows its number.
+// The shades are mixed from the theme's own colours (see the .cov-l0 to .cov-l4 rules), so light, dark and any accent follow the theme.
 
 const RSA_MAP_CSS = `
 .rsa-coverage { padding: 12px 0; max-width: 100%; }
@@ -23,7 +25,19 @@ const RSA_MAP_CSS = `
 .rsa-coverage .cov-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .rsa-coverage .cov-scroll table { width: auto; }
 .rsa-coverage .cov-cell-btn { min-height: 40px; min-width: 48px; color: inherit; font-weight: 600; }
-.rsa-coverage button:focus-visible, .rsa-coverage select:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+.rsa-coverage button:focus-visible, .rsa-coverage select:focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }
+.rsa-coverage { --cov-accent: var(--aura-accent, var(--primary)); --cov-base: var(--aura-solid, var(--card-bg)); --cov-text: var(--aura-text, var(--text-color)); --cov-ink: var(--aura-accent-ink, var(--white)); }
+.rsa-coverage td.cov-cell { text-align: center; min-width: 56px; color: var(--cov-text); }
+.rsa-coverage td.cov-l0 { background: var(--aura-hover, var(--control-bg)); }
+.rsa-coverage td.cov-l1 { background: color-mix(in srgb, var(--cov-accent) 18%, var(--cov-base)); }
+.rsa-coverage td.cov-l2 { background: color-mix(in srgb, var(--cov-accent) 38%, var(--cov-base)); }
+.rsa-coverage td.cov-l3 { background: color-mix(in srgb, var(--cov-accent) 68%, var(--cov-base)); color: var(--cov-ink); }
+.rsa-coverage td.cov-l4 { background: var(--cov-accent); color: var(--cov-ink); }
+.rsa-coverage th.cov-head { font-weight: 600; max-width: 120px; }
+.rsa-coverage th.cov-city { white-space: nowrap; }
+.rsa-coverage .cov-h4 { margin-top: 20px; }
+.rsa-coverage .cov-gap { margin-top: 16px; }
+.rsa-coverage .cov-note { margin: 8px 0; }
 .rsa-coverage .cov-empty { padding: 24px 12px; text-align: center; }
 .rsa-coverage .cov-empty p { max-width: 460px; margin: 0 auto 12px; }
 `;
@@ -92,28 +106,28 @@ class CoveragePage {
 			this.$body.html(`<div class="cov-bar">${select}</div><div class="cov-empty"><p class="text-muted">${text}</p>${button}</div>`);
 			return;
 		}
-		const head = d.categories.map((c) => `<th scope="col" style="font-weight:600;max-width:120px">${this.esc(c)}</th>`).join("");
+		const head = d.categories.map((c) => `<th scope="col" class="cov-head">${this.esc(c)}</th>`).join("");
 		const rows = d.cities
 			.map((line) => {
 				const cells = line.cells
 					.map((c) => {
-						const dark = c.level >= 3;
-						const style = `background:${RSA_HEAT[c.level]};color:${dark ? "#fff" : "#1a202c"};text-align:center;min-width:56px`;
-						if (!c.total) return `<td style="${style}"><span class="${dark ? "" : "text-muted"}">0</span></td>`;
+						const level = Math.max(0, Math.min(4, c.level | 0));
+							const cls = `cov-cell cov-l${level}`;
+							if (!c.total) return `<td class="${cls}"><span class="${level >= 3 ? "" : "text-muted"}">0</span></td>`;
 						const tip = `${line.city} / ${c.category}: ${c.total}`;
-						return `<td style="${style}"><button type="button" class="btn btn-link btn-sm cov-cell-btn"
+						return `<td class="${cls}"><button type="button" class="btn btn-link btn-sm cov-cell-btn"
 							data-city="${this.esc(line.city)}" data-cat="${this.esc(c.category)}" title="${this.esc(tip)}"
 							aria-label="${this.esc(tip + ". " + __("Open these prospects"))}">${c.total}</button></td>`;
 					})
 					.join("");
-				return `<tr><th scope="row" style="white-space:nowrap">${this.esc(line.city)} <span class="text-muted">(${line.total})</span></th>${cells}</tr>`;
+				return `<tr><th scope="row" class="cov-city">${this.esc(line.city)} <span class="text-muted">(${line.total})</span></th>${cells}</tr>`;
 			})
 			.join("");
 		const gaps = d.gaps.length
-			? `<h4 style="margin-top:20px">${__("Cities you search with few prospects")}</h4><ul>${d.gaps
+			? `<h4 class="cov-h4">${__("Cities you search with few prospects")}</h4><ul>${d.gaps
 					.map((g) => `<li>${this.esc(g.place)}: ${g.count}</li>`)
 					.join("")}</ul>`
-			: `<p class="text-muted" style="margin-top:16px">${__("You have not named the cities you want to cover yet. Choose your cities in Find customers to see where you are thin.")}
+			: `<p class="text-muted cov-gap">${__("You have not named the cities you want to cover yet. Choose your cities in Find customers to see where you are thin.")}
 				<button type="button" class="btn btn-default btn-sm cov-find">${__("Choose cities")}</button></p>`;
 		const notes = [];
 		if (d.hidden_cities) notes.push(__("{0} smaller cities are not shown.", [d.hidden_cities]));
@@ -122,7 +136,7 @@ class CoveragePage {
 			<div class="cov-bar">${select}
 				<button type="button" class="btn btn-default btn-sm cov-csv">${__("Download as CSV")}</button>
 				<span class="text-muted">${__("{0} prospects", [d.total])}</span></div>
-			<p class="text-muted" style="margin:8px 0">${__("Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.")}</p>
+			<p class="text-muted cov-note">${__("Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.")}</p>
 			<div class="cov-scroll" tabindex="0" role="region" aria-label="${this.esc(__("Prospects by city and business type"))}"><table class="table table-bordered table-sm"><caption class="sr-only">${__("Prospects by city and business type")}</caption>
 				<thead><tr><th scope="col">${__("City")}</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
 			${notes.length ? `<p class="text-muted">${this.esc(notes.join(" "))}</p>` : ""}${gaps}`);

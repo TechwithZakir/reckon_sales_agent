@@ -262,12 +262,23 @@ def _list(company, doc, opts):
     return _("Added to the list.")
 
 
+def check_tag_text(raw, max_length: int = 40) -> None:
+    """Refuse tag text that would be silently changed: angle brackets, or a tag longer than the limit."""
+    text = str(raw or "")
+    if "<" in text or ">" in text:
+        frappe.throw(_("Tags cannot contain the signs < or >."))
+    for part in text.replace("\n", ",").split(","):
+        if len(part.strip()) > max_length:
+            frappe.throw(_("A tag can be up to {0} characters long.").format(max_length))
+
+
 def _options(action: str, company: str, options: dict) -> dict:
     """Checks that apply to the whole action (the person, the campaign, the list); raises with a plain message."""
     opts = dict(notes=options.get("notes"))
     if action == "tag":
         from reckon_sales_agent.campaigns import tags as tag_rules
 
+        check_tag_text(options.get("tags"), tag_rules.MAX_LENGTH)
         opts["tags"] = tag_rules.normalize(options.get("tags"))
         if not opts["tags"]:
             frappe.throw(_("Enter at least one tag."))
@@ -457,8 +468,8 @@ def get_skipped_log() -> dict:
     current_company()
     return {"available": False, "rows": [],
             "message": _("Records that a search skipped because they were outside your market or matched a word you "
-                         "excluded are not kept yet, so they cannot be listed. Ask your administrator to turn on the "
-                         "skipped-records log.")}
+                         "excluded are not kept yet, so they cannot be listed. Turning on the skipped-records log in the "
+                         "settings will keep them from now on.")}
 
 
 # ------------------------------------------------------------------------------------------- saved views

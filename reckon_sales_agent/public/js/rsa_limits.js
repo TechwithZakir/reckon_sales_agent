@@ -59,7 +59,7 @@
 
 	const ai = (a) => group(__("AI"), `<div class="rsl-note">${e(a.label || __("AI is not set up"))}</div>
 		${a.enabled ? meter(__("AI calls this month"), a.calls, __("Each AI judgement or research summary is one call")) : `<div class="rsl-note warn">${__("AI is switched off for your company.")}</div>`}
-		${a.paused ? `<div class="rsl-note bad">${__("AI is paused: {0}", [e(a.paused)])}</div>` : ""}`);
+		${a.paused ? `<div class="rsl-note bad">${__("AI is paused. {0}", [e(a.paused)])}</div>` : ""}`);
 
 	const sending = (s) => group(__("Sending"), `<div class="rsl-note ${s.live ? "warn" : ""}">${s.live ? __("Sending is live: approved messages are delivered.") : __("Dry run: approved messages are recorded, not delivered.")}</div>
 		${meter(__("Messages today"), s.today, s.warmup ? __("Warm-up is on, so today's real limit may be lower") : "")}

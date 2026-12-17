@@ -1,15 +1,15 @@
 /* Lead Finder Studio. Uses Reckon Aura variables when present, Frappe's otherwise. */
 .lfs {
-	--lfs-accent: var(--aura-accent, var(--primary, #6d4cff));
+	--lfs-accent: var(--aura-accent, var(--primary));
 	--lfs-accent-soft: var(--aura-accent-soft, color-mix(in srgb, var(--lfs-accent) 14%, transparent));
-	--lfs-card: var(--aura-surface, var(--card-bg, #fff));
-	--lfs-line: var(--aura-line, var(--border-color, #e3e5ea));
-	--lfs-text: var(--aura-text, var(--text-color, #1f2328));
-	--lfs-muted: var(--aura-muted, var(--text-muted, #6b7280));
-	--lfs-radius: var(--aura-r-card, 14px);
-	--lfs-ok: #16a34a;
-	--lfs-warn: #d97706;
-	--lfs-bad: #dc2626;
+	--lfs-card: var(--aura-surface, var(--card-bg));
+	--lfs-line: var(--aura-line, var(--border-color));
+	--lfs-text: var(--aura-text, var(--text-color));
+	--lfs-muted: var(--aura-muted, var(--text-muted));
+	--lfs-radius: var(--aura-r-card, var(--border-radius-lg));
+	--lfs-ok: var(--aura-ok-fg, var(--green-600));
+	--lfs-warn: var(--aura-warn-fg, var(--orange-600));
+	--lfs-bad: var(--aura-bad-fg, var(--red-600));
 	color: var(--lfs-text);
 	max-width: 1100px;
 	margin: 0 auto;
@@ -31,7 +31,7 @@
 	border: 1px solid var(--lfs-line); }
 .lfs-step .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lfs-step.active { color: var(--lfs-text); border-color: var(--lfs-accent); box-shadow: 0 0 0 3px var(--lfs-accent-soft); }
-.lfs-step.active .num { background: var(--lfs-accent); border-color: var(--lfs-accent); color: #fff; }
+.lfs-step.active .num { background: var(--lfs-accent); border-color: var(--lfs-accent); color: var(--aura-accent-ink, var(--white)); }
 .lfs-step.done { color: var(--lfs-text); cursor: pointer; }
 .lfs-step.done .num { background: var(--lfs-accent-soft); color: var(--lfs-accent); border-color: transparent; }
 
@@ -69,7 +69,7 @@
 	padding: 4px !important; color: var(--lfs-text); min-height: 0 !important; }
 .lfs-seg { display: inline-flex; border: 1px solid var(--lfs-line); border-radius: 10px; overflow: hidden; }
 .lfs-seg button { border: 0; background: transparent; padding: 7px 14px; color: var(--lfs-muted); cursor: pointer; font-weight: 500; }
-.lfs-seg button.on { background: var(--lfs-accent); color: #fff; }
+.lfs-seg button.on { background: var(--lfs-accent); color: var(--aura-accent-ink, var(--white)); }
 .lfs-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--lfs-line); border-radius: 10px; cursor: pointer; }
 .lfs-toggle input { width: 16px; height: 16px; }
 .lfs-toggle .t { font-weight: 600; } .lfs-toggle .d { font-size: 12px; color: var(--lfs-muted); }
@@ -125,7 +125,7 @@
 
 /* Every section folds by its heading; lists page ten at a time; every step is clickable */
 .lfs-step { cursor: pointer; }
-.lfs-step:focus-visible, .lfs-sec-head:focus-visible { outline: 2px solid var(--lfs-accent, #6d4cff); outline-offset: 2px; }
+.lfs-step:focus-visible, .lfs-sec-head:focus-visible { outline: 2px solid var(--lfs-accent); outline-offset: 2px; }
 .lfs-sec-head { cursor: pointer; user-select: none; position: relative; padding-right: 22px; }
 .lfs-sec-head::after { content: "▾"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--lfs-muted); font-size: 13px; }
 .lfs-collapsible.closed > .lfs-sec-head::after { content: "▸"; }
@@ -144,7 +144,7 @@
 .lfs-includes { margin-top: 6px; }
 .lfs-inc-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .lfs-inc { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--lfs-line); border-radius: 999px; padding: 5px 12px 5px 6px; background: var(--lfs-card); font-size: 13px; font-weight: 600; }
-.lfs-inc .icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--lfs-soft, color-mix(in srgb, var(--lfs-accent, #6d4cff) 12%, transparent)); color: var(--lfs-accent, #6d4cff); }
+.lfs-inc .icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--lfs-soft, color-mix(in srgb, var(--lfs-accent) 12%, transparent)); color: var(--lfs-accent); }
 
 /* Territory pickers (Who to find) */
 .lfs-terr { margin-top: 14px; }
@@ -154,7 +154,7 @@
 .lfs-cat { border: 1px solid var(--lfs-line); background: transparent; color: var(--lfs-text); border-radius: 999px;
 	padding: 4px 12px; font-size: 13px; cursor: pointer; }
 .lfs-cat .bn { color: var(--lfs-muted); margin-left: 4px; }
-.lfs-cat.on { background: var(--lfs-accent); border-color: var(--lfs-accent); color: #fff; }
+.lfs-cat.on { background: var(--lfs-accent); border-color: var(--lfs-accent); color: var(--aura-accent-ink, var(--white)); }
 .lfs-cat.on .bn { color: inherit; opacity: .85; }
 
 /* Territory picker states, phone width and keyboard */
@@ -163,10 +163,25 @@
 .lfs-pickrow select, .lfs-pickrow .btn, .lfs-terr .form-control, .lfs-terr-msg .btn { min-height: 40px; }
 .lfs-cat { min-height: 40px; }
 .lfs-cat:focus-visible, .lfs-pickrow .btn:focus-visible, .lfs-pickrow select:focus-visible, .lfs-terr-msg .btn:focus-visible,
-.lfs-terr .form-control:focus-visible { outline: 2px solid var(--lfs-accent, #6d4cff); outline-offset: 2px; }
+.lfs-terr .form-control:focus-visible { outline: 2px solid var(--lfs-accent); outline-offset: 2px; }
 .lfs-terr { max-width: 100%; }
 @media (max-width: 480px) {
 	.lfs-pickrow select { flex: 1 1 100%; min-width: 0; }
 	.lfs-pickrow .btn { flex: 1 1 100%; }
 	.lfs-cat { max-width: 100%; white-space: normal; }
 }
+
+/* Spacing helpers (were inline styles) and the Continue hint. */
+.lfs .lfs-mt12 { margin-top: 12px; }
+.lfs .lfs-mt14 { margin-top: 14px; }
+.lfs .lfs-mt16 { margin-top: 16px; }
+.lfs .lfs-my10 { margin: 10px 0; }
+.lfs .lfs-ml8 { margin-left: 8px; }
+.lfs .lfs-span { grid-column: 1 / -1; }
+.lfs .lfs-w100 { width: 100%; }
+.lfs .lfs-row8 { display: flex; gap: 8px; }
+.lfs .lfs-row6 { display: flex; gap: 6px; align-items: center; }
+.lfs .lfs-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lfs .lfs-hide { display: none; }
+.lfs .lfs-dim { opacity: .5; }
+.lfs .lfs-hint { text-align: right; margin: 6px 0 0; color: var(--lfs-muted); font-size: var(--text-sm, 12px); }

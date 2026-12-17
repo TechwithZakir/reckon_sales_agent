@@ -11,7 +11,7 @@ import frappe
 from frappe.utils import add_to_date, now_datetime, nowdate
 
 from reckon_sales_agent.constants import USAGE_AI, USAGE_DISCOVERY, USAGE_MESSAGE, USAGE_RESEARCH
-from reckon_sales_agent.limits_math import eta_minutes
+from reckon_sales_agent.limits_math import eta_minutes, plain_ai_pause
 from reckon_sales_agent.tenant import current_company
 from reckon_sales_agent.usage import get_limit, get_settings, get_used
 
@@ -55,7 +55,7 @@ def _ai(company: str) -> dict:
     except Exception:
         paused = None
     return {"label": _ai_label(company), "enabled": bool(settings.get("ai_enabled")), "calls": meter(company, USAGE_AI),
-            "paused": str(paused)[:200] if paused else None}
+            "paused": frappe._(plain_ai_pause(paused)) if paused else None}
 
 
 def _sending(company: str, settings) -> dict:

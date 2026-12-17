@@ -1,34 +1,26 @@
 /* Campaign Analytics dashboard. Colours: the dataviz reference palette (validated light and dark). */
 .sad {
-	color-scheme: light;
-	--surface: var(--card-bg, #fcfcfb);
-	--plane: var(--bg-color, #f9f9f7);
-	--ink: var(--text-color, #0b0b0b);
-	--ink-2: #52514e;
-	--muted: #898781;
-	--grid: #e1e0d9;
-	--axis: #c3c2b7;
-	--ring: rgba(11, 11, 11, 0.1);
-	--up: #006300;
-	--down: #d03b3b;
-	--s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
-	--q1: #86b6ef; --q2: #6da7ec; --q3: #5598e7; --q4: #3987e5; --q5: #2a78d6; --q6: #256abf; --q7: #1c5cab; --q8: #184f95;
-	--good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+	/* Neutral colours come from the Aura theme (they follow light and dark by themselves). The series colours
+	   and the blue ramp below are the chart palette: the series hues are fixed so a line keeps its meaning. */
+	--surface: var(--aura-surface, var(--card-bg));
+	--plane: var(--aura-solid, var(--bg-color));
+	--ink: var(--aura-text, var(--text-color));
+	--ink-2: color-mix(in srgb, var(--ink) 78%, var(--surface));
+	--muted: var(--aura-muted, var(--text-muted));
+	--grid: var(--aura-line, var(--border-color));
+	--axis: color-mix(in srgb, var(--ink) 28%, var(--surface));
+	--ring: var(--aura-line, var(--border-color));
+	--up: var(--aura-ok-fg, var(--green-700));
+	--down: var(--aura-bad-fg, var(--red-600));
+	--s1: var(--aura-accent, var(--blue-600)); --s2: var(--orange-500); --s3: var(--green-500); --s4: var(--yellow-600); --s5: var(--pink-400);
+	--q1: color-mix(in srgb, var(--s1) 30%, var(--surface)); --q2: color-mix(in srgb, var(--s1) 40%, var(--surface)); --q3: color-mix(in srgb, var(--s1) 52%, var(--surface)); --q4: color-mix(in srgb, var(--s1) 64%, var(--surface));
+	--q5: color-mix(in srgb, var(--s1) 76%, var(--surface)); --q6: color-mix(in srgb, var(--s1) 86%, var(--surface)); --q7: color-mix(in srgb, var(--s1) 94%, var(--surface)); --q8: var(--s1);
+	--good: var(--aura-ok-fg, var(--green-600)); --warning: var(--aura-warn-fg, var(--yellow-500)); --serious: var(--orange-500); --critical: var(--aura-bad-fg, var(--red-600));
 	color: var(--ink);
 	max-width: 1240px;
 	margin: 0 auto;
 	padding: 8px 4px 48px;
 	font-variant-numeric: normal;
-}
-[data-theme="dark"] .sad {
-	color-scheme: dark;
-	--ink-2: #c3c2b7;
-	--grid: #2c2c2a;
-	--axis: #383835;
-	--ring: rgba(255, 255, 255, 0.1);
-	--up: #0ca30c;
-	--s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
-	--q1: #184f95; --q2: #1c5cab; --q3: #256abf; --q4: #2a78d6; --q5: #3987e5; --q6: #5598e7; --q7: #6da7ec; --q8: #86b6ef;
 }
 .sad * { box-sizing: border-box; }
 .sad .muted { color: var(--muted); font-size: 12px; }
@@ -40,7 +32,7 @@
 .sad-seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; background: var(--surface); }
 .sad-seg button { border: 0; background: transparent; color: var(--ink-2); padding: 5px 11px; font-size: 12px; cursor: pointer; }
 .sad-seg button + button { border-left: 1px solid var(--ring); }
-.sad-seg button.on { background: var(--s1); color: #fff; font-weight: 600; }
+.sad-seg button.on { background: var(--s1); color: var(--aura-accent-ink, var(--white)); font-weight: 600; }
 .sad-filters select { max-width: 260px; height: 30px; font-size: 12px; }
 
 .sad-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -103,10 +95,9 @@
 .sad-empty { color: var(--muted); font-size: 13px; padding: 24px 0; text-align: center; }
 
 /* The tooltip lives on <body>, outside .sad, so it carries its own colours (preview: it was transparent). */
-.sad-tip { position: fixed; z-index: 1050; pointer-events: none; background: var(--card-bg, #fcfcfb); color: var(--text-color, #0b0b0b);
-	border: 1px solid rgba(11, 11, 11, 0.1); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+.sad-tip { position: fixed; z-index: 1050; pointer-events: none; background: var(--aura-surface, var(--card-bg)); color: var(--aura-text, var(--text-color));
+	border: 1px solid var(--aura-line, var(--border-color)); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: var(--shadow-md);
 	display: none; min-width: 140px; }
-[data-theme="dark"] .sad-tip { background: #1a1a19; color: #f0efec; border-color: rgba(255, 255, 255, 0.1); }
 .sad-tip .h { font-weight: 650; margin-bottom: 4px; }
 .sad-tip .r { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
 .sad-tip .r i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
@@ -127,3 +118,12 @@
 .sad-note { border: 1px solid var(--ring); border-left: 4px solid var(--warning); background: var(--surface); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
 .sad-note.critical { border-left-color: var(--critical); }
 .sad-note.muted { border-left-color: var(--axis); color: var(--ink-2); }
+
+/* On a phone or tablet, buttons and fields are big enough to touch (at least 36 px). */
+@media (max-width: 768px) {
+	.sad :is(button, .btn, select, input:not([type=checkbox], [type=radio])) { min-height: 36px; }
+}
+
+.sad .sad-mb12 { margin-bottom: 12px; }
+.sad .sad-mt12 { margin-top: 12px; }
+.sad svg .cross, .sad svg .dot { display: none; }

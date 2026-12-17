@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from reckon_sales_agent import prospect_rules
 from reckon_sales_agent.discovery.normalize import (
     normalize_domain,
     normalize_email,
@@ -24,15 +25,25 @@ class SalesProspect(Document):
     def validate(self):
         protect_fields(self, PROTECTED, {"review_status": "Pending", "source_type": "manual",
                                          "provenance_json": '{"manual": {"source": "user"}}'})
+        for value in (self.business_name, self.contact_name):
+            problem = prospect_rules.check_name(value)
+            if problem == prospect_rules.NAME_LONG:
+                frappe.throw(_(problem).format(prospect_rules.NAME_LIMIT, len(str(value).strip())))
+            if problem:
+                frappe.throw(_(problem))
         if self.website:
+            if prospect_rules.check_website(self.website):
+                frappe.throw(_(prospect_rules.WEBSITE_SCHEME))
             website = self.website.strip()
             if "://" not in website:
                 website = "https://" + website
-            if not website.lower().startswith(("http://", "https://")):
-                frappe.throw(_("Website must be an http or https address."))
             self.website = website
         if self.email:
-            self.email = normalize_email(self.email) or None
+            # An address that does not look right is refused, not silently erased.
+            cleaned = normalize_email(self.email)
+            if not cleaned:
+                frappe.throw(_(prospect_rules.EMAIL_BAD))
+            self.email = cleaned
         self.domain = normalize_domain(self.website) or None
         self.normalized_name = normalize_name(self.business_name)
         self.normalized_phone = normalize_phone(self.phone) or None

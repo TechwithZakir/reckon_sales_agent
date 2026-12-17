@@ -1,18 +1,42 @@
 frappe.pages["sales-review"].on_page_load = function (wrapper) {
 	// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
 	if (!document.getElementById("rsa-focus-sales-review")) {
-		$(`<style id="rsa-focus-sales-review">.page-container[data-page-route="sales-review"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; } @media (max-width: 576px) { .page-container[data-page-route="sales-review"] .row { margin-left: 0; margin-right: 0; } }</style>`).appendTo(document.head);
+		$(`<style id="rsa-focus-sales-review">
+			.page-container[data-page-route="sales-review"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }
+			.rsa-review { padding: 12px 0; }
+			.rsa-review .rsa-sum { cursor: pointer; }
+			.rsa-review .rsa-mb6 { margin-bottom: 6px; }
+			.rsa-review .rsa-mb8 { margin-bottom: 8px; }
+			.rsa-review .rsa-mb10 { margin-bottom: 10px; }
+			.rsa-review .rsa-mb12 { margin-bottom: 12px; }
+			.rsa-review .rsa-mt8 { margin-top: 8px; }
+			.rsa-review .rsa-m6-0 { margin: 6px 0 0; }
+			.rsa-review .rsa-m4-0 { margin: 4px 0 0; }
+			.rsa-review .rsa-p16 { padding: 16px 0; }
+			.rsa-review .rsa-scroll { overflow-x: auto; }
+			.rsa-review .rsa-wrap-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+			.rsa-review .rsa-auto { width: auto; }
+			.rsa-review .rsa-bulkbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; padding: 8px; background: var(--aura-hover, var(--control-bg)); border-radius: var(--aura-r-card, 6px); }
+			.rsa-dlg-scroll { max-height: 50vh; overflow: auto; }
+			.rsa-dlg-narrow { max-width: 420px; }
+			.rsa-dlg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+			.rsa-dlg-mt8 { margin-top: 8px; }
+			.rsa-dlg-mt6 { margin-top: 6px; }
+			@media (max-width: 576px) { .page-container[data-page-route="sales-review"] .row { margin-left: 0; margin-right: 0; } }
+		</style>`).appendTo(document.head);
 	}
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Prospect Review"),
+		title: __("Review new leads"),
 		single_column: true,
 	});
 	wrapper.review = new ProspectReview(page);
 };
 
 frappe.pages["sales-review"].on_page_show = function (wrapper) {
-	wrapper.review && wrapper.review.load();
+	// The tab title must follow the page when the page is reached from a link that carries filters.
+	wrapper.page && wrapper.page.set_title(__("Review new leads"));
+	wrapper.review && wrapper.review.show();
 };
 
 const RSA_QUEUE_API = "reckon_sales_agent.api_v1_leadqueue.";
@@ -42,7 +66,7 @@ class ProspectReview {
 		this.selected = new Set();
 		this.options = null;
 		this.rows = [];
-		this.$body = $('<div class="rsa-review" style="padding: 12px 0"></div>').appendTo(page.main);
+		this.$body = $('<div class="rsa-review"></div>').appendTo(page.main);
 		this.$body.on("click", "[data-act]", (ev) => this.onAction(ev));
 		this.$body.on("change", "input.review-select", (ev) => this.onSelect(ev));
 		this.loadOptions().then(() => {
@@ -65,9 +89,9 @@ class ProspectReview {
 		const $box = this.$body.find(".rsa-wording");
 		if (!w || !w.review_queue) return $box.empty();
 		const e = frappe.utils.escape_html;
-		$box.html(`<details style="margin-bottom:8px"><summary class="text-muted small" style="cursor:pointer">${e(__("What we tell people when we contact them"))}</summary>
-			<p class="text-muted small" style="margin:6px 0 0">${e(w.review_queue)}</p>
-			<p class="text-muted small" style="margin:4px 0 0">${e(w.disclaimer || "")}</p></details>`);
+		$box.html(`<details class="rsa-mb8"><summary class="text-muted small rsa-sum">${e(__("What we tell people when we contact them"))}</summary>
+			<p class="text-muted small rsa-m6-0">${e(w.review_queue)}</p>
+			<p class="text-muted small rsa-m4-0">${e(w.disclaimer || "")}</p></details>`);
 	}
 
 	// ---------------------------------------------------------------- loading
@@ -89,15 +113,34 @@ class ProspectReview {
 		});
 	}
 
+	// Shown again by the router. Going Back to the plain address after tab links were used returns to "To review".
+	show() {
+		if (!frappe.route_options && this.fromUrl && !window.location.search) {
+			this.filters = { review_status: "Pending" };
+			this.tab = "queue";
+			this.pageNo = 1;
+			this.selected.clear();
+			this.fromUrl = false;
+		}
+		this.load();
+	}
+
 	applyRouteOptions() {
-		// Links from the coverage page open the queue already filtered (city, industry, review_status).
+		// Links from the coverage page and the tabs open the queue already filtered (city, industry, review_status, tab).
+		// The tabs put their choice in the address, so the browser's Back and Forward buttons move between tabs.
 		const ro = frappe.route_options;
 		if (!ro) return;
 		frappe.route_options = null;
-		this.filters = { review_status: ro.review_status || "Pending" };
+		this.fromUrl = true;
+		this.pageNo = 1;
+		this.selected.clear();
+		if (ro.tab === "notcrm" || ro.tab === "skipped") {
+			this.tab = ro.tab;
+			return;
+		}
+		this.filters = { review_status: ro.review_status === "All" ? "" : ro.review_status || "Pending" };
 		for (const key of ["city", "industry"]) if (ro[key]) this.filters[key] = String(ro[key]);
 		this.tab = "queue";
-		this.pageNo = 1;
 	}
 
 	load() {
@@ -139,7 +182,7 @@ class ProspectReview {
 			${this.tab === "queue" ? this.filtersHtml() : ""}
 			<div class="rsa-bulk"></div>
 			<div class="rsa-list"></div>
-			<div class="rsa-pager text-muted small" style="margin-top:8px"></div>`);
+			<div class="rsa-pager text-muted small rsa-mt8"></div>`);
 		if (this.tab === "queue") {
 			this.bindFilters();
 			this.renderViews();
@@ -148,7 +191,7 @@ class ProspectReview {
 			this.renderNotInCrm();
 		} else {
 			this.$body.find(".rsa-list").html(
-				`<div class="text-muted" style="padding:16px 0">${frappe.utils.escape_html(this.data.message || "")}</div>`
+				`<div class="text-muted rsa-p16">${frappe.utils.escape_html(this.data.message || "")}</div>`
 			);
 		}
 		this.renderBulk();
@@ -170,7 +213,7 @@ class ProspectReview {
 			Approved: __("Approved"),
 			Rejected: __("Rejected"),
 		};
-		return `<ul class="nav nav-tabs" style="margin-bottom:12px">
+		return `<ul class="nav nav-tabs rsa-mb12">
 			${RSA_REVIEW_TABS.map((s) =>
 				tab("s:" + s, labels[s], this.tab === "queue" && status === s, counts[s])
 			).join("")}
@@ -185,7 +228,7 @@ class ProspectReview {
 		const o = this.options;
 		const f = this.filters;
 		const select = (name, choices, label, current) =>
-			`<div class="col-sm-3 col-6" style="margin-bottom:6px"><label class="small text-muted">${e(label)}</label>
+			`<div class="col-sm-3 col-6 rsa-mb6"><label class="small text-muted">${e(label)}</label>
 			<select class="form-control input-sm" data-filter="${name}"><option value="">${e(__("Any"))}</option>${choices
 				.map(
 					([v, l]) =>
@@ -193,16 +236,16 @@ class ProspectReview {
 				)
 				.join("")}</select></div>`;
 		const num = (name, label, current) =>
-			`<div class="col-sm-2 col-4" style="margin-bottom:6px"><label class="small text-muted">${e(label)}</label>
+			`<div class="col-sm-2 col-4 rsa-mb6"><label class="small text-muted">${e(label)}</label>
 			<input type="number" min="0" max="100" class="form-control input-sm" data-filter="${name}" value="${e(
 				current === undefined ? "" : current
 			)}"></div>`;
 		const yesno = (name, label) =>
 			select(name, [["yes", __("Yes")], ["no", __("No")]], label, f[name]);
 		const same = (list) => list.map((v) => [v, v]);
-		return `<div class="rsa-filters" style="margin-bottom:10px">
+		return `<div class="rsa-filters rsa-mb10">
 			<div class="row">
-				<div class="col-sm-3 col-6" style="margin-bottom:6px"><label class="small text-muted">${e(__("Search by name"))}</label>
+				<div class="col-sm-3 col-6 rsa-mb6"><label class="small text-muted">${e(__("Search by name"))}</label>
 					<input class="form-control input-sm" data-filter="q" value="${e(f.q || "")}" maxlength="80"></div>
 				${select("qualification", [["Qualified", __("Qualified")], ["Needs Review", __("Needs review")], ["Not Qualified", __("Not qualified")], ["Not scored", __("Not scored")]], __("Result"), f.qualification)}
 				${select("source_type", same(o.source_types), __("Where it came from"), f.source_type)}
@@ -217,15 +260,15 @@ class ProspectReview {
 				${num("score_min", __("Fit from"), f.score_min)}
 				${num("score_max", __("Fit up to"), f.score_max)}
 				${num("identity_min", __("Identity at least %"), f.identity_min)}
-				<div class="col-sm-3 col-6" style="margin-bottom:6px"><label class="small text-muted">${e(__("Sort"))}</label>
+				<div class="col-sm-3 col-6 rsa-mb6"><label class="small text-muted">${e(__("Sort"))}</label>
 					<select class="form-control input-sm" data-sort>${Object.keys(RSA_SORT_LABELS)
 						.map((k) => `<option value="${e(k)}" ${this.sort === k ? "selected" : ""}>${e(RSA_SORT_LABELS[k])}</option>`)
 						.join("")}</select></div>
 			</div>
-			<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+			<div class="rsa-wrap-row">
 				<button class="btn btn-default btn-xs" data-act="clear">${e(__("Clear filters"))}</button>
 				<span class="text-muted small">${e(__("Saved views"))}:</span>
-				<select class="form-control input-sm" style="width:auto" data-views></select>
+				<select class="form-control input-sm rsa-auto" data-views></select>
 				<button class="btn btn-default btn-xs" data-act="save-view">${e(__("Save this view"))}</button>
 				<button class="btn btn-default btn-xs" data-act="delete-view">${e(__("Delete view"))}</button>
 			</div></div>`;
@@ -312,15 +355,22 @@ class ProspectReview {
 			</tr>`
 			)
 			.join("");
-		this.$body.find(".rsa-list").html(`<div style="overflow-x:auto"><table class="table table-hover">
+		this.$body.find(".rsa-list").html(`<div class="rsa-scroll"><table class="table table-hover">
 			<thead><tr>
 				<th><input type="checkbox" class="review-all" data-act="all" title="${e(__("Select this page"))}"></th>
 				<th>${e(__("Business"))}</th><th>${e(__("Website"))}</th><th>${e(__("Result"))}</th>
 				<th>${e(__("Deal probability"))}</th><th>${e(__("Fit"))}</th><th>${e(__("Buying signal"))}</th><th>${e(__("Evidence"))}</th>
 				<th>${e(__("Contact"))}</th><th>${e(__("Phone and email check"))}</th><th>${e(__("Research"))}</th>
 			</tr></thead>
-			<tbody>${body || `<tr><td colspan="11" class="text-muted">${e(__("Nothing to review"))}</td></tr>`}</tbody>
+			<tbody>${body || `<tr><td colspan="11" class="text-muted">${e(this.emptyText())}</td></tr>`}</tbody>
 		</table></div>`);
+	}
+
+	// Said when the table is empty: say whether a search or filter hid everything, or the tab is simply empty.
+	emptyText() {
+		const narrowed = Object.keys(this.filters).some((k) => k !== "review_status" && this.filters[k] !== "" && this.filters[k] !== undefined);
+		if (narrowed) return __("No prospects match these filters. Clear the filters to see everyone.");
+		return this.filters.review_status === "Pending" ? __("Nothing to review") : __("Nothing here yet.");
 	}
 
 	renderNotInCrm() {
@@ -339,7 +389,7 @@ class ProspectReview {
 			.join("");
 		this.$body.find(".rsa-list").html(`<p class="text-muted">${e(
 			__("These are approved, but no CRM lead has been made. Some sources only let us keep a business name for a short time until the website confirms it.")
-		)}</p><div style="overflow-x:auto"><table class="table table-hover"><thead><tr>
+		)}</p><div class="rsa-scroll"><table class="table table-hover"><thead><tr>
 			<th></th><th>${e(__("Business"))}</th><th>${e(__("Why it is not in the CRM"))}</th><th>${e(__("What to do"))}</th>
 			</tr></thead><tbody>${body || `<tr><td colspan="4" class="text-muted">${e(__("Everything approved is in the CRM."))}</td></tr>`}</tbody></table></div>`);
 	}
@@ -364,12 +414,12 @@ class ProspectReview {
 		const approver = this.options && this.options.can_approve;
 		if (!n) {
 			this.$body.find(".rsa-bulk").html(
-				`<div class="text-muted small" style="margin-bottom:6px">${e(__("Tick prospects to act on several at once (up to {0}).", [RSA_MAX_SELECTED]))}</div>`
+				`<div class="text-muted small rsa-mb6">${e(__("Tick prospects to act on several at once (up to {0}).", [RSA_MAX_SELECTED]))}</div>`
 			);
 			return;
 		}
 		const btn = (act, label) => `<button class="btn btn-default btn-xs" data-act="bulk" data-bulk="${act}">${e(label)}</button>`;
-		this.$body.find(".rsa-bulk").html(`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:8px;background:var(--control-bg,#f4f5f6);border-radius:6px">
+		this.$body.find(".rsa-bulk").html(`<div class="rsa-bulkbar">
 			<b>${e(__("{0} selected", [n]))}</b>
 			${approver ? btn("approve", __("Approve")) : ""}${btn("defer", __("Defer"))}${approver ? btn("reject", __("Reject")) : ""}
 			${btn("research", __("Research again"))}${btn("tag", __("Add tag"))}
@@ -397,14 +447,11 @@ class ProspectReview {
 		if (el.tagName === "A") ev.preventDefault();
 		if (act === "tab") {
 			const t = el.dataset.tab;
-			this.pageNo = 1;
-			this.selected.clear();
-			if (t.startsWith("s:")) {
-				this.tab = "queue";
-				if (t.length > 2) this.filters.review_status = t.slice(2);
-				else this.filters.review_status = "";
-			} else this.tab = t;
-			this.load();
+			// Put the tab in the address (a new history step), then let the router show the page again.
+			const opts = t.startsWith("s:") ? { review_status: t.length > 2 ? t.slice(2) : "All" } : { tab: t };
+			if (opts.review_status) for (const key of ["city", "industry"]) if (this.filters[key]) opts[key] = this.filters[key];
+			frappe.route_options = opts;
+			frappe.set_route("sales-agent", "sales-review");
 		} else if (act === "clear") {
 			this.filters = { review_status: this.filters.review_status || "" };
 			this.pageNo = 1;
@@ -437,34 +484,60 @@ class ProspectReview {
 
 	bulk(action) {
 		const names = [...this.selected];
-		if (!names.length) return frappe.msgprint(__("Select prospects first."));
+		if (!names.length) return frappe.msgprint({ title: __("Nothing selected"), message: __("Select prospects first.") });
 		const o = this.options;
-		const ask = (title, fields, run) =>
-			frappe.prompt(fields, (v) => run(v), title, __("Do it"));
+		// A small form; a missing answer is said inside the form, in plain words, and the form stays open.
+		const ask = (title, fields, run, label) => {
+			const dlg = new frappe.ui.Dialog({
+				title,
+				fields: fields.map((f) => Object.assign({}, f, { reqd: 0 })),
+				primary_action_label: label,
+				primary_action: (v) => {
+					const missing = fields.find((f) => f.reqd && !String(v[f.fieldname] || "").trim());
+					dlg.$body.find(".rsa-dlg-err").remove();
+					if (missing) {
+						$('<div class="text-danger small rsa-dlg-err"></div>').text(__("Please fill in: {0}", [missing.label])).appendTo(dlg.$body);
+						return;
+					}
+					dlg.hide();
+					run(v);
+				},
+			});
+			dlg.show();
+		};
 		const confirmFirst = (text, run) => frappe.confirm(text, run);
+		const n = names.length;
+		const one = (id, label) => ({ value: id, label: label || id });
 		if (action === "tag") {
 			ask(__("Add a tag"), [{ fieldname: "tags", label: __("Tags (separate with commas)"), fieldtype: "Data", reqd: 1 }], (v) =>
-				this.runBulk("tag", names, { tags: v.tags })
+				this.runBulk("tag", names, { tags: v.tags }), __("Add tag")
 			);
 		} else if (action === "assign") {
 			ask(__("Assign an owner"), [
-				{ fieldname: "user", label: __("Owner"), fieldtype: "Select", reqd: 1, options: [""].concat(o.owners.map((u) => u.user)).join("\n"), description: o.owners.map((u) => u.name).join(", ") },
-			], (v) => this.runBulk("assign", names, { user: v.user }));
+				{ fieldname: "user", label: __("Owner"), fieldtype: "Select", reqd: 1, options: [one("", "")].concat(o.owners.map((u) => one(u.user, u.name))) },
+			], (v) => this.runBulk("assign", names, { user: v.user }), __("Assign owner"));
 		} else if (action === "campaign") {
 			const open = o.campaigns.filter((c) => ["Draft", "Pending Approval"].includes(c.status) && !c.pilot_mode);
-			if (!open.length) return frappe.msgprint(__("There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved)."));
-			ask(__("Add to a campaign"), [{ fieldname: "campaign", label: __("Campaign"), fieldtype: "Select", reqd: 1, options: [""].concat(open.map((c) => c.name)).join("\n"), description: open.map((c) => c.campaign_name || c.name).join(", ") }], (v) =>
-				this.runBulk("campaign", names, { campaign: v.campaign })
+			if (!open.length) return frappe.msgprint({ title: __("Add to a campaign"), message: __("There is no draft campaign to add people to. Make a campaign first (people cannot be added to a campaign that is already approved).") });
+			ask(__("Add to a campaign"), [{ fieldname: "campaign", label: __("Campaign"), fieldtype: "Select", reqd: 1, options: [one("", "")].concat(open.map((c) => one(c.name, c.campaign_name || c.name))) }], (v) =>
+				this.runBulk("campaign", names, { campaign: v.campaign }), __("Add to campaign")
 			);
 		} else if (action === "list") {
-			if (!o.lists.length) return frappe.msgprint(__("No list of specific people yet. Make one in Audiences first."));
-			ask(__("Add to a list"), [{ fieldname: "list", label: __("List"), fieldtype: "Select", reqd: 1, options: [""].concat(o.lists.map((l) => l.name)).join("\n"), description: o.lists.map((l) => l.audience_name || l.name).join(", ") }], (v) =>
-				this.runBulk("list", names, { list: v.list })
+			if (!o.lists.length) return frappe.msgprint({ title: __("Add to a list"), message: __("No list of specific people yet. Make one in Audiences first.") });
+			ask(__("Add to a list"), [{ fieldname: "list", label: __("List"), fieldtype: "Select", reqd: 1, options: [one("", "")].concat(o.lists.map((l) => one(l.name, l.audience_name || l.name))) }], (v) =>
+				this.runBulk("list", names, { list: v.list }), __("Add to list")
 			);
 		} else if (action === "approve") {
-			confirmFirst(__("Approve {0} prospects? Approved leads are copied to the CRM.", [names.length]), () => this.runBulk("approve", names, {}));
+			confirmFirst(n === 1 ? __("Approve this prospect? An approved lead is copied to the CRM.") : __("Approve {0} prospects? Approved leads are copied to the CRM.", [n]), () => this.runBulk("approve", names, {}));
 		} else if (action === "reject") {
-			confirmFirst(__("Reject {0} prospects?", [names.length]), () => this.runBulk("reject", names, {}));
+			confirmFirst(n === 1 ? __("Reject this prospect?") : __("Reject {0} prospects?", [n]), () => this.runBulk("reject", names, {}));
+		} else if (action === "defer") {
+			confirmFirst(n === 1 ? __("Put this prospect aside for later?") : __("Put {0} prospects aside for later?", [n]), () => this.runBulk("defer", names, {}));
+		} else if (action === "research") {
+			confirmFirst(
+				n === 1 ? __("Research this prospect again? This uses your research allowance.") : __("Research {0} prospects again? This uses your research allowance.", [n]),
+				() => this.runBulk("research", names, {})
+			);
 		} else this.runBulk(action, names, {});
 	}
 
@@ -483,7 +556,7 @@ class ProspectReview {
 		const dlg = new frappe.ui.Dialog({ title: __("Result"), size: "large" });
 		dlg.$body.html(`<p><b class="text-success">${e(__("{0} done", [d.done]))}</b>${
 			d.failed ? ` · <b class="text-danger">${e(__("{0} not done", [d.failed]))}</b>` : ""
-		}</p><div style="max-height:50vh;overflow:auto"><table class="table table-sm"><tbody>${d.results
+		}</p><div class="rsa-dlg-scroll"><table class="table table-sm"><tbody>${d.results
 			.map(
 				(r) => `<tr><td>${e(names[r.name] || r.name)}</td>
 				<td class="${r.ok ? "text-success" : "text-danger"}">${e(r.ok ? __("Done") : __("Not done"))}</td><td>${e(r.message)}</td></tr>`
@@ -502,7 +575,7 @@ class ProspectReview {
 			const dlg = new frappe.ui.Dialog({ title: e(d.business_name || d.prospect), size: "large" });
 			dlg.$body.html(`
 				<p><b>${e(__("Result"))}:</b> ${e(__(d.result || "Not scored"))}${d.overridden ? ` <span class="text-muted">(${e(__("changed by a person"))}${d.override_reason ? ": " + e(d.override_reason) : ""})</span>` : ""}</p>
-				<table class="table table-sm" style="max-width:420px"><tbody>
+				<table class="table table-sm rsa-dlg-narrow"><tbody>
 					<tr><td>${e(__("Fit"))}</td><td>${s(d.scores.fit)}</td></tr>
 					<tr><td>${e(__("Buying signal"))}</td><td>${s(d.scores.buying_signal)}</td></tr>
 					<tr><td>${e(__("Evidence"))}</td><td>${s(d.scores.evidence)}</td></tr>
@@ -552,7 +625,7 @@ class ProspectReview {
 			dlg.$body.html(`<table class="table table-sm"><thead><tr><th></th>
 				<th>${e(__("This one"))} (${e(pair.a.name)})</th><th>${e(__("Possible match"))} (${e(pair.b.name)})</th></tr></thead>
 				<tbody>${fields.map(row).join("")}</tbody></table>
-				<div class="rsa-merge-preview"></div><div class="rsa-merge-buttons" style="display:flex;gap:8px;flex-wrap:wrap"></div>`);
+				<div class="rsa-merge-preview"></div><div class="rsa-merge-buttons rsa-dlg-row"></div>`);
 			dlg.show();
 			const $btns = dlg.$body.find(".rsa-merge-buttons");
 			const add = (label, fn) => $('<button class="btn btn-default btn-sm"></button>').text(label).on("click", fn).appendTo($btns);
@@ -575,13 +648,13 @@ class ProspectReview {
 			const p = r.message || {};
 			const set = p.fields_changed || [];
 			const moved = p.records_moved || {};
-			dlg.$body.find(".rsa-merge-preview").html(`<div class="alert alert-info" style="margin-top:8px">
+			dlg.$body.find(".rsa-merge-preview").html(`<div class="alert alert-info rsa-dlg-mt8">
 				<b>${e(__("Merge {0} into {1}", [duplicate, keep]))}</b>
 				${p.match ? `<div>${e(__("Match {0}%", [Math.round((p.match.confidence || 0) * 100)]))} ${(p.match.reasons || []).map(e).join(" · ")}</div>` : ""}
 				<div>${e(__("Fields filled in: {0}", [set.join(", ") || "–"]))}</div>
 				<div>${e(__("Records moved: {0}", [Object.keys(moved).map((k) => k + " " + moved[k]).join(", ") || "–"]))}</div>
 				<div class="small">${e(__("Nothing is deleted. You can undo the last merge."))}</div>
-				<button class="btn btn-primary btn-sm rsa-do-merge" style="margin-top:6px">${e(__("Merge"))}</button></div>`);
+				<button class="btn btn-primary btn-sm rsa-do-merge rsa-dlg-mt6">${e(__("Merge"))}</button></div>`);
 			dlg.$body.find(".rsa-do-merge").on("click", () =>
 				frappe.call({ method: RSA_MERGE_API + "merge_prospect", args: { prospect: duplicate, merge_into: keep } }).then(() => {
 					frappe.show_alert({ message: __("Merged"), indicator: "green" });
