@@ -4983,3 +4983,85 @@ Reconnect WhatsApp,হোয়াটসঅ্যাপ আবার সংয�
 Templates refreshed,টেমপ্লেট নতুন করে আনা হয়েছে
 Code for a results file: {0},ফলাফলের ফাইলের জন্য কোড: {0}
 "The variant column is the code shown under each channel's pictures in the Post Composer, once the post is saved.","variant কলামে সেই কোডটি দিন, যা পোস্ট সংরক্ষণ করার পর পোস্ট লেখার জায়গায় প্রতিটি চ্যানেলের ছবির নিচে দেখা যায়।"
+Completed,সম্পন্ন হয়েছে
+Running,চলছে
+Lead import,লিড ইমপোর্ট
+{0} creative(s) are waiting for approval; the oldest has waited {1} hours. Approve or reject them so campaigns are not held up.,"{0}টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায় আছে; সবচেয়ে পুরোনোটি {1} ঘণ্টা ধরে অপেক্ষা করছে। এগুলো অনুমোদন বা বাতিল করুন, যাতে ক্যাম্পেইন আটকে না থাকে।"
+Creatives wait about {0} hours for approval on average. Ask another approver to share the reviewing.,অনুমোদনের জন্য ক্রিয়েটিভকে গড়ে প্রায় {0} ঘণ্টা অপেক্ষা করতে হয়। আরেকজন অনুমোদনকারীকে পর্যালোচনা ভাগ করে নিতে বলুন।
+{0} of {1} creative jobs failed. Check the Drive connection and the provider setting before making more.,{1}টির মধ্যে {0}টি ক্রিয়েটিভ কাজ ব্যর্থ হয়েছে। আরও তৈরি করার আগে ড্রাইভ সংযোগ ও প্রোভাইডার সেটিং দেখে নিন।
+"Picture and video spend is {0} of the {1} monthly limit. Use the economy tier for drafts, or raise the limit.","ছবি ও ভিডিওতে খরচ হয়েছে {0}, মাসিক সীমা {1}। খসড়ার জন্য সাশ্রয়ী স্তর ব্যবহার করুন, অথবা সীমা বাড়ান।"
+Each approved creative cost about {0} {1} (including the ones not used).,অনুমোদিত প্রতিটি ক্রিয়েটিভের খরচ প্রায় {0} {1} (যেগুলো ব্যবহার হয়নি সেগুলোসহ)।
+Many agent runs ended in failure this week. Open the runs list and read the first failed step.,এই সপ্তাহে অনেক এজেন্ট রান ব্যর্থ হয়েছে। রানের তালিকা খুলে প্রথম ব্যর্থ ধাপটি পড়ুন।
+An agent run has waited more than two days for an approval. Decide it or cancel it.,একটি এজেন্ট রান দুই দিনের বেশি অনুমোদনের অপেক্ষায় আছে। এটি অনুমোদন করুন বা বাতিল করুন।
+AI agent runs,এআই এজেন্টের কাজ
+Background work,পটভূমির কাজ
+Backup provider used,বিকল্প প্রদানকারী ব্যবহার হয়েছে
+Build,বিল্ড
+Errors in the last hour,গত এক ঘণ্টার ত্রুটি
+Everything looks fine.,সবকিছু ঠিক আছে।
+Failed recently,সম্প্রতি ব্যর্থ
+Health check,সিস্টেম স্বাস্থ্য পরীক্ষা
+Last check,সর্বশেষ পরীক্ষা
+No release record on this site.,এই সাইটে কোনো রিলিজের রেকর্ড নেই।
+Nothing is lost while a file waits to be saved.,ফাইল সংরক্ষণের অপেক্ষায় থাকলে কিছুই হারায় না।
+Nothing to show yet.,এখনো দেখানোর মতো কিছু নেই।
+"Numbers show counts, times and costs only, never your customers' content.","সংখ্যাগুলো শুধু গণনা, সময় ও খরচ দেখায়, আপনার গ্রাহকদের কোনো বিষয়বস্তু নয়।"
+Oldest waiting,সবচেয়ে পুরোনো অপেক্ষমাণ
+Pictures and spending,ছবি ও খরচ
+Posts only go out after a person has approved them.,একজন মানুষ অনুমোদন দেওয়ার পরেই পোস্ট যায়।
+Problems the system wrote down.,সিস্টেম যে সমস্যাগুলো লিখে রেখেছে।
+Released,রিলিজ হয়েছে
+Runs started in the last week.,গত সপ্তাহে শুরু হওয়া কাজ।
+Saves that failed today,আজ যে সংরক্ষণ ব্যর্থ হয়েছে
+"Spending on pictures so far, all time.",ছবির জন্য এ পর্যন্ত মোট খরচ।
+The health check could not be loaded. Try Refresh in a minute.,স্বাস্থ্য পরীক্ষা লোড করা যায়নি। এক মিনিট পরে রিফ্রেশ করুন।
+"Things the system does in the background, such as making pictures.","সিস্টেম পটভূমিতে যা করে, যেমন ছবি বানানো।"
+Updated,হালনাগাদ
+Which release is running.,কোন রিলিজ চলছে।
+Whole site,পুরো সাইট
+Your pictures and videos are saved only in your own Google Drive.,আপনার ছবি ও ভিডিও শুধু আপনার নিজের গুগল ড্রাইভে সংরক্ষিত থাকে।
+background,পটভূমি
+database,ডেটাবেস
+failed,ব্যর্থ
+failed in the last day,গত একদিনে ব্যর্থ
+hours,ঘণ্টা
+late,দেরিতে
+look stuck,আটকে আছে বলে মনে হয়
+minutes,মিনিট
+need to reconnect,আবার সংযোগ করতে হবে
+of,এর মধ্যে
+pictures made,ছবি বানানো হয়েছে
+running,চলছে
+scheduled,নির্ধারিত
+waiting,অপেক্ষমাণ
+waiting for a person,মানুষের অপেক্ষায়
+0 rows,০টি সারি
+Action A–Z,কাজ অনুযায়ী ক-হ
+Agent A–Z,এজেন্ট অনুযায়ী ক-হ
+Agent order,এজেন্টের ক্রম
+Analytics,বিশ্লেষণ
+Calls and follow-ups,কল ও ফলো-আপ
+Cards,কার্ড
+"Conversations on autopilot: the agent answers routine messages on its own, and waits for you on anything unusual",অটোপাইলটে কথোপকথন: এজেন্ট নিয়মিত বার্তার উত্তর নিজে দেয় এবং অস্বাভাবিক কিছু হলে আপনার জন্য অপেক্ষা করে
+Fit: how well they match your ideal customer. Chance: how likely they are to buy. Match: how sure we are this is the right business.,ফিট: আপনার আদর্শ গ্রাহকের সঙ্গে কতটা মেলে। সম্ভাবনা: কেনার সম্ভাবনা কতটা। মিল: এটি সঠিক ব্যবসা কিনা তা নিয়ে আমরা কতটা নিশ্চিত।
+Go to,যান
+"I agree the agents may use our enabled lead sources and create leads, CRM records and draft campaigns on their own.","আমি সম্মত যে এজেন্টরা আমাদের চালু করা লিড উৎস ব্যবহার করতে এবং নিজে থেকে লিড, CRM রেকর্ড তৈরি ও ক্যাম্পেইনের খসড়া করতে পারে।"
+Latest work,সর্বশেষ কাজ
+Meetings,মিটিং
+Most work done,সবচেয়ে বেশি কাজ হয়েছে
+Needs you first,আগে আপনাকে দরকার
+No recent work from this agent.,এই এজেন্টের সাম্প্রতিক কোনো কাজ নেই।
+Qualified leads at or above this score are approved and added to the CRM without you. Leads that score below your review threshold are set aside; approve one in Prospect Review to bring it back.,এই স্কোর বা তার বেশি পাওয়া যোগ্য লিড আপনার ছাড়াই অনুমোদিত হয়ে CRM-এ যোগ হয়। পর্যালোচনার সীমার নিচের স্কোরের লিড আলাদা করে রাখা হয়; ফিরিয়ে আনতে লিড পর্যালোচনায় অনুমোদন করুন।
+Quick actions first,দ্রুত কাজ আগে
+Right now,এখনই
+Show me,আমাকে দেখান
+Show what needs you,যা আপনার দরকার তা দেখান
+Social Content Agent,সোশ্যাল কনটেন্ট এজেন্ট
+"The Research agent reads your site, fills in your business profile and researches your market. No forms.","গবেষণা এজেন্ট আপনার সাইট পড়ে, ব্যবসার প্রোফাইল পূরণ করে এবং বাজার গবেষণা করে। কোনো ফর্ম নেই।"
+Title A–Z,শিরোনাম অনুযায়ী ক-হ
+"With autopilot on, the agents research your market, choose the best segments, find leads every week, approve leads that meet your thresholds and write pilot campaigns. Launching a campaign and sending any message always wait for you.","অটোপাইলট চালু থাকলে এজেন্টরা আপনার বাজার গবেষণা করে, সেরা সেগমেন্ট বেছে নেয়, প্রতি সপ্তাহে লিড খোঁজে, সীমা পূরণ করা লিড অনুমোদন করে এবং পাইলট ক্যাম্পেইন লেখে। ক্যাম্পেইন চালু করা ও যেকোনো বার্তা পাঠানো সবসময় আপনার অপেক্ষায় থাকে।"
+Your pipeline at a glance,এক নজরে আপনার পাইপলাইন
+answer,উত্তর
+unsure,অনিশ্চিত
+{0}: open details,{0}: বিস্তারিত খুলুন
+"Approve {0} lead(s) and add them to the CRM, and set aside {1}? You can reverse any of them in Prospect Review.",{0}টি লিড অনুমোদন করে CRM-এ যোগ করবেন এবং {1}টি আলাদা করে রাখবেন? লিড পর্যালোচনায় যেকোনোটি ফিরিয়ে আনতে পারবেন।

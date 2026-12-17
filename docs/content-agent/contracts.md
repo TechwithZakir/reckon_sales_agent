@@ -135,7 +135,7 @@ returns a file or a link.
 
 | Name | Args | Reply |
 |---|---|---|
-| `hub_summary` | – | `{ timezone, can_write, can_approve, counts:{drafts, pending_approval, scheduled_next_7_days, failed, published_last_7_days, ideas_new}, pending:[ItemSummary ≤5], upcoming:[CalendarEntry ≤10], failed:[ItemSummary ≤5], best_last_week: ItemSummary\|null, channels:[{channel, label, publish_mode, state:"connected"\|"not_connected"\|"by_hand", accounts:[{account,label}]}] }` |
+| `hub_summary` | – | `{ timezone, can_write, can_approve, counts:{drafts, pending_approval, scheduled_next_7_days, failed, published_last_7_days, ideas_new}, pending:[ItemSummary ≤5], upcoming:[CalendarEntry ≤10], failed:[ItemSummary ≤5], best_last_week: ItemSummary\|null, channels:[{channel, label, publish_mode, state:"connected"\|"needs_reconnect"\|"not_connected"\|"by_hand", accounts:[{account,label}]}] }` |
 | `list_ideas` | `status?, page, page_size` | list of IdeaView |
 | `list_items` | `status?, channel?, campaign?, q?, page, page_size` | list of ItemSummary (newest change first). `q` searches title, caption, notes |
 | `get_item` | `item` | ItemView (refreshes variant status from the publishing records first) |
