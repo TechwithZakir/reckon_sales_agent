@@ -93,6 +93,7 @@ class MeetingDialogTest(unittest.TestCase):
         self.assertNotIn("reqd:", block)
         self.assertNotIn("mandatory_depends_on", block)
         self.assertIn("Choose the lead this meeting is with.", block)
+        self.assertNotIn("set_description(msg)", block)  # a Datetime field replaces its description with the time zone
 
 
 class ThemeTest(unittest.TestCase):

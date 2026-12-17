@@ -229,12 +229,12 @@
 					let bad = null;
 					const need = (name, msg) => {
 						const f = dialog.get_field(name);
-						f.set_description(msg);
-						f.$wrapper.find(".help-box").addClass("text-danger");
+						f.$wrapper.find(".rsa-fielderr").remove();
+							$(`<div class="rsa-fielderr text-danger small" role="alert"></div>`).text(msg).appendTo(f.$wrapper.find(".control-input-wrapper"));
 						if (f.$input) f.$input.attr("aria-invalid", "true");
 						bad = bad || f;
 					};
-					["prospect", "starts_on"].forEach((n) => { const f = dialog.get_field(n); f.set_description(""); if (f.$input) f.$input.removeAttr("aria-invalid"); });
+					["prospect", "starts_on"].forEach((n) => { const f = dialog.get_field(n); f.$wrapper.find(".rsa-fielderr").remove(); if (f.$input) f.$input.removeAttr("aria-invalid"); });
 					if (!v.prospect) need("prospect", __("Choose the lead this meeting is with."));
 					if (!v.agent && !v.starts_on) need("starts_on", __("Choose when the meeting starts."));
 					if (bad) { if (bad.$input) bad.$input.focus(); return; }
