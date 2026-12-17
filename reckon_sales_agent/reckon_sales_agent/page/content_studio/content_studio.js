@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217e";
+	const V = "?v=20261217f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -96,6 +96,7 @@
 			if (!wanted) {
 				this.reset();
 				this.planned = opts.planned_date && opts.planned_date >= new Date().toISOString().slice(0, 10) ? opts.planned_date + " 09:00" : "";
+				if (opts.planned_date && !this.planned) C().toast(__("That day has already passed, so no time was set. Choose a day from today on."), "orange");
 				this.idea = opts.idea || "";
 				if (opts.channel) this.pickChannel(opts.channel, true);
 				this.fromLibrary(opts);

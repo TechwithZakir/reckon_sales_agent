@@ -1,7 +1,7 @@
 // Content Library: approved pictures and videos, saved captions, templates and hashtag sets. Search, reuse, copy.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217e";
+	const V = "?v=20261217f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-library"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Library"), single_column: true });
@@ -68,7 +68,7 @@
 		act(a, r) {
 			if (!r) return;
 			if (a === "delete") {
-				frappe.confirm(__("Delete “{0}” from your library? This cannot be undone.", [e(r.title)]), () => {
+				frappe.confirm(__("Delete “{0}” from your library? This cannot be undone.", [`<span class="rsa-ct-wrap">${e(r.title)}</span>`]), () => {
 					C().api("delete_library_entry", { kind: r.kind === "hashtag_set" ? "hashtag_set" : "template", id: r.id }).then(() => { C().toast(__("Deleted.")); this.load(); }).catch(() => {});
 				});
 				return;

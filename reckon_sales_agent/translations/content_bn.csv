@@ -371,7 +371,7 @@ Code for a results file: {0},ফলাফলের ফাইলের জন্�
 "The variant column is the code shown under each channel's pictures in the Post Composer, once the post is saved.","variant কলামে সেই কোডটি দিন, যা পোস্ট সংরক্ষণ করার পর পোস্ট লেখার জায়গায় প্রতিটি চ্যানেলের ছবির নিচে দেখা যায়।"
 Show the posts that need another try,যে পোস্টগুলো আবার চেষ্টা করতে হবে সেগুলো দেখান
 Posts that did not go out,যে পোস্টগুলো যায়নি
-Connected. You post this one by hand,সংযুক্ত আছে। এটি আপনি নিজে পোস্ট করেন
+Connected. Posts from here are made by hand,সংযুক্ত আছে। এখান থেকে পোস্ট নিজে করতে হয়
 Picture from {0},{0}-এর ছবি
 Video from {0},{0}-এর ভিডিও
 Give your idea a few words.,আপনার আইডিয়াটি কয়েকটি শব্দে লিখুন।
@@ -379,3 +379,4 @@ Give it a name.,একটি নাম দিন।
 Not yet,এখনই নয়
 Choose where to post first.,আগে কোথায় পোস্ট হবে তা বেছে নিন।
 Keep it,রেখে দিন
+"That day has already passed, so no time was set. Choose a day from today on.","এই দিনটি পার হয়ে গেছে, তাই কোনো সময় দেওয়া হয়নি। আজ বা পরের একটি দিন বেছে নিন।"

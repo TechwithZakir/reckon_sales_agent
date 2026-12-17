@@ -1,7 +1,7 @@
 // Content Hub: today at a glance, and one button that makes a week of draft posts. Part of the Social Content Agent.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217e";
+	const V = "?v=20261217f";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-hub"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Hub"), single_column: true });
@@ -93,7 +93,7 @@
 		// A channel that is posted by hand can still have an account connected (for its numbers): say both, as Integrations does.
 		stateText(c) {
 			if (c.state === "connected") return __("Connected");
-			if (c.state === "by_hand") return (c.accounts || []).length ? __("Connected. You post this one by hand") : __("You post this one by hand");
+			if (c.state === "by_hand") return (c.accounts || []).length ? __("Connected. Posts from here are made by hand") : __("You post this one by hand");
 			return c.state === "needs_reconnect" ? __("Reconnect needed") : __("Not connected");
 		}
 

@@ -19,6 +19,7 @@
 .rsa-ct h3.rsa-ct-top0 { margin-top: 0; }
 .rsa-ct-muted { color: var(--ct-muted); font-size: var(--text-sm, 12px); line-height: 1.5; }
 .rsa-ct-pre { white-space: pre-wrap; }
+.rsa-ct-wrap { overflow-wrap: anywhere; word-break: break-word; }
 .rsa-ct-mt { margin-top: 8px; }
 .rsa-ct-nomargin { margin: 0; }
 .rsa-ct-sr { position: absolute; opacity: 0; width: 1px; height: 1px; }

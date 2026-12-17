@@ -25,7 +25,7 @@ class TestSC004LibraryDeleteConfirmEscapesTheName(unittest.TestCase):
         src = page("content_library")
         m = re.search(r"frappe\.confirm\(__\(\"Delete[^\n]*", src)
         self.assertTrue(m, "the delete confirm is missing")
-        self.assertIn("[e(r.title)]", m.group(0))
+        self.assertIn("${e(r.title)}", m.group(0))
         self.assertNotIn("[r.title]", m.group(0))
 
 
@@ -108,7 +108,7 @@ class TestSC013HubAsksOnce(unittest.TestCase):
 class TestSC018HubAgreesWithIntegrations(unittest.TestCase):
     def test_a_by_hand_channel_with_an_account_says_connected_and_by_hand(self):
         src = page("content_hub")
-        self.assertIn("Connected. You post this one by hand", src)
+        self.assertIn("Connected. Posts from here are made by hand", src)
         self.assertIn("(c.accounts || []).length", src)
 
 
@@ -188,7 +188,7 @@ class TestSC019SC028Names(unittest.TestCase):
 
 
 class TestBanglaRows(unittest.TestCase):
-    NEW = ("Show the posts that need another try", "Posts that did not go out", "Connected. You post this one by hand", "Picture from {0}",
+    NEW = ("Show the posts that need another try", "Posts that did not go out", "Connected. Posts from here are made by hand", "Picture from {0}",
            "Video from {0}", "Give your idea a few words.", "Give it a name.", "Not yet", "Choose where to post first.")
 
     def test_every_new_sentence_has_a_bangla_row_in_the_content_file(self):
@@ -202,7 +202,7 @@ class TestBanglaRows(unittest.TestCase):
 class TestAssetsAreBumped(unittest.TestCase):
     def test_all_six_pages_load_the_new_files(self):
         for n in NAMES:
-            self.assertIn('const V = "?v=20261217e";', page(n), n)
+            self.assertIn('const V = "?v=20261217f";', page(n), n)
 
 
 class TestSC016SocialAccountFormWords(unittest.TestCase):
@@ -213,7 +213,7 @@ class TestSC016SocialAccountFormWords(unittest.TestCase):
         self.assertIn("Press Check Connection, or connect it again from the Integrations page.", src)
         with open(APP / "translations" / "content_forms_bn.csv", encoding="utf-8", newline="") as f:
             table = {r[0]: r[1] for r in csv.reader(f) if len(r) >= 2}
-        self.assertEqual(len(table), 2)
+        self.assertEqual(len(table), 3)
         self.assertTrue(all(table.values()))
 
 
@@ -221,3 +221,19 @@ class TestSC007LongNames(unittest.TestCase):
     def test_a_long_unbroken_name_wraps_inside_its_card(self):
         row = next(ln for ln in CSS_TEXT.splitlines() if ".rsa-ct-tilecard .meta" in ln)
         self.assertIn("overflow-wrap: anywhere", row)
+
+
+class TestRound3Fixes(unittest.TestCase):
+    def test_sc029_a_past_day_from_the_calendar_says_why_no_time_was_set(self):
+        src = page("content_studio")
+        self.assertIn("That day has already passed, so no time was set.", src)
+
+    def test_sc030_a_long_name_in_the_delete_confirm_wraps(self):
+        self.assertIn('<span class="rsa-ct-wrap">${e(r.title)}</span>', page("content_library"))
+        self.assertRegex(CSS_TEXT, r"\.rsa-ct-wrap\s*\{[^}]*overflow-wrap:\s*anywhere")
+
+    def test_sc031_the_raw_last_error_gets_a_plain_note(self):
+        form = (APP / "reckon_sales_agent" / "doctype" / "sales_social_account" / "sales_social_account.js").read_text(encoding="utf-8")
+        self.assertIn('set_df_property("last_error", "description"', form)
+
+
