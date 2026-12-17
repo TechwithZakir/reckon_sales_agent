@@ -44,3 +44,15 @@ record (one team, label, quick reply, working hours, answer-time promise) was de
 
 Real sends, Connect against Meta, auto-reply, every Connect card state except "Not connected" (needs rows that change routing),
 a non-manager login, the widget on a real website, creating macros and rules with steps in the screen.
+
+## Re-test after 89486de (erpdev, Administrator)
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| CUI-C1: failed-send and window reasons in Bangla | PASS | A fresh load took `?v=20261217i` for conv_thread.js and conv_composer.js; both served files contain the `__()` wrapping. With Administrator in Bangla, a window reason of "Your WhatsApp is not connected. Connect it again first." showed in the composer as the Bangla sentence (server answer overridden in the browser only; nothing sent). The translator returns Bangla for both refusals. |
+| CUI-C2: templates refusal | PASS | The answer is "Connect your WhatsApp number first (Conversation settings, WhatsApp)." (English, as expected until the Bangla row for the pointer text ships). |
+| Help Center `/help/qa-help` (not public) | PASS | Now a plain "This page does not exist" page, not Frappe's "Server Error". Nothing of the centre shows. Checked signed in as Administrator, not as a signed-out visitor. |
+| Regression: 14 settings sections | PASS | All load with content; no console error. |
+| Regression: thread Reconnect banner | PASS | Banner, Reconnect button and a disabled Send show (server answer overridden in the browser only). |
+
+Note: the Administrator login is shared by the four testers, so the language flipped to Bangla once by itself during this re-test; it was set back to `en` and read back at the end.
