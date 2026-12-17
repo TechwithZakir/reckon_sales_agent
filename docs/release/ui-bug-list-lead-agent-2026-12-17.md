@@ -165,3 +165,13 @@ Not changed (other areas, for the lead): Home (`sales_agent.js`) buttons "Lead F
 | Studio buttons | fixed: "Capture Studio" is now "Signup forms and lists" on Campaign Studio and Automation Studio |
 | Left alone | longer help sentences on Home and Campaign Studio still say "Prospect Review" and "Capture Studio" inside a sentence; they need new Bangla rows, so they are for the owner of those pages |
 | New bugs | none |
+
+### Round 4 re-check after a0bd70b (2026-12-18, erpdev)
+
+| Check | Result |
+|---|---|
+| Home buttons "Find customers", "Review new leads" | Pass (English) |
+| Campaign Studio button "Signup forms and lists" | Pass (English) |
+| Automation Studio button "Signup forms and lists" | Pass, seen in Bangla ("সাইনআপ ফর্ম ও তালিকা") because the Administrator language was `bn` in a new tab |
+
+Note: a tab opened during this check showed Administrator language `bn` (an older tab still showed `en`). Not changed by this session.
