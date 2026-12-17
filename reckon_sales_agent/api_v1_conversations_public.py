@@ -18,6 +18,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from werkzeug.wrappers import Response
 
+from reckon_sales_agent.conversations import i18n
 from reckon_sales_agent.conversations.channels import api as api_channel
 from reckon_sales_agent.conversations.errors import ChannelError
 from reckon_sales_agent.conversations.widget import abuse, service
@@ -35,7 +36,7 @@ def _reply(ok: bool, data: dict | None = None, error: str | None = None, status:
     if ok:
         body["data"] = data or {}
     else:
-        body["error"] = error or "Something went wrong."
+        body["error"] = i18n.shown(error or "Something went wrong.")
         if retry_after:
             body["retry_after"] = int(retry_after)
         if code:

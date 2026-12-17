@@ -16,6 +16,8 @@ import frappe
 from frappe.rate_limiter import rate_limit
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, SalesAgentError, ValidationFailed
+from reckon_sales_agent.conversations import i18n
+from reckon_sales_agent.conversations.i18n import Msg
 
 READ_LIMIT = {"limit": 240, "seconds": 60}
 WRITE_LIMIT = {"limit": 60, "seconds": 60}
@@ -55,14 +57,14 @@ def respond(fn):
         return {"ok": True, "data": fn()}
     except PermissionDenied as exc:
         frappe.local.response["http_status_code"] = 403
-        return {"ok": False, "error": exc.message_for_user}
+        return {"ok": False, "error": i18n.shown(exc.message_for_user)}
     except SalesAgentError as exc:
-        return {"ok": False, "error": exc.message_for_user}
+        return {"ok": False, "error": i18n.shown(exc.message_for_user)}
     except frappe.PermissionError:
         frappe.local.response["http_status_code"] = 403
-        return {"ok": False, "error": "You do not have permission to do this."}
+        return {"ok": False, "error": i18n.shown("You do not have permission to do this.")}
     except frappe.ValidationError as exc:
-        return {"ok": False, "error": str(exc)[:300] or "Please check what you entered."}
+        return {"ok": False, "error": i18n.shown(str(exc)[:300] or "Please check what you entered.")}
 
 
 def parse(value: Any, default: Any = None) -> Any:
@@ -79,7 +81,7 @@ def parse(value: Any, default: Any = None) -> Any:
 def name_arg(value: Any, what: str) -> str:
     text = str(value or "").strip()
     if not text or len(text) > 140:
-        raise ValidationFailed(f"Choose a {what}.")
+        raise ValidationFailed(Msg("Choose a {0}.", what))
     return text
 
 

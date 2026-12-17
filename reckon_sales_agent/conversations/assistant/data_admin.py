@@ -23,6 +23,7 @@ from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.conversations.assistant import data_guard as guard
 from reckon_sales_agent.conversations.assistant import data_registry as registry
 from reckon_sales_agent.conversations.assistant import data_skills
+from reckon_sales_agent.conversations.i18n import Msg
 
 CONFIRM_PHRASE = "SEND WITHOUT APPROVAL"
 TEST_EVENT = "data_skill_test"
@@ -161,9 +162,9 @@ def _int(value: Any, low: int, high: int, what: str) -> int:
     try:
         number = int(value or 0)
     except (TypeError, ValueError):
-        raise ValidationFailed(f"Please enter a number for {what}.") from None
+        raise ValidationFailed(Msg("Please enter a number for {0}.", what)) from None
     if not low <= number <= high:
-        raise ValidationFailed(f"Please enter a number from {low} to {high} for {what}.")
+        raise ValidationFailed(Msg("Please enter a number from {0} to {1} for {2}.", low, high, what))
     return number
 
 
@@ -214,7 +215,7 @@ def save_skill(company: str, ctx, skill: str, data: dict, confirm: str | None = 
         # Answers with money or order details leave without a person reading them first: admins only, typed confirmation.
         permissions.assert_can(ctx, "enable_auto_reply")
         if " ".join(str(confirm or "").upper().split()) != CONFIRM_PHRASE:
-            raise ValidationFailed(f"To send answers without approval, type {CONFIRM_PHRASE} to confirm.")
+            raise ValidationFailed(Msg("To send answers without approval, type {0} to confirm.", CONFIRM_PHRASE))
     store.save(company, spec.name, new)
     return _view(spec, new, store.calls_today(company, spec.name))
 

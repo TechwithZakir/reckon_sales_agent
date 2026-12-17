@@ -19,10 +19,12 @@ from reckon_sales_agent.contracts.errors import PermissionDenied, SalesAgentErro
 from reckon_sales_agent.conversations import (
     assignment,
     attributes,
+    i18n,
     permissions,
     realtime,
     service,
 )
+from reckon_sales_agent.conversations.i18n import Msg
 
 READ_LIMIT = dict(limit=240, seconds=60)
 WRITE_LIMIT = dict(limit=60, seconds=60)
@@ -38,14 +40,14 @@ def respond(fn):
         return {"ok": True, "data": fn()}
     except PermissionDenied as exc:
         frappe.local.response["http_status_code"] = 403
-        return {"ok": False, "error": exc.message_for_user}
+        return {"ok": False, "error": i18n.shown(exc.message_for_user)}
     except SalesAgentError as exc:
-        return {"ok": False, "error": exc.message_for_user}
+        return {"ok": False, "error": i18n.shown(exc.message_for_user)}
     except frappe.PermissionError:
         frappe.local.response["http_status_code"] = 403
-        return {"ok": False, "error": permissions.DENIED}
+        return {"ok": False, "error": i18n.shown(permissions.DENIED)}
     except frappe.ValidationError as exc:
-        return {"ok": False, "error": str(exc)[:300] or "Please check what you entered."}
+        return {"ok": False, "error": i18n.shown(str(exc)[:300] or "Please check what you entered.")}
 
 
 def _company():
@@ -92,7 +94,7 @@ def parse(value: Any, default: Any = None) -> Any:
 def name_arg(value: Any, what: str = "conversation") -> str:
     text = str(value or "").strip()
     if not text or len(text) > 140:
-        raise service.ValidationFailed(f"Choose a {what}.")
+        raise service.ValidationFailed(Msg("Choose a {0}.", what))
     return text
 
 
@@ -190,7 +192,7 @@ def list_messages(id: str, before: str | None = None, limit: int = 50):
 
         out = [{"id": r.name, "conversation": conv_id, "type": r.message_type, "sender": r.sender_type, "sender_user": r.sender_user,
                 "text": r.body_text or r.text or "", "html": r.body_html if r.message_type == "Incoming" else None,
-                "at": service.iso(r.sent_at or r.creation), "delivery": r.delivery_status, "error": r.delivery_error,
+                "at": service.iso(r.sent_at or r.creation), "delivery": r.delivery_status, "error": i18n.shown(r.delivery_error),
                 "attachments": [{"name": a.name, "mime": a.mime, "size": a.size, "scan_state": a.scan_state,
                                  "file": a.drive_file_id} for a in msgs.attachments_from(r.attachments_json)],
                 "mentions": json.loads(r.mentions_json) if r.mentions_json else [], "ai_answer": r.ai_answer,

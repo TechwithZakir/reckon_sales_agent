@@ -17,6 +17,7 @@ from html.parser import HTMLParser
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
 from reckon_sales_agent.conversations.errors import ChannelError
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.conversations.types import (
     AssistantAnswer,
     AttachmentRef,
@@ -160,7 +161,7 @@ def check_attachments(attachments: tuple[AttachmentRef, ...], allowed: bool) -> 
     if not allowed:
         raise ValidationFailed("This inbox does not accept attachments.")
     if len(attachments) > MAX_ATTACHMENTS:
-        raise ValidationFailed(f"Attach up to {MAX_ATTACHMENTS} files at a time.")
+        raise ValidationFailed(Msg("Attach up to {0} files at a time.", MAX_ATTACHMENTS))
     for item in attachments:
         if not item.drive_file_id or item.size <= 0 or item.size > MAX_ATTACHMENT_BYTES:
             raise ValidationFailed("A file is empty or larger than 25 MB.")
@@ -350,8 +351,8 @@ def send_reply(company: str, conversation: str, actor: str, text: str, attachmen
         raise ValidationFailed(reason)
     window = _window(company, conv, inbox, service.utcnow())
     if not window.open:
-        raise ValidationFailed((window.reason or "The reply window has closed.") +
-                               (" Send an approved template instead." if window.needs_template else ""))
+        raise ValidationFailed(Msg.join(window.reason or "The reply window has closed.",
+                                  *(("Send an approved template instead.",) if window.needs_template else ())))
     check_attachments(attachments, bool(inbox.allow_attachments))
     if attachments and inbox.channel_type not in REPLY_FILE_CHANNELS:
         raise ValidationFailed("This inbox cannot send files.")

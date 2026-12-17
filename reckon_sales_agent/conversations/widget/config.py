@@ -12,6 +12,7 @@ from html import escape
 from urllib.parse import urlsplit
 
 from reckon_sales_agent.conversations.errors import ChannelError
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.conversations.types import PublicWidgetConfig
 from reckon_sales_agent.conversations.widget import session as _session
 from reckon_sales_agent.providers import captcha
@@ -38,12 +39,11 @@ def validate_origins(text: str) -> list[str]:
             continue
         origin = _session.normalise_origin(line, allow_wildcard=True)
         if not origin:
-            raise ChannelError(f"“{line[:60]}” is not a website address we can use. Write it like https://www.example.com "
-                               "(no path). Use https://*.example.com for all subdomains.")
+            raise ChannelError(Msg("“{0}” is not a website address we can use. Write it like https://www.example.com (no path). Use https://*.example.com for all subdomains.", line[:60]))
         if origin not in out:
             out.append(origin)
     if len(out) > MAX_ORIGINS:
-        raise ChannelError(f"Add at most {MAX_ORIGINS} websites.")
+        raise ChannelError(Msg("Add at most {0} websites.", MAX_ORIGINS))
     return out
 
 
@@ -73,7 +73,7 @@ def clean_widget_values(raw: dict) -> dict:
     for key, allowed in choices:
         if key in raw:
             if raw[key] not in allowed:
-                raise ChannelError(f"Choose one of: {', '.join(allowed)}.")
+                raise ChannelError(Msg("Choose one of: {0}.", ', '.join(allowed)))
             values[key] = raw[key]
     for key in ("prechat_enabled", "allow_visitor_attachments"):
         if key in raw:

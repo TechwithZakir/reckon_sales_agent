@@ -12,6 +12,7 @@ import json
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
 from reckon_sales_agent.conversations.helpcenter import articles, importer, portals
 from reckon_sales_agent.conversations.helpcenter.render import render_markdown
+from reckon_sales_agent.conversations.i18n import Msg
 
 LOCALES = ("en", "bn")
 MAX_LIST = 200
@@ -21,9 +22,9 @@ COLOUR_OK = "#0123456789abcdefABCDEF"
 def _text(value, limit: int, what: str, required: bool = False) -> str:
     text = " ".join(str(value or "").split())
     if required and not text:
-        raise ValidationFailed(f"Please fill in {what}.")
+        raise ValidationFailed(Msg("Please fill in {0}.", what))
     if len(text) > limit:
-        raise ValidationFailed(f"{what[0].upper()}{what[1:]} is too long (at most {limit} characters).")
+        raise ValidationFailed(Msg("{0} is too long (at most {1} characters).", what[:1].upper() + what[1:], limit))
     return text
 
 

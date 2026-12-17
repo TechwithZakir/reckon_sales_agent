@@ -22,6 +22,7 @@ from reckon_sales_agent.conversations.helpcenter.render import (  # noqa: F401  
     render_markdown,
 )
 from reckon_sales_agent.conversations.helpcenter.search import BENGALI, ZWJ
+from reckon_sales_agent.conversations.i18n import Msg
 
 MAX_SLUG = 60
 MAX_TITLE = 140
@@ -87,9 +88,9 @@ class SavePlan:
 def _text(value, limit: int, what: str, required: bool = False) -> str:
     text = unicodedata.normalize("NFC", str(value or "")).replace("\x00", "").strip()
     if required and not text:
-        raise ValidationFailed(f"Add {what}.")
+        raise ValidationFailed(Msg("Add {0}.", what))
     if len(text) > limit:
-        raise ValidationFailed(f"Keep {what} under {limit:,} characters.")
+        raise ValidationFailed(Msg("Keep {0} under {1:,} characters.", what, limit))
     return text
 
 
@@ -103,7 +104,7 @@ def clean_article_data(data: dict, *, partial: bool = False) -> dict:
     if "body_markdown" in data:
         out["body_markdown"] = str(data.get("body_markdown") or "").replace("\x00", "")
         if len(out["body_markdown"]) > MAX_BODY:
-            raise ValidationFailed(f"Keep the article under {MAX_BODY:,} characters.")
+            raise ValidationFailed(Msg("Keep the article under {0:,} characters.", MAX_BODY))
     if "locale" in data:
         if data["locale"] not in LOCALES:
             raise ValidationFailed("Choose English or Bangla.")
@@ -193,7 +194,7 @@ def plan_status(action: str, current: str, roles: set[str] | frozenset[str], has
     elif not roles & MANAGER_ROLES:
         raise PermissionDenied("Ask a Sales Agent manager or admin to publish or archive articles.")
     if current not in allowed_from:
-        raise ValidationFailed(f"A {current.lower()} article cannot be moved that way.")
+        raise ValidationFailed(Msg("A {0} article cannot be moved that way.", current.lower()))
     if action == "publish" and not (has_title and has_body):
         raise ValidationFailed("Add a title and some text before publishing.")
     return target

@@ -15,6 +15,7 @@ import re
 from contextvars import ContextVar
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.conversations.types import RuleSpec
 
 ACTIONS = ("assign_agent", "assign_team", "add_label", "remove_label", "set_priority", "snooze", "resolve",
@@ -112,7 +113,7 @@ def validate_action(action: str, params: dict) -> dict:
     for name, (kind, limit) in schema.items():
         value = params.get(name)
         if value in (None, ""):
-            raise ValidationFailed(f"Fill in '{name.replace('_', ' ')}' for this action.")
+            raise ValidationFailed(Msg("Fill in '{0}' for this action.", name.replace('_', ' ')))
         if kind == "choice":
             if value not in limit:
                 raise ValidationFailed("Choose one of the listed values.")
@@ -120,7 +121,7 @@ def validate_action(action: str, params: dict) -> dict:
         elif kind == "int":
             number = _number(value)
             if number is None or int(number) != number or not limit[0] <= int(number) <= limit[1]:
-                raise ValidationFailed(f"Enter a whole number from {limit[0]} to {limit[1]}.")
+                raise ValidationFailed(Msg("Enter a whole number from {0} to {1}.", limit[0], limit[1]))
             clean[name] = int(number)
         elif kind == "key":
             if not re.match(r"^[a-z][a-z0-9_]{0,31}$", str(value)):
@@ -129,7 +130,7 @@ def validate_action(action: str, params: dict) -> dict:
         else:
             text = " ".join(str(value).split())
             if not text or len(text) > limit:
-                raise ValidationFailed(f"Keep '{name.replace('_', ' ')}' under {limit} characters.")
+                raise ValidationFailed(Msg("Keep '{0}' under {1} characters.", name.replace('_', ' '), limit))
             clean[name] = text
     return clean
 

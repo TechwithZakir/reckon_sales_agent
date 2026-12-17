@@ -17,11 +17,18 @@ from reckon_sales_agent.api_v1_conversations import (
     respond,
 )
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
-from reckon_sales_agent.conversations import canned, messages, permissions, rules, wa_templates
+from reckon_sales_agent.conversations import (
+    canned,
+    i18n,
+    messages,
+    permissions,
+    rules,
+    wa_templates,
+)
 
 
 def _outcome(o) -> dict:
-    return {"message": o.message, "status": o.status, "reason": o.reason}
+    return {"message": o.message, "status": o.status, "reason": i18n.shown(o.reason)}
 
 
 @frappe.whitelist(methods=["POST"])

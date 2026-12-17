@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from reckon_sales_agent.conversations.i18n import Msg
+
 DEFAULT_MONTHS = 24
 GRACE = timedelta(days=14)
 AI_LOG_DAYS = 365
@@ -89,7 +91,7 @@ def set_months(company: str, actor: str, months) -> int:
     except (TypeError, ValueError):
         raise ValidationFailed("Enter a number of months, or 0 to keep everything.") from None
     if value < 0 or value > MAX_MONTHS:
-        raise ValidationFailed(f"Choose between 0 and {MAX_MONTHS} months.")
+        raise ValidationFailed(Msg("Choose between 0 and {0} months.", MAX_MONTHS))
     if not frappe.db.exists("Sales Agent Settings", company):
         raise ValidationFailed("Your company settings are not set up yet.")
     frappe.db.set_value("Sales Agent Settings", company, "conversation_retention_months", value)

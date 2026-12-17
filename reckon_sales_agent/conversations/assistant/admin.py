@@ -11,6 +11,7 @@ import json
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
 from reckon_sales_agent.conversations.assistant import whatsapp
+from reckon_sales_agent.conversations.i18n import Msg
 
 CONFIRM_PHRASE = "AUTO REPLY"
 SOURCE_KINDS = ("Uploaded document", "Web page", "FAQ", "Knowledge item", "Help articles")
@@ -33,7 +34,7 @@ def clean_settings(data: dict) -> dict:
         if key in data:
             text = str(data.get(key) or "").replace("\x00", "").strip()
             if len(text) > limit:
-                raise ValidationFailed(f"That text is too long (at most {limit} characters).")
+                raise ValidationFailed(Msg("That text is too long (at most {0} characters).", limit))
             out[key] = text
     for key, (low, high) in INT_FIELDS.items():
         if key in data:
@@ -42,7 +43,7 @@ def clean_settings(data: dict) -> dict:
             except (TypeError, ValueError):
                 raise ValidationFailed("Please enter a number.") from None
             if not low <= value <= high:
-                raise ValidationFailed(f"Please enter a number from {low} to {high}.")
+                raise ValidationFailed(Msg("Please enter a number from {0} to {1}.", low, high))
             out[key] = value
     for key in FLAG_FIELDS:
         if key in data:
@@ -113,7 +114,7 @@ def save_settings(company: str, ctx, data: dict, confirm: str | None = None) -> 
         if want and not before:
             permissions.assert_can(ctx, "enable_auto_reply")
             if not confirmation_ok(confirm):
-                raise ValidationFailed(f"To turn on automatic replies, type {CONFIRM_PHRASE} to confirm.")
+                raise ValidationFailed(Msg("To turn on automatic replies, type {0} to confirm.", CONFIRM_PHRASE))
         clean["auto_reply_enabled"] = want
     doc.update(clean)
     doc.flags.ignore_permissions = True

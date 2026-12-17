@@ -30,6 +30,7 @@ from reckon_sales_agent.conversations.assistant.chunking import (  # noqa: F401 
     tag_language,
 )
 from reckon_sales_agent.conversations.helpcenter.render import html_to_text, split_sections
+from reckon_sales_agent.conversations.i18n import Msg
 
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
 MAX_TEXT_CHARS = 400_000
@@ -66,8 +67,7 @@ def validate_document(name: str, size: int) -> str:
     if size <= 0:
         raise ValidationFailed("That file is empty.")
     if size > MAX_DOCUMENT_BYTES:
-        raise ValidationFailed(f"That file is {size / 1048576:.1f} MB and the limit is {MAX_DOCUMENT_BYTES // 1048576} MB. "
-                               "Split it into smaller files or upload the text.")
+        raise ValidationFailed(Msg("That file is {0:.1f} MB and the limit is {1} MB. Split it into smaller files or upload the text.", size / 1048576, MAX_DOCUMENT_BYTES // 1048576))
     return ext
 
 

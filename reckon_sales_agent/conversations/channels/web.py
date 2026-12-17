@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from reckon_sales_agent.conversations.errors import ChannelError, InvalidToken
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.conversations.types import (
     AttachmentRef,
     ChannelCapabilities,
@@ -117,7 +118,7 @@ class WebAdapter:
         if not text:
             raise ChannelError("Write a message.")
         if len(text) > MAX_TEXT:
-            raise ChannelError(f"Keep the message under {MAX_TEXT} characters.")
+            raise ChannelError(Msg("Keep the message under {0} characters.", MAX_TEXT))
         details, error = visitor_details(data.get("prechat"))
         if error:
             raise ChannelError(error)

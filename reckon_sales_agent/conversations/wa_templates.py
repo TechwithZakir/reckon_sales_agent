@@ -10,8 +10,9 @@ from __future__ import annotations
 import json
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
-from reckon_sales_agent.conversations import wa_connection
+from reckon_sales_agent.conversations import i18n, wa_connection
 from reckon_sales_agent.conversations.errors import ChannelError
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.providers.whatsapp_templates import (
     TemplateSource,
     WhatsAppTemplate,
@@ -56,7 +57,7 @@ def list_templates(company: str, conversation: str, actor: str, source: Template
         info = wa_connection.connection_info(company)
     items = [{"name": t.name, "language": t.language, "category": t.category, "body": t.body, "params": t.params,
               "preview": t.preview()} for t in approved]
-    return {"items": items, "window_open": bool(window.open), "reason": window.reason, "connection": info}
+    return {"items": items, "window_open": bool(window.open), "reason": i18n.shown(window.reason), "connection": info}
 
 
 def refresh_templates(company: str, conversation: str, actor: str, source: TemplateSource | None = None) -> dict:
@@ -105,7 +106,7 @@ def send_template(company: str, conversation: str, actor: str, template: str, pa
             raise ValidationFailed("The template values do not look right.") from None
     values = tuple(clean_param(v) for v in (params or []))
     if len(values) != chosen.params or not all(values):
-        raise ValidationFailed(f"This template needs {chosen.params} value(s); fill in every one." if chosen.params
+        raise ValidationFailed(Msg("This template needs {0} value(s); fill in every one.", chosen.params) if chosen.params
                                else "This template has no values to fill in.")
     return messages.queue_template(company, conv, inbox, actor, chosen.preview(values),
                                    {"name": chosen.name, "language": chosen.language, "params": list(values)})

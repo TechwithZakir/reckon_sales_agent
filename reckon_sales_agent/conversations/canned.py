@@ -6,6 +6,7 @@ import re
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.conversations import service
+from reckon_sales_agent.conversations.i18n import Msg
 from reckon_sales_agent.conversations.types import UserCtx
 
 VARIABLES = ("contact.name", "agent.name", "conversation.id")  # the only names a template may use (no Jinja)
@@ -55,7 +56,7 @@ def save_canned(company: str, actor: str, data: dict, name: str | None = None) -
         raise ValidationFailed("Write the reply (up to 3000 characters).")
     for found in _VAR.findall(body):
         if found not in VARIABLES:
-            raise ValidationFailed("Only these placeholders can be used: " + ", ".join("{{" + v + "}}" for v in VARIABLES))
+            raise ValidationFailed(Msg("Only these placeholders can be used: {0}", ", ".join("{{" + v + "}}" for v in VARIABLES)))
     action = "reply" if scope == "Personal" else "manage_config"  # an agent keeps personal ones, managers the shared ones
     service.authorize(company, actor, action)
     if name:
