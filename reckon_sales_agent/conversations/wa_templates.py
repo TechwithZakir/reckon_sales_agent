@@ -19,7 +19,7 @@ from reckon_sales_agent.providers.whatsapp_templates import (
 )
 
 NOT_WHATSAPP = "This conversation is not on WhatsApp."
-NO_ACCOUNT = "Connect your WhatsApp number first."
+NO_ACCOUNT = "Connect your WhatsApp number first (Conversation settings, WhatsApp)."
 
 
 def _context(company: str, conversation: str):

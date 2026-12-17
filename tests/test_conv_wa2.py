@@ -258,6 +258,11 @@ class Templates(Base):
         self.assertFalse(closed["window_open"])
         self.assertIn("approved template", closed["reason"])
 
+    def test_no_number_says_connect_and_points_to_conversation_settings(self):
+        from reckon_sales_agent.conversations import wa_templates as T
+        self.assertEqual(T.NO_ACCOUNT, "Connect your WhatsApp number first (Conversation settings, WhatsApp).")
+        self.assertNotIn("Integrations", T.NO_ACCOUNT)
+
     def test_an_expired_connection_shows_reconnect_and_no_templates(self):
         from reckon_sales_agent.conversations import wa_templates as T
         self.w.add("Sales WhatsApp Connection", "C-1", company=CO, status="Token expired", phone_number_id="1",

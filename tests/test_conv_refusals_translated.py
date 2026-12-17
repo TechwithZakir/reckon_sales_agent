@@ -24,7 +24,7 @@ class RefusalsAreTranslated(unittest.TestCase):
 
     def test_the_template_refusal_for_a_company_without_a_number_uses_the_connect_sentence(self):
         src = (ROOT / "conversations" / "wa_templates.py").read_text(encoding="utf-8")
-        self.assertIn('NO_ACCOUNT = "Connect your WhatsApp number first."', src)
+        self.assertIn('NO_ACCOUNT = "Connect your WhatsApp number first (Conversation settings, WhatsApp)."', src)
         self.assertNotIn("Integrations, WhatsApp", src)
 
 
