@@ -1,7 +1,7 @@
 // Content Library: approved pictures and videos, saved captions, templates and hashtag sets. Search, reuse, copy.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217d";
+	const V = "?v=20261217e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-library"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Library"), single_column: true });
@@ -11,7 +11,8 @@
 			wrapper.screen.load();
 		});
 	};
-	frappe.pages["content-library"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+	// The tab title follows the page on every visit, not only the first one.
+	frappe.pages["content-library"].on_page_show = (wrapper) => { if (!wrapper.screen) return; wrapper.screen.page.set_title(__("Content Library")); wrapper.screen.load(); };
 
 	const C = () => window.rsa_content;
 	const R = () => window.rsa_content_rules;
@@ -50,7 +51,7 @@
 		}
 
 		bar() {
-			return `<div class="rsa-ct-bar"><h3 class="grow" style="margin:0" data-focus tabindex="-1">${e(__("Your content library"))}</h3>
+			return `<div class="rsa-ct-bar"><h3 class="grow rsa-ct-h0" data-focus tabindex="-1">${e(__("Your content library"))}</h3>
 				<select class="form-control input-sm" data-f="kind" aria-label="${e(__("What to show"))}">${KINDS.map(([v, l]) => `<option value="${e(v)}" ${v === this.kind ? "selected" : ""}>${e(l)}</option>`).join("")}</select>
 				<input class="form-control input-sm" data-f="q" value="${e(this.q)}" placeholder="${e(__("Search"))}" aria-label="${e(__("Search"))}">
 				<button class="btn btn-default btn-sm" data-search="1">${e(__("Search"))}</button></div>
@@ -67,7 +68,7 @@
 		act(a, r) {
 			if (!r) return;
 			if (a === "delete") {
-				frappe.confirm(__("Delete “{0}” from your library? This cannot be undone.", [r.title]), () => {
+				frappe.confirm(__("Delete “{0}” from your library? This cannot be undone.", [e(r.title)]), () => {
 					C().api("delete_library_entry", { kind: r.kind === "hashtag_set" ? "hashtag_set" : "template", id: r.id }).then(() => { C().toast(__("Deleted.")); this.load(); }).catch(() => {});
 				});
 				return;

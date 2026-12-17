@@ -1,7 +1,7 @@
 // Content Ideas: an idea board. Ask for ideas, save the good ones, dismiss the rest, turn one into a post.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217d";
+	const V = "?v=20261217e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-ideas"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Ideas"), single_column: true });
@@ -11,7 +11,8 @@
 			wrapper.screen.load();
 		});
 	};
-	frappe.pages["content-ideas"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+	// The tab title follows the page on every visit, not only the first one.
+	frappe.pages["content-ideas"].on_page_show = (wrapper) => { if (!wrapper.screen) return; wrapper.screen.page.set_title(__("Content Ideas")); wrapper.screen.load(); };
 
 	const C = () => window.rsa_content;
 	const R = () => window.rsa_content_rules;
@@ -44,7 +45,7 @@
 		}
 
 		top() {
-			return `<div class="rsa-ct-bar"><h3 class="grow" style="margin:0" data-focus tabindex="-1">${e(__("Ideas for your posts"))}</h3>
+			return `<div class="rsa-ct-bar"><h3 class="grow rsa-ct-h0" data-focus tabindex="-1">${e(__("Ideas for your posts"))}</h3>
 				<button class="btn btn-default btn-sm" data-own="1">${e(__("Add my own idea"))}</button>
 				<button class="btn btn-primary btn-sm" data-ask="1" ${this.aiOff ? "disabled" : ""}>${e(__("Give me new ideas"))}</button></div>
 				${this.aiOff ? C().aiLimitHtml() : ""}
@@ -67,13 +68,15 @@
 			const d = new frappe.ui.Dialog({
 				title: __("Add your own idea"),
 				fields: [
-					{ fieldtype: "Data", fieldname: "title", label: __("The idea in a few words"), reqd: 1 },
+					{ fieldtype: "Data", fieldname: "title", label: __("The idea in a few words") },
 					{ fieldtype: "Small Text", fieldname: "angle", label: __("More detail (optional)") },
 				],
 				primary_action_label: __("Save idea"),
 				primary_action: (v) => {
+					if (!C().needText(d, "title", v.title, __("Give your idea a few words."))) return;
+					d.disable_primary_action();
 					d.hide();
-					C().api("create_idea", { title: v.title, angle: v.angle || "" }).then(() => { C().toast(__("Idea saved. You will find it under Saved.")); this.tab = "Saved"; this.load(); }).catch(() => {});
+					C().api("create_idea", { title: String(v.title).trim(), angle: v.angle || "" }).then(() => { C().toast(__("Idea saved. You will find it under Saved.")); this.tab = "Saved"; this.load(); }).catch(() => {});
 				},
 			});
 			d.show();

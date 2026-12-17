@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217d";
+	const V = "?v=20261217e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });
@@ -11,7 +11,8 @@
 			wrapper.screen.load();
 		});
 	};
-	frappe.pages["content-studio"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+	// The tab title follows the page on every visit, not only the first one.
+	frappe.pages["content-studio"].on_page_show = (wrapper) => { if (!wrapper.screen) return; wrapper.screen.page.set_title(__("Post Composer")); wrapper.screen.load(); };
 
 	// The server answers in UTC ("2026-12-18T04:00:00Z"); the box shows, and sends back, the person's own time.
 	const localText = (iso) => {
@@ -79,7 +80,7 @@
 			clearTimeout(this.picTimer); this.picTimer = null;
 			this.name = ""; this.item = null; this.picJobs = []; this.picProblems = []; this.title = ""; this.notes = ""; this.language = "English";
 			this.planned = ""; this.idea = ""; this.channels = []; this.drafts = {}; this.active = "";
-			this.dirty = false; this.findings = null; this.ack = false; this.suggest = {}; this.aiOff = false; this.busy = false;
+			this.dirty = false; this.justSaved = false; this.findings = null; this.ack = false; this.suggest = {}; this.aiOff = false; this.busy = false; this.savingLib = false;
 		}
 
 		// ---------------------------------------------------------------- loading
@@ -87,7 +88,9 @@
 			this.loadAccounts();
 			const route = frappe.get_route();
 			const wanted = route[1] ? decodeURIComponent(route[1]) : "";
-			const opts = frappe.route_options || {};
+			// The calendar's "+" sends the day in route options and in the address; read both, because a page that was opened before
+			// has already used its route options by the time this runs.
+			const opts = Object.assign({}, this.dirty ? {} : this.addressOptions(), frappe.route_options || {});
 			frappe.route_options = null;
 			if (this.dirty && wanted === this.name && !Object.keys(opts).length) return Promise.resolve(); // keep what the person typed
 			if (!wanted) {
@@ -103,6 +106,12 @@
 			this.$root.html(C().loading());
 			return C().api("get_item", { item: wanted }).then((it) => { this.reset(); this.apply(it); this.render(); if ((this.picJobs || []).length) this.pollPics(true); })
 				.catch((err) => this.$root.html(C().failure(err)));
+		}
+
+		addressOptions() {
+			const out = {};
+			try { new URLSearchParams(window.location.search).forEach((v, k) => { if (/^[a-z_]{1,24}$/.test(k)) out[k] = v.slice(0, 200); }); } catch (x) { /* no address to read */ }
+			return out;
 		}
 
 		// "Use in a post" from the library: the picture, words or hashtags go into the first channel.
@@ -159,7 +168,7 @@
 		render() {
 			const opt = (v, l, cur) => `<option value="${e(v)}" ${v === cur ? "selected" : ""}>${e(l)}</option>`;
 			this.$root.html(`
-				<div class="rsa-ct-bar"><h3 class="grow" data-focus tabindex="-1" style="margin:0">${e(this.isNew() ? __("A new post") : this.title || __("Untitled post"))}</h3>
+				<div class="rsa-ct-bar"><h3 class="grow rsa-ct-h0" data-focus tabindex="-1">${e(this.isNew() ? __("A new post") : this.title || __("Untitled post"))}</h3>
 					<span data-slot="status"></span></div>
 				<div data-slot="banner"></div>
 				<div class="rsa-ct-compose">
@@ -167,22 +176,24 @@
 						<div class="rsa-ct-card">
 							<label class="control-label">${e(__("What is this post about?"))}</label>
 							<input class="form-control" data-top="title" maxlength="140" value="${e(this.title)}" placeholder="${e(__("For example: Eid offer on cooking oil"))}">
-							<label class="control-label" style="margin-top:8px">${e(__("What should it say? A few words is enough."))}</label>
+							<div data-slot="titlemsg" aria-live="polite"></div>
+							<label class="control-label rsa-ct-mt">${e(__("What should it say? A few words is enough."))}</label>
 							<textarea class="form-control" data-top="notes" rows="2" maxlength="2000">${e(this.notes)}</textarea>
-							<div class="rsa-ct-bar" style="margin-top:8px"><label class="control-label" style="margin:0">${e(__("Language"))}</label>
+							<div class="rsa-ct-bar rsa-ct-mt"><label class="control-label rsa-ct-nomargin">${e(__("Language"))}</label>
 								<select class="form-control input-sm" data-top="language">${LANGS.map(([v, l]) => opt(v, l, this.language)).join("")}</select>
-								<label class="control-label" style="margin:0 0 0 8px">${e(__("Go out on"))}</label>
+								<label class="control-label rsa-ct-nomargin">${e(__("Go out on"))}</label>
 								<input class="form-control input-sm" data-top="planned" value="${e(this.planned)}" placeholder="2026-12-20 09:00" aria-label="${e(__("Planned time, year-month-day hour:minute"))}"></div>
+							<div data-slot="whenmsg" aria-live="polite"></div>
 						</div>
 						<div class="rsa-ct-card"><b>${e(__("Where will it go?"))}</b>
 							<div class="rsa-ct-tabs" role="group" aria-label="${e(__("Channels"))}">${R().channels().map((c) => `<label class="rsa-ct-tab ${this.channels.indexOf(c) >= 0 ? "on" : ""}">
-								<input type="checkbox" data-channel="${e(c)}" ${this.channels.indexOf(c) >= 0 ? "checked" : ""} style="position:absolute;opacity:0;width:1px;height:1px"> ${e(C().channelLabel(c))}</label>`).join("")}</div>
+								<input type="checkbox" class="rsa-ct-sr" data-channel="${e(c)}" ${this.channels.indexOf(c) >= 0 ? "checked" : ""}> ${e(C().channelLabel(c))}</label>`).join("")}</div>
 							<div data-slot="ai"></div></div>
 						<div data-slot="editor"></div>
 						<div data-slot="findings"></div>
 						<div data-slot="actions"></div>
 					</div>
-					<div><h3 style="margin-top:0">${e(__("How it will look"))}</h3><div data-slot="tabs"></div><div data-slot="preview" aria-live="polite"></div></div>
+					<div><h3 class="rsa-ct-top0">${e(__("How it will look"))}</h3><div data-slot="tabs"></div><div data-slot="preview" aria-live="polite"></div></div>
 				</div>`);
 			this.paintAll();
 			const f = this.$root.find("[data-focus]")[0];
@@ -190,11 +201,17 @@
 		}
 
 		slot(n) { return this.$root.find(`[data-slot="${n}"]`); }
-		paintAll() { this.paintStatus(); this.paintBanner(); this.paintAi(); this.paintEditor(); this.paintTabs(); this.paintPreview(); this.paintFindings(); this.paintActions(); }
+		paintAll() { this.paintWhen(); this.paintStatus(); this.paintBanner(); this.paintAi(); this.paintEditor(); this.paintTabs(); this.paintPreview(); this.paintFindings(); this.paintActions(); }
 
 		paintStatus() {
 			this.slot("status").html(`${this.isNew() ? "" : C().badge(this.status()) + ` <span class="rsa-ct-muted">${e(__("Version {0}", [(this.item && this.item.revision) || 1]))}</span>`}
-				${this.dirty ? `<span class="rsa-ct-badge warn">${e(__("Not saved yet"))}</span>` : ""}`);
+				${this.dirty ? `<span class="rsa-ct-badge warn">${e(__("Not saved yet"))}</span>` : this.justSaved ? `<span class="rsa-ct-badge ok" role="status">${e(__("Saved"))}</span>` : ""}`);
+		}
+
+		// A planned time that is already behind us gets a plain warning right under the box.
+		paintWhen() {
+			const d = this.planned ? C().parse(this.planned) : null;
+			this.slot("whenmsg").html(d && d.getTime() < Date.now() ? `<div class="rsa-ct-note warn rsa-ct-warnline" role="status">${e(__("That time has already passed. Choose a time later than now."))}</div>` : "");
 		}
 
 		// Editing an approved post sends it back to draft. Say so before it happens.
@@ -219,7 +236,7 @@
 			const d = this.drafts[ch] || blank();
 			const r = R().ruleFor(ch);
 			const sug = (this.suggest[ch] || []).map((s, i) => `<div class="rsa-ct-card" data-sug="${i}"><div class="rsa-ct-muted">${e(__("A suggestion from the AI"))}</div>
-				<div style="white-space:pre-wrap">${e(s.caption || "")}</div>${s.hashtags && s.hashtags.length ? `<div class="rsa-ct-muted">${e(tagText(s.hashtags))}</div>` : ""}
+				<div class="rsa-ct-pre">${e(s.caption || "")}</div>${s.hashtags && s.hashtags.length ? `<div class="rsa-ct-muted">${e(tagText(s.hashtags))}</div>` : ""}
 				<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-use="${i}">${e(__("Use this"))}</button><button class="btn btn-xs btn-default" data-drop="${i}">${e(__("Not this one"))}</button></div></div>`).join("");
 			return `<div class="rsa-ct-card" role="tabpanel" aria-label="${e(C().channelLabel(ch))}">
 				<b>${e(r.by_hand ? __("{0}: the text we keep ready for you", [r.label]) : __("{0} post", [r.label]))}</b>
@@ -298,8 +315,9 @@
 			const mgr = C().isManager();
 			const issues = this.gate();
 			const A = Pc().actionState({ status: st, manager: mgr, saved: !this.isNew() && !this.dirty, issues, missing: this.missingWhere() });
-			const b = (act, label, cls, off) => `<button class="btn btn-sm ${cls || "btn-default"}" data-act="${act}" ${off ? "disabled" : ""}>${e(label)}</button>`;
 			const saved = !this.isNew() && !this.dirty;
+			const why = (act) => (act === "submit" ? issues[0] : "") || (!saved ? __("Save your changes first.") : this.missingWhere().length ? __("Choose where to post first.") : "");
+			const b = (act, label, cls, off) => `<button class="btn btn-sm ${cls || "btn-default"}" data-act="${act}" ${off ? `disabled title="${e(why(act))}" aria-label="${e(label + (why(act) ? ". " + why(act) : ""))}"` : ""}>${e(label)}</button>`;
 			this.slot("actions").html(`<div class="rsa-ct-card"><div class="rsa-ct-bar">
 				${b("save", __("Save"), "btn-primary", false)}
 				${b("check", __("Check tone and facts"), "", this.aiOff || this.busy || !this.channels.length)}
@@ -334,6 +352,8 @@
 				this.pickChannel(ev.currentTarget.dataset.channel, ev.currentTarget.checked);
 				this.touch(false); this.findings = null;
 				this.render();
+				const again = this.$root.find("[data-channel]").filter((i, el) => el.dataset.channel === ev.currentTarget.dataset.channel)[0];
+				if (again) again.focus({ preventScroll: true }); // a redraw must not send the keyboard back to the top
 			});
 			$r.on("click", "[data-tab]", (ev) => { this.active = ev.currentTarget.dataset.tab; this.paintEditor(); this.paintTabs(); this.paintPreview(); });
 			$r.on("click", "[data-rm]", (ev) => { this.drafts[this.active].media.splice(Number(ev.currentTarget.dataset.rm), 1); this.touch(false); this.paintEditor(); });
@@ -355,8 +375,9 @@
 
 		// A change: redraw only what depends on it, never the box the person is typing in.
 		touch(typing) {
-			this.dirty = true; this.findings = null; this.ack = false;
-			this.paintStatus(); this.paintBanner(); this.paintFindings(); this.paintActions();
+			this.dirty = true; this.justSaved = false; this.findings = null; this.ack = false;
+			this.slot("titlemsg").html("");
+			this.paintWhen(); this.paintStatus(); this.paintBanner(); this.paintFindings(); this.paintActions();
 			if (typing) { this.paintCount(); this.paintTabs(); }
 			this.paintPreview();
 		}
@@ -383,7 +404,12 @@
 		}
 
 		save() {
-			if (!String(this.title).trim()) { frappe.msgprint(__("Say what the post is about first.")); return Promise.reject(new Error("title")); }
+			if (!String(this.title).trim()) {
+				this.slot("titlemsg").html(`<div class="rsa-ct-note bad rsa-ct-warnline" role="alert">${e(__("Say what the post is about first."))}</div>`);
+				const t = this.$root.find('[data-top="title"]')[0];
+				if (t) t.focus();
+				return Promise.reject(new Error("title"));
+			}
 			const before = this.status();
 			const call = this.isNew()
 				? C().api("create_item", Object.assign({ idea: this.idea }, this.payload()))
@@ -394,6 +420,7 @@
 				const active = this.active;
 				const wasNew = this.isNew();
 				this.apply(it);
+				this.justSaved = true;
 				this.active = this.channels.indexOf(active) >= 0 ? active : this.active;
 				if (wasNew && this.name) frappe.set_route("content-studio", this.name);
 				C().toast(before !== this.status() && LOCKED_AFTER_APPROVAL.indexOf(before) >= 0 ? __("Saved. The approval was cleared, so it needs approving again.") : __("Saved."));
@@ -413,8 +440,8 @@
 				submit: () => this.saved(() => C().api("submit_for_approval", { item: this.name }).then((it) => { C().toast(__("Sent for approval.")); this.apply(it); this.render(); })),
 				approve: () => this.approve(),
 				schedule: () => this.schedule(),
-				publish: () => this.confirm(__("Post it now?"), __("It goes out right away on every channel you chose."), __("Post it now"), () => C().api("publish_now", { item: this.name }).then((it) => { C().toast(__("Going out now.")); this.apply(it); this.render(); }), true),
-				cancel: () => this.confirm(__("Cancel this post?"), __("It will not go out. You can make a copy of it later."), __("Cancel this post"), () => C().api("cancel_item", { item: this.name }).then((it) => { C().toast(__("Cancelled.")); this.apply(it); this.render(); })),
+				publish: () => this.confirm(__("Post it now?"), __("It goes out right away on every channel you chose."), __("Post it now"), () => C().api("publish_now", { item: this.name }).then((it) => { C().toast(__("Going out now.")); this.apply(it); this.render(); }), true, __("Not yet")),
+				cancel: () => this.confirm(__("Cancel this post?"), __("It will not go out. You can make a copy of it later."), __("Cancel this post"), () => C().api("cancel_item", { item: this.name }).then((it) => { C().toast(__("Cancelled.")); this.apply(it); this.render(); }), false, __("Keep it")),
 				savecaption: () => this.saveToLibrary(__("Save this caption"), (name) => C().api("save_template", { name, kind: "caption", body: this.input(this.active).caption.trim(), channels: [this.active], language: this.language })),
 				savetags: () => this.saveToLibrary(__("Save these hashtags"), (name) => C().api("save_hashtag_set", { name, tags: R().tagList(this.input(this.active).hashtags), channel: this.active, language: this.language })),
 				duplicate: () => C().api("duplicate_item", { item: this.name }).then((it) => { C().toast(__("A copy was made.")); frappe.set_route("content-studio", it.name); }),
@@ -424,15 +451,23 @@
 
 		// Ask for a name, then save a caption or hashtag set into the library (the Library page lists it).
 		saveToLibrary(title, send) {
-			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "Data", fieldname: "name", label: __("Give it a name"), reqd: 1, default: (this.title || "").slice(0, 60) }],
+			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "Data", fieldname: "name", label: __("Give it a name"), default: (this.title || "").slice(0, 60) }],
 				primary_action_label: __("Save"),
-				primary_action: (v) => { d.hide(); Promise.resolve(send(v.name)).then(() => C().toast(__("Saved to your library."))).catch(() => {}); } });
+				primary_action: (v) => {
+					if (this.savingLib) return; // a second click while the first is saving makes no second entry
+					if (!C().needText(d, "name", v.name, __("Give it a name."))) return;
+					this.savingLib = true;
+					d.disable_primary_action();
+					d.hide();
+					Promise.resolve(send(String(v.name).trim())).then(() => C().toast(__("Saved to your library."))).catch(() => {}).then(() => { this.savingLib = false; });
+				} });
 			d.show();
 		}
 
-		confirm(title, message, label, done, withWhere) {
+		confirm(title, message, label, done, withWhere, keepLabel) {
 			const where = withWhere ? this.whereHtml() : "";
 			const d = new frappe.ui.Dialog({ title, fields: [{ fieldtype: "HTML", fieldname: "m", options: `${where}<p>${e(message)}</p>` }], primary_action_label: label,
+				secondary_action_label: keepLabel || __("Not now"), secondary_action: () => d.hide(),
 				primary_action: () => { d.hide(); this.busy = true; Promise.resolve(done()).catch(() => {}).then(() => { this.busy = false; }); } });
 			d.show();
 		}

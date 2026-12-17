@@ -169,15 +169,23 @@
 	const loading = () => `<div class="rsa-ct-empty" role="status">${e(__("Loading…"))}</div>`;
 	const failure = (err, attr) => `<div class="rsa-ct-note bad" role="alert">${e(plainError(err))} <button class="btn btn-xs btn-default" ${attr || "data-retry"}="1">${e(__("Try again"))}</button></div>`;
 	function toast(text, tone) { if (root.frappe && root.frappe.show_alert) root.frappe.show_alert({ message: text, indicator: tone || "green" }); }
+	// A required text box in a dialog: say what is missing right under the box and keep the focus there (no separate message box).
+	function needText(dialog, field, value, message) {
+		if (String(value == null ? "" : value).trim()) { dialog.set_df_property(field, "description", ""); return true; }
+		dialog.set_df_property(field, "description", `<span class="rsa-ct-need" role="alert">${e(message)}</span>`);
+		const f = dialog.get_field(field);
+		if (f && f.$input) f.$input.trigger("focus");
+		return false;
+	}
 	const go = (route, options) => { root.frappe.route_options = options || null; root.frappe.set_route(route); };
 
-	const NAV = [["content-hub", __("Content Hub")], ["content-calendar", __("Calendar")], ["content-studio", __("Post Composer")], ["content-library", __("Library")], ["content-ideas", __("Ideas")], ["content-performance", __("Performance")]];
+	const NAV = [["content-hub", __("Content Hub")], ["content-calendar", __("Content Calendar")], ["content-studio", __("Post Composer")], ["content-library", __("Content Library")], ["content-ideas", __("Content Ideas")], ["content-performance", __("Performance")]];
 	// Buttons that move between the six screens.
 	function addNav(page, current) {
 		NAV.forEach(([route, label]) => { if (route !== current) page.add_inner_button(label, () => root.frappe.set_route(route)); });
 	}
 
-	const api2 = { addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, errorCode, plainError, STALE, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, localeTag, isManager, empty, loading, failure, toast, go };
+	const api2 = { needText, addNav, ENDPOINTS, e, api, setTransport, STATUS, badge, channelLabel, errorText, errorCode, plainError, STALE, isAiLimit, aiLimitHtml, mediaUrl, thumb, pad, ymd, stamp, parse, whenText, localeTag, isManager, empty, loading, failure, toast, go };
 	root.rsa_content = api2;
 	if (typeof module !== "undefined" && module.exports) module.exports = api2;
 })(typeof window !== "undefined" ? window : globalThis);

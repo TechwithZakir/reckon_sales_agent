@@ -68,6 +68,8 @@
 	// Every tile the gallery can show for this person: the tiles, the extensions' tiles, and the system provider's (staff only).
 	const all_tiles = (d) => [...INTEGRATIONS, ...ext_tiles(), ...(d.is_vendor ? PLATFORM_TILES : [])];
 	const STATE_LABEL = { on: __("Connected"), warn: __("Needs attention"), off: __("Not connected"), na: __("Unavailable") };
+	// A system-settings card only holds settings: its badge says On or Off, never Connected or Not connected.
+	const state_word = (item, state, text) => (item.platform ? text || STATE_LABEL[state] : STATE_LABEL[state]);
 
 	// What a non-technical owner should ask their IT person for, per integration. Plain words; no jargon.
 	const IT_NOTES = {
@@ -364,8 +366,8 @@ function social(d, platforms, onText) {
 				return `<button class="sch-tile ${state}" data-key="${i.key}">
 					<span class="sch-logo" style="--c:${i.color}">${i.mark ? `<b>${e(i.mark)}</b>` : icon(i.glyph, 22)}</span>
 					<span class="sch-tile-body"><b>${e(i.name)}</b><span class="sch-desc">${e(i.desc)}</span></span>
-					<span class="sch-tile-foot"><span class="sch-state ${state}"><i></i>${e(STATE_LABEL[state])}</span>
-						<span class="sch-state-text" title="${e(text)}">${e(state === "on" || state === "warn" ? text : "")}</span>
+					<span class="sch-tile-foot"><span class="sch-state ${state}"><i></i>${e(state_word(i, state, text))}</span>
+						<span class="sch-state-text" title="${e(text)}">${e(i.platform ? "" : state === "on" || state === "warn" ? text : "")}</span>
 						<span class="sch-go">${state === "on" ? __("Manage") : state === "na" ? __("Details") : __("Set up")} ${icon("arrow", 14)}</span></span>
 				</button>`;
 			}).join("") || `<div class="sch-empty">${__("No integration matches.")}</div>`);
@@ -500,7 +502,7 @@ function social(d, platforms, onText) {
 			const panel = this.$root.find(".sch-panel").html(`
 				<header><span class="sch-logo" style="--c:${item.color}">${item.mark ? `<b>${e(item.mark)}</b>` : icon(item.glyph, 22)}</span>
 					<div class="grow"><h3>${e(item.name)}</h3><div class="sch-desc">${e(item.desc)}</div></div>
-					${key === "vendor" ? "" : `<span class="sch-state ${state}"><i></i>${e(STATE_LABEL[state])}</span>`}
+					${key === "vendor" ? "" : `<span class="sch-state ${state}"><i></i>${e(state_word(item, state, tile_state(item, d)[1]))}</span>`}
 					${key === "vendor" ? "" : `<button class="btn btn-default btn-xs sch-help" title="${__("AI guide")}" aria-label="${__("AI guide")}">?</button>`}
 					<button class="btn btn-default btn-xs sch-close" aria-label="${__("Close")}">${icon("close", 14)}</button></header>
 				<div class="sch-help-box"></div><div class="sch-panel-body">${it_block(item, d)}${this.panel_body(item, key, d)}${this.guides(key)}</div>`);

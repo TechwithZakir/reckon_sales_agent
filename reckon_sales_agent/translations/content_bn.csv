@@ -33,7 +33,6 @@ Bangla,বাংলা
 "Based on general patterns, not your own results. It gets better once you have posted for a few weeks.","সাধারণ ধারার ওপর ভিত্তি করে, আপনার নিজের ফলাফলের ওপর নয়। কয়েক সপ্তাহ পোস্ট করলে আরও ভালো হবে।"
 Based on your own posts.,আপনার নিজের পোস্টের ওপর ভিত্তি করে।
 Bring it back,ফিরিয়ে আনুন
-Calendar,ক্যালেন্ডার
 Calendar controls,ক্যালেন্ডারের বোতাম
 Campaign,ক্যাম্পেইন
 Cancel this post,এই পোস্ট বাতিল করুন
@@ -106,7 +105,6 @@ How your posts did,আপনার পোস্টের ফলাফল
 I have read it and checked it,আমি এটি পড়েছি এবং যাচাই করেছি
 I have read these and still want to send it.,আমি এগুলো পড়েছি এবং তবুও পাঠাতে চাই।
 Idea saved. You will find it under Saved.,আইডিয়া সংরক্ষণ করা হয়েছে। এটি সংরক্ষিত ট্যাবে পাবেন।
-Ideas,আইডিয়া
 Ideas for your posts,আপনার পোস্টের আইডিয়া
 Ideas waiting,অপেক্ষায় থাকা আইডিয়া
 "Ideas you said “Not now” to show here, in case you change your mind.","যেসব আইডিয়ায় “এখন নয়” বলেছেন সেগুলো এখানে থাকবে, যদি মত বদলান।"
@@ -125,7 +123,6 @@ Last 7 days,গত ৭ দিন
 Last 90 days,গত ৯০ দিন
 Last week’s best post,গত সপ্তাহের সেরা পোস্ট
 Later,পরে
-Library,লাইব্রেরি
 "Likes, comments and shares","লাইক, মন্তব্য ও শেয়ার"
 Link (optional),লিংক (ঐচ্ছিক)
 LinkedIn page,লিংকডইন পেজ
@@ -183,7 +180,6 @@ Open Media Studio,মিডিয়া স্টুডিও খুলুন
 Open Video Studio,ভিডিও স্টুডিও খুলুন
 Open approvals,অনুমোদন খুলুন
 "Open each one, change what you like, then send it for approval.","প্রতিটি খুলুন, যা ইচ্ছা বদলান, তারপর অনুমোদনের জন্য পাঠান।"
-Open the calendar to see which posts need another try,কোন পোস্ট আবার চেষ্টা করতে হবে তা দেখতে ক্যালেন্ডার খুলুন
 Open the post,পোস্টটি খুলুন
 Or paste text,অথবা লেখা পেস্ট করুন
 "Paste the text, or the address of a web page. The AI writes a post for each channel you chose. Nothing is posted.",লেখাটি বা ওয়েব পেজের ঠিকানা পেস্ট করুন। আপনার বেছে নেওয়া প্রতিটি চ্যানেলের জন্য এআই একটি পোস্ট লিখবে। কিছুই প্রকাশ হবে না।
@@ -309,7 +305,6 @@ Worth a look,একবার দেখে নিন
 Write a post,পোস্ট লিখুন
 Write a post for {0},{0}-এর জন্য পোস্ট লিখুন
 Write it for me,আমার জন্য লিখে দিন
-Write one post,একটি পোস্ট লিখুন
 Write the drafts,খসড়া লিখুন
 Write the posts,পোস্ট লিখুন
 Writing your drafts. This can take a minute.,আপনার খসড়া লেখা হচ্ছে। এক মিনিট লাগতে পারে।
@@ -374,3 +369,13 @@ The slides could not be made.,স্লাইড তৈরি করা যা�
 Reconnect needed,আবার সংযোগ করতে হবে
 Code for a results file: {0},ফলাফলের ফাইলের জন্য কোড: {0}
 "The variant column is the code shown under each channel's pictures in the Post Composer, once the post is saved.","variant কলামে সেই কোডটি দিন, যা পোস্ট সংরক্ষণ করার পর পোস্ট লেখার জায়গায় প্রতিটি চ্যানেলের ছবির নিচে দেখা যায়।"
+Show the posts that need another try,যে পোস্টগুলো আবার চেষ্টা করতে হবে সেগুলো দেখান
+Posts that did not go out,যে পোস্টগুলো যায়নি
+Connected. You post this one by hand,সংযুক্ত আছে। এটি আপনি নিজে পোস্ট করেন
+Picture from {0},{0}-এর ছবি
+Video from {0},{0}-এর ভিডিও
+Give your idea a few words.,আপনার আইডিয়াটি কয়েকটি শব্দে লিখুন।
+Give it a name.,একটি নাম দিন।
+Not yet,এখনই নয়
+Choose where to post first.,আগে কোথায় পোস্ট হবে তা বেছে নিন।
+Keep it,রেখে দিন

@@ -194,6 +194,23 @@ const fx = (text) => ({ name: text, title: text, status: text, channel: "faceboo
 		must(!h.includes("CTPL-0001"), "id hidden");
 	});
 
+	await test("library: a picture named like a file gets a readable title, a caption keeps its own", () => {
+		const pic = { kind: "media", title: "media-tfvhq2itn7-r1.png", mediaType: "image", media: { asset: "A1", asset_type: "image", created: "2026-12-12 10:00:00" }, asset: "A1" };
+		const t = views.libraryTitle(pic);
+		must(!/media-|\.png/.test(t) && /12/.test(t), t);
+		must(views.libraryTitle(Object.assign({}, pic, { mediaType: "video", media: { asset_type: "video", created: "2026-12-12 10:00:00" } })).includes("Video"), "video");
+		eq(views.libraryTitle({ kind: "caption", title: "media-x-r1.png" }), "media-x-r1.png");
+		eq(views.libraryTitle({ kind: "media", title: "Eid banner" }), "Eid banner");
+		must(!views.libraryCard(pic).includes("media-tfvhq2itn7"), "the card no longer shows the file name");
+	});
+	await test("a dialog's missing text is said under the box, once, and never as a separate message", () => {
+		const set = {}; let focused = 0;
+		const dlg = { set_df_property: (f, k, v) => { set[f + "." + k] = v; }, get_field: () => ({ $input: { trigger: () => { focused += 1; } } }) };
+		must(core.needText(dlg, "name", "   ", "<b>Give it a name.</b>") === false, "blank is refused");
+		must(set["name.description"].includes("&lt;b&gt;") && focused === 1, "message escaped, focus returned to the box");
+		must(core.needText(dlg, "name", " ok ", "x") === true && set["name.description"] === "", "text clears the message");
+	});
+
 	// ---- performance page extras
 	await test("performance: freshness line says the age plainly and warns when stale", () => {
 		must(views.freshness({ has_data: true, age_hours: 72, stale: true }).includes("3 days old"), "days");

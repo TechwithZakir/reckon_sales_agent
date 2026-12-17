@@ -229,7 +229,7 @@ class TestPostFromIsNeverPreselected(unittest.TestCase):
         for noun in ("Facebook Page", "Instagram account", "LinkedIn page", "X account", "TikTok account", "YouTube channel"):
             self.assertIn(f'__("{noun}")', self.js)
         self.assertGreaterEqual(self.js.count("this.whereHtml()"), 2)       # approve and schedule dialogs
-        self.assertIn(", true),", self.js)                                  # post-now confirm asks for the page line
+        self.assertIn(", true, __(\"Not yet\")),", self.js)                                  # post-now confirm asks for the page line
 
     def test_the_new_words_are_translated(self):
         rows = list(csv.reader((APP / "translations" / "content_bn.csv").open(encoding="utf-8")))

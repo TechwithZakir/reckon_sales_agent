@@ -41,7 +41,7 @@
 		const shown = e(p.shown).replace(/\n/g, "<br>");
 		const pic = p.media && p.media.length ? `<div class="pic">${C().thumb(p.media[0], __("First picture"))}</div>` : p.media_needed ? `<div class="rsa-ct-note warn">${e(__("Add a picture or video."))}</div>` : "";
 		const card = p.link_card ? `<div class="linkcard">${e(p.link)}</div>` : "";
-		const rest = p.truncated && p.hidden ? `<details><summary>${e(__("What readers see after “See more”"))}</summary><div class="rsa-ct-muted" style="white-space:pre-wrap">${e(p.hidden)}</div></details>` : "";
+		const rest = p.truncated && p.hidden ? `<details><summary>${e(__("What readers see after “See more”"))}</summary><div class="rsa-ct-muted rsa-ct-pre">${e(p.hidden)}</div></details>` : "";
 		return `<div class="rsa-ct-phone" role="group" aria-label="${e(__("Preview of the post on {0}", [p.label]))}">
 			<div class="who">${e(opts.name || __("Your business"))} · ${e(p.label)}</div>
 			<div class="text">${p.shown ? shown : `<span class="rsa-ct-muted">${e(__("Your words appear here as you type."))}</span>`}${p.truncated ? ` <span class="see">… ${e(__("See more"))}</span>` : ""}</div>
@@ -77,13 +77,23 @@
 			<div class="rsa-ct-bar">${buttons}</div></div>`;
 	}
 
+	// A picture or video made in Media Studio is titled with its file name ("media-tfvhq2itn7-r1.png"): say what it is and when.
+	const FILE_NAME = /^media-[a-z0-9]+-r\d+\.\w+$|\.(png|jpe?g|webp|gif|mp4|mov|webm)$/i;
+	function libraryTitle(r) {
+		const t = String(r.title || "");
+		if (r.kind !== "media" || !FILE_NAME.test(t)) return t;
+		const d = C().parse((r.media && r.media.created) || r.created);
+		const when = d ? d.toLocaleDateString(C().localeTag(), { day: "numeric", month: "short" }) : "";
+		const video = (r.mediaType || (r.media && r.media.asset_type)) === "video";
+		return when ? (video ? __("Video from {0}", [when]) : __("Picture from {0}", [when])) : (video ? __("Video") : __("Picture"));
+	}
 	const KINDS = { image: __("Picture"), video: __("Video"), carousel: __("Slides"), caption: __("Caption"), template: __("Template"), hashtag_set: __("Hashtags") };
 	function libraryCard(r) {
-		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: (r.mediaType || r.kind) === "video" ? "video" : "image" }, r.title)}</div>` : "";
+		const media = r.asset ? `<div class="pic">${C().thumb({ asset: r.asset, revision: r.revision, kind: (r.mediaType || r.kind) === "video" ? "video" : "image" }, libraryTitle(r))}</div>` : "";
 		const text = r.text || (r.tags || []).join(" ");
 		return `<div class="rsa-ct-tilecard" >${media}<div class="meta">
 			<div><span class="rsa-ct-badge info">${e(KINDS[r.kind === "media" ? r.mediaType : r.kind] || KINDS[r.kind] || r.kind || "")}</span></div>
-			<div><b>${e(r.title || "")}</b></div>
+			<div><b>${e(libraryTitle(r))}</b></div>
 			${text ? `<div class="rsa-ct-muted">${e(String(text).slice(0, 140))}${String(text).length > 140 ? "…" : ""}</div>` : ""}
 			<div class="rsa-ct-bar"><button class="btn btn-xs btn-primary" data-act="use">${e(__("Use in a post"))}</button>
 			${r.kind === "template" || r.kind === "caption" || r.kind === "hashtag_set" ? `<button class="btn btn-xs btn-default" data-act="copy">${e(__("Copy"))}</button><button class="btn btn-xs btn-default" data-act="delete">${e(__("Delete"))}</button>` : ""}</div></div></div>`;
@@ -130,7 +140,7 @@
 		return l.length ? `<ul class="rsa-ct-list">${l.slice(0, 6).map((x) => `<li class="rsa-ct-muted">${e(x)}</li>`).join("")}</ul>` : "";
 	}
 
-	const api = { freshness, weekly, notes, rateText, itemChannels, channelNames, tile, itemRow, chip, previewHtml, finding, idea, libraryCard, bar, KINDS };
+	const api = { libraryTitle, freshness, weekly, notes, rateText, itemChannels, channelNames, tile, itemRow, chip, previewHtml, finding, idea, libraryCard, bar, KINDS };
 	root.rsa_content_views = api;
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

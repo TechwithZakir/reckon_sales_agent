@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217d";
+	const V = "?v=20261217e";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -11,7 +11,8 @@
 			wrapper.screen.load();
 		});
 	};
-	frappe.pages["content-calendar"].on_page_show = (wrapper) => wrapper.screen && wrapper.screen.load();
+	// The tab title follows the page on every visit, not only the first one.
+	frappe.pages["content-calendar"].on_page_show = (wrapper) => { if (!wrapper.screen) return; wrapper.screen.page.set_title(__("Content Calendar")); wrapper.screen.load(); };
 
 	const C = () => window.rsa_content;
 	const K = () => window.rsa_content_cal;
