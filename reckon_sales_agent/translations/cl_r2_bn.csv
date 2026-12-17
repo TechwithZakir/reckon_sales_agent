@@ -1,0 +1,17 @@
+Give the form a name.,ফর্মের একটি নাম দিন।
+Give the segment a name.,সেগমেন্টের একটি নাম দিন।
+Give the automation a name.,অটোমেশনের একটি নাম দিন।
+Give the template a name.,টেমপ্লেটের একটি নাম দিন।
+Audience saved.,অডিয়েন্স সংরক্ষিত হয়েছে।
+Change autopilot settings,অটোপাইলট সেটিংস পরিবর্তন করুন
+Continuing your unfinished campaign: {0}. Use Start over for a blank one.,"আপনার অসমাপ্ত ক্যাম্পেইন চালু আছে: {0}। নতুন করে শুরু করতে ""নতুন করে শুরু"" চাপুন।"
+Back to all automations,সব অটোমেশনে ফিরে যান
+Zoom out,ছোট করুন
+Zoom in,বড় করুন
+Fit the whole automation on screen (shortcut F),পুরো অটোমেশন স্ক্রিনে আনুন (শর্টকাট F)
+Basic checks only,শুধু সাধারণ যাচাই
+"No templates match these filters. Try ""All"" or clear the search.","এই ফিল্টারে কোনো টেমপ্লেট মেলেনি। ""সব"" বেছে নিন বা অনুসন্ধান মুছুন।"
+You have no templates yet. Choose New template to write your first one.,"এখনো কোনো টেমপ্লেট নেই। প্রথমটি লিখতে ""নতুন টেমপ্লেট"" চাপুন।"
+No templates have been written yet.,এখনো কোনো টেমপ্লেট লেখা হয়নি।
+A message activity record needs an event type. These records are created automatically.,বার্তা কার্যকলাপের রেকর্ডে ইভেন্টের ধরন লাগে। এগুলো নিজে থেকেই তৈরি হয়।
+A background task needs a task type. These records are created automatically.,ব্যাকগ্রাউন্ড কাজে কাজের ধরন লাগে। এগুলো নিজে থেকেই তৈরি হয়।

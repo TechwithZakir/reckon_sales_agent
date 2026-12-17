@@ -74,11 +74,11 @@
 					${lib.can_manage ? `<button class="tb-btn primary tb-new">${__("New template")}</button>` : ""}</div>
 				<div class="tb-filters">
 					${["All", ...CHANNELS].map((c) => `<button class="tb-chipbtn tb-fch ${f.channel === c ? "on" : ""}" data-c="${c}">${c === "All" ? __("All") : c}</button>`).join("")}
-					<span style="flex:1"></span>
+					<span class="tb-u1"></span>
 					${["All", "Draft", "Approved"].map((s) => `<button class="tb-chipbtn tb-fst ${f.status === s ? "on" : ""}" data-s="${s}">${s === "All" ? __("Any status") : __(s)}</button>`).join("")}
-					<input class="form-control tb-search" style="max-width:220px;height:30px" placeholder="${__("Search")}" value="${e(f.search)}">
+					<input class="tb-u2 form-control tb-search" placeholder="${__("Search")}" value="${e(f.search)}">
 				</div>
-				<div class="tb-cards">${rows.map((t) => this.card(t)).join("") || `<div class="tb-empty">${__("No templates match.")}</div>`}</div>`);
+				<div class="tb-cards">${rows.map((t) => this.card(t)).join("") || `<div class="tb-empty">${lib.templates.length ? __("No templates match these filters. Try \"All\" or clear the search.") : (lib.can_manage ? __("You have no templates yet. Choose New template to write your first one.") : __("No templates have been written yet."))}</div>`}</div>`);
 			this.$root.find(".tb-new").on("click", () => this.new_dialog());
 			this.$root.find(".tb-fch").on("click", (ev) => { f.channel = ev.currentTarget.dataset.c; this.render_library(); });
 			this.$root.find(".tb-fst").on("click", (ev) => { f.status = ev.currentTarget.dataset.s; this.render_library(); });
@@ -102,11 +102,11 @@
 			const status = t.status === "Approved" ? `<span class="tb-pill ok">${__("Approved")}</span>`
 				: t.content_status === "Needs review" ? `<span class="tb-pill warn">${__("Needs review")}</span>` : `<span class="tb-pill">${__("Draft")}</span>`;
 			return `<div class="tb-card tb-tcard" data-name="${e(t.name)}">
-				<div class="tb-row" style="justify-content:space-between"><span class="tb-pill dark">${e(t.channel)}</span>${status}</div>
+				<div class="tb-u3 tb-row"><span class="tb-pill dark">${e(t.channel)}</span>${status}</div>
 				<div><div class="subj">${e(t.template_name)}</div>${t.subject ? `<div class="tb-muted">${e(t.subject)}</div>` : ""}</div>
 				<div class="snip">${e(text_of({ body: t.body }))}</div>
-				<div class="tb-row" style="justify-content:space-between"><span class="tb-muted">${frappe.datetime.prettyDate(t.modified)}</span>
-					<span class="tb-row" style="gap:6px"><button class="tb-btn sm tb-open">${manage ? __("Edit") : __("Open")}</button>
+				<div class="tb-u3 tb-row"><span class="tb-muted">${frappe.datetime.prettyDate(t.modified)}</span>
+					<span class="tb-u4 tb-row"><button class="tb-btn sm tb-open">${manage ? __("Edit") : __("Open")}</button>
 						${manage ? `<button class="tb-btn sm tb-dup">${__("Duplicate")}</button>` : ""}
 						${manage && t.status !== "Approved" ? `<button class="tb-btn sm primary tb-appr">${__("Approve")}</button>` : ""}
 						${t.status === "Approved" ? `<button class="tb-btn sm primary tb-use">${__("Use in campaign")}</button>` : ""}
@@ -125,14 +125,18 @@
 			dialog = new frappe.ui.Dialog({
 				title: __("New template"),
 				fields: [
-					{ fieldname: "template_name", fieldtype: "Data", label: __("Name"), reqd: 1 },
+					{ fieldname: "template_name", fieldtype: "Data", label: __("Name"), length: 140 },
 					{ fieldname: "channel", fieldtype: "Select", label: __("Channel"), options: CHANNELS.join("\n"), default: "Email", reqd: 1, onchange: () => dialog && fill() },
 					{ fieldname: "language", fieldtype: "Select", label: __("Language"), options: "English\nBangla", default: "English" },
 					{ fieldname: "starter", fieldtype: "Select", label: __("Start from"), options: "" },
 				],
 				primary_action_label: __("Create and open"),
-				primary_action: (v) => frappe.xcall(API + "start", { channel: v.channel, template_name: v.template_name, starter: v.starter || null, language: v.language })
-					.then((n) => { dialog.hide(); frappe.set_route("sales-templates", n); }),
+				primary_action: (v) => {
+					window.rsa_field.clear(dialog.$wrapper);
+					if (!(v.template_name || "").trim()) return window.rsa_field.error(dialog.$wrapper, dialog.get_field("template_name").$input, __("Give the template a name."));
+					return window.rsa_field.once(dialog.get_primary_btn(), () => frappe.xcall(API + "start", { channel: v.channel, template_name: v.template_name.trim(), starter: v.starter || null, language: v.language })
+						.then((n) => { dialog.hide(); frappe.set_route("sales-templates", n); }));
+				},
 			});
 			fill();
 			dialog.show();
@@ -237,7 +241,7 @@
 					: t.channel === "LinkedIn" ? __("Used as a step in a campaign: a person sends it from LinkedIn.") : ""}</span></div>
 				<div class="tb-row">
 					${this.manage ? `<label class="tb-muted">${__("Language")}
-						<select class="form-control tb-lang" style="display:inline-block;width:auto;height:28px;padding:0 8px"><option ${t.language === "English" ? "selected" : ""}>English</option><option ${t.language === "Bangla" ? "selected" : ""}>Bangla</option></select></label>` : ""}
+						<select class="tb-u5 form-control tb-lang"><option ${t.language === "English" ? "selected" : ""}>English</option><option ${t.language === "Bangla" ? "selected" : ""}>Bangla</option></select></label>` : ""}
 					${t.channel === "Email" ? `<span class="tb-muted">${__("Preview as")}</span><div class="tb-seg">
 						${["desktop", "mobile"].map((d) => `<button class="tb-dev ${this.device === d ? "on" : ""}" data-d="${d}">${d === "desktop" ? __("Desktop") : __("Mobile")}</button>`).join("")}</div>` : ""}</div>`);
 			this.$sub.find(".tb-lang").on("change", (ev) => { this.tpl.language = ev.currentTarget.value; this.touch(); });
@@ -329,8 +333,8 @@
 			const sections = this.lib.sections;
 			return `<div class="tb-cap">${__("Drag onto the message, or click")}</div>
 				<div class="tb-palette">${this.lib.palette.map((k) => `<button class="tb-pal" draggable="true" data-type="${k}"><span class="g">${GLYPH[k]}</span>${LABEL[k]}</button>`).join("")}</div>
-				<div class="tb-cap" style="margin-top:6px">${__("Saved sections")}</div>
-				<div class="tb-list">${sections.map((s, i) => `<div class="tb-row" style="flex-wrap:nowrap"><button class="tb-listbtn tb-sec" style="flex:1" data-i="${i}">${e(s.name)}</button>
+				<div class="tb-u6 tb-cap">${__("Saved sections")}</div>
+				<div class="tb-list">${sections.map((s, i) => `<div class="tb-u7 tb-row"><button class="tb-u1 tb-listbtn tb-sec" data-i="${i}">${e(s.name)}</button>
 					${s.builtin || !this.manage ? "" : `<button class="tb-btn sm ghost tb-secdel" data-i="${i}" aria-label="${__("Delete section")}">${icon("trash", 12)}</button>`}</div>`).join("")}</div>
 				<div class="tb-muted">${__("Select a block, then choose Save as section on it to keep it for other emails.")}</div>`;
 		}
@@ -340,7 +344,7 @@
 			this.lib.fields.forEach((f) => { (groups[f.group] = groups[f.group] || []).push(f); });
 			return `<label class="tb-cap" for="tbfs">${__("Personalization fields")}</label>
 				<input id="tbfs" class="form-control tb-fsearch" placeholder="${__("Search fields")}">
-				${Object.entries(groups).map(([g, fs]) => `<div class="tb-fgroup"><div class="tb-lbl" style="margin-top:8px">${e(__(g))}</div><div class="tb-list">
+				${Object.entries(groups).map(([g, fs]) => `<div class="tb-fgroup"><div class="tb-u8 tb-lbl">${e(__(g))}</div><div class="tb-list">
 					${fs.map((f) => `<button class="tb-fieldbtn tb-field" data-key="${e(f.key)}" data-fb="${e(f.fallback)}" title="${e(f.label)}: ${e(f.sample)}">{{${e(f.key)}${f.fallback ? "|" + e(f.fallback) : ""}}}</button>`).join("")}</div></div>`).join("")}
 				<p class="tb-muted">${__("Click a field to put it where your cursor is. The word after the bar is the fallback, used when a person has no value, so nobody gets a blank greeting.")}</p>`;
 		}
@@ -348,7 +352,7 @@
 		starters_html() {
 			const list = this.lib.starters.filter((s) => s.channels.includes(this.tpl.channel));
 			return `<div class="tb-cap">${__("Start from a template")}</div><div class="tb-list">${list.map((s) => `<button class="tb-listbtn tb-start" data-id="${e(s.id)}"
-				style="display:flex;flex-direction:column;gap:2px"><b>${e(s.name)}</b><span class="tb-muted">${e(s.meta)}</span></button>`).join("")
+				class="tb-u31"><b>${e(s.name)}</b><span class="tb-muted">${e(s.meta)}</span></button>`).join("")
 				|| `<div class="tb-muted">${__("No starters for this channel yet.")}</div>`}</div>`;
 		}
 
@@ -471,11 +475,11 @@
 					<div class="tb-blockview" role="button" tabindex="0" aria-label="${e(LABEL[b.type] || b.type)}">${previews[i] || `<div class="tb-muted">…</div>`}</div>
 					${this.sel === i && manage ? this.block_editor(i, b) : ""}</div>`).join("");
 			this.$main.html(`<section class="tb-card" aria-label="${__("Envelope")}"><div class="tb-grid2">
-					<div style="grid-column: span 2"><label class="tb-lbl" for="tbsubj">${__("Subject line")} <span class="tb-muted tb-subjlen">· ${(c.subject || "").length} ${__("characters")}</span></label>
+					<div class="tb-u9"><label class="tb-lbl" for="tbsubj">${__("Subject line")} <span class="tb-muted tb-subjlen">· ${(c.subject || "").length} ${__("characters")}</span></label>
 						<input id="tbsubj" class="form-control tb-env" data-k="subject" value="${e(c.subject)}" ${manage ? "" : "disabled"}></div>
 					<div><label class="tb-lbl" for="tbpre">${__("Preheader")}</label>
 						<input id="tbpre" class="form-control tb-env" data-k="preheader" value="${e(c.preheader)}" placeholder="${__("Shown after the subject in the inbox")}" ${manage ? "" : "disabled"}></div>
-					<div><label class="tb-lbl">${__("From")}</label><div class="tb-muted" style="padding-top:8px">${__("Your company sender, set in Integrations")}</div></div></div></section>
+					<div><label class="tb-lbl">${__("From")}</label><div class="tb-u10 tb-muted">${__("Your company sender, set in Integrations")}</div></div></div></section>
 				<div class="tb-stage"><article class="tb-mail ${this.device === "mobile" ? "mobile" : ""}" aria-label="${__("Email preview")}">
 					${blocks}<div class="tb-drop" data-at="${c.blocks.length}"></div>
 					${manage ? `<div class="tb-dropend" data-at="${c.blocks.length}">${__("Drag a block here, or click one on the left")}</div>` : ""}
@@ -527,16 +531,16 @@
 					+ input("url", __("Button link (https://)"), b.url) + input("image", __("Image address (https://)"), b.image) + input("alt", __("Image alt text"), b.alt),
 				signature: () => `<div class="tb-grid2">${input("closing", __("Closing line"), b.closing)}${input("name", __("Name"), b.name)}${input("title", __("Title"), b.title)}${input("company", __("Company"), b.company)}${input("phone", __("Phone"), b.phone)}${input("email", __("Email"), b.email)}</div>`,
 				dynamic: () => `<div class="tb-note">${__("Different content for different people. The first rule that matches is shown; everyone else sees the fallback.")}</div>`
-					+ (b.rules || []).map((r, j) => `<div class="tb-card" style="padding:10px"><div class="tb-rule">
+					+ (b.rules || []).map((r, j) => `<div class="tb-u11 tb-card"><div class="tb-rule">
 						<select class="form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="field">${this.lib.fields.map((f) => `<option value="${e(f.key)}" ${f.key === r.field ? "selected" : ""}>${e(f.label)}</option>`).join("")}</select>
 						<select class="form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="op">${OPS.map(([v, l]) => `<option value="${v}" ${v === r.op ? "selected" : ""}>${l}</option>`).join("")}</select>
 						<input class="form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="value" value="${e(r.value)}" placeholder="${__("value")}" ${["not_empty", "empty"].includes(r.op) ? "disabled" : ""}>
 						<button class="tb-btn sm ghost tb-rdel" data-bi="${i}" data-bj="${j}" aria-label="${__("Remove rule")}">${icon("trash", 12)}</button></div>
-						<textarea class="form-control tb-in" style="margin-top:6px" rows="2" data-bi="${i}" data-bj="${j}" data-bk="text" placeholder="${__("What these people see")}">${e(r.text)}</textarea></div>`).join("")
-					+ `<button class="tb-btn sm tb-radd" data-bi="${i}" style="align-self:flex-start">${__("Add rule")}</button>` + input("fallback", __("Everyone else sees (fallback)"), b.fallback, true),
-				social: () => (b.links || []).map((l, j) => `<div class="tb-row" style="flex-wrap:nowrap"><input class="form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="label" value="${e(l.label)}" placeholder="${__("Name")}" style="max-width:130px">
+						<textarea class="tb-u6 form-control tb-in" rows="2" data-bi="${i}" data-bj="${j}" data-bk="text" placeholder="${__("What these people see")}">${e(r.text)}</textarea></div>`).join("")
+					+ `<button class="tb-u12 tb-btn sm tb-radd" data-bi="${i}">${__("Add rule")}</button>` + input("fallback", __("Everyone else sees (fallback)"), b.fallback, true),
+				social: () => (b.links || []).map((l, j) => `<div class="tb-u7 tb-row"><input class="tb-u13 form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="label" value="${e(l.label)}" placeholder="${__("Name")}">
 					<input class="form-control tb-in" data-bi="${i}" data-bj="${j}" data-bk="url" value="${e(l.url)}" placeholder="https://"><button class="tb-btn sm ghost tb-ldel" data-bi="${i}" data-bj="${j}" aria-label="${__("Remove link")}">${icon("trash", 12)}</button></div>`).join("")
-					+ `<button class="tb-btn sm tb-ladd" data-bi="${i}" style="align-self:flex-start">${__("Add link")}</button>`,
+					+ `<button class="tb-u12 tb-btn sm tb-ladd" data-bi="${i}">${__("Add link")}</button>`,
 			};
 			return `<div class="tb-blockeditor" role="group" aria-label="${e(LABEL[b.type] || b.type)}">${(forms[b.type] || (() => ""))()}</div>`;
 		}
@@ -575,7 +579,7 @@
 			const c = this.c;
 			const manage = this.manage;
 			this.$main.html(`<div class="tb-split"><section class="tb-card" aria-label="${__("SMS content")}">
-				<div class="tb-row" style="justify-content:space-between"><b>${__("SMS template")}</b><span class="tb-pill ok tb-smsstate"></span></div>
+				<div class="tb-u3 tb-row"><b>${__("SMS template")}</b><span class="tb-pill ok tb-smsstate"></span></div>
 				<div class="tb-grid2"><div><label class="tb-lbl" for="tbsmsk">${__("Opt-out keyword")}</label><input id="tbsmsk" class="form-control tb-sms" data-k="keyword" value="${e(c.keyword)}" ${manage ? "" : "disabled"}></div>
 					<div><label class="tb-lbl" for="tbsmsw">${__("Sending hours")}</label><input id="tbsmsw" class="form-control tb-sms" data-k="window" value="${e(c.window)}" placeholder="09:00-21:00" ${manage ? "" : "disabled"}></div></div>
 				<label class="tb-lbl" for="tbsmst">${__("Message")}</label>
@@ -619,24 +623,24 @@
 			const c = this.c;
 			const manage = this.manage;
 			const dis = manage ? "" : "disabled";
-			const btn = (b, i) => `<div class="tb-card" style="padding:8px"><div class="tb-row" style="flex-wrap:nowrap">
-				<select class="form-control tb-wab" data-i="${i}" data-k="kind" style="max-width:130px" ${dis}><option value="quick" ${b.kind === "quick" ? "selected" : ""}>${__("Quick reply")}</option><option value="url" ${b.kind === "url" ? "selected" : ""}>${__("Link")}</option><option value="phone" ${b.kind === "phone" ? "selected" : ""}>${__("Phone")}</option></select>
+			const btn = (b, i) => `<div class="tb-u14 tb-card"><div class="tb-u7 tb-row">
+				<select class="tb-u13 form-control tb-wab" data-i="${i}" data-k="kind" ${dis}><option value="quick" ${b.kind === "quick" ? "selected" : ""}>${__("Quick reply")}</option><option value="url" ${b.kind === "url" ? "selected" : ""}>${__("Link")}</option><option value="phone" ${b.kind === "phone" ? "selected" : ""}>${__("Phone")}</option></select>
 				<input class="form-control tb-wab" data-i="${i}" data-k="label" value="${e(b.label)}" placeholder="${__("Button label")}" ${dis}>
 				${b.kind === "url" ? `<input class="form-control tb-wab" data-i="${i}" data-k="url" value="${e(b.url)}" placeholder="https://" ${dis}>` : ""}
 				${b.kind === "phone" ? `<input class="form-control tb-wab" data-i="${i}" data-k="phone" value="${e(b.phone)}" placeholder="+8801…" ${dis}>` : ""}
 				${manage ? `<button class="tb-btn sm ghost tb-wadel" data-i="${i}" aria-label="${__("Remove button")}">${icon("trash", 12)}</button>` : ""}</div></div>`;
 			this.$main.html(`<div class="tb-split"><section class="tb-card" aria-label="${__("WhatsApp template")}">
-				<div class="tb-row" style="justify-content:space-between"><b>${__("WhatsApp Business template")}</b><span class="tb-pill warn">${this.tpl.whatsapp_template ? __("Submitted to Meta") : __("Needs Meta approval")}</span></div>
+				<div class="tb-u3 tb-row"><b>${__("WhatsApp Business template")}</b><span class="tb-pill warn">${this.tpl.whatsapp_template ? __("Submitted to Meta") : __("Needs Meta approval")}</span></div>
 				<div class="tb-grid2"><div><label class="tb-lbl" for="tbwacat">${__("Category")}</label><select id="tbwacat" class="form-control tb-wa" data-k="category" ${dis}>
 					${["Marketing", "Utility"].map((o) => `<option ${c.category === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
-					<div><label class="tb-lbl">${__("Template name")}</label><div class="tb-muted" style="padding-top:8px">${e(this.tpl.template_name)}</div></div></div>
+					<div><label class="tb-lbl">${__("Template name")}</label><div class="tb-u10 tb-muted">${e(this.tpl.template_name)}</div></div></div>
 				<div><span class="tb-lbl">${__("Header")}</span><div class="tb-seg">${["None", "Text", "Image", "Document"].map((h) => `<button class="tb-wah ${c.header_type === h ? "on" : ""}" data-h="${h}" ${dis}>${__(h)}</button>`).join("")}</div>
-					${c.header_type !== "None" ? `<input class="form-control tb-wa" style="margin-top:6px" data-k="header" value="${e(c.header)}" placeholder="${c.header_type === "Text" ? __("Header text (no merge fields)") : __("https:// address of a sample for Meta to review")}" ${dis}>` : ""}</div>
+					${c.header_type !== "None" ? `<input class="tb-u6 form-control tb-wa" data-k="header" value="${e(c.header)}" placeholder="${c.header_type === "Text" ? __("Header text (no merge fields)") : __("https:// address of a sample for Meta to review")}" ${dis}>` : ""}</div>
 				<div><label class="tb-lbl" for="tbwabody">${__("Body")}</label><textarea id="tbwabody" class="form-control tb-wa" data-k="body" rows="5" ${dis}>${e(c.body)}</textarea>
 					<div class="tb-counter"><span class="tb-wacount"></span><span>${__("Merge fields become Meta variables {{1}}, {{2}}")}</span></div></div>
 				<div class="tb-wasamples"></div>
 				<div><label class="tb-lbl" for="tbwaft">${__("Footer")}</label><input id="tbwaft" class="form-control tb-wa" data-k="footer" value="${e(c.footer)}" ${dis}></div>
-				<div><div class="tb-row" style="justify-content:space-between"><span class="tb-lbl">${__("Buttons")}</span>
+				<div><div class="tb-u3 tb-row"><span class="tb-lbl">${__("Buttons")}</span>
 					${manage && c.buttons.length < this.lib.limits.wa_buttons ? `<button class="tb-btn sm tb-waadd">+ ${__("Add button")}</button>` : ""}</div>
 					<div class="tb-list">${c.buttons.map(btn).join("") || `<div class="tb-muted">${__("No buttons.")}</div>`}</div></div>
 				<div class="tb-row"><button class="tb-btn sm tb-gofields">+ ${__("Field")}</button>
@@ -670,13 +674,13 @@
 			if (key !== this.wa_params_key) {
 				this.wa_params_key = key;
 				const sample = (p) => (c.samples || {})[p] ?? (this.lib.fields.find((f) => f.key === p) || {}).sample ?? "";
-				this.$main.find(".tb-wasamples").html(params.length ? `<div class="tb-card" style="background:var(--tb-bg)"><span class="tb-lbl">${__("Sample values: Meta reviews these")}</span>
+				this.$main.find(".tb-wasamples").html(params.length ? `<div class="tb-u15 tb-card"><span class="tb-lbl">${__("Sample values: Meta reviews these")}</span>
 					<div class="tb-grid2">${params.map((p, i) => `<div><label class="tb-muted">{{${i + 1}}} → ${e(p)}</label><input class="form-control tb-wasam" data-p="${e(p)}" value="${e(sample(p))}" ${this.manage ? "" : "disabled"}></div>`).join("")}</div></div>` : "");
 				this.$main.find(".tb-wasam").on("input", (ev) => { (c.samples = c.samples || {})[ev.currentTarget.dataset.p] = ev.currentTarget.value; this.touch(); });
 			}
-			const header = c.header_type === "Text" ? `<div style="font-weight:700;margin-bottom:6px">${e(r.sample_header || "")}</div>`
+			const header = c.header_type === "Text" ? `<div class="tb-u16">${e(r.sample_header || "")}</div>`
 				: c.header_type === "None" ? "" : `<div class="hdr">${c.header_type === "Image" ? __("[HEADER IMAGE]") : __("[DOCUMENT]")}</div>`;
-			this.$main.find(".tb-wabubble").replaceWith(`<div class="tb-wabubble" style="display:flex;flex-direction:column;gap:6px"><div class="tb-bubble">${header}${e(r.sample || "")}${c.footer ? `<div class="ft">${e(c.footer)}</div>` : ""}</div>
+			this.$main.find(".tb-wabubble").replaceWith(`<div class="tb-u17 tb-wabubble"><div class="tb-bubble">${header}${e(r.sample || "")}${c.footer ? `<div class="ft">${e(c.footer)}</div>` : ""}</div>
 				${c.buttons.map((b) => `<span class="tb-wabtn">${e(b.label || "…")}</span>`).join("")}</div>`);
 		}
 
@@ -685,7 +689,7 @@
 		paint_li_form() {
 			const c = this.c;
 			const dis = this.manage ? "" : "disabled";
-			this.$main.html(`<section class="tb-card" style="max-width:680px;display:flex;flex-direction:column;gap:10px" aria-label="${__("LinkedIn message")}">
+			this.$main.html(`<section class="tb-u18 tb-card" aria-label="${__("LinkedIn message")}">
 				<b>${__("LinkedIn message")}</b>
 				<div class="tb-note">${__("The agent does not send LinkedIn messages. As a campaign step it creates a task for a person, with this message ready to paste.")}</div>
 				<label class="tb-lbl" for="tblis">${__("Subject")}</label><input id="tblis" class="form-control tb-li" data-k="subject" value="${e(c.subject)}" ${dis}>
@@ -714,21 +718,21 @@
 				["besttime", __("Send at each contact’s best time"), false, __("Not available yet. Use the sending window in Campaign Studio.")],
 				["followup", __("Follow up automatically if no reply"), false, __("Add a later step to the campaign, with the days to wait.")],
 			];
-			this.$right.html(`<div class="tb-ai"><div class="badge">${icon("spark", 18)}</div><div><b style="font-size:15px">${__("AI drafting")}</b><div class="tb-muted">${__("Writes from your approved facts only")}</div></div></div>
+			this.$right.html(`<div class="tb-ai"><div class="badge">${icon("spark", 18)}</div><div><b class="tb-u19">${__("AI drafting")}</b><div class="tb-muted">${__("Writes from your approved facts only")}</div></div></div>
 				<div><label class="tb-lbl" for="tbbrief">${__("What should this message achieve?")}</label>
 					<textarea id="tbbrief" class="form-control tb-brief" rows="3" ${manage ? "" : "disabled"}>${e(ai.brief)}</textarea></div>
 				<div class="tb-grid2"><div><label class="tb-lbl" for="tbgoal">${__("Goal")}</label><select id="tbgoal" class="form-control tb-goal" ${manage ? "" : "disabled"}>
 					<option value=""></option>${GOALS.map((g) => `<option ${ai.goal === g ? "selected" : ""}>${g}</option>`).join("")}</select></div>
-					<div><label class="tb-lbl">${__("Language")}</label><div class="tb-muted" style="padding-top:8px">${e(this.tpl.language)}</div></div></div>
+					<div><label class="tb-lbl">${__("Language")}</label><div class="tb-u10 tb-muted">${e(this.tpl.language)}</div></div></div>
 				<div><span class="tb-lbl">${__("Tone")}</span><div class="tb-tones">${TONES.map((t) => `<button class="tb-tone ${ai.tone === t ? "on" : ""}" data-t="${t}" ${manage ? "" : "disabled"}>${__(t)}</button>`).join("")}</div></div>
-				<button class="tb-btn ai tb-draft" ${manage && this.lib.ai ? "" : "disabled"} style="height:42px;display:flex;align-items:center;justify-content:center;gap:8px">${icon("spark", 16)}${this.draft_label || __("Draft with AI")}</button>
+				<button class="tb-u20 tb-btn ai tb-draft" ${manage && this.lib.ai ? "" : "disabled"}>${icon("spark", 16)}${this.draft_label || __("Draft with AI")}</button>
 				${this.lib.ai ? "" : `<div class="tb-muted">${__("Turn on AI in Sales Agent Settings to draft with AI.")}</div>`}
 				${this.undo ? `<button class="tb-btn sm ghost tb-undo">${__("Undo the last AI change")}</button>` : ""}
 				<div class="tb-subjects"></div>
-				<div><div class="tb-cap" style="margin-bottom:6px">${__("Agent actions on send")}</div>${actions.map(([k, label, avail, note]) => `<div class="tb-switch"><span>${label}${note ? `<div class="tb-muted">${note}</div>` : ""}</span>
+				<div><div class="tb-u21 tb-cap">${__("Agent actions on send")}</div>${actions.map(([k, label, avail, note]) => `<div class="tb-switch"><span>${label}${note ? `<div class="tb-muted">${note}</div>` : ""}</span>
 					${avail ? `<button class="track tb-act ${c.actions[k] !== false ? "on" : ""}" data-k="${k}" aria-pressed="${c.actions[k] !== false}" aria-label="${label}" ${manage ? "" : "disabled"}><i></i></button>`
 						: `<button class="track ${k === "handoff" ? "on" : ""}" disabled aria-label="${label}"><i></i></button>`}</div>`).join("")}</div>
-				<div><div class="tb-cap" style="margin-bottom:6px">${__("Pre-send checks")}</div><div class="tb-checks tb-list"></div></div>`);
+				<div><div class="tb-u21 tb-cap">${__("Pre-send checks")}</div><div class="tb-checks tb-list"></div></div>`);
 			this.paint_subjects();
 			this.paint_right_checks();
 			const $r = this.$right;
@@ -751,12 +755,12 @@
 			const c = this.c;
 			const limit = this.lib.limits.variants;
 			const suggestions = this.suggest.filter((s) => s !== c.subject && !c.variants.includes(s));
-			box.html(`<div class="tb-variants"><b style="font-size:12px;color:#9A3412">${__("Subject lines · A/B test")}</b>
+			box.html(`<div class="tb-variants"><b class="tb-u22">${__("Subject lines · A/B test")}</b>
 				<div class="vrow"><span class="vtag">A</span><span class="t">${e(c.subject || __("(no subject yet)"))}</span><span class="tb-pill">${__("Main")}</span></div>
-				${c.variants.map((v, i) => `<div class="vrow"><span class="vtag">${"BC"[i]}</span><input class="form-control tb-vin" data-i="${i}" value="${e(v)}" style="height:28px" ${this.manage ? "" : "disabled"}>
+				${c.variants.map((v, i) => `<div class="vrow"><span class="vtag">${"BC"[i]}</span><input class="tb-u23 form-control tb-vin" data-i="${i}" value="${e(v)}" ${this.manage ? "" : "disabled"}>
 					${this.manage ? `<button class="tb-btn sm ghost tb-vdel" data-i="${i}" aria-label="${__("Remove variant")}">${icon("trash", 12)}</button>` : ""}</div>`).join("")}
-				${this.manage && c.variants.length < limit ? `<button class="tb-btn sm tb-vadd" style="align-self:flex-start">+ ${__("Add a variant")}</button>` : ""}
-				${suggestions.length ? `<b style="font-size:12px;color:#9A3412;margin-top:4px">${__("Suggestions")}</b>${suggestions.map((s, i) => `<div class="vrow"><span class="t">${e(s)}</span>
+				${this.manage && c.variants.length < limit ? `<button class="tb-u12 tb-btn sm tb-vadd">+ ${__("Add a variant")}</button>` : ""}
+				${suggestions.length ? `<b class="tb-u24">${__("Suggestions")}</b>${suggestions.map((s, i) => `<div class="vrow"><span class="t">${e(s)}</span>
 					<button class="tb-btn sm tb-vuse" data-i="${i}">${__("Use")}</button>${c.variants.length < limit ? `<button class="tb-btn sm tb-vtest" data-i="${i}">${__("Test")}</button>` : ""}</div>`).join("")}` : ""}
 				<span class="tb-muted">${__("With a variant, the campaign splits the audience between the subject lines and shows which one opens more.")}</span></div>`);
 			box.find(".tb-vin").on("input", (ev) => { c.variants[Number(ev.currentTarget.dataset.i)] = ev.currentTarget.value; this.touch(); });
@@ -798,15 +802,15 @@
 			const dialog = new frappe.ui.Dialog({ title: __("Preview: {0}", [t.template_name]), size: "large", fields: [{ fieldname: "body", fieldtype: "HTML" }] });
 			const $w = dialog.fields_dict.body.$wrapper;
 			if (t.channel === "Email") {
-				const doc = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f3f4f6">${r.sample_html || ""}<p style="max-width:600px;margin:0 auto;padding:0 24px 24px;color:#888;font:12px Arial">${e(__("Your business name and address, and an unsubscribe link, are added here when it is sent."))}</p></body>`;
-				$w.html(`<div class="tb"><div class="tb-row" style="justify-content:space-between;margin-bottom:8px"><span><b>${__("Subject")}:</b> ${e(r.sample_subject || "")}</span>
+				const doc = `<!doctype html><meta charset="utf-8"><body class="tb-u25">${r.sample_html || ""}<p class="tb-u26">${e(__("Your business name and address, and an unsubscribe link, are added here when it is sent."))}</p></body>`;
+				$w.html(`<div class="tb"><div class="tb-u27 tb-row"><span><b>${__("Subject")}:</b> ${e(r.sample_subject || "")}</span>
 					<div class="tb-seg"><button class="on" data-w="100%">${__("Desktop")}</button><button data-w="375px">${__("Mobile")}</button></div></div>
-					<div style="display:flex;justify-content:center;background:#e3e7ef;padding:12px;border-radius:8px"><iframe sandbox="" title="${__("Email preview")}" style="width:100%;max-width:100%;height:60vh;border:0;background:#fff" srcdoc="${e(doc)}"></iframe></div>
-					<div class="tb-muted" style="margin-top:6px">${__("Sample values are used for the merge fields.")}</div></div>`);
+					<div class="tb-u28"><iframe sandbox="" title="${__("Email preview")}" class="tb-u29" srcdoc="${e(doc)}"></iframe></div>
+					<div class="tb-u6 tb-muted">${__("Sample values are used for the merge fields.")}</div></div>`);
 				$w.find(".tb-seg button").on("click", (ev) => { $w.find(".tb-seg button").removeClass("on"); $(ev.currentTarget).addClass("on"); $w.find("iframe").css("width", ev.currentTarget.dataset.w); });
 			} else {
 				const text = t.channel === "LinkedIn" ? `${r.sample_subject ? r.sample_subject + "\n\n" : ""}${r.sample || ""}` : (r.sample || "");
-				$w.html(`<div class="tb"><div class="tb-phone ${t.channel === "WhatsApp" ? "wa" : "sms"}" style="margin:0 auto"><div class="tb-bubble">${e(text)}</div>
+				$w.html(`<div class="tb"><div class="tb-u30 tb-phone ${t.channel === "WhatsApp" ? "wa" : "sms"}"><div class="tb-bubble">${e(text)}</div>
 					${t.channel === "WhatsApp" ? this.c.buttons.map((b) => `<span class="tb-wabtn">${e(b.label)}</span>`).join("") : ""}</div></div>`);
 			}
 			dialog.show();

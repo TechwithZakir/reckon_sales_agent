@@ -40,8 +40,8 @@
 		const top = Math.max(c.sent || 0, 1);
 		return `<div class="cst-funnel">${[[__("Sent"), c.sent], [__("Delivered"), c.delivered], [__("Opened"), c.opened],
 			[__("Clicked"), c.clicked], [__("Replied"), c.replied]].map(([label, n]) =>
-			`<div><span>${label}</span><i style="width:${Math.max(2, Math.round(100 * (n || 0) / top))}%"></i><b>${num(n)}</b></div>`).join("")}</div>
-			<div class="cst-muted" style="margin-top:8px">${__("Opens are approximate: some mail apps load images in advance, and scanners are filtered when they identify themselves.")}</div>`;
+			`<div><span>${label}</span><em class="cst-track"><i style="width:${Math.max(2, Math.round(100 * (n || 0) / top))}%"></i></em><b>${num(n)}</b></div>`).join("")}</div>
+			<div class="cst-u1 cst-muted">${__("Opens are approximate: some mail apps load images in advance, and scanners are filtered when they identify themselves.")}</div>`;
 	};
 
 	const days_html = (by_day) => {
@@ -63,8 +63,8 @@
 	];
 	const TONE = { good: "ok", ok: "", low: "warn", early: "" };
 	const verdict_html = (v, steps) => `<section class="cst-card cst-verdict"><div class="cst-bar"><h3>${e(__(v.headline))}</h3><span class="cst-badge ${TONE[v.tone] || ""}">${e(__(v.tone === "early" ? "Early" : v.tone === "good" ? "Strong" : v.tone === "low" ? "Needs attention" : "Normal"))}</span></div>
-		${v.lines.map((l) => `<div>${e(l)}</div>`).join("")}${v.advice.length ? `<div class="cst-muted" style="margin-top:8px">${__("What to try")}: ${v.advice.map(e).join(" ")}</div>` : ""}
-		${steps && steps.length > 1 ? `<h4>${__("Where people drop out")}</h4><div class="cst-funnel">${steps.map((s) => `<div style="grid-template-columns:90px 1fr 190px"><span>${e(__(s.label))}</span><i style="width:${Math.max(2, s.of_sent)}%"></i><b>${num(s.count)} · ${pct(s.of_sent)}${s.key === "sent" ? "" : ` (${pct(s.of_previous)} ${__("of the step before")}${s.lost ? `, −${num(s.lost)}` : ""})`}</b></div>`).join("")}</div>` : ""}</section>`;
+		${v.lines.map((l) => `<div>${e(l)}</div>`).join("")}${v.advice.length ? `<div class="cst-u1 cst-muted">${__("What to try")}: ${v.advice.map(e).join(" ")}</div>` : ""}
+		${steps && steps.length > 1 ? `<h4>${__("Where people drop out")}</h4><div class="cst-funnel">${steps.map((s) => `<div class="cst-u2"><span>${e(__(s.label))}</span><i style="width:${Math.max(2, s.of_sent)}%"></i><b>${num(s.count)} · ${pct(s.of_sent)}${s.key === "sent" ? "" : ` (${pct(s.of_previous)} ${__("of the step before")}${s.lost ? `, −${num(s.lost)}` : ""})`}</b></div>`).join("")}</div>` : ""}</section>`;
 
 	const suggestions_html = (list) => (list && list.length ? list.map((s) => `<div class="cst-sug ${e(s.severity)}">
 		<b>${e(s.title)}</b>${s.campaign_name ? ` <span class="cst-badge">${e(s.campaign_name)}</span>` : ""}
@@ -132,7 +132,7 @@
 					</div>
 					<section class="cst-card"><h3>${__("Copilot suggests")}</h3>${suggestions_html(d.suggestions)}</section>
 					<section class="cst-card"><h3>${__("Autopilot")}: ${e(__(a.level))}</h3><div class="cst-muted">${e(a.descriptions[a.level])}</div>
-						<div class="cst-actions" style="margin-top:8px"><button class="btn btn-default btn-xs cst-go" data-tab="autopilot">${__("Change")}</button></div></section>`);
+						<div class="cst-u1 cst-actions"><button class="btn btn-default btn-xs cst-go" data-tab="autopilot">${__("Change autopilot settings")}</button></div></section>`);
 			});
 		}
 
@@ -182,8 +182,8 @@
 						<span>${num(row.outreach)} ${__("sent")}</span><span>${num(row.replies)} ${__("replies")}</span></div>`;
 				}).join("");
 				this.$body.html(`
-					<div class="cst-bar"><div><a class="cst-link cst-back">&larr; ${__("All campaigns")}</a>
-						<h3 style="margin-top:6px">${e(d.campaign_name)} <span class="cst-badge ${e(d.status)}">${e(__(d.status))}</span></h3></div>
+					<div class="cst-bar"><div><a class="cst-link cst-back" href="#sales-agent/campaign-studio" role="button">&larr; ${__("All campaigns")}</a>
+						<h3 class="cst-u3">${e(d.campaign_name)} <span class="cst-badge ${e(d.status)}">${e(__(d.status))}</span></h3></div>
 						<div class="cst-actions">${actions.map(([key, label]) => `<button class="btn btn-default btn-sm cst-do" data-do="${key}">${label}</button>`).join("")}</div></div>
 					${d.content_status === "Needs review" ? `<div class="cst-note"><b>${__("The content check found issues")}:</b> ${e(d.content_issues)}</div>` : ""}
 					<div class="cst-tiles">
@@ -210,7 +210,7 @@
 					</div>
 					<div class="cst-grid">
 						<section class="cst-card"><h3>${__("Most clicked links")}</h3>${d.top_links.map((l) => `<div class="cst-row">
-							<span style="word-break:break-all">${e(l.url)}</span><span>${num(l.clicks)} ${__("clicks")}</span><span>${num(l.people)} ${__("people")}</span></div>`).join("")
+							<span class="cst-u4">${e(l.url)}</span><span>${num(l.clicks)} ${__("clicks")}</span><span>${num(l.people)} ${__("people")}</span></div>`).join("")
 							|| `<div class="cst-empty">${__("No clicks yet.")}</div>`}</section>
 						<section class="cst-card"><h3>${__("Most engaged people")}</h3>${d.top_recipients.map((p) => `<div class="cst-row click cst-person" data-prospect="${e(p.prospect)}">
 							<span><a>${e(p.business_name || p.name)}</a><div class="cst-muted">${e(p.email || p.phone || "")}</div></span>
@@ -228,7 +228,7 @@
 			if (!letters.length) return "";
 			const subjects = {};
 			d.steps.forEach((s) => { if (s.variants && s.variants.length) [s.subject, ...s.variants].forEach((text, i) => { subjects["ABC"[i]] = subjects["ABC"[i]] || text; }); });
-			return `<section class="cst-card"><h3>${__("Subject lines · A/B test")}</h3>${letters.map((l) => { const v = en.by_variant[l]; return `<div class="cst-row" style="grid-template-columns:30px 2fr repeat(4, 1fr)">
+			return `<section class="cst-card"><h3>${__("Subject lines · A/B test")}</h3>${letters.map((l) => { const v = en.by_variant[l]; return `<div class="cst-u5 cst-row">
 				<b>${e(l)}</b><span>${e(subjects[l] || "")}</span><span>${num(v.sent)} ${__("sent")}</span><span>${pct(v.open_rate)} ${__("opened")}</span><span>${pct(v.click_rate)} ${__("clicked")}</span><span>${pct(v.reply_rate)} ${__("replied")}</span></div>`; }).join("")}
 				<div class="cst-muted">${__("Each person gets one subject line. Keep the better one once every subject has enough sends to compare.")}</div></section>`;
 		}
@@ -279,6 +279,7 @@
 				this.wz = Object.assign({ step: 1, name: "", goal: "", language: "English", offer: "", audience: "", daily_limit: 50,
 					start_date: frappe.datetime.get_today(), pilot: false, pilot_max: 50, holdout: 20, steps: [{ template: "", delay_days: 0 }] }, saved, preset || {});
 				if (wanted) this.wz.steps = [{ template: wanted, delay_days: 0 }];
+				if (saved.name && !preset && this.wz.step >= 1) frappe.show_alert({ message: __("Continuing your unfinished campaign: {0}. Use Start over for a blank one.", [saved.name]), indicator: "blue" });
 				this.wz.audiences = audiences;
 				this.wz.templates = templates;
 				this.wz.checks = {};
@@ -300,20 +301,21 @@
 		paint_wizard() {
 			const w = this.wz;
 			const labels = [__("Setup"), __("Audience"), __("Content"), __("Schedule & review")];
-			const stepper = `<ol class="cst-stepper">${labels.map((label, i) => `<li class="${w.step === i + 1 ? "on" : w.step > i + 1 ? "done" : ""}"><span>${w.step > i + 1 ? "✓" : i + 1}</span>${label}</li>`).join("")}</ol>`;
+			const stepper = `<ol class="cst-stepper">${labels.map((label, i) => `<li class="${w.step === i + 1 ? "on" : w.step > i + 1 ? "done" : ""}"><button type="button" class="cst-w-goto" data-step="${i + 1}" ${w.step === i + 1 ? 'aria-current="step"' : ""} ${i + 1 > w.step ? "disabled" : ""}><span>${w.step > i + 1 ? "✓" : i + 1}</span>${label}</button></li>`).join("")}</ol>`;
 			const body = [null, () => this.wz_setup(), () => this.wz_audience_step(), () => this.wz_content(), () => this.wz_review()][w.step]();
-			this.$body.html(`<div class="cst-bar"><div><a class="cst-link cst-w-cancel">&larr; ${__("All campaigns")}</a><h3 style="margin-top:6px">${__("New campaign")}</h3></div>
-				<a class="cst-link cst-w-reset">${__("Start over")}</a></div>${stepper}<section class="cst-card">${body}</section>
-				<div class="cst-actions" style="justify-content:space-between">
+			this.$body.html(`<div class="cst-bar"><div><a class="cst-link cst-w-cancel" href="#sales-agent/campaign-studio" role="button">&larr; ${__("All campaigns")}</a><h3 class="cst-u3">${__("New campaign")}</h3></div>
+				<button type="button" class="btn btn-link btn-sm cst-w-reset">${__("Start over")}</button></div>${stepper}<section class="cst-card">${body}</section>
+				<div class="cst-u6 cst-actions">
 					<button class="btn btn-default cst-w-back" ${w.step === 1 ? "disabled" : ""}>${__("Back")}</button>
 					<span class="cst-actions">${w.step === 4 ? `<button class="btn btn-default cst-w-create" data-submit="0">${__("Create draft")}</button>
 						<button class="btn btn-primary cst-w-create" data-submit="1">${__("Create and submit for approval")}</button>` : `<button class="btn btn-primary cst-w-next">${__("Next")}</button>`}</span></div>`);
 			const $b = this.$body;
-			$b.find(".cst-w-cancel").on("click", () => this.open("campaigns"));
+			$b.find(".cst-w-cancel").on("click", (ev) => { ev.preventDefault(); this.open("campaigns"); });
+			$b.find(".cst-w-goto").on("click", (ev) => { const n = Number(ev.currentTarget.dataset.step); if (n < w.step) { w.step = n; this.wz_persist(); this.paint_wizard(); } });
 			$b.find(".cst-w-reset").on("click", () => { store.set("cst_wizard", "{}"); this.wizard({ step: 1, name: "", goal: "", offer: "", audience: "", steps: [{ template: "", delay_days: 0 }] }); });
 			$b.find(".cst-w-back").on("click", () => { w.step -= 1; this.wz_persist(); this.paint_wizard(); });
 			$b.find(".cst-w-next").on("click", () => this.wz_next());
-			$b.find(".cst-w-create").on("click", (ev) => this.wz_create(ev.currentTarget.dataset.submit === "1"));
+			$b.find(".cst-w-create").on("click", (ev) => window.rsa_field.once(ev.currentTarget, () => this.wz_create(ev.currentTarget.dataset.submit === "1")));
 			$b.find("[data-w]").on("input change", (ev) => {
 				const el = ev.currentTarget;
 				w[el.dataset.w] = el.type === "checkbox" ? el.checked : (el.type === "number" ? Number(el.value || 0) : el.value);
@@ -346,8 +348,8 @@
 			const w = this.wz;
 			const picked = QUICK.find((q) => q.goal === w.goal && q.delays.join() === w.steps.map((x) => x.delay_days || 0).join());
 			const cards = `<h4 class="cst-wl">${__("What do you want to do?")}</h4><div class="cst-picker">${QUICK.map((q) => `<button type="button" class="cst-quick ${picked && picked.id === q.id ? "on" : ""}" data-q="${q.id}"><b>${q.title}</b><span>${q.text}</span></button>`).join("")}</div>`;
-			return `${cards}<h3 style="margin-top:14px">${__("Details")}</h3>
-				<div class="cst-wgrid2"><div><label class="cst-wl">${__("Name")}</label><input class="form-control" data-w="name" value="${e(w.name)}" placeholder="${__("For example: Q4 re-engagement")}"></div>
+			return `${cards}<h3 class="cst-u7">${__("Details")}</h3>
+				<div class="cst-wgrid2"><div><label class="cst-wl">${__("Name")}</label><input class="form-control" data-w="name" maxlength="140" value="${e(w.name)}" placeholder="${__("For example: Q4 re-engagement")}"></div>
 					<div><label class="cst-wl">${__("Goal")}</label><select class="form-control" data-w="goal"><option value=""></option>${["Book a meeting", "Re-engage", "Upsell", "Event invite"].map((g) => `<option ${w.goal === g ? "selected" : ""}>${__(g)}</option>`).join("")}</select></div>
 					<div><label class="cst-wl">${__("Language")}</label><select class="form-control" data-w="language">${["English", "Bangla"].map((l) => `<option ${w.language === l ? "selected" : ""}>${l}</option>`).join("")}</select></div>
 					<div><label class="cst-wl">${__("Offer or next step")}</label><textarea class="form-control" rows="2" data-w="offer" placeholder="${__("What you are asking people to do")}">${e(w.offer)}</textarea></div></div>`;
@@ -365,7 +367,7 @@
 		wz_content() {
 			const w = this.wz;
 			if (!w.templates.length) {
-				return `<div class="cst-empty">${__("No approved templates yet.")}<br><button class="btn btn-primary btn-sm cst-w-tplpage" style="margin-top:8px">${__("Build a template")}</button></div>`;
+				return `<div class="cst-empty">${__("No approved templates yet.")}<br><button class="cst-u1 btn btn-primary btn-sm cst-w-tplpage">${__("Build a template")}</button></div>`;
 			}
 			const groups = {};
 			w.templates.forEach((t) => { (groups[t.channel] = groups[t.channel] || []).push(t); });
@@ -374,15 +376,15 @@
 			const rows = w.steps.map((s, i) => {
 				const t = this.wz_template(s.template);
 				return `<div class="cst-wstep" data-i="${i}"><div class="cst-bar"><b>${__("Step")} ${i + 1}</b>${t ? `<span class="cst-badge">${e(t.channel)}</span>` : ""}
-						<span style="flex:1"></span>${w.steps.length > 1 ? `<button class="btn btn-default btn-xs cst-w-del" data-i="${i}">${__("Remove")}</button>` : ""}</div>
+						<span class="cst-u8"></span>${w.steps.length > 1 ? `<button class="btn btn-default btn-xs cst-w-del" data-i="${i}">${__("Remove")}</button>` : ""}</div>
 					<div class="cst-wgrid"><select class="form-control cst-w-tpl" data-i="${i}">${options(s.template)}</select>
-						<label class="cst-wl" style="margin:0">${i === 0 ? __("Starts") : __("Wait (days after the previous step)")}
+						<label class="cst-u9 cst-wl">${i === 0 ? __("Starts") : __("Wait (days after the previous step)")}
 							<input type="number" min="0" class="form-control cst-w-delay" data-i="${i}" value="${s.delay_days || 0}" ${i === 0 ? "disabled" : ""}></label></div>
 					${t ? `<div class="cst-wprev"><b>${e(t.subject || t.template_name)}</b><div class="cst-muted">${e((t.language || ""))}</div>
 						<div class="cst-wchecks" data-i="${i}">${this.wz_checks_html(s.template)}</div>
 						<div class="cst-actions"><button class="btn btn-default btn-xs cst-w-edit" data-i="${i}">${__("Open in the builder")}</button></div></div>` : ""}</div>`;
 			}).join("");
-			return `<h3>${__("What will you send?")}</h3><div class="cst-muted" style="margin-bottom:8px">${__("Each step is an approved template. Build or change templates in the builder, then come back.")}</div>${rows}
+			return `<h3>${__("What will you send?")}</h3><div class="cst-u10 cst-muted">${__("Each step is an approved template. Build or change templates in the builder, then come back.")}</div>${rows}
 				<div class="cst-actions"><button class="btn btn-default btn-sm cst-w-add">${__("Add a step")}</button><button class="btn btn-default btn-sm cst-w-tplpage">${__("Build a new template")}</button></div>${this.wz_reach_html()}`;
 		}
 
@@ -402,7 +404,7 @@
 			const line = (c) => c === "Email" ? `${__("Email reaches {0} of {1} people (those with an email).", [num(aud.size_email), num(aud.size)])}`
 				: c === "LinkedIn" ? __("LinkedIn steps become tasks for your team.")
 				: `${c}: ${__("{0} of {1} have a phone. Only people with recorded permission are messaged.", [num(aud.size_phone), num(aud.size)])}`;
-			return `<div class="cst-note" style="margin-top:12px"><b>${__("Who each step can reach")}</b>${channels.map((c) => `<div>${e(line(c))}</div>`).join("")}</div>`;
+			return `<div class="cst-u11 cst-note"><b>${__("Who each step can reach")}</b>${channels.map((c) => `<div>${e(line(c))}</div>`).join("")}</div>`;
 		}
 
 		wz_bind_content() {
@@ -428,17 +430,17 @@
 			const w = this.wz;
 			const aud = this.wz_audience() || {};
 			const st = w.state;
-			const rows = w.steps.map((s, i) => { const t = this.wz_template(s.template) || {}; return `<div class="cst-row" style="grid-template-columns:70px 1fr 110px 120px"><span><b>${__("Step")} ${i + 1}</b></span>
+			const rows = w.steps.map((s, i) => { const t = this.wz_template(s.template) || {}; return `<div class="cst-u12 cst-row"><span><b>${__("Step")} ${i + 1}</b></span>
 				<span>${e(t.template_name || "")}</span><span><span class="cst-badge">${e(t.channel || "")}</span></span><span>${i === 0 ? __("At the start") : `+${s.delay_days || 0} ${__("days")}`}</span></div>`; }).join("");
 			return `<h3>${__("Schedule and review")}</h3>
 				<div class="cst-wgrid2"><div><label class="cst-wl">${__("Start date")}</label><input type="date" class="form-control" data-w="start_date" value="${e(w.start_date)}"></div>
 					<div><label class="cst-wl">${__("Most messages per day")}</label><input type="number" min="1" class="form-control" data-w="daily_limit" value="${w.daily_limit}"></div></div>
-				<label style="margin-top:10px;display:block"><input type="checkbox" data-w="pilot" ${w.pilot ? "checked" : ""}> ${__("Start with a pilot: only the first people, and hold some back to measure the effect")}</label>
+				<label class="cst-u13"><input type="checkbox" data-w="pilot" ${w.pilot ? "checked" : ""}> ${__("Start with a pilot: only the first people, and hold some back to measure the effect")}</label>
 				${w.pilot ? `<div class="cst-wgrid2"><div><label class="cst-wl">${__("Pilot size")}</label><input type="number" min="1" class="form-control" data-w="pilot_max" value="${w.pilot_max}"></div>
 					<div><label class="cst-wl">${__("Held back, percent")}</label><input type="number" min="1" max="50" class="form-control" data-w="holdout" value="${w.holdout}"></div></div>` : ""}
 				<h4>${__("Summary")}</h4>
 				<div class="cst-muted"><b>${e(w.name)}</b>${w.goal ? ` · ${e(__(w.goal))}` : ""} · ${e(w.language)} · ${__("Audience")}: <b>${e(aud.audience_name || "")}</b> (${num(aud.size)} ${__("people")})</div>
-				<div class="cst-card" style="margin-top:8px">${rows}</div>
+				<div class="cst-u1 cst-card">${rows}</div>
 				${st ? `<div class="cst-note">${st.outbound_enabled ? __("Sending is on.") : __("Sending is switched off, so the campaign runs as a test and reaches nobody until you turn it on in Sales Agent Settings.")}
 					<br>${__("Autopilot")}: <b>${e(__(st.level))}</b>. ${e(st.descriptions[st.level])}</div>` : ""}
 				<div class="cst-note">${__("Creating it does not send anything. A person approves the campaign first; that is the one decision for the whole sequence.")}</div>`;
@@ -451,9 +453,11 @@
 
 		wz_next() {
 			const w = this.wz;
-			if (w.step === 1 && !(w.name || "").trim()) return frappe.msgprint(__("Give the campaign a name."));
-			if (w.step === 2 && !w.audience) return frappe.msgprint(__("Choose who should receive it."));
-			if (w.step === 3 && (!w.steps.length || w.steps.some((s) => !s.template))) return frappe.msgprint(__("Choose a template for every step."));
+			const bad = (sel, msg) => window.rsa_field.error(this.$body, this.$body.find(sel), msg);
+			window.rsa_field.clear(this.$body);
+			if (w.step === 1 && !(w.name || "").trim()) return bad('[data-w="name"]', __("Give the campaign a name."));
+			if (w.step === 2 && !w.audience) return bad(".cst-w-aud:first", __("Choose who should receive it."));
+			if (w.step === 3 && (!w.steps.length || w.steps.some((s) => !s.template))) return bad(".cst-w-tpl", __("Choose a template for every step."));
 			w.step += 1;
 			this.wz_persist();
 			this.paint_wizard();
@@ -461,7 +465,7 @@
 
 		wz_create(submit) {
 			const w = this.wz;
-			frappe.xcall(API + "create_campaign", { data: JSON.stringify({ campaign_name: w.name, goal: w.goal, language: w.language, offer: w.offer, audience: w.audience,
+			return frappe.xcall(API + "create_campaign", { data: JSON.stringify({ campaign_name: w.name, goal: w.goal, language: w.language, offer: w.offer, audience: w.audience,
 				daily_limit: w.daily_limit, start_date: w.start_date, pilot: w.pilot, pilot_max: w.pilot_max, holdout: w.holdout, steps: w.steps, submit }) }).then((name) => {
 				store.set("cst_wizard", "{}");
 				frappe.show_alert({ message: submit ? __("Created and submitted. A manager approves it before anything is sent.") : __("Draft created. Submit it for approval when you are ready."), indicator: "green" });
@@ -556,15 +560,19 @@
 					fields: [{ fieldname: "body", fieldtype: "HTML" }],
 					primary_action_label: __("Save audience"),
 					primary_action: () => {
-						if (!st.name.trim()) return frappe.msgprint(__("Give the audience a name."));
-						if (st.kind === "Segment" && st.mode !== "pick" && !st.segment) return frappe.msgprint(__("Choose a saved segment."));
-						if (st.mode === "pick" && !st.picked.size) return frappe.msgprint(__("Tick at least one person, or switch to \"Everyone who matches\"."));
-						if ((st.sms || st.wa) && !st.src.trim()) return frappe.msgprint(__("Say how these people agreed to be messaged."));
-						frappe.xcall(API + "save_audience", { config: JSON.stringify(config()) }).then((saved) => {
+						const $d = dialog.$wrapper;
+						const bad = (sel, msg) => window.rsa_field.error($d, $d.find(sel), msg);
+						window.rsa_field.clear($d);
+						if (!st.name.trim()) return bad(".aud-name", __("Give the audience a name."));
+						if (st.kind === "Segment" && st.mode !== "pick" && !st.segment) return bad(".aud-f", __("Choose a saved segment."));
+						if (st.mode === "pick" && !st.picked.size) return bad(".aud-q", __("Tick at least one person, or switch to \"Everyone who matches\"."));
+						if ((st.sms || st.wa) && !st.src.trim()) return bad(".aud-src", __("Say how these people agreed to be messaged."));
+						return window.rsa_field.once(dialog.get_primary_btn(), () => frappe.xcall(API + "save_audience", { config: JSON.stringify(config()) }).then((saved) => {
 							dialog.hide();
+							frappe.show_alert({ message: __("Audience saved."), indicator: "green" });
 							if (after) after(saved);
 							else this.open("audiences");
-						});
+						}));
 					},
 				});
 				const $w = dialog.fields_dict.body.$wrapper;
@@ -716,7 +724,7 @@
 					<div class="cst-actions"><span class="cst-badge ${TEMP[t.temperature] || "cold"}">${e(__(t.temperature))}</span>
 						<span class="cst-badge">${__("Score")} ${t.score}</span>
 						<span class="cst-muted">${e(t.email || "")} ${e(t.phone || "")}</span></div>
-					<div class="cst-muted" style="margin:6px 0">${num(t.counts.sent)} ${__("sent")} · ${num(t.counts.opened)} ${__("opened")} · ${num(t.counts.clicked)} ${__("clicked")}
+					<div class="cst-u14 cst-muted">${num(t.counts.sent)} ${__("sent")} · ${num(t.counts.opened)} ${__("opened")} · ${num(t.counts.clicked)} ${__("clicked")}
 						· ${num(t.counts.replied)} ${__("replied")} · ${t.campaigns.length} ${__("campaigns")}</div>
 					<div class="cst-timeline">${t.timeline.slice().reverse().map((ev) => `<div class="cst-event"><span class="cst-muted">${e(ev.at.slice(0, 16))}</span>
 						<span><b>${e(ev.label)}</b> <span class="cst-badge">${e(ev.channel)}</span> ${ev.campaign ? `<span class="cst-muted">${e(ev.campaign)}</span>` : ""}
@@ -740,7 +748,7 @@
 							<b>${e(__(level))}</b><span class="cst-muted">${e(a.descriptions[level])}</span></div>`).join("")}</div>
 						${manage ? "" : `<div class="cst-muted">${__("Only a Sales Agent manager can change this.")}</div>`}
 						<h4>${__("Sending window")}</h4>
-						<div class="cst-actions"><input class="form-control cst-window" style="max-width:180px" placeholder="09:00-20:00" value="${e(a.window)}" ${manage ? "" : "disabled"}>
+						<div class="cst-actions"><input class="cst-u15 form-control cst-window" placeholder="09:00-20:00" value="${e(a.window)}" ${manage ? "" : "disabled"}>
 							${manage ? `<button class="btn btn-default btn-sm cst-window-save">${__("Save")}</button>` : ""}</div>
 						<div class="cst-muted">${__("Campaign messages wait outside this window (server time). Leave it empty to send at any time.")}</div>
 						<h4>${__("Tracking")}</h4>

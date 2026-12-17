@@ -2,11 +2,7 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["capture-studio"].on_page_load = function (wrapper) {
-		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
-		if (!document.getElementById("rsa-focus-capture-studio")) {
-			$(`<style id="rsa-focus-capture-studio">.page-container[data-page-route="capture-studio"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
-		}
-		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studio"), single_column: true });
+const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studio"), single_column: true });
 		page.add_inner_button(__("Campaign Studio"), () => frappe.set_route("campaign-studio"));
 		page.add_inner_button(__("Automation Studio"), () => frappe.set_route("automation-studio"));
 		wrapper.cap = new Capture(page);
@@ -70,7 +66,7 @@
 					<div class="cap-muted">${e(r.form_type)}${r.double_opt_in ? " · " + __("double opt-in") : ""}</div>
 					<div class="cap-num"><div><b>${num(r.submissions)}</b><span>${__("signups")}</span></div><div><b>${num(r.confirmed)}</b><span>${__("confirmed")}</span></div></div>
 					<div class="cap-muted">${r.last_submission ? __("Last signup {0}", [when(r.last_submission)]) : __("No signups yet")}</div>
-					<div style="margin-top:8px"><button class="btn btn-default btn-xs cap-edit-form" data-name="${e(r.name)}">${can_manage() ? __("Open") : __("View")}</button></div></div>`).join("");
+					<div class="cap-u1"><button class="btn btn-default btn-xs cap-edit-form" data-name="${e(r.name)}">${can_manage() ? __("Open") : __("View")}</button></div></div>`).join("");
 				this.$body.html(`<div class="cap-bar"><span class="cap-muted">${__("Forms collect signups from your website or a page of their own. Each signup is recorded with how they agreed.")}</span>
 					${can_manage() ? `<button class="btn btn-primary btn-sm cap-new-form">${__("New form")}</button>` : ""}</div>
 					${rows.length ? `<div class="cap-grid">${cards}</div>` : `<div class="cap-card cap-empty">${__("No forms yet. Make one, publish it, and put it on your website or share its page.")}</div>`}`);
@@ -115,7 +111,7 @@
 					<h4>${__("After they sign up")}</h4>${check("double_opt_in", __("Ask them to confirm by email (recommended). They are not emailed by any campaign until they do."))}
 					${text("tags", __("Tags to add"))}<span class="cap-muted">${__("Comma separated. Automations and segments can start from a tag.")}</span>
 					${area("thank_you_message", __("Thank-you message"))}${text("redirect_url", __("Go to this address instead (https)"))}
-					<div class="cap-two" ${st.form_type === "Popup" ? "" : 'style="display:none"'}><label>${__("Popup opens")}<select class="form-control" data-k="popup_trigger" ${dis}>${opts(["Delay", "Scroll", "Exit intent"], st.popup_trigger)}</select></label>${text("popup_delay", __("Delay (seconds)"), "number")}</div>
+					<div class="cap-two" ${st.form_type === "Popup" ? "" : "hidden"}><label>${__("Popup opens")}<select class="form-control" data-k="popup_trigger" ${dis}>${opts(["Delay", "Scroll", "Exit intent"], st.popup_trigger)}</select></label>${text("popup_delay", __("Delay (seconds)"), "number")}</div>
 					${area("allowed_origins", __("Websites that may show this form"), __("One address per line, e.g. https://www.example.com. Empty means any website."))}
 				</div><div><div class="cap-preview"><h4>${__("Preview")}</h4><div class="cap-pf"></div></div>
 				${saved ? `<div class="cap-card"><h3>${__("Share it")}</h3>
@@ -147,7 +143,12 @@
 			preview();
 			$b.find(".cap-back").on("click", () => this.open("forms"));
 			$b.find(".cap-copy").on("click", (ev) => copy(ev.currentTarget.dataset.text));
-			$b.find(".cap-save").on("click", () => { pull(); frappe.xcall(F + "save_form", { data: { ...st, name: name || undefined } }).then((r) => { frappe.show_alert({ message: __("Saved"), indicator: "green" }); this.form_editor(r.name); }); });
+			$b.find(".cap-save").on("click", (ev) => {
+				pull();
+				window.rsa_field.clear($b);
+				if (!(st.form_name || "").trim()) return window.rsa_field.error($b, $b.find('[data-k="form_name"]'), __("Give the form a name."));
+				return window.rsa_field.once(ev.currentTarget, () => frappe.xcall(F + "save_form", { data: { ...st, name: name || undefined } }).then((r) => { frappe.show_alert({ message: __("Saved"), indicator: "green" }); this.form_editor(r.name); }));
+			});
 			$b.find(".cap-del").on("click", () => frappe.confirm(__("Delete this form? People who signed up stay on your list."), () => frappe.xcall(F + "delete_form", { name }).then(() => this.open("forms"))));
 		}
 
@@ -159,7 +160,7 @@
 			return frappe.xcall(S + "segment_list").then((rows) => {
 				const list = rows.map((r) => `<div class="cap-card"><div class="cap-bar"><b>${e(r.segment_name)}</b><span class="cap-badge">${num(r.size)} ${__("people")}</span></div>
 					<div class="cap-muted">${e(r.summary)}</div><div class="cap-muted">${r.last_refreshed ? __("Counted {0}", [when(r.last_refreshed)]) : ""}${r.audiences ? " · " + __("used by {0} audience(s)", [r.audiences]) : ""}</div>
-					<div style="margin-top:8px"><button class="btn btn-default btn-xs cap-seg-edit" data-name="${e(r.name)}">${can_manage() ? __("Open") : __("View")}</button>
+					<div class="cap-u1"><button class="btn btn-default btn-xs cap-seg-edit" data-name="${e(r.name)}">${can_manage() ? __("Open") : __("View")}</button>
 					<button class="btn btn-default btn-xs cap-seg-refresh" data-name="${e(r.name)}">${__("Count again")}</button></div></div>`).join("");
 				this.$body.html(`<div class="cap-bar"><span class="cap-muted">${__("A segment is a saved set of rules. It is checked every time it is used, so it is always current. Use it as a campaign audience or to start an automation.")}</span>
 					${can_manage() ? `<button class="btn btn-primary btn-sm cap-seg-new">${__("New segment")}</button>` : ""}</div>
@@ -207,7 +208,7 @@
 				clearTimeout(timer);
 				timer = setTimeout(() => frappe.xcall(S + "preview", { rules, match_mode: $b.find(".cap-mode").val() }).then((r) => {
 					$b.find(".cap-prev").html(r.problems && r.problems.length ? r.problems.map((p) => `<div>${e(p)}</div>`).join("")
-						: `<div style="font-size:22px;font-weight:650;color:inherit">${num(r.total)} ${__("people")}</div>${r.sample.map((p) => `<div class="cap-sample">${e(p.label || p.email || p.phone)}${p.email ? " · " + e(p.email) : ""}</div>`).join("")}`);
+						: `<div class="cap-u2">${num(r.total)} ${__("people")}</div>${r.sample.map((p) => `<div class="cap-sample">${e(p.label || p.email || p.phone)}${p.email ? " · " + e(p.email) : ""}</div>`).join("")}`);
 				}), 450);
 			};
 			const read = () => {
@@ -224,8 +225,13 @@
 			$b.find(".cap-r-add").on("click", () => { read(); rules.push({ field: "opened", op: "within", value: 30 }); paint_rules(); count(); });
 			$b.on("click", ".cap-r-del", (ev) => { read(); rules.splice($(ev.currentTarget).closest(".cap-rule").data("i"), 1); paint_rules(); count(); });
 			$b.find(".cap-back").on("click", () => this.open("segments"));
-			$b.find(".cap-save").on("click", () => { read(); frappe.xcall(S + "save_segment", { data: { name: name || undefined, segment_name: $b.find(".cap-name").val(), description: $b.find(".cap-desc").val(), match_mode: $b.find(".cap-mode").val(), rules } })
-				.then((r) => { frappe.show_alert({ message: __("Saved: {0} people", [r.size]), indicator: "green" }); this.open("segments"); }); });
+			$b.find(".cap-save").on("click", (ev) => {
+				read();
+				window.rsa_field.clear($b);
+				if (!($b.find(".cap-name").val() || "").trim()) return window.rsa_field.error($b, $b.find(".cap-name"), __("Give the segment a name."));
+				return window.rsa_field.once(ev.currentTarget, () => frappe.xcall(S + "save_segment", { data: { name: name || undefined, segment_name: $b.find(".cap-name").val(), description: $b.find(".cap-desc").val(), match_mode: $b.find(".cap-mode").val(), rules } })
+					.then((r) => { frappe.show_alert({ message: __("Saved: {0} people", [r.size]), indicator: "green" }); this.open("segments"); }));
+			});
 			$b.find(".cap-del").on("click", () => frappe.confirm(__("Delete this segment?"), () => frappe.xcall(S + "delete_segment", { name }).then(() => this.open("segments"))));
 			$b.find(".cap-tag").on("click", () => frappe.prompt([{ fieldname: "tags", fieldtype: "Data", label: __("Tags to add (comma separated)"), reqd: 1 }], (v) =>
 				frappe.xcall(S + "tag_segment", { name, tags: v.tags }).then((r) => frappe.show_alert({ message: __("{0} of {1} people tagged", [r.changed, r.people]), indicator: "green" })), __("Tag everyone in this segment")));
@@ -236,19 +242,18 @@
 		tab_clean() {
 			return frappe.xcall(V + "summary").then((d) => {
 				const c = d.counts, pc = d.percent || {};
-				const colors = { Valid: "#0ca30c", Risky: "#d97706", Invalid: "#d03b3b", Unchecked: "#94a3b8" };
-				const bar = ["Valid", "Risky", "Invalid", "Unchecked"].map((k) => `<i style="display:block;height:100%;width:${pc[k] || 0}%;background:${colors[k]}" title="${k}: ${pc[k] || 0}%"></i>`).join("");
-				const tiles = ["Valid", "Risky", "Invalid", "Unchecked"].map((k) => `<div class="cap-card" style="margin:0"><b style="font-size:22px;color:${colors[k]}">${num(c[k])}</b><div class="cap-muted">${k === "Unchecked" ? __("not checked yet") : __(k.toLowerCase())}</div></div>`).join("");
+								const bar = ["Valid", "Risky", "Invalid", "Unchecked"].map((k) => `<i class="cap-seg ${k}" style="width:${pc[k] || 0}%" title="${k}: ${pc[k] || 0}%"></i>`).join("");
+				const tiles = ["Valid", "Risky", "Invalid", "Unchecked"].map((k) => `<div class="cap-u3 cap-card"><b class="cap-big ${k}">${num(c[k])}</b><div class="cap-muted">${k === "Unchecked" ? __("not checked yet") : __(k.toLowerCase())}</div></div>`).join("");
 				const list = (rows, title) => rows.length ? `<div class="cap-card"><h3>${title}</h3><table class="cap-table">${rows.map((r) => `<tr><td>${e(r.email)}<div class="cap-muted">${e(r.person || "")}</div></td><td class="cap-muted">${e(r.note)}</td></tr>`).join("")}</table></div>` : "";
 				this.$body.html(`<div class="cap-bar"><span class="cap-muted">${__("Every address is checked before it is emailed: its form, a rule list (disposable, shared mailbox, typo) and whether its domain has a mail server. An invalid address is never emailed by a campaign.")}</span>
 					${can_manage() ? `<span><button class="btn btn-primary btn-sm cap-check" data-scope="unchecked">${__("Check new addresses")}</button> <button class="btn btn-default btn-sm cap-check" data-scope="all">${__("Check everyone again")}</button></span>` : ""}</div>
-					<div class="cap-card"><div class="cap-bar"><b>${d.total - (c.Unchecked || 0) ? __("{0}% of checked addresses can be delivered", [d.deliverable]) : (d.total ? __("No address has been checked yet") : __("Nothing to check yet"))}</b><span class="cap-muted">${num(d.total)} ${__("addresses")} · ${e(d.provider)}${d.provider_ready ? "" : " (" + __("add the key in Integrations → Email") + ")"}</span></div>
-					<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--cap-soft)">${bar}</div></div>
-					<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px">${tiles}</div>
-					<div class="cap-card cap-form"><h3>${__("Try an address")}</h3><div style="display:flex;gap:8px"><input class="form-control cap-try" placeholder="name@company.com"><button class="btn btn-default btn-sm cap-try-go">${__("Check")}</button></div><div class="cap-try-out cap-muted" style="margin-top:8px"></div></div>
+					<div class="cap-card"><div class="cap-bar"><b>${d.total - (c.Unchecked || 0) ? __("{0}% of checked addresses can be delivered", [d.deliverable]) : (d.total ? __("No address has been checked yet") : __("Nothing to check yet"))}</b><span class="cap-muted">${num(d.total)} ${__("addresses")} · ${e(d.provider === "Built-in only" ? __("Basic checks only") : d.provider)}${d.provider_ready ? "" : " (" + __("add the key in Integrations → Email") + ")"}</span></div>
+					<div class="cap-u4">${bar}</div></div>
+					<div class="cap-u5">${tiles}</div>
+					<div class="cap-card cap-form"><h3>${__("Try an address")}</h3><div class="cap-u6"><input class="form-control cap-try" placeholder="name@company.com"><button class="btn btn-default btn-sm cap-try-go">${__("Check")}</button></div><div class="cap-u1 cap-try-out cap-muted"></div></div>
 					${list(d.invalid, __("Invalid: never emailed"))}${list(d.risky, __("Risky: emailed, but may not reach a person"))}`);
 				this.$body.find(".cap-check").on("click", (ev) => frappe.xcall(V + "check_all", { scope: ev.currentTarget.dataset.scope }).then((n) => frappe.show_alert({ message: n ? __("Checking {0} addresses in the background", [n]) : __("Everything is checked"), indicator: "green" })));
-				this.$body.find(".cap-try-go").on("click", () => frappe.xcall(V + "check_one", { email: this.$body.find(".cap-try").val() }).then((r) => this.$body.find(".cap-try-out").html(`<b style="color:${colors[r.status] || "inherit"}">${e(r.status || __("Could not be decided"))}</b> ${e(r.reason)}${r.suggestion ? " · " + __("did you mean {0}?", [e(r.suggestion)]) : ""}`)));
+				this.$body.find(".cap-try-go").on("click", () => frappe.xcall(V + "check_one", { email: this.$body.find(".cap-try").val() }).then((r) => this.$body.find(".cap-try-out").html(`<b class="cap-big-inline ${e(r.status || "")}">${e(r.status || __("Could not be decided"))}</b> ${e(r.reason)}${r.suggestion ? " · " + __("did you mean {0}?", [e(r.suggestion)]) : ""}`)));
 			});
 		}
 
@@ -266,7 +271,7 @@
 				this.$body.html(`<div class="cap-card"><h3>${__("API")}</h3><div class="cap-muted">${__("For your own systems. Create an API key and secret for a manager (User → API Access → Generate Keys) and send it as a header. Every call is limited to your Company. Nothing here sends a message: sending stays with the campaigns and automations a person approved.")}</div>
 					<h4>${__("Header")}</h4>${code("Authorization: token API_KEY:API_SECRET")}<h4>${__("Example")}</h4>${code(`curl -X POST "${origin}${o.base}api_public.person_upsert" -H "Authorization: token API_KEY:API_SECRET" -d "email=name@company.com" -d "name=Rahim" -d "tags=website" -d "consent_statement=Asked for our price list on the website"`)}
 					<h4>${__("Calls")}</h4><table class="cap-table">${calls}</table><div class="cap-muted">${__("Each path starts with")} <code>${e(origin)}${e(o.base)}</code></div></div>
-					<div class="cap-card"><div class="cap-bar"><h3 style="margin:0">${__("Webhooks")}</h3>${can_manage() ? `<button class="btn btn-primary btn-sm cap-wh-new">${__("New webhook")}</button>` : ""}</div>
+					<div class="cap-card"><div class="cap-bar"><h3 class="cap-u3">${__("Webhooks")}</h3>${can_manage() ? `<button class="btn btn-primary btn-sm cap-wh-new">${__("New webhook")}</button>` : ""}</div>
 					<div class="cap-muted">${__("We call your address when something happens (a signup, an open, an unsubscribe ...). Each call is signed so you can check it came from us (header X-Reckon-Signature: hex HMAC-SHA256 of the body with your secret). Addresses must be public https addresses; after 10 failures in a row a webhook switches itself off.")}</div>
 					${hooks.length ? `<table class="cap-table"><tr><th>${__("Webhook")}</th><th>${__("Events")}</th><th>${__("Status")}</th><th></th></tr>${subs}</table>` : `<div class="cap-empty">${__("No webhooks yet.")}</div>`}</div>
 					<div class="cap-card"><h3>${__("AI assistants (MCP)")}</h3><div class="cap-muted">${__("Claude, ChatGPT, Cursor and other assistants can look at your segments, forms, automations and results, count who a segment matches, draft a segment and tag people. They cannot send, approve, switch an automation on or delete: those stay with a person.")}</div>
@@ -312,12 +317,12 @@
 				this.$body.html(`<div class="cap-card cap-form"><h3>${__("Import people and businesses")}</h3>
 					<div class="cap-muted">${__("Use a CSV file or a Google Sheet. The first row holds the column names. You will see what would happen before anything is saved, and you say where these people came from; that is saved with each one.")}</div>
 					<div class="cap-wording"></div>
-					${can_manage() ? `<div class="cap-two" style="margin-top:10px">
+					${can_manage() ? `<div class="cap-u7 cap-two">
 						<div><label>${__("CSV file")}</label><input type="file" class="cap-file" accept=".csv,.tsv,.txt,text/csv"></div>
-						<div><label>${__("Or a Google Sheet link")}</label><div style="display:flex;gap:6px"><input class="form-control cap-sheet" placeholder="${__("Paste the sheet link here")}"><button class="btn btn-default btn-sm cap-sheet-go">${__("Read sheet")}</button></div>
+						<div><label>${__("Or a Google Sheet link")}</label><div class="cap-u8"><input class="form-control cap-sheet" placeholder="${__("Paste the sheet link here")}"><button class="btn btn-default btn-sm cap-sheet-go">${__("Read sheet")}</button></div>
 						<div class="cap-muted">${__("Share the sheet as 'Anyone with the link' (Viewer) first. Only the link is used; nothing is changed in your sheet.")}</div></div></div>` : `<div class="cap-muted">${__("Ask a manager to import people.")}</div>`}
 					<div class="cap-import"></div></div>
-					<div class="cap-card"><h3>${__("Recent imports")}</h3>${jobs.length ? `<table class="cap-table"><tr><th>${__("Name")}</th><th>${__("Status")}</th><th>${__("New")}</th><th>${__("Known")}</th><th>${__("Skipped")}</th><th>${__("Opted out")}</th><th></th></tr>${jobs.map((j) => `<tr><td>${e(__(j.label))}<div class="cap-muted">${when(j.started_on)}</div></td><td><span class="cap-badge ${e(j.status)}">${e(__(j.status))}</span></td><td>${num(j.created)}</td><td>${num(j.updated)}</td><td>${num(j.skipped)}</td><td>${num(j.suppressed)}</td><td><a href="#" class="cap-job" data-job="${e(j.name)}">${__("Details")}</a></td></tr>`).join("")}</table>` : `<div class="cap-muted">${__("No imports yet.")}</div>`}<div class="cap-job-view" style="margin-top:12px"></div></div>`);
+					<div class="cap-card"><h3>${__("Recent imports")}</h3>${jobs.length ? `<table class="cap-table"><tr><th>${__("Name")}</th><th>${__("Status")}</th><th>${__("New")}</th><th>${__("Known")}</th><th>${__("Skipped")}</th><th>${__("Opted out")}</th><th></th></tr>${jobs.map((j) => `<tr><td>${e(__(j.label))}<div class="cap-muted">${when(j.started_on)}</div></td><td><span class="cap-badge ${e(j.status)}">${e(__(j.status))}</span></td><td>${num(j.created)}</td><td>${num(j.updated)}</td><td>${num(j.skipped)}</td><td>${num(j.suppressed)}</td><td><a href="#" class="cap-job" data-job="${e(j.name)}">${__("Details")}</a></td></tr>`).join("")}</table>` : `<div class="cap-muted">${__("No imports yet.")}</div>`}<div class="cap-u9 cap-job-view"></div></div>`);
 				this.show_wording();
 				this.$body.find(".cap-file").on("change", (ev) => this.read_file(ev.target.files[0]));
 				this.$body.find(".cap-sheet-go").on("click", () => this.read_sheet(this.$body.find(".cap-sheet").val()));
@@ -330,8 +335,8 @@
 			frappe.call({ method: "reckon_sales_agent.api_v1_dataprotection.get_consent_wording", type: "GET" }).then((r) => {
 				const w = r.message || {};
 				if (!w.import_statement) return;
-				this.$body.find(".cap-wording").html(`<details style="margin-top:8px"><summary class="cap-muted" style="cursor:pointer">${__("What we tell people when we contact them")}</summary>
-					<div class="cap-muted" style="margin-top:6px">${e(w.import_statement)}</div><div class="cap-muted">${e(w.disclaimer || "")}</div></details>`);
+				this.$body.find(".cap-wording").html(`<details class="cap-u1"><summary class="cap-u10 cap-muted">${__("What we tell people when we contact them")}</summary>
+					<div class="cap-u11 cap-muted">${e(w.import_statement)}</div><div class="cap-muted">${e(w.disclaimer || "")}</div></details>`);
 			}, () => {});
 		}
 
@@ -374,14 +379,14 @@
 			const rows = p.headers.map((h, i) => `<div class="cap-map"><b>${e(h)}</b><select class="form-control cap-m" data-i="${i}">${opts(p.mapping[i])}</select><span class="cap-muted">${p.sample.slice(0, 3).map((r) => e(r[i] || "")).filter(Boolean).join(" · ")}</span></div>`).join("");
 			const bases = Object.keys(p.bases).map((k) => `<option value="${k}" ${k === (keep.basis === "other" && !keep.statement ? "customers" : keep.basis) ? "selected" : ""}>${e(__(p.bases[k]))}</option>`).join("");
 			this.$body.find(".cap-import").html(`<h4>${__("{0} rows found in {1}", [num(p.total), e(this.imp.file_name)])}</h4><div>${rows}</div>
-				<div class="cap-two" style="margin-top:12px"><label>${__("Name this import")}<input class="form-control cap-label" value="${e(keep.label.replace(/\.\w+$/, ""))}"></label>
+				<div class="cap-u9 cap-two"><label>${__("Name this import")}<input class="form-control cap-label" value="${e(keep.label.replace(/\.\w+$/, ""))}"></label>
 				<label>${__("Country of the phone numbers")}<input class="form-control cap-country" value="${e(keep.country || "Bangladesh")}" placeholder="Bangladesh"></label></div>
 				<div class="cap-two"><label>${__("What are these?")}<select class="form-control cap-mode"><option value="leads" ${keep.mode !== "people" ? "selected" : ""}>${__("Businesses and people to review first")}</option><option value="people" ${keep.mode === "people" ? "selected" : ""}>${__("People who already agreed to hear from us (ready for campaigns)")}</option></select></label>
 				<label>${__("Where do they come from?")}<select class="form-control cap-basis">${bases}</select></label></div>
 				<label>${__("Say more about the source or how they agreed (required)")}<textarea class="form-control cap-consent" rows="2" placeholder="${__("e.g. Customers who asked for our newsletter at checkout, or the 2026 trade fair exhibitor list")}">${e(keep.statement)}</textarea></label>
 				<label>${__("Tags to add to everyone")}<input class="form-control cap-tags" value="${e(keep.tags)}" placeholder="newsletter, trade-fair"></label>
-				<div style="margin-top:10px"><button class="btn btn-default btn-sm cap-check">${__("Check the file")}</button></div>
-				<div class="cap-check-result" style="margin-top:12px"></div>`);
+				<div class="cap-u7"><button class="btn btn-default btn-sm cap-check">${__("Check the file")}</button></div>
+				<div class="cap-u9 cap-check-result"></div>`);
 			const mapping = () => this.$body.find(".cap-m").map((_, el) => el.value).get();
 			this.$body.find(".cap-check").on("click", () => this.run_preview(mapping()));
 			if (p.problem) this.$body.find(".cap-check-result").html(`<div class="cap-sample">${e(__(p.problem))}</div>`);
@@ -397,8 +402,8 @@
 			this.$body.find(".cap-check-result").html(`<h4>${__("What will happen")}</h4><div class="cap-num"><div><b>${num(s.importable)}</b><span>${__("will be added")}</span></div>
 				${line(s.duplicate_prospects, __("already in your prospects"))}${line(s.duplicate_crm, __("already in your CRM"))}${line(s.suppressed, __("on your do-not-contact list"))}${line(s.repeats, __("repeated in this file"))}${line(s.rejected, __("cannot be used"))}</div>
 				${warn.length ? `<div class="cap-sample">${warn.map(e).join(" · ")}</div>` : ""}${examples}
-				<div class="cap-muted" style="margin-top:6px">${__("Nothing has been saved yet. People already known are never changed. Rows that are left out can be downloaded with the reason.")}</div>
-				<button class="btn btn-primary btn-sm cap-go" ${s.importable ? "" : "disabled"} style="margin-top:8px">${__("Import {0} rows", [num(s.importable)])}</button><div class="cap-result" style="margin-top:12px"></div>`);
+				<div class="cap-u11 cap-muted">${__("Nothing has been saved yet. People already known are never changed. Rows that are left out can be downloaded with the reason.")}</div>
+				<button class="cap-u1 btn btn-primary btn-sm cap-go" ${s.importable ? "" : "disabled"}>${__("Import {0} rows", [num(s.importable)])}</button><div class="cap-u9 cap-result"></div>`);
 			this.$body.find(".cap-go").on("click", (ev) => {
 				$(ev.currentTarget).prop("disabled", true);
 				frappe.xcall(F_IMPORT + "start", { csv_text: this.imp.text, mapping: mapping(), options: this.options() })
@@ -414,7 +419,7 @@
 					<div class="cap-num"><div><b>${num(s.created)}</b><span>${__("added")}</span></div><div><b>${num(s.already_known)}</b><span>${__("already known")}</span></div><div><b>${num(s.skipped)}</b><span>${__("cannot be used")}</span></div>
 					<div><b>${num(s.repeats)}</b><span>${__("repeats in the file")}</span></div><div><b>${num(s.suppressed)}</b><span>${__("left out (opted out)")}</span></div></div>
 					<div><span class="cap-badge ${e(s.status)}">${e(s.status)}</span> ${s.note ? `<span class="cap-muted">${e(__(s.note))}</span>` : ""}</div>
-					<div style="margin-top:8px">${s.can_resume ? `<button class="btn btn-primary btn-xs cap-resume">${__("Continue the import")}</button> ` : ""}${s.problem_count ? `<button class="btn btn-default btn-xs cap-errors">${__("Download the rows that were left out")} (${num(s.problem_count)})</button>` : ""}</div>
+					<div class="cap-u1">${s.can_resume ? `<button class="btn btn-primary btn-xs cap-resume">${__("Continue the import")}</button> ` : ""}${s.problem_count ? `<button class="btn btn-default btn-xs cap-errors">${__("Download the rows that were left out")} (${num(s.problem_count)})</button>` : ""}</div>
 					${s.problems.length ? `<h4>${__("Rows left out")}</h4>${s.problems.map((p) => `<div class="cap-sample">${__("Row {0}", [p.row])}: ${e(__(p.reason))}</div>`).join("")}` : ""}`);
 				this.$body.find(".cap-resume").on("click", () => frappe.xcall(F_IMPORT + "resume", { job }).then(() => this.watch(job)));
 				this.$body.find(".cap-errors").on("click", () => frappe.xcall(F_IMPORT + "error_file", { job }).then((f) => {

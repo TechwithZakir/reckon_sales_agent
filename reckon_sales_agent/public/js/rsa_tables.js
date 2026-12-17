@@ -125,5 +125,28 @@
 		return tbl;
 	}
 
+	// Shared form helpers for the studio pages: a plain message next to the field (not a pop-up), and a button that
+	// ignores a second click while its request is running.
+	const rsa_field = {
+		clear($scope) { $($scope).find(".rsa-field-error").remove(); $($scope).find("[aria-invalid]").removeAttr("aria-invalid"); },
+		error($scope, $field, message) {
+			rsa_field.clear($scope);
+			const $f = $($field).first();
+			if (!$f.length) { frappe.show_alert({ message, indicator: "red" }); return false; }
+			$f.attr("aria-invalid", "true");
+			$("<div class='rsa-field-error' role='alert'></div>").text(message).insertAfter($f);
+			$f[0].focus();
+			return false;
+		},
+		once(button, run) {
+			const $b = $(button);
+			if ($b.data("rsa-busy")) return Promise.resolve();
+			$b.data("rsa-busy", 1).prop("disabled", true).attr("aria-busy", "true");
+			const done = () => { $b.data("rsa-busy", 0).prop("disabled", false).removeAttr("aria-busy"); };
+			return Promise.resolve().then(run).then((r) => { done(); return r; }, (err) => { done(); throw err; });
+		},
+	};
+
 	window.rsa_tables = { enhance };
+	window.rsa_field = rsa_field;
 })();

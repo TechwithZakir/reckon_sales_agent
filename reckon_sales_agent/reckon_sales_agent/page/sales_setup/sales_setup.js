@@ -242,7 +242,7 @@
 					.find(".sus-go2").on("click", () => frappe.set_route("sales-agent"));
 			}
 			const v = a.suggested;
-			el.html(`<div class="sus-muted" style="margin-bottom:8px">${SPARK} ${__("Suggested for your plan and scoring; change anything.")}</div>
+			el.html(`<div class="sus-u1 sus-muted">${SPARK} ${__("Suggested for your plan and scoring; change anything.")}</div>
 				<div class="sus-grid">
 					<label class="sus-field"><span>${__("Leads to find per week")}</span><input type="number" class="form-control" data-f="weekly_leads" min="5" max="1000" value="${e(v.weekly_leads)}"></label>
 					<label class="sus-field"><span>${__("Approve leads automatically at fit score")}</span><input type="number" class="form-control" data-f="min_fit" min="0" max="100" value="${e(v.min_fit)}"></label>

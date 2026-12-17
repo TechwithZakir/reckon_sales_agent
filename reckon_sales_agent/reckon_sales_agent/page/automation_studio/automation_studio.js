@@ -88,18 +88,20 @@
 		new_dialog() {
 			const d = new frappe.ui.Dialog({
 				title: __("New automation"),
-				fields: [{ fieldname: "name", fieldtype: "Data", label: __("Name"), reqd: 1 },
+				fields: [{ fieldname: "name", fieldtype: "Data", label: __("Name"), length: 140 },
 					{ fieldname: "starter", fieldtype: "Select", label: __("Start from"), options: [""].concat(Object.values(STARTERS).map((x) => x.label)).join("\n") },
 					{ fieldname: "event", fieldtype: "Select", label: __("Starts when"), options: Object.values(this.cat.triggers).join("\n"), default: this.cat.triggers.signup, depends_on: "eval:!doc.starter" }],
 				primary_action_label: __("Create"),
 				primary_action: (v) => {
+					window.rsa_field.clear(d.$wrapper);
+					if (!(v.name || "").trim()) return window.rsa_field.error(d.$wrapper, d.get_field("name").$input, __("Give the automation a name."));
 					const starter = Object.values(STARTERS).find((x) => x.label === v.starter);
 					const event = (Object.entries(this.cat.triggers).find(([, text]) => text === v.event) || ["signup"])[0];
-					frappe.xcall(API + "create", { automation_name: v.name, event: starter ? starter.event : event }).then((name) => {
+					return window.rsa_field.once(d.get_primary_btn(), () => frappe.xcall(API + "create", { automation_name: v.name.trim(), event: starter ? starter.event : event }).then((name) => {
 						const go = () => { d.hide(); frappe.set_route("automation-studio", name); };
 						if (!starter) return go();
 						return frappe.xcall(API + "save", { name, flow: starter.build() }).then(go);
-					});
+					}));
 				},
 			});
 			d.show();
@@ -123,13 +125,13 @@
 
 		shell() {
 			const a = this.auto;
-			this.$root.html(`<div class="aut-top"><button class="btn btn-default btn-xs aut-back">&larr;</button>
+			this.$root.html(`<div class="aut-top"><button class="btn btn-default btn-xs aut-back" title="${__("Back to all automations")}" aria-label="${__("Back to all automations")}">&larr;</button>
 				<input class="aut-name" value="${e(a.automation_name)}" ${can_manage() ? "" : "disabled"}><span class="aut-badge ${e(a.status)} aut-status">${e(a.status)}</span><span class="aut-saved"></span><span class="sp"></span>
-				<span class="aut-tools"><button class="btn btn-default btn-xs aut-zo">&minus;</button><span class="z"></span><button class="btn btn-default btn-xs aut-zi">+</button>
-				<button class="btn btn-default btn-xs aut-fit" title="F">${__("Fit")}</button><button class="btn btn-default btn-xs aut-dir" title="${__("Top to bottom, or left to right")}">${__("Layout")}</button>
+				<span class="aut-tools"><button class="btn btn-default btn-xs aut-zo" title="${__("Zoom out")}" aria-label="${__("Zoom out")}">&minus;</button><span class="z"></span><button class="btn btn-default btn-xs aut-zi" title="${__("Zoom in")}" aria-label="${__("Zoom in")}">+</button>
+				<button class="btn btn-default btn-xs aut-fit" title="${__("Fit the whole automation on screen (shortcut F)")}">${__("Fit")}</button><button class="btn btn-default btn-xs aut-dir" title="${__("Top to bottom, or left to right")}">${__("Layout")}</button>
 				<button class="btn btn-default btn-xs aut-statbtn">${__("Numbers")}</button></span>
 				${can_manage() ? `<button class="btn btn-primary btn-sm aut-act"></button>` : ""}</div>
-				<div class="aut-banner" style="display:none"><span>${__("This automation is switched on. Changing it switches it off until you check it and switch it on again.")}</span><button class="btn btn-default btn-xs aut-edit">${__("Edit (switch off)")}</button></div>
+				<div class="aut-u1 aut-banner"><span>${__("This automation is switched on. Changing it switches it off until you check it and switch it on again.")}</span><button class="btn btn-default btn-xs aut-edit">${__("Edit (switch off)")}</button></div>
 				<div class="aut-work"><div class="aut-canvas"><div class="aut-world"></div></div><div class="aut-side"><nav>${[["step", __("Step")], ["problems", __("Problems")], ["simulate", __("Simulate")], ["people", __("People")]]
 					.map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join("")}</nav><div class="aut-pane"></div></div></div>`);
 			const $r = this.$root;
@@ -323,10 +325,11 @@
 			d.fields_dict.h.$wrapper.html(`<div class="aut-pick">${PICK.map(([k, kind, title, text]) => `<button data-k="${k}"><span class="k" style="color:${KINDS[k].color}">${kind}</span><b>${title}</b><small>${text}</small></button>`).join("")}</div>`)
 				.find("button").on("click", (ev) => { d.hide(); this.insert(parent, slot, ev.currentTarget.dataset.k); });
 			d.show();
+			d.$wrapper.on("keydown", (ev) => { if (ev.key === "Escape") d.hide(); });
 		}
 
 		key(ev) {
-			if (!this.auto || !this.$root.is(":visible") || $(ev.target).is("input, textarea, select") || ev.ctrlKey || ev.metaKey) return;
+			if (!this.auto || !this.$root.is(":visible") || $(ev.target).is("input, textarea, select") || ev.ctrlKey || ev.metaKey || document.querySelector(".modal.show")) return;
 			if ((ev.key === "Delete" || ev.key === "Backspace") && this.sel) { this.remove(this.sel); ev.preventDefault(); }
 			else if (ev.key === "f" || ev.key === "F") this.fit();
 			else if (ev.key === "a" || ev.key === "A") { this.paint(); this.fit(); }
@@ -406,11 +409,11 @@
 			const conds = Object.entries(this.flow.nodes).filter(([, n]) => n.type === "condition");
 			$p.html(`<div class="aut-muted">${__("Follow one person through the flow. Nothing is sent or changed.")}</div>
 				${conds.map(([id, n]) => `<label class="aut-muted">${e(this.describe(n))}<select class="form-control aut-dec" data-id="${id}"><option value="1" ${this.decisions[id] === false ? "" : "selected"}>${__("Yes")}</option><option value="0" ${this.decisions[id] === false ? "selected" : ""}>${__("No")}</option></select></label>`).join("")}
-				<button class="btn btn-primary btn-xs aut-sim">${__("Show the path")}</button><div class="aut-sim-out" style="margin-top:10px"></div>`);
+				<button class="btn btn-primary btn-xs aut-sim">${__("Show the path")}</button><div class="aut-u2 aut-sim-out"></div>`);
 			$p.find(".aut-dec").on("change", (ev) => { this.decisions[ev.currentTarget.dataset.id] = ev.currentTarget.value === "1"; });
 			$p.find(".aut-sim").on("click", () => frappe.xcall(API + "simulate", { flow: this.flow, decisions: this.decisions }).then((r) => {
 				this.path = r.path; this.paint(); this.tab = "simulate";
-				this.$root.find(".aut-pane .aut-sim-out").html(`${r.path.map((s) => `<div class="aut-step"><b>${e(s.when)}</b><span>${e(s.label)}${s.answer === null ? "" : ` → <b>${s.answer ? __("Yes") : __("No")}</b>`}</span></div>`).join("")}<div class="aut-muted" style="margin-top:6px">${__("Finishes after {0}.", [e(r.total)])}</div>`);
+				this.$root.find(".aut-pane .aut-sim-out").html(`${r.path.map((s) => `<div class="aut-step"><b>${e(s.when)}</b><span>${e(s.label)}${s.answer === null ? "" : ` → <b>${s.answer ? __("Yes") : __("No")}</b>`}</span></div>`).join("")}<div class="aut-u3 aut-muted">${__("Finishes after {0}.", [e(r.total)])}</div>`);
 			}));
 		}
 
@@ -418,7 +421,7 @@
 			$p.html(`<div class="aut-muted">${__("Loading…")}</div>`);
 			frappe.xcall(API + "runs", { name: this.auto.name }).then((rows) => {
 				const st = this.stats;
-				const enrol = this.auto.status === "Active" && can_manage() ? `<div class="aut-two" style="margin-bottom:8px"><button class="btn btn-default btn-xs aut-enrol-seg">${__("Enrol a segment")}</button><button class="btn btn-default btn-xs aut-enrol-one">${__("Enrol one person")}</button></div>` : "";
+				const enrol = this.auto.status === "Active" && can_manage() ? `<div class="aut-u4 aut-two"><button class="btn btn-default btn-xs aut-enrol-seg">${__("Enrol a segment")}</button><button class="btn btn-default btn-xs aut-enrol-one">${__("Enrol one person")}</button></div>` : "";
 				$p.html(`${enrol}<div class="aut-muted">${st ? `${num(st.total)} ${__("people")}: ${Object.entries(st.by_status).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(", ") || __("none yet")}` : ""}</div>
 					${rows.map((r) => `<div class="aut-step"><span class="aut-badge ${r.status === "Stopped" ? "bad" : r.status === "Completed" ? "Active" : ""}">${e(r.status)}</span><span>${e(r.person)}<div class="aut-muted">${e(r.email || "")}${r.reason ? " · " + e(r.reason) : ""}${r.next_check ? " · " + __("next check {0}", [frappe.datetime.prettyDate(r.next_check)]) : ""}</div></span></div>`).join("")}`);
 				$p.find(".aut-enrol-seg").on("click", () => frappe.prompt([{ fieldname: "segment", fieldtype: "Select", label: __("Segment"), options: this.cat.segments.map((s) => `${s.name}`).join("\n"), reqd: 1 }], (v) =>

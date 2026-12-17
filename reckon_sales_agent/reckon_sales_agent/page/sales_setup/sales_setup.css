@@ -1,13 +1,13 @@
 /* Get Started: guided setup. Uses Reckon Aura variables when present, Frappe's otherwise (light and dark). */
 .sus {
-	--sus-accent: var(--aura-accent, var(--primary, #2a78d6));
+	--sus-accent: var(--aura-accent, var(--primary, var(--blue-500)));
 	--sus-soft: color-mix(in srgb, var(--sus-accent) 12%, transparent);
-	--sus-card: var(--aura-surface, var(--card-bg, #fff));
-	--sus-line: var(--aura-line, var(--border-color, #e3e5ea));
-	--sus-text: var(--aura-text, var(--text-color, #1f2328));
-	--sus-muted: var(--aura-muted, var(--text-muted, #6b7280));
-	--sus-ok: #0ca30c;
-	--sus-warn: #d97706;
+	--sus-card: var(--aura-surface, var(--card-bg, var(--aura-accent-ink, var(--white))));
+	--sus-line: var(--aura-line, var(--border-color));
+	--sus-text: var(--aura-text, var(--text-color));
+	--sus-muted: var(--aura-muted, var(--text-muted));
+	--sus-ok: var(--green-600);
+	--sus-warn: var(--orange-600);
 	color: var(--sus-text);
 	max-width: 920px;
 	margin: 0 auto;
@@ -33,7 +33,7 @@
 	text-align: left; color: inherit; cursor: pointer; }
 .sus-head .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
 	font-weight: 650; border: 1px solid var(--sus-line); }
-.sus-step.open .sus-head .num { background: var(--sus-accent); border-color: var(--sus-accent); color: #fff; }
+.sus-step.open .sus-head .num { background: var(--sus-accent); border-color: var(--sus-accent); color: var(--aura-accent-ink, var(--white)); }
 .sus-step.done .sus-head .num { background: color-mix(in srgb, var(--sus-ok) 14%, transparent); border-color: transparent; color: var(--sus-ok); }
 .sus-head .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sus-head .intro { color: var(--sus-muted); font-size: 12px; }
@@ -85,3 +85,5 @@
 	.sus-body { padding-left: 16px; }
 	.sus-hero { align-items: flex-start; }
 }
+/* Spacing and layout helpers (were inline styles). Doubled class beats component rules. */
+.sus-u1.sus-u1 { margin-bottom:8px; }
