@@ -60,7 +60,7 @@ class PlanTests(unittest.TestCase):
         auto = {**READY, "autopilot": True, "auto_approve": True, "pending_qualified": 4, "pending_human": 2}
         self.assertIn(("auto_review", DO), keys(auto))
         review = next(s for s in plan(auto) if s.key == "review")
-        self.assertIn("2 lead(s)", review.detail)  # only the borderline ones reach a person
+        self.assertIn("2 leads", review.detail)  # only the borderline ones reach a person
         manual = next(s for s in plan({**READY, "pending_qualified": 4, "pending_human": 2}) if s.key == "review")
         self.assertIn("6 lead(s)", manual.detail)
 
@@ -68,7 +68,7 @@ class PlanTests(unittest.TestCase):
         # Live test: 73 leads waited for review, among them Indian companies found before the market filter.
         state = {**READY, "pending_human": 10, "pending_foreign": 3}
         self.assertNotIn("auto_triage", [k for k, _ in keys(state)])
-        self.assertIn("10 lead(s)", next(s for s in plan(state) if s.key == "review").detail)
+        self.assertIn("10 leads", next(s for s in plan(state) if s.key == "review").detail)
         auto = {**state, "autopilot": True}
         self.assertIn(("auto_triage", DO), keys(auto))
         self.assertIn("7 lead(s)", next(s for s in plan(auto) if s.key == "review").detail)
@@ -89,7 +89,7 @@ class PlanTests(unittest.TestCase):
         # Live test: a qualified lead (fit 69, bar 75) was retried hourly and never shown for review.
         auto = {**READY, "autopilot": True, "auto_approve": True, "pending_qualified": 0, "pending_held": 1}
         self.assertNotIn("auto_review", [k for k, _ in keys(auto)])
-        self.assertIn("1 lead(s)", next(s for s in plan(auto) if s.key == "review").detail)
+        self.assertIn("1 lead", next(s for s in plan(auto) if s.key == "review").detail)
         both = {**auto, "pending_qualified": 2, "pending_human": 3}
         self.assertIn(("auto_review", DO), keys(both))
         self.assertIn("4 lead(s)", next(s for s in plan(both) if s.key == "review").detail)

@@ -318,9 +318,9 @@ function social(d, platforms, onText) {
 			// The same tiles as the filter chips below count when no category and no search is chosen (they must agree).
 			const states = all_tiles(d).map((i) => tile_state(i, d)[0]);
 			const connected = states.filter((s) => s === "on").length, attention = states.filter((s) => s === "warn").length;
+			const available = states.filter((s) => s === "off").length;
 			this.$root.html(`
 				<div class="sch-hero">
-			const available = states.filter((s) => s === "off").length;
 					<div><h2>${__("Integrations")}</h2>
 						<p>${__("Connect the channels your leads use. Each one feeds Conversations and the agents.")}</p></div>
 					${d.is_vendor ? this.company_switch(d) : ""}
