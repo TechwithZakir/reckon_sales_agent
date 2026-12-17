@@ -108,21 +108,18 @@ class BudgetBypassTests(unittest.TestCase):
                 self.reserve(f"bad-{bad}", bad)
         self.assertEqual(B.spent(self.store, "acme", "2026-12"), 0.0)
 
-    @unittest.expectedFailure
     def test_a_nan_estimate_is_refused(self):
-        # Finding F-5 (media/budget.py reserve): ``nan < 0`` is False and ``spent + nan > limit`` is False, so a NaN
-        # estimate is reserved and then poisons spent() with NaN, after which no comparison ever blocks. Remove the
-        # decorator when reserve() rejects non-finite amounts.
-        with self.assertRaises((ValidationFailed, BudgetExceeded)):
-            self.reserve("bad-nan", float("nan"))
+        for bad in (float("nan"), float("inf"), -1.0):
+            with self.assertRaises((ValidationFailed, BudgetExceeded)):
+                self.reserve("bad-" + str(bad), bad)
+        self.assertEqual(B.spent(self.store, "acme", "2026-12"), 0.0)
 
-    @unittest.expectedFailure
     def test_a_negative_actual_cost_cannot_refund_the_budget(self):
-        # Finding F-5 (media/budget.py reconcile): actual is not validated, so a negative provider-reported cost
-        # lowers spend.
         name = self.reserve("j1", 0.5)
-        B.reconcile(self.store, name, -5.0)
-        self.assertGreaterEqual(B.spent(self.store, "acme", "2026-12"), 0.0, "a negative actual cost reduces spend (F-5)")
+        for bad in (-5.0, float("nan"), float("-inf")):
+            with self.assertRaises(ValidationFailed):
+                B.reconcile(self.store, name, bad)
+        self.assertGreaterEqual(B.spent(self.store, "acme", "2026-12"), 0.5)
 
     def test_an_actual_cost_above_the_estimate_is_counted_and_blocks_the_next_job(self):
         name = self.reserve("j1", 0.1)

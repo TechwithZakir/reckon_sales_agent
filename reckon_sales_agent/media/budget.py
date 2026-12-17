@@ -7,6 +7,7 @@ both pass the same remaining budget.
 
 from __future__ import annotations
 
+import math
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Protocol
@@ -67,8 +68,8 @@ def reserve(store: BudgetStore, company: str, job: str, period: str, provider: s
             monthly_limit: float, job_limit: float | None = None, *, category: str = "image", unit: str = "image",
             quantity: float = 1.0) -> str:
     """Reserve ``amount`` for one job. Raises BudgetExceeded; otherwise returns the usage row name. One row per job."""
-    if amount < 0:
-        raise ValidationFailed("The cost could not be worked out.", "negative estimate")
+    if not math.isfinite(amount) or amount < 0:
+        raise ValidationFailed("The cost could not be worked out.", "estimate is negative or not a finite number")
     if job_limit is not None and amount > job_limit + EPSILON:
         raise BudgetExceeded("The estimated cost is above the spending limit you set.", "job limit")
     with store.lock(company):
@@ -85,6 +86,8 @@ def reconcile(store: BudgetStore, usage: str, actual: float, provider: str | Non
               model: str | None = None, **details) -> UsageRow:
     """Record the real cost. ``details`` may carry what the provider reported: resolution, input_tokens,
     output_tokens, latency_ms, response_meta (counts and sizes only, never the prompt or the picture)."""
+    if not math.isfinite(actual) or actual < 0:       # a negative cost would refund the budget, NaN would poison it
+        raise ValidationFailed("The cost could not be worked out.", "actual cost is negative or not a finite number")
     row = store.get(usage)
     if row is None:
         raise ValidationFailed("That cost record cannot be found.", "usage missing")
