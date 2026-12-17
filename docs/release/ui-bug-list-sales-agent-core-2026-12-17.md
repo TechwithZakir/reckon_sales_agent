@@ -73,3 +73,45 @@ Counts: 60 pages and lists opened (every sidebar link plus the extra core pages)
 - Two Media Studio jobs "QA4-banner for a spring sale (delete me)" waiting in the Approval Inbox (`n086akiai0`, `n02sikb74f`); my clean-up was blocked. Cost $0.00 (fake provider).
 - Two extension connections named "QA4- x 😀 বাংলা": both switched off (status "Switched off"), but the records remain.
 - Language of Administrator is `en`; no setting was changed.
+
+---
+
+## Addendum (owner's request): button behaviour and Aura theme
+
+Tested on erpdev, English, Administrator. Light and dark were switched with `data-theme` on the page and put back to dark afterwards. No accent colours other than the default were tried (the theme picker was not touched). Nothing fixed.
+
+### Aura theme column (per page)
+
+| Page | Aura theme | Notes |
+|---|---|---|
+| Home (Agent Studio) | PASS with notes | Uses `--aura-*` variables with fallbacks. Hard-coded: `sales_agent.css` lines 67, 97 (`#fff`), 162 (`rgba(0,0,0,.08)` shadow). Inline `style=` at `sales_agent.js` 102, 460, 478. |
+| Get started | PASS with notes | `sales_setup.css` line 36 (`#fff`); inline style at `sales_setup.js` 61, 245. |
+| Inbox | FAIL (SA-020, SA-021) | `sales_inbox.css` and `sales_inbox_classic.css` lines 93 (`rgba(15,23,42,.18)`), 107 (`#fff`), 122/123 (`#15132b`). The two CSS files are near copies. |
+| Meetings | FAIL (SA-024) | `sales_meetings.css` lines 40-43 and 51: status chips use fixed `#0c8a0c`, `#b45309`, `#b91c1c`, `#64748b`, `#d97706`. |
+| Media Studio | FAIL (SA-024) | `media_studio.css` lines 11 (`#fff`), 18 (`#e0a800`), 26, 32-34 (`#1b7f4b`, `#9a6700`, `#b42318`). Light looked right in a screenshot. |
+| Video Studio | FAIL (SA-024) | Same lines as Media Studio plus line 42 (`#000`). |
+| Approval Inbox | PASS | No hard-coded colours; one inline `style=` at `approval_inbox.js` 116 (image size). |
+| Google Drive | FAIL (SA-024) | `drive_connection.css` line 8 (dot colours `#1b7f4b`), line 14 (focus ring `#2b6cb0`, mine from D-7; should use the theme focus colour). |
+| Integrations | FAIL (SA-024) | `sales_channels.css` lines 10, 48, 51, 52, 68, 70, 89, 90 (`#d97706`, `#fff`, several `rgba(15,23,42,…)` shadows); inline styles at `sales_channels.js` 362, 420, 498, 560, 826. Light looked right in a screenshot. |
+| Chrome extension page | PASS with notes | `lead_capture_tokens.css` has no bare colours but only plain Frappe variables (`--card-bg`, `--yellow-500`), not `--aura-*`; the look differs slightly from the other Sales Agent pages. |
+| Agent Runs, Costs and Usage | PASS | No page CSS. |
+| Health check | FAIL (SA-024) | `operations_dashboard.css` lines 5, 9, 14, 15 (`#1b7f4b`, `#b42318`, `#b54708`). |
+| Platform Settings, Settings, list pages | PASS | Standard Frappe forms and lists. |
+
+Other pages (Campaign Studio, Lead Finder, Review new leads, Analytics, Post Composer, Capture Studio, Templates) were not checked visually. By grep they carry many inline `style=` attributes: Templates 42, Capture Studio 24, Review new leads 23, Campaign Studio 22, Lead Finder 17, Analytics 15, Automations 10.
+Contrast: an automatic probe could not read the gradient page background, so it gave no usable numbers. Only screenshots (Media Studio and Integrations in light, many pages in dark) were judged by eye: no unreadable text was seen.
+
+### More bugs
+
+| ID | Page | Steps to reproduce | Expected | Actual | Severity | Likely file |
+|---|---|---|---|---|---|---|
+| SA-020 | Inbox | Click "Hide the list" (the button in the conversation list header), then try to bring the list back: click folders such as "All conversations", reload, switch to another page and back | A visible control to show the list again; a folder click shows its conversations | The list column disappears and no visible button shows it again; the page says "Choose a conversation from the list" with an empty area. The state is saved in the browser (`localStorage.rsa_conv_layout.listHidden`), so it survives reload. A user who hides it once sees an empty inbox forever (this is how I found it) | high | `page/sales_inbox/sales_inbox.js`, `sales_inbox.css` (class `cv no-list`) |
+| SA-021 | Inbox | Click "Hide the menu" (the arrow next to the company name) | Only the narrow folder menu folds to icons, or a clear "Show" button stays in place | The whole left panel (folders, search, "new conversation", profile) disappears and only a lone unlabelled 32 px icon remains at the top left of a blank area. The label says "menu" but it hides folders and search. State is saved across reloads | medium | `sales_inbox.js` (`cv-rail-fold`, `cv-rail-unfold`) |
+| SA-022 | Integrations | Compare the top tiles with the filter chips | The same numbers | Tiles: 9 connected, 3 need attention, 15 available. Chips: All status 48, Connected 15, Not connected 22, Needs attention 8, Unavailable 1. The numbers use different counting and contradict each other | medium | `page/sales_channels/sales_channels.js` (tile and chip counts) |
+| SA-023 | Sidebar (all pages) | Click "Collapse" at the bottom of the sidebar and hover an icon | A tooltip with the page name | Collapse and expand work (224 px ↔ icons only, state kept). On hover I saw no tooltip, so icon-only items are unlabelled (not confirmed; the screenshot may have missed a delayed tooltip) | low | Aura theme sidebar (platform), not this app |
+| SA-024 | Meetings, Media Studio, Video Studio, Google Drive, Integrations, Health check, Inbox, Home, Get started | Read the CSS listed in the table above | Status, shadow and focus colours come from theme variables (`--green-*`, `--red-*`, `--orange-*`, `--shadow-*`, Aura accent) | Fixed hex and rgba colours are used for status chips, dots, shadows and overlays, so they do not follow an accent colour change (checked in light and dark only) | low | files and lines in the Aura table above |
+| SA-025 | Labels, all pages | Compare the same action on different pages | One word per action | The same action has different names: Home uses "Approve" / "Reject" while Approval Inbox uses "Approve" / "Do not approve"; the Home header button "Agent Studio" opens the page the sidebar calls "Home"; the "Conversations" button opens the page called "Inbox" in the sidebar and "Conversations" in the tab; "Hide the menu" hides folders; button style is mixed ("Make it", "Write the plan", "Check the cost", "Create connection", "Send me today's digest", "Run agents now") | low | `sales_agent.js`, `approval_inbox.js`, `sales_inbox.js`, page headers |
+
+Run and cancel buttons: Agent Runs has no run or cancel button on the page (nothing to press); on Home "Run agents now" was not pressed (it would start real runs). Not tested.
+
+State left as found: Inbox `listHidden` is true (as I found it), theme dark, language `en`.
