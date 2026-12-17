@@ -109,4 +109,4 @@ Throwaway data: one label created twice and deleted (verified gone). My browser'
 | Numbers | Latin digits (30, 53, 1000টির) now used everywhere | OK, consistent. Keep Latin digits in new text too |
 
 ## Still English
-Rows in `docs/release/bangla-recheck-65f37ae_bn.csv` (27 rows, none already in `bn.csv` at the time of writing): the date helper text ("1 hour ago", "3 hours ago" and its family), the two Sales setup headings, "Company address", and the Platform Settings labels and help sentences. Frappe form chrome ("Activity", "New Email", "Assign", "Attachments", "Share") and the "Error: Value missing for" prefix belong to Frappe core.
+Rows in `docs/release/bangla-recheck-65f37ae_bn.csv` (28 rows, none already in `bn.csv` at the time of writing): the date helper text ("1 hour ago", "3 hours ago" and its family), the two Sales setup headings, "Company address", and the Platform Settings labels and help sentences. Frappe form chrome ("Activity", "New Email", "Assign", "Attachments", "Share") and the "Error: Value missing for" prefix belong to Frappe core.

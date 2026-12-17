@@ -19,8 +19,8 @@ Local (OpenAI-compatible),লোকাল (OpenAI-সামঞ্জস্যপ
 One Meta app for all Companies: each Company connects its own Pages with Facebook Login.,সব Company-র জন্য একটি Meta অ্যাপ: প্রতিটি Company Facebook Login দিয়ে নিজের পেজ কানেক্ট করে।
 I Accept Responsibility for Google Maps Data Use,Google Maps ডেটা ব্যবহারের দায় আমি নিচ্ছি
 I Accept Responsibility for Google Search Data Use,Google Search ডেটা ব্যবহারের দায় আমি নিচ্ছি
-Enable Brave Search (Web, Places, LLM Context),"Brave Search চালু করুন (ওয়েব, জায়গা, LLM Context)"
-"Experimental: Google Search Headless Browser (Playwright)","পরীক্ষামূলক: Google Search হেডলেস ব্রাউজার (Playwright)"
+"Enable Brave Search (Web, Places, LLM Context)","Brave Search চালু করুন (ওয়েব, জায়গা, LLM Context)"
+Experimental: Google Search Headless Browser (Playwright),পরীক্ষামূলক: Google Search হেডলেস ব্রাউজার (Playwright)
 Monthly Support AI Limit,মাসিক সাপোর্ট এআই সীমা
 Search requests one market research run may use.,একটি মার্কেট রিসার্চ রান সর্বোচ্চ যতগুলো সার্চ রিকোয়েস্ট ব্যবহার করতে পারবে।
 How long Maps-derived fields are kept unless the company's own website confirms them. 0 keeps them.,"Maps থেকে পাওয়া ফিল্ড কতদিন রাখা হবে, যদি না কোম্পানির নিজের ওয়েবসাইট সেগুলো নিশ্চিত করে। ০ দিলে রেখে দেওয়া হয়।"
