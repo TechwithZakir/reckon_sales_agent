@@ -62,7 +62,7 @@ class PlanTests(unittest.TestCase):
         review = next(s for s in plan(auto) if s.key == "review")
         self.assertIn("2 leads", review.detail)  # only the borderline ones reach a person
         manual = next(s for s in plan({**READY, "pending_qualified": 4, "pending_human": 2}) if s.key == "review")
-        self.assertIn("6 lead(s)", manual.detail)
+        self.assertIn("6 leads", manual.detail)
 
     def test_leads_outside_the_market_are_set_aside_only_under_autopilot(self):
         # Live test: 73 leads waited for review, among them Indian companies found before the market filter.
@@ -71,7 +71,7 @@ class PlanTests(unittest.TestCase):
         self.assertIn("10 leads", next(s for s in plan(state) if s.key == "review").detail)
         auto = {**state, "autopilot": True}
         self.assertIn(("auto_triage", DO), keys(auto))
-        self.assertIn("7 lead(s)", next(s for s in plan(auto) if s.key == "review").detail)
+        self.assertIn("7 leads", next(s for s in plan(auto) if s.key == "review").detail)
         order = [k for k, _ in keys({**auto, "auto_approve": True, "pending_qualified": 2})]
         self.assertLess(order.index("auto_triage"), order.index("auto_review"))  # never approve one first
 
@@ -82,7 +82,7 @@ class PlanTests(unittest.TestCase):
         auto = {**state, "autopilot": True}
         self.assertIn(("keep_finding", DO), keys(auto))
         self.assertIn(("auto_triage", DO), keys(auto))
-        self.assertIn("2 lead(s)", next(s for s in plan(auto) if s.key == "review").detail)
+        self.assertIn("2 leads", next(s for s in plan(auto) if s.key == "review").detail)
         self.assertNotIn("keep_finding", [k for k, _ in keys({**auto, "profiles_without_discovery": 1})])
 
     def test_qualified_leads_the_rules_decline_reach_a_person(self):
@@ -92,7 +92,7 @@ class PlanTests(unittest.TestCase):
         self.assertIn("1 lead", next(s for s in plan(auto) if s.key == "review").detail)
         both = {**auto, "pending_qualified": 2, "pending_human": 3}
         self.assertIn(("auto_review", DO), keys(both))
-        self.assertIn("4 lead(s)", next(s for s in plan(both) if s.key == "review").detail)
+        self.assertIn("4 leads", next(s for s in plan(both) if s.key == "review").detail)
         source = (APP / "agents" / "orchestrator.py").read_text(encoding="utf-8")
         self.assertIn("auto_approval_decision(p, rules, approved_today)",
                       source.split("def _split_qualified(")[1].split("\ndef ")[0])

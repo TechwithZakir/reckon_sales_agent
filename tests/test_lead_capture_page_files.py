@@ -22,8 +22,11 @@ def whitelisted(source):
 
 
 def bn_keys():
-    with open(APP / "translations" / "bn.csv", encoding="utf-8", newline="") as fh:
-        return {row[0]: row[1] for row in csv.reader(fh) if len(row) >= 2}
+    rows = {}
+    for name in ("bn.csv", "sa_r2_bn.csv"):  # sa_r2_bn.csv: round 2 rows, until the lead merges them into bn.csv
+        with open(APP / "translations" / name, encoding="utf-8", newline="") as fh:
+            rows.update({row[0]: row[1] for row in csv.reader(fh) if len(row) >= 2})
+    return rows
 
 
 class PageFileTests(unittest.TestCase):
