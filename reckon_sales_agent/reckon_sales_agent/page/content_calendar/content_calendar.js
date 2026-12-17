@@ -1,7 +1,7 @@
 // Content Calendar: month, week and list. Drag a post to another day to move it, or use the buttons or the keyboard.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217f";
+	const V = "?v=20261217g";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-calendar"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Content Calendar"), single_column: true });
@@ -206,7 +206,7 @@
 		move(name, res) {
 			const it = this.find(name);
 			const stop = res.ok ? K().missingAccount(it) : res;
-			if (stop) { this.notice = { text: stop.message, item: stop === res ? "" : name }; this.draw(); return Promise.resolve(); }
+			if (stop) { this.notice = { text: stop.message, item: stop === res ? "" : name }; this.draw(); C().toast(stop.message, "orange"); return Promise.resolve(); }
 			if (this.moving) return Promise.resolve(); // one move at a time: a second drop while the first is saving is ignored
 			this.moving = true;
 			this.focusAfter = true;

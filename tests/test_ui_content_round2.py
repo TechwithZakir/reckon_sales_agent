@@ -202,7 +202,7 @@ class TestBanglaRows(unittest.TestCase):
 class TestAssetsAreBumped(unittest.TestCase):
     def test_all_six_pages_load_the_new_files(self):
         for n in NAMES:
-            self.assertIn('const V = "?v=20261217f";', page(n), n)
+            self.assertIn('const V = "?v=20261217g";', page(n), n)
 
 
 class TestSC016SocialAccountFormWords(unittest.TestCase):
@@ -236,4 +236,6 @@ class TestRound3Fixes(unittest.TestCase):
         form = (APP / "reckon_sales_agent" / "doctype" / "sales_social_account" / "sales_social_account.js").read_text(encoding="utf-8")
         self.assertIn('set_df_property("last_error", "description"', form)
 
-
+    def test_sc032_a_refused_drop_also_shows_a_toast_where_the_person_is_looking(self):
+        src = page("content_calendar")
+        self.assertIn('C().toast(stop.message, "orange")', src)
