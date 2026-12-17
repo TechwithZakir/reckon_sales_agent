@@ -29,7 +29,7 @@ class NotFoundPage(unittest.TestCase):
         self.assertIn("t.not_found_help", page)
         # It is never indexed, and an unknown help center still gives the plain 404 (nothing is revealed about it).
         self.assertIn("noindex = True", code)
-        self.assertIn("if not ref:\n        raise frappe.DoesNotExistError", code.replace("\r\n", "\n"))
+        self.assertIn("if not ref:\n        return _plain_404(context)", code.replace("\r\n", "\n"))
 
 
 if __name__ == "__main__":

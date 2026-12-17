@@ -1,3 +1,4 @@
+{% if not_found %}{{ plain_404 | safe }}{% else %}
 <!doctype html>
 <html lang="{{ locale | e }}" dir="ltr">
 <head>
@@ -94,3 +95,4 @@
 <script src="/assets/reckon_sales_agent/js/help.js" defer></script>
 </body>
 </html>
+{% endif %}

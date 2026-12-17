@@ -78,3 +78,13 @@ still re-checks the subscription, Company ownership and the message, and the AI 
 - The fixed hand-over and away texts go through the same overlay (no unseen send in test mode, none outside the window).
 - Identity for data lookups is unchanged: a WhatsApp phone counts as verified only through `data_guard` (CA8).
 - Tests: `tests/test_conv_whatsapp_auto.py`. Bangla rows in `translations/conv_ca4_bn.csv` for the lead to merge.
+
+## One plain 404 on every public page (2026-12-17)
+The owner saw Frappe's "Server Error, 404, There was an error building this page" with a traceback on `/help/qa-help` (a private test portal): raising
+`frappe.DoesNotExistError` from a www page goes through Frappe's error page, which prints the traceback (always in developer mode). Now the help route,
+`/f/<slug>` and `/l/<code>` do **not raise**: `conversations/helpcenter/plain404.apply(context)` sets status 404, no-store, noindex and a short
+English plus Bangla page ("This page does not exist", link to the main site). Unknown, private, archived, not subscribed and unparseable routes all give
+the same page, with nothing about the portal. Sitemap and robots for a missing portal answer a plain uncached 404. Still raising (CA3 lane, their html is
+under the asset-version guard): `www/chat/frame.py`, `www/chat/index.py`, `www/rate/index.py` for a bad key or token. Use the same `plain404.apply` plus the
+`{% if not_found %}{{ plain_404 | safe }}{% else %}…{% endif %}` wrapper in their html (and bump the asset version).
+Tests: `tests/test_conv_plain404.py`. A new Help Center starts private (`published = 0`) and can go public only with a published article.

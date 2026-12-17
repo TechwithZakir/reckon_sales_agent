@@ -54,6 +54,13 @@ def _date(value):
         return ""
 
 
+def _plain_404(context):
+    from reckon_sales_agent.conversations.helpcenter import plain404
+
+    plain404.apply(context)
+    return context
+
+
 def get_context(context):
     from reckon_sales_agent.conversations.helpcenter import portals, search, seo
     from reckon_sales_agent.conversations.helpcenter.articles import image_hosts_of
@@ -64,10 +71,10 @@ def get_context(context):
     rest = str(frappe.form_dict.get("rest") or "")[:200]
     ref = portals.resolve_portal(str(frappe.request.host or ""), f"/help/{slug}") if slug else None
     if not ref:
-        raise frappe.DoesNotExistError
+        return _plain_404(context)      # unknown, private, archived or not subscribed: all look the same, and never a traceback
     route = portals.parse_route(rest, ref.locales)
     if route.kind == "notfound":
-        raise frappe.DoesNotExistError
+        return _plain_404(context)
     if route.kind in ("sitemap", "robots"):
         _redirect(f"/api/method/reckon_sales_agent.api_help_public.{route.kind}?portal={ref.slug}", False)
 

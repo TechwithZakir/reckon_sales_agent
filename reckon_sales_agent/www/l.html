@@ -1,2 +1,4 @@
+{% if not_found %}{{ plain_404 | safe }}{% else %}
 <!-- Never shown: l.py redirects the visitor, or answers 404 for a link that does not exist. -->
 <p>Redirecting…</p>
+{% endif %}

@@ -79,11 +79,12 @@ def help_feedback(portal: str, article: str, helpful: Any = 1, comment: str | No
     return respond(run)
 
 
-def _xml_response(body: str, mimetype: str):
+def _xml_response(body: str, mimetype: str, status: int = 200):
     from werkzeug.wrappers import Response
 
-    response = Response(body, mimetype=mimetype)
-    response.headers["Cache-Control"] = "public, max-age=900"
+    response = Response(body, mimetype=mimetype, status=status)
+    # A missing help center is a plain 404 that is never cached, so a help center that goes private or is archived is gone at once.
+    response.headers["Cache-Control"] = "public, max-age=900" if status == 200 else "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
@@ -95,7 +96,7 @@ def sitemap(portal: str):
     try:
         ref = _public_portal(portal)
     except ValidationFailed:
-        return _xml_response("Not found", "text/plain")
+        return _xml_response("Not found", "text/plain", 404)
     if ref.hide_from_search_engines:
         return _xml_response(seo.sitemap_xml(frappe.utils.get_url(), ref.slug, []), "application/xml")
     entries = portals.sitemap_entries(ref)
@@ -109,5 +110,5 @@ def robots(portal: str):
     try:
         ref = _public_portal(portal)
     except ValidationFailed:
-        return _xml_response("User-agent: *\nDisallow: /\n", "text/plain")
+        return _xml_response("User-agent: *\nDisallow: /\n", "text/plain", 404)
     return _xml_response(seo.robots_txt(frappe.utils.get_url(), ref.slug, ref.hide_from_search_engines), "text/plain")

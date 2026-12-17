@@ -16,6 +16,9 @@ def get_context(context):
         frappe.db.rollback()
         frappe.log_error(title="Sales Agent click tracking failed")
     if not destination:
-        raise frappe.DoesNotExistError
+        from reckon_sales_agent.conversations.helpcenter import plain404
+
+        plain404.apply(context)
+        return context
     frappe.local.flags.redirect_location = destination
     raise frappe.Redirect
