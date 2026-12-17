@@ -48,3 +48,13 @@ PASS 20, FAIL 3, BLOCKED 2.
 - Import job IMP-01575 cannot be deleted because a billing record (Sales Usage Ledger) points to it; it stays. It holds only the counts of the throwaway import.
 - Erasure log rows from the delete tests stay by design (masked values only).
 - Other testers' "ZZ ..." prospects and campaign QA data were not touched.
+
+## Re-test after the deploy of 89486de (includes 0e56eff)
+
+| Area | Page or flow | Result | Evidence | Defect |
+|---|---|---|---|---|
+| Keyboard focus | Capture Studio, Find customers, Save to Reckon | PASS | 0 controls without a ring | D-1 fixed and deployed |
+| Keyboard focus | Review queue, Sales Analytics | PASS | Only 2 and 14 controls left without a ring; these are disabled buttons and paging controls that cannot take focus | D-1 |
+| Bangla | Sales Analytics advice lines, "Lead import", "Completed" | PASS | No English left except campaign names (data) and "1 hour ago" (Desk's own time text) | D-2, D-3 fixed and deployed |
+| Phone width 390 px | Review queue rows | PASS | Rows end at 381 px (was 396); page width stays 386 | overflow fixed |
+| Language | Administrator back to English | PASS | Read back as en | |
