@@ -11,7 +11,7 @@
 			document.head.appendChild(style);
 		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Save to Reckon (Chrome extension)"), single_column: true });
-		page.add_inner_button(__("Review prospects"), () => frappe.set_route("sales-review"));
+		page.add_inner_button(__("Review new leads"), () => frappe.set_route("sales-review"));
 		wrapper.lct = new TokenPage(page);
 	};
 	frappe.pages["lead-capture-tokens"].on_page_show = (wrapper) => wrapper.lct && wrapper.lct.load();

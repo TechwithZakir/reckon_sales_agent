@@ -7,7 +7,7 @@
 			$(`<style id="rsa-focus-lead-finder">.page-container[data-page-route="lead-finder"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }</style>`).appendTo(document.head);
 		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Lead Finder Studio"), single_column: true });
-		page.add_inner_button(__("Prospect Review"), () => frappe.set_route("sales-review"));
+		page.add_inner_button(__("Review new leads"), () => frappe.set_route("sales-review"));
 		page.add_inner_button(__("Sales Analytics"), () => frappe.set_route("sales-analytics"));
 		wrapper.studio = new LeadFinderStudio(page);
 	};
@@ -798,7 +798,7 @@
 					alert = `<div class="lfs-note bad"><b>${e(j.error_code || __("Failed"))}</b>: ${e(j.error_detail || "")}</div>`;
 				} else if (j.status === "Completed") {
 					alert = j.error_detail ? `<div class="lfs-note warn">${e(j.error_detail)}</div>` : "";
-					alert += `<div class="lfs-note">${lfs_icon("check", 14)} ${__("Done. Research and scoring continue in the background; leads appear in Prospect Review.")}</div>`;
+					alert += `<div class="lfs-note">${lfs_icon("check", 14)} ${__("Done. Research and scoring continue in the background; leads appear under Review new leads.")}</div>`;
 				}
 				panel.find(".lfs-alert").html(alert);
 				panel.find(".lfs-searches").html(r.searches.map((q) => `<div class="lfs-row"><div class="main"><div>${e(q.query_text)}</div>

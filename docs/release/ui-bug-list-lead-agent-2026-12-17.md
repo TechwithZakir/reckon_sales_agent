@@ -114,3 +114,43 @@ Fixed in code, not yet deployed (the lead sends one combined deploy). Re-test in
 | LA-024 | fixed | page titles and page JSON equal the sidebar names (Find customers, Review new leads, Signup forms and lists) |
 
 Chart series colours in Sales Analytics (orange, green, yellow, pink) and the data-driven bar widths stay as colours and `style="width:..."`, because a line must keep its colour and a width comes from the data. The first series follows the theme accent.
+
+## Round 3 status (2026-12-17, erpdev, deployed 9b91493)
+
+Re-tested in a real Chrome tab on erpdev as Administrator (language `en`, nothing real sent). Records named `QA3-` were deleted.
+
+| ID | Round 3 result |
+|---|---|
+| LA-001 | pass (390 px: no control sticks out; the tab strip scrolls sideways by design) |
+| LA-002 | pass (the `<b>` row is left out at import with a plain reason) |
+| LA-003 | pass (Defer and Research again ask first) |
+| LA-004 | pass (tab is in the address, `?review_status=` / `?tab=`) |
+| LA-005 | pass ("No prospects match these filters. Clear the filters to see everyone.") |
+| LA-006 | pass (plain wording; no switch exists, see note) |
+| LA-007 | pass ("Import 1 row") |
+| LA-008 | pass (error under the source box, focus moves there) |
+| LA-009 | pass (specific dialog titles, button names, campaign by name, inline "Please fill in") |
+| LA-010 | pass (`<b>x</b>` refused, nothing saved) |
+| LA-011 | pass (map to review opens with title "Review new leads") |
+| LA-012 | pass (hint beside the disabled Continue) |
+| LA-013 | pass (bad email and script website refused with a plain message) |
+| LA-014 | pass ("A name can be up to 140 characters long. This one has 400.") |
+| LA-015 | partly: lists show the sidebar titles; see LA-025 |
+| LA-016 | pass (plain reason message; new entries are named `DNC-01610`, the series continues from the highest number) |
+| LA-017 | pass (no empty badge) |
+| LA-018 | pass (cells follow the dark theme) |
+| LA-019 | pass for Coverage map and Data protection (item highlighted) |
+| LA-020 | pass (no overlapping chart labels) |
+| LA-021 | pass (no "AI is paused: invalid x-api key" text seen; the page showed no pause) |
+| LA-022 | pass (no `--aura`-less hex on the seven pages; inline `style` is only data widths and show/hide) |
+| LA-023 | pass |
+| LA-024 | pass for titles; see LA-026 |
+
+New in round 3 (found and fixed at once):
+
+| ID | Page | Problem | Fix |
+|---|---|---|---|
+| LA-025 | five list pages (All leads, Do-not-contact, Lead searches, Lead scores, People in campaigns) | My round 2 list scripts replaced the shared list settings, so the intro line and hidden ID column were lost on a direct load | the scripts now add to the shared settings (`sales_*_list.js`) |
+| LA-026 | Review queue, Find customers, Save to Reckon token page, Coverage map | Button and title wording differed from the sidebar: "Defer" (tab says "Put aside"), "Prospect Review", "Review prospects", "Coverage Map" | now "Put aside", "Review new leads", "Review new leads", "Coverage map"; one new Bangla row in `lead_r3_bn.csv` |
+
+Not changed (other areas, for the lead): Home (`sales_agent.js`) buttons "Lead Finder (advanced)" and "Prospect Review"; Campaign Studio and Automation Studio buttons "Capture Studio" (the page is now "Signup forms and lists").

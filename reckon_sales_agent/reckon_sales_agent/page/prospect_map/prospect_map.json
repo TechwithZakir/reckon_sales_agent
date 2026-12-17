@@ -2,7 +2,7 @@
  "doctype": "Page",
  "name": "prospect-map",
  "page_name": "prospect-map",
- "title": "Coverage Map",
+ "title": "Coverage map",
  "icon": "map",
  "module": "Reckon Sales Agent",
  "standard": "Yes",

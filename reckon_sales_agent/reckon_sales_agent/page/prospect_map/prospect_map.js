@@ -1,7 +1,7 @@
 frappe.pages["prospect-map"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Coverage Map"),
+		title: __("Coverage map"),
 		single_column: true,
 	});
 	wrapper.coverage = new CoveragePage(page);
@@ -9,7 +9,7 @@ frappe.pages["prospect-map"].on_page_load = function (wrapper) {
 
 frappe.pages["prospect-map"].on_page_show = function (wrapper) {
 	// The tab title must follow the page when it is reached from a link that carries filters.
-	wrapper.page && wrapper.page.set_title(__("Coverage Map"));
+	wrapper.page && wrapper.page.set_title(__("Coverage map"));
 	wrapper.coverage && wrapper.coverage.load();
 };
 

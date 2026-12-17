@@ -422,7 +422,7 @@ class ProspectReview {
 		const btn = (act, label) => `<button class="btn btn-default btn-xs" data-act="bulk" data-bulk="${act}">${e(label)}</button>`;
 		this.$body.find(".rsa-bulk").html(`<div class="rsa-bulkbar">
 			<b>${e(__("{0} selected", [n]))}</b>
-			${approver ? btn("approve", __("Approve")) : ""}${btn("defer", __("Defer"))}${approver ? btn("reject", __("Reject")) : ""}
+			${approver ? btn("approve", __("Approve")) : ""}${btn("defer", __("Put aside"))}${approver ? btn("reject", __("Reject")) : ""}
 			${btn("research", __("Research again"))}${btn("tag", __("Add tag"))}
 			${approver ? btn("assign", __("Assign owner")) + btn("campaign", __("Add to campaign")) + btn("list", __("Add to list")) : ""}
 			<button class="btn btn-link btn-xs" data-act="unselect">${e(__("Clear selection"))}</button></div>`);

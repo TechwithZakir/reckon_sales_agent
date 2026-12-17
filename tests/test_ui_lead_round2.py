@@ -105,7 +105,7 @@ class OtherPages(unittest.TestCase):
         self.assertNotIn("style=", js)
         for level in range(5):
             self.assertIn(f"cov-l{level}", js)
-        self.assertIn('set_title(__("Coverage Map"))', js)
+        self.assertIn('set_title(__("Coverage map"))', js)
 
     def test_no_hard_coded_colours_in_lead_pages(self):  # LA-022
         for name in ("lead_finder", "sales_analytics", "capture_studio"):
@@ -147,6 +147,10 @@ class OtherPages(unittest.TestCase):
                               ("sales_discovery_campaign", "Lead searches"), ("sales_qualification", "Lead scores"),
                               ("sales_campaign_member", "People in campaigns")):
             self.assertIn(f'set_title(__("{title}"))', read("reckon_sales_agent", "doctype", folder, f"{folder}_list.js"))
+            # LA-025: add to the shared list settings of rsa_lists.js (intro line, hidden ID column), never replace them
+            src = read("reckon_sales_agent", "doctype", folder, f"{folder}_list.js")
+            self.assertRegex(src, r'frappe\.listview_settings\["[^"]+"\] = frappe\.listview_settings\["[^"]+"\] \|\| \{\}')
+            self.assertIn("previousOnload.call(this, listview)", src)
         prospect = read("reckon_sales_agent", "doctype", "sales_prospect", "sales_prospect_list.js")
         self.assertRegex(prospect, r"qualification_status\(value\) \{\s*if \(!value\) return \"\"")
 
