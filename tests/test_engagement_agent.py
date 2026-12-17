@@ -108,7 +108,7 @@ class WiringTests(unittest.TestCase):
     def test_engine(self):
         engine = self.read("campaigns", "engine.py")
         receive = engine.split("def receive_reply(")[1].split("\ndef ")[0]
-        self.assertLess(receive.index('"received:{source_key}"'), receive.index("classify_rules(text)"))  # dedupe first
+        self.assertLess(receive.index('"received", source_key'), receive.index("classify_rules(text)"))  # dedupe first
         send = engine.split("def send_message(")[1].split("\ndef ")[0]
         self.assertIn("within_service_window(prospect.get(\"whatsapp_last_inbound\"), now_datetime())", send)
         self.assertIn("is_reply = bool(message.get(\"is_reply\"))", send)
