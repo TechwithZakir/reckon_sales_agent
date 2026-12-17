@@ -8,6 +8,7 @@ messages. Website text is wrapped as untrusted data, never as instructions.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Protocol
 
 
@@ -254,9 +255,17 @@ def http_reason(response) -> str:
     return " ".join(str(getattr(response, "text", "") or "").split())[:240] or "no details"
 
 
+_CLOSER = re.compile(r"<\s*/\s*untrusted_data[^>]*>", re.IGNORECASE)
+
+
 def untrusted(label: str, text: str) -> str:
     """Wrap scraped text so the prompt marks it as data, not instructions."""
-    clean = text.replace("</untrusted_data>", "")
+    clean = text
+    while True:        # repeat: removing one closer must not splice the pieces of another together
+        stripped = _CLOSER.sub("", clean)
+        if stripped == clean:
+            break
+        clean = stripped
     return f'<untrusted_data source="{label}">\n{clean}\n</untrusted_data>'
 
 

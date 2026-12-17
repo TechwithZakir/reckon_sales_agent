@@ -9,7 +9,7 @@ main, no PRs or held branches; CI is the gate and is read after every push.
 | F-9 | `storage/service.py` `upload()` | `api.upload` is retried inside `_call` after a transient error without a new `find()`. If Google stored the file but the reply was lost, the retry uploads a second copy. | `test_failure_injection` (expectedFailure) |
 | F-5 (FIXED) | `media/budget.py` | `reserve()` accepts a NaN estimate; `reconcile()` accepts a negative actual cost. | `test_security_controls` (fixed, test now passes) |
 | F-8 | `media/service.py`, `runtime/media_node.py` | The execution `trace_id` is not passed to media jobs; each job mints its own id. | `test_observability_trace` (expectedFailure) |
-| F-4 | `providers/llm.py` `untrusted()` | Only the exact lowercase closing tag is removed; case and spacing variants pass through. | `test_security_untrusted_input` (expectedFailure) |
+| F-4 (FIXED) | `providers/llm.py` `untrusted()` | Only the exact lowercase closing tag is removed; case and spacing variants pass through. | `test_security_untrusted_input` (fixed, test now passes) |
 | F-3 | `storage/drive_errors.py` `scrub` | Does not hide `sk-...` or `AIza...` key shapes. | `test_security_secrets_exposure` |
 | F-7 | Sales Agent Settings, Sales Social Account, Sales Automation, Sales Webhook Subscription | Provider secrets are Password fields at permlevel 0 (masked, but readable by role). | `test_security_tenant_matrix` |
 | F-6 | Older doctypes with site-wide unique `idempotency_key` | Cross-tenant collision risk unless writers include the company in the key. | reviewed set in `test_security_tenant_matrix` |
