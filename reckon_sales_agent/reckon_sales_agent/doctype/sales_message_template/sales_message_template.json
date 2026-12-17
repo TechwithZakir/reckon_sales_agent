@@ -70,8 +70,8 @@
    "print": 1
   }
  ],
- "autoname": "hash",
- "naming_rule": "Random",
+ "autoname": "format:TPL-{#####}",
+ "naming_rule": "Expression",
  "title_field": "template_name",
  "show_title_field_in_link": 1,
  "fields": [
