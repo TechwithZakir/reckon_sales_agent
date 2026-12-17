@@ -15,7 +15,7 @@ def load_fix_plural():
     src = read(ROOT / "agents" / "orchestrator.py")
     start, end = src.index("_COUNT_S"), src.index("def plan(")
     ns = {"re": re}
-    exec(src[start:end], ns)  # the two helpers are pure: no frappe needed
+    exec("from __future__ import annotations\n" + src[start:end], ns)  # the two helpers are pure: no frappe needed
     return ns["fix_plural"]
 
 
