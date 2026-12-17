@@ -160,3 +160,14 @@ New in round 3: the hard-coded `?v=20261213a` helper tag (the cause of SA-001/00
 | Bangla check | pages translated | Gaps: the plan lines on Home (for example "24 leads need your decision.") and activity-log lines ("Content rescheduled") are built on the server as plain English and stay English; this existed before round 2 |
 
 Not done: the QA4- deletions (waiting for the owner's own yes in this chat).
+
+## Round 5 status (erpdev after deploy a0bd70b; language flipped to Bangla and restored to English)
+
+| Item | Result |
+|---|---|
+| SA-006 Meetings "Starts on" message | fixed: both messages show under their fields, no popup |
+| Bangla Home plan lines and activity labels | fixed: no English left except Frappe's "yesterday", field-name lists in a stored summary, and test data names |
+| CI for a438578 / a0bd70b | success (#542) |
+| QA4- records | still not deleted: waiting for the owner's own yes typed in this chat |
+
+Open for the owner: SA-009, SA-010, SA-012, SA-019, SA-023 (not code bugs or not reproduced), the "Book" time prompt on a meeting (Frappe's required-field popup), unnamed Frappe list icon buttons.
