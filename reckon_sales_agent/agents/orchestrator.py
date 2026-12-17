@@ -73,19 +73,19 @@ def localize(raw: str, fixed: str, translate) -> str:
 
     def hole(m: re.Match) -> str:
         numbers.append(m.group(0))
-        return "{%d}" % (len(numbers) - 1)
+        return "{" + str(len(numbers) - 1) + "}"
 
     template = re.sub(r"\d+", hole, raw)
     for key in (template, raw):
         said = translate(key)
         if said and said != key:
             for i, n in enumerate(numbers):
-                said = said.replace("{%d}" % i, n)
+                said = said.replace("{" + str(i) + "}", n)
             return said
     return fixed
 
 
-def shown(step: "Step", translate) -> "Step":
+def shown(step: Step, translate) -> Step:
     """A copy of the step with its title and detail in the person's language."""
     import dataclasses
 
