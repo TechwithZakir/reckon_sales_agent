@@ -25,7 +25,7 @@ T = TypeVar("T")
 # Recovery states shown to the user and stored on the connection or job.
 RECONNECT, REPICK_FOLDER, WAIT_RETRY, FREE_SPACE, FIX_FILE = "reconnect", "choose_folder", "retry_later", "free_space", "fix_file"
 
-_SECRET = re.compile(r"(ya29\.[\w\-.]+|1//[\w\-.]+|(?:access_token|refresh_token|client_secret|code|state|key|signature|"
+_SECRET = re.compile(r"(\bsk-[\w\-]{16,}|\bAIza[\w\-]{20,}|\bGOCSPX-[\w\-]{12,}|ya29\.[\w\-.]+|1//[\w\-.]+|(?:access_token|refresh_token|client_secret|code|state|key|signature|"
                      r"X-Goog-Signature|token)=[^&\s\"']+|Bearer\s+[\w\-.~+/=]+|https?://\S*[?&](?:token|sig|signature)=\S*)",
                      re.I)
 

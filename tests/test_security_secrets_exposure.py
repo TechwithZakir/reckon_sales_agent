@@ -26,7 +26,7 @@ HARMLESS = re.compile(r"(has_|is_|_count|_expires|_at$|_kind|_type|_status|_scop
                       r"output_tokens|_tokens$|^tokens$)", re.I)
 
 # Shapes Google Drive errors can carry. Vendor API keys (OpenAI "sk-...", Google "AIza...") are covered by
-# VENDOR_KEYS below: the scrubber does not know them (finding F-3), so those paths must never copy SDK text at all.
+# VENDOR_KEYS below (scrub hides them; provider paths still never copy SDK text).
 FAKE_TOKENS = ["ya29.a0AfH6SMBx-secretvalue123", "1//0gRefreshTokenValue-abc", "Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig",
                "refresh_token=abc123def456", "access_token=zzz999", "https://x.example/file?X-Goog-Signature=deadbeef01"]
 
@@ -83,11 +83,10 @@ VENDOR_KEYS = ["sk-proj-AbCdEf0123456789xyz", "AIzaSyD-1234567890abcdefghijklmno
 
 
 class ScrubberTests(unittest.TestCase):
-    def test_vendor_key_shapes_known_gap_of_the_drive_scrubber(self):
-        # Documents finding F-3: drive_errors.scrub does not recognise these. The Drive path never receives them (its
-        # errors come from Google's client, which carries OAuth tokens, covered above); provider paths do not copy text.
-        leaked = [k for k in VENDOR_KEYS if k in de.scrub(f"error {k}")]
-        self.assertEqual(sorted(leaked), sorted(VENDOR_KEYS), "scrub now hides vendor keys: promote these into FAKE_TOKENS")
+    def test_the_drive_scrubber_hides_vendor_key_shapes(self):
+        for key in VENDOR_KEYS:
+            self.assertNotIn(key, de.scrub(f"error {key} while calling"), key)
+        self.assertIn("[hidden]", de.scrub("bad key sk-" + "A1b2C3d4E5f6G7h8I9j0"))
 
     def test_vendor_keys_in_sdk_errors_never_reach_message_or_detail(self):
         for key in VENDOR_KEYS:
