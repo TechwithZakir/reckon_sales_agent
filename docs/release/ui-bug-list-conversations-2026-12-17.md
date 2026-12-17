@@ -185,3 +185,12 @@ Observation, not yet a bug: Conversation reports counts 6 conversations in the l
 
 Not testable here: phone width (the Chrome window cannot be made narrow through the tool).
 
+## Round 4 status (erpdev, deploy f75fab1, Administrator, English)
+
+| Bug | Round 4 | Evidence |
+|---|---|---|
+| CV-028 | Verified fixed | Add a channel opens with "Website" chosen, the hint shows, the account pickers start hidden, the dialog has role=dialog, Escape closes it, no console error. Settings and Held messages dialogs open the same way. |
+| All earlier bugs | No change since round 3 | Panel bar (Menu, List, Details, Show all, `m` key) works again; Support assistant, Help Center, Settings, Reports and Sales Inbox load with no page error and no console error. |
+
+Counts after round 4: fixed 25, partly fixed 1 (CV-018), unchanged by design 1 (CV-014), open 0, new 0. Still BLOCKED: data export download, Try it, Merge. Phone width cannot be tested with this tool. No localStorage was cleared and the language stayed English.
+
