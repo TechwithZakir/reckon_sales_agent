@@ -4,7 +4,7 @@
 	frappe.pages["automation-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Automation Studio"), single_column: true });
 		page.add_inner_button(__("Campaign Studio"), () => frappe.set_route("campaign-studio"));
-		page.add_inner_button(__("Capture Studio"), () => frappe.set_route("capture-studio"));
+		page.add_inner_button(__("Signup forms and lists"), () => frappe.set_route("capture-studio"));
 		wrapper.aut = new Studio(page);
 	};
 	frappe.pages["automation-studio"].on_page_show = (wrapper) => wrapper.aut && wrapper.aut.show();

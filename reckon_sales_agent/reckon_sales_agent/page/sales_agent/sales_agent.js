@@ -3,8 +3,8 @@
 (() => {
 	frappe.pages["sales-agent"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Home"), single_column: true });
-		page.add_inner_button(__("Lead Finder (advanced)"), () => frappe.set_route("lead-finder"));
-		page.add_inner_button(__("Prospect Review"), () => frappe.set_route("sales-review"));
+		page.add_inner_button(__("Find customers"), () => frappe.set_route("lead-finder"));
+		page.add_inner_button(__("Review new leads"), () => frappe.set_route("sales-review"));
 		page.add_inner_button(__("Analytics"), () => frappe.set_route("sales-analytics"));
 		page.add_inner_button(__("Integrations"), () => frappe.set_route("sales-channels"));
 		page.add_inner_button(__("Open CRM"), () => (window.location.href = "/crm"));

@@ -154,3 +154,14 @@ New in round 3 (found and fixed at once):
 | LA-026 | Review queue, Find customers, Save to Reckon token page, Coverage map | Button and title wording differed from the sidebar: "Defer" (tab says "Put aside"), "Prospect Review", "Review prospects", "Coverage Map" | now "Put aside", "Review new leads", "Review new leads", "Coverage map"; one new Bangla row in `lead_r3_bn.csv` |
 
 Not changed (other areas, for the lead): Home (`sales_agent.js`) buttons "Lead Finder (advanced)" and "Prospect Review"; Campaign Studio and Automation Studio buttons "Capture Studio" (the page is now "Signup forms and lists").
+
+## Round 4 status (2026-12-17, erpdev, deployed f75fab1)
+
+| Item | Result |
+|---|---|
+| LA-025 | pass: the five lists open with their sidebar title and the intro line on the first in-app click, and the ID column stays hidden (the Do-not-contact title seen late in round 3 came from my own earlier test; it shows at once now) |
+| LA-026 | pass: Review queue button "Put aside", Find customers and token page button "Review new leads", tab title "Coverage map" |
+| Home buttons | fixed: "Lead Finder (advanced)" is now "Find customers", "Prospect Review" is now "Review new leads" (`sales_agent.js`) |
+| Studio buttons | fixed: "Capture Studio" is now "Signup forms and lists" on Campaign Studio and Automation Studio |
+| Left alone | longer help sentences on Home and Campaign Studio still say "Prospect Review" and "Capture Studio" inside a sentence; they need new Bangla rows, so they are for the owner of those pages |
+| New bugs | none |

@@ -154,6 +154,16 @@ class OtherPages(unittest.TestCase):
         prospect = read("reckon_sales_agent", "doctype", "sales_prospect", "sales_prospect_list.js")
         self.assertRegex(prospect, r"qualification_status\(value\) \{\s*if \(!value\) return \"\"")
 
+    def test_buttons_use_the_sidebar_names(self):  # LA-026, round 4 buttons on Home and the Studios
+        P = APP / "reckon_sales_agent" / "page"
+        home = (P / "sales_agent" / "sales_agent.js").read_text("utf-8")
+        self.assertIn('add_inner_button(__("Find customers")', home)
+        self.assertIn('add_inner_button(__("Review new leads")', home)
+        for studio in ("campaign_studio", "automation_studio"):
+            src = (P / studio / f"{studio}.js").read_text("utf-8")
+            self.assertIn('add_inner_button(__("Signup forms and lists")', src)
+            self.assertNotIn('add_inner_button(__("Capture Studio")', src)
+
     def test_page_json_modified_was_bumped(self):  # asset version
         for name in ("sales_review", "capture_studio", "lead_finder", "prospect_map", "data_protection", "sales_analytics"):
             self.assertRegex(page(name, "json"), r'"modified": "2026-12-17')
