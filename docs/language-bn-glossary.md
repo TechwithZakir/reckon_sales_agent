@@ -122,3 +122,11 @@ Brand names are in Bangla script (হোয়াটসঅ্যাপ, ফে�
 | CSV | সিএসভি | |
 | Meeting | মিটিং | |
 | Calendar | ক্যালেন্ডার | |
+
+## Style decisions
+
+- **Digits**: Latin digits 0-9 everywhere in Bangla text, with a space before a unit when no placeholder joins them (`1 দিন`, `{0}টি`). Numbers inserted by code are always Latin, so Bangla digits in fixed text would give mixed lines.
+- **Conversation**: one word only, **কনভারসেশন** (never কথোপকথন).
+- **No English word with a hyphen suffix inside Bangla** (`Sales Agent Settings-এ`): write the Banglish name (`সেলস এজেন্ট সেটিংসে`). After a Bangla word write the ending joined (`দিনের`, not `দিন-এর`).
+- **Sentences with a slot** (`{0}` filled with a noun): put the slot as a standalone word so the sentence reads right for any noun.
+- বাটন, not বোতাম; ডুপ্লিকেট, not পুনরাবৃত্তি; বাদ দিন for Reject.

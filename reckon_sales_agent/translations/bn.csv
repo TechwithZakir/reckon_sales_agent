@@ -5523,3 +5523,276 @@ Unknown job status.,কাজের অবস্থা অজানা।
 "Choose economy, standard or premium.","ইকোনমি, স্ট্যান্ডার্ড বা প্রিমিয়াম বেছে নিন।"
 "Choose image, video, voice or transcription.","ছবি, ভিডিও, ভয়েস বা ট্রান্সক্রিপশন বেছে নিন।"
 Unknown scene status.,দৃশ্যের অবস্থা অজানা।
+A contact can hold up to 50 attributes.,একটি কন্টাক্টে সর্বোচ্চ 50টি অ্যাট্রিবিউট থাকতে পারে।
+A conversation can be snoozed for up to 90 days.,একটি কনভারসেশন সর্বোচ্চ 90 দিনের জন্য স্নুজ করা যায়।
+A file is empty or larger than 10 MB.,"একটি ফাইল খালি, অথবা 10 MB-এর চেয়ে বড়।"
+A file is empty or larger than 25 MB.,"একটি ফাইল খালি, অথবা 25 MB-এর চেয়ে বড়।"
+A file is no longer available. Please attach it again.,ফাইলটি আর পাওয়া যাচ্ছে না। আবার ফাইল যোগ করুন।
+A file was blocked by the safety check.,নিরাপত্তা যাচাইয়ে একটি ফাইল আটকে গেছে।
+A filter has too many choices.,একটি ফিল্টারে অনেক বেশি অপশন আছে।
+A team can have up to 200 people.,একটি টিমে সর্বোচ্চ 200 জন থাকতে পারেন।
+A viewer cannot take a conversation.,শুধু দেখার অনুমতি থাকলে কনভারসেশন নিজের দায়িত্বে নেওয়া যায় না।
+A {0} article cannot be moved that way.,লেখাটির অবস্থা: {0}। এভাবে সরানো যাবে না।
+Add a title and some text before publishing.,প্রকাশ করার আগে একটি শিরোনাম ও কিছু লেখা যোগ করুন।
+Add at most {0} websites.,সর্বোচ্চ {0}টি ওয়েবসাইট যোগ করুন।
+Add between 1 and 10 actions.,1 থেকে 10টির মধ্যে কাজ যোগ করুন।
+"Add the choices, one per line.","অপশনগুলো যোগ করুন, প্রতি লাইনে একটি।"
+Add this website to 'Websites the assistant may read' in the settings first.,আগে সেটিংসে ‘যেসব ওয়েবসাইট উৎস হিসেবে পড়তে পারবে’ তালিকায় এই ওয়েবসাইটটি যোগ করুন।
+Add {0}.,{0} যোগ করুন।
+An attribute filter is not valid.,অ্যাট্রিবিউট ফিল্টারটি সঠিক নয়।
+Another article already uses that web address. Choose a different one.,ওই ওয়েব ঠিকানা অন্য একটি লেখায় আগেই ব্যবহার হয়েছে। অন্য একটি ঠিকানা দিন।
+Ask a Sales Agent manager or admin to publish or archive articles.,লেখা প্রকাশ বা আর্কাইভ করতে সেলস এজেন্টের ম্যানেজার বা অ্যাডমিনকে বলুন।
+"Ask a Sales Agent user, manager or admin to write articles.","লেখা তৈরি করতে সেলস এজেন্টের ব্যবহারকারী, ম্যানেজার বা অ্যাডমিনকে বলুন।"
+Attach up to {0} files at a time.,একবারে সর্বোচ্চ {0}টি ফাইল যোগ করুন।
+Automatic replies are not available on this kind of inbox. Use drafts for approval.,এই ধরনের ইনবক্সে নিজে থেকে উত্তর পাঠানো যায় না। অনুমোদনের জন্য খসড়া ব্যবহার করুন।
+Choose Bangla or English.,বাংলা বা ইংরেজি বেছে নিন।
+Choose Company or Personal.,কোম্পানি বা ব্যক্তিগত বেছে নিন।
+Choose English or Bangla as the main language.,প্রধান ভাষা হিসেবে ইংরেজি বা বাংলা বেছে নিন।
+Choose English or Bangla.,ইংরেজি বা বাংলা বেছে নিন।
+Choose Good or Bad.,ভালো বা খারাপ বেছে নিন।
+"Choose Mine, Unassigned or All.","আমার, কাউকে দেওয়া হয়নি বা সব বেছে নিন।"
+"Choose None, Low, Medium, High or Urgent.","কিছু নয়, কম, মাঝারি, উচ্চ বা জরুরি বেছে নিন।"
+"Choose Online, Busy or Offline.","অনলাইন, ব্যস্ত বা অফলাইন বেছে নিন।"
+"Choose Open, Pending, Snoozed or Resolved.","খোলা, অপেক্ষমাণ, স্নুজ করা বা সমাধান হয়েছে বেছে নিন।"
+Choose a category from this help center in the same language.,একই ভাষার এই হেল্প সেন্টার থেকে একটি বিভাগ বেছে নিন।
+Choose a colour from the list.,তালিকা থেকে একটি রং বেছে নিন।
+Choose a date range of up to one year.,সর্বোচ্চ এক বছরের মধ্যে তারিখের সীমা বেছে নিন।
+Choose a different person to merge with.,মার্জ করার জন্য অন্য একজনকে বেছে নিন।
+Choose a file to upload.,আপলোড করার জন্য একটি ফাইল বেছে নিন।
+Choose a help center first.,আগে একটি হেল্প সেন্টার বেছে নিন।
+Choose a parent category from the same help center.,একই হেল্প সেন্টার থেকে একটি মূল বিভাগ বেছে নিন।
+Choose a person from the list.,তালিকা থেকে একজনকে বেছে নিন।
+Choose a priority from the list.,তালিকা থেকে একটি গুরুত্ব বেছে নিন।
+Choose a range of up to one year.,সর্বোচ্চ এক বছরের মধ্যে সময়ের সীমা বেছে নিন।
+Choose a time in the future for the snooze.,স্নুজের জন্য ভবিষ্যতের একটি সময় বেছে নিন।
+"Choose a time zone from the list, for example Asia/Dhaka.","তালিকা থেকে একটি টাইম জোন বেছে নিন, যেমন Asia/Dhaka।"
+Choose a value from the list.,তালিকা থেকে একটি মান বেছে নিন।
+Choose a weekday from the list.,তালিকা থেকে সপ্তাহের একটি দিন বেছে নিন।
+"Choose agent, team, label, channel or inbox.","এজেন্ট, টিম, লেবেল, চ্যানেল বা ইনবক্স বেছে নিন।"
+Choose agreed or asked not to be contacted.,"সম্মতি দিয়েছেন, অথবা যোগাযোগ করতে বারণ করেছেন, এর একটি বেছে নিন।"
+Choose between 0 and {0} months.,0 থেকে {0} মাসের মধ্যে একটি সংখ্যা বেছে নিন।
+Choose one of the listed values.,তালিকার মানগুলোর একটি বেছে নিন।
+Choose one of the lookups in the list.,তালিকার খোঁজগুলোর একটি বেছে নিন।
+Choose one of the modes in the list.,তালিকার ধরনগুলোর একটি বেছে নিন।
+Choose one of the ways to find articles.,লেখা খোঁজার উপায়গুলোর একটি বেছে নিন।
+Choose one of your help centers for this source.,এই উৎসের জন্য আপনার হেল্প সেন্টারগুলোর একটি বেছে নিন।
+Choose one of your help centers.,আপনার হেল্প সেন্টারগুলোর একটি বেছে নিন।
+Choose the details from the list.,তালিকা থেকে তথ্যগুলো বেছে নিন।
+Choose the other language.,অন্য ভাষাটি বেছে নিন।
+Choose what kind of source to add.,কী ধরনের উৎস যোগ করবেন তা বেছে নিন।
+Choose when the rule runs.,নিয়মটি কখন চলবে তা বেছে নিন।
+Choose where it applies and what kind of value it holds.,এটি কোথায় প্রযোজ্য এবং কী ধরনের মান রাখবে তা বেছে নিন।
+Choose whether all or any condition must match.,"সব শর্ত মিলতে হবে, নাকি যেকোনো একটি, তা বেছে নিন।"
+Choose yes or no.,হ্যাঁ বা না বেছে নিন।
+Connect Google Drive first (Integrations). Your documents are stored in your own Drive.,আগে গুগল ড্রাইভ কানেক্ট করুন (ইন্টিগ্রেশন)। আপনার ডকুমেন্ট আপনার নিজের ড্রাইভে থাকে।
+Consent is either given or withdrawn.,"সম্মতি হয় দেওয়া থাকে, নয়তো তুলে নেওয়া থাকে।"
+Deleting conversations needs a system update first. Ask your administrator.,কনভারসেশন মুছতে আগে সিস্টেম আপডেট করতে হবে। আপনার অ্যাডমিনকে বলুন।
+Documents could not be read on this server right now. Try again later.,এই সার্ভারে এখন ডকুমেন্ট পড়া যাচ্ছে না। পরে আবার চেষ্টা করুন।
+Enter a date like 2026-12-31.,তারিখ এভাবে লিখুন: 2026-12-31।
+"Enter a number of months, or 0 to keep everything.","কত মাস রাখবেন তা লিখুন, অথবা সবকিছু রাখতে 0 লিখুন।"
+Enter a number.,একটি সংখ্যা লিখুন।
+Enter a whole number for the hourly limits.,ঘণ্টাপ্রতি সীমার জন্য একটি পূর্ণসংখ্যা লিখুন।
+Enter a whole number from {0} to {1}.,{0} থেকে {1}-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।
+Enter whole numbers of minutes.,মিনিটের জন্য পূর্ণসংখ্যা লিখুন।
+Everyone in a team must be part of this Company.,টিমের সবাইকে এই কোম্পানির সদস্য হতে হবে।
+Fill in '{0}' for this action.,এই কাজের জন্য ‘{0}’ পূরণ করুন।
+Give a start and an end date.,শুরু ও শেষের তারিখ দিন।
+Give the category a name and choose a help center.,বিভাগটির একটি নাম দিন এবং একটি হেল্প সেন্টার বেছে নিন।
+Give the folder a name (up to 60 characters).,ফোল্ডারটির একটি নাম দিন (সর্বোচ্চ 60টি অক্ষর)।
+Give the help center a name and an address.,হেল্প সেন্টারটির একটি নাম ও একটি ঠিকানা দিন।
+Give the label a short name without commas (up to 40 characters).,লেবেলটির কমা ছাড়া একটি ছোট নাম দিন (সর্বোচ্চ 40টি অক্ষর)।
+Give the macro a name (up to 60 characters).,ম্যাক্রোটির একটি নাম দিন (সর্বোচ্চ 60টি অক্ষর)।
+Give the policy a name (up to 60 characters).,নীতিটির একটি নাম দিন (সর্বোচ্চ 60টি অক্ষর)।
+Give the rule a name (up to 80 characters).,নিয়মটির একটি নাম দিন (সর্বোচ্চ 80টি অক্ষর)।
+Give the schedule a name (up to 60 characters).,শিডিউলটির একটি নাম দিন (সর্বোচ্চ 60টি অক্ষর)।
+Give the team a name (up to 60 characters).,টিমটির একটি নাম দিন (সর্বোচ্চ 60টি অক্ষর)।
+"Google Drive is not connected for this company, so files cannot be received yet.","এই কোম্পানির জন্য গুগল ড্রাইভ কানেক্ট করা নেই, তাই এখনো ফাইল নেওয়া যাচ্ছে না।"
+Keep '{0}' under {1} characters.,‘{0}’ {1}টি অক্ষরের মধ্যে রাখুন।
+"Keep the answer under 4,000 characters.","উত্তর 4,000 অক্ষরের মধ্যে রাখুন।"
+"Keep the article under {0:,} characters.","লেখাটি {0:,} অক্ষরের মধ্যে রাখুন।"
+Keep the message under {0} characters.,মেসেজ {0}টি অক্ষরের মধ্যে রাখুন।
+"Keep {0} under {1:,} characters.","{0} {1:,} অক্ষরের মধ্যে রাখুন।"
+"Minutes must be between 0 and 525600, and 'at risk' between 1 and 99 percent.","মিনিট 0 থেকে 525600-এর মধ্যে হতে হবে, আর ‘ঝুঁকিতে’ 1 থেকে 99 শতাংশের মধ্যে।"
+Move or archive the articles in this category first.,আগে এই বিভাগের লেখাগুলো অন্য বিভাগে সরান বা আর্কাইভ করুন।
+No AI service is set up for your company yet.,আপনার কোম্পানির জন্য এখনো কোনো এআই সেবা সেট করা হয়নি।
+No readable text was found in that file.,ওই ফাইলে পড়ার মতো কোনো লেখা পাওয়া যায়নি।
+No readable text was found on that page.,ওই পাতায় পড়ার মতো কোনো লেখা পাওয়া যায়নি।
+One of the conditions is not available.,একটি শর্ত পাওয়া যাচ্ছে না।
+One of the details is not something this lookup can show.,একটি তথ্য এই খোঁজে দেখানো যায় না।
+One of the filters is not available.,একটি ফিল্টার পাওয়া যাচ্ছে না।
+One of these attributes is not defined for your Company.,এর একটি অ্যাট্রিবিউট আপনার কোম্পানিতে তৈরি করা নেই।
+Only a message that failed can be sent again.,"যে মেসেজ যায়নি, শুধু সেটিই আবার পাঠানো যায়।"
+Only a person can approve a draft.,শুধু একজন মানুষই খসড়া অনুমোদন করতে পারেন।
+Only these placeholders can be used: {0},শুধু এই প্লেসহোল্ডারগুলো ব্যবহার করা যাবে: {0}
+Please enter a number between 0 and 1.,0 থেকে 1-এর মধ্যে একটি সংখ্যা লিখুন।
+Please enter a number for {0}.,{0}: একটি সংখ্যা লিখুন।
+Please enter a number from {0} to {1} for {2}.,{2}: {0} থেকে {1}-এর মধ্যে একটি সংখ্যা লিখুন।
+Please enter a number from {0} to {1}.,{0} থেকে {1}-এর মধ্যে একটি সংখ্যা লিখুন।
+Please enter a number.,একটি সংখ্যা লিখুন।
+Please fill in {0}.,{0} লিখুন।
+Publish at least one article before opening the help center to the public.,হেল্প সেন্টার সবার জন্য খোলার আগে অন্তত একটি লেখা প্রকাশ করুন।
+"Reading PDF files is not set up on this server yet. Upload a Word, text or Markdown version of the document instead.","এই সার্ভারে এখনো পিডিএফ ফাইল পড়ার ব্যবস্থা চালু হয়নি। এর বদলে ডকুমেন্টের Word, টেক্সট বা Markdown কপি আপলোড করুন।"
+Remove the sub-categories first.,আগে উপবিভাগগুলো সরান।
+Search for up to 100 characters.,সর্বোচ্চ 100টি অক্ষর লিখে খুঁজুন।
+"Set a first reply time, a resolution time, or both.","প্রথম উত্তরের সময়, সমাধানের সময়, অথবা দুটিই ঠিক করুন।"
+That PDF could not be read. It may be a scan; upload a text version.,ওই পিডিএফ পড়া যায়নি। এটি স্ক্যান করা হতে পারে; টেক্সট কপি আপলোড করুন।
+That PDF is password protected. Remove the password and upload it again.,ওই পিডিএফে পাসওয়ার্ড দেওয়া আছে। পাসওয়ার্ড সরিয়ে আবার আপলোড করুন।
+That Word file could not be read. Save it again as .docx and retry.,ওই Word ফাইল পড়া যায়নি। এটি .docx হিসেবে আবার সেভ করে চেষ্টা করুন।
+That Word file has no readable text.,ওই Word ফাইলে পড়ার মতো কোনো লেখা নেই।
+That Word file is too large or unusual to read safely.,ওই Word ফাইল নিরাপদে পড়ার জন্য অনেক বড় বা অস্বাভাবিক।
+That Word file is too large to read.,ওই Word ফাইল পড়ার জন্য অনেক বড়।
+That action is not available.,ওই কাজটি পাওয়া যাচ্ছে না।
+That address cannot be used. Use the public address of a web page (https://...).,ওই ঠিকানা ব্যবহার করা যাবে না। কোনো ওয়েব পাতার সবার জন্য খোলা ঠিকানা দিন (https://...)।
+That attribute is not defined.,ওই অ্যাট্রিবিউট তৈরি করা নেই।
+That date does not look right.,তারিখটি ঠিক মনে হচ্ছে না।
+That domain does not look right.,ডোমেইনটি ঠিক মনে হচ্ছে না।
+That file could not be read safely. Save it again or upload a text version.,"ওই ফাইল নিরাপদে পড়া যায়নি। আবার সেভ করুন, অথবা টেক্সট কপি আপলোড করুন।"
+That file is empty.,ওই ফাইল খালি।
+That file is larger than 10 MB.,ওই ফাইল 10 MB-এর চেয়ে বড়।
+That file is {0:.1f} MB and the limit is {1} MB. Split it into smaller files or upload the text.,"ওই ফাইল {0:.1f} MB, কিন্তু সীমা {1} MB। এটি ছোট ছোট ফাইলে ভাগ করুন, অথবা শুধু লেখাটি আপলোড করুন।"
+That file took too long to read. Split it into smaller files or upload the text.,"ওই ফাইল পড়তে অনেক সময় লেগেছে। এটি ছোট ছোট ফাইলে ভাগ করুন, অথবা শুধু লেখাটি আপলোড করুন।"
+That key is already used.,ওই কী আগেই ব্যবহার হয়েছে।
+That kind of source is not available.,ওই ধরনের উৎস পাওয়া যাচ্ছে না।
+That label does not exist.,ওই লেবেল নেই।
+That name is already used. Choose another.,ওই নাম আগেই ব্যবহার হয়েছে। অন্য একটি নাম দিন।
+That page could not be read. Check the address and try again.,ওই পাতা পড়া যায়নি। ঠিকানা দেখে আবার চেষ্টা করুন।
+"That page sends visitors to another website, which is not allowed. Use the final address.","ওই পাতা ভিজিটরকে অন্য ওয়েবসাইটে পাঠিয়ে দেয়, যা অনুমোদিত নয়। শেষের ঠিকানাটি দিন।"
+That person does not have access to this inbox.,ওই ব্যক্তির এই ইনবক্সে অ্যাক্সেস নেই।
+That person is not part of this Company.,ওই ব্যক্তি এই কোম্পানির সদস্য নন।
+That quick reply is not available to rules.,ওই দ্রুত উত্তর নিয়মে ব্যবহার করা যায় না।
+That short code is already used.,ওই ছোট কোড আগেই ব্যবহার হয়েছে।
+That text is too long (at most {0} characters).,লেখাটি অনেক বড়। সর্বোচ্চ {0}টি অক্ষর লিখুন।
+That value is too long.,মানটি অনেক বড়।
+"That website asks software not to read it (robots.txt), so it was not added.","ওই ওয়েবসাইট সফটওয়্যারকে এটি পড়তে বারণ করে (robots.txt), তাই এটি যোগ করা হয়নি।"
+That website could not be checked right now. Try again later.,ওই ওয়েবসাইট এখন যাচাই করা যায়নি। পরে আবার চেষ্টা করুন।
+"The address can use lower-case letters, numbers and single dashes (3 to 40 characters), and some words are kept for the system. Please choose another.","ঠিকানায় ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও একটি করে ড্যাশ (-) ব্যবহার করা যাবে (3 থেকে 40টি অক্ষর), আর কিছু শব্দ সিস্টেমের জন্য রাখা আছে। অন্য একটি ঠিকানা দিন।"
+The assistant could not make a suggestion this time. Please try again or write it yourself.,"অ্যাসিস্ট্যান্ট এবার কোনো পরামর্শ দিতে পারেনি। আবার চেষ্টা করুন, অথবা নিজে লিখুন।"
+The closing time must be after the opening time.,বন্ধের সময় খোলার সময়ের পরে হতে হবে।
+The contact link must start with https:// or mailto:.,যোগাযোগের লিংক https:// বা mailto: দিয়ে শুরু হতে হবে।
+The conversation was not found.,কনভারসেশনটি পাওয়া যায়নি।
+The copilot is switched off for your company. Ask an admin to turn it on in Support assistant settings.,আপনার কোম্পানির জন্য কোপাইলট বন্ধ আছে। সাপোর্ট অ্যাসিস্ট্যান্টের সেটিংসে এটি চালু করতে অ্যাডমিনকে বলুন।
+The daily AI limit for support is used up. It resets tomorrow.,সাপোর্টের জন্য আজকের এআই সীমা শেষ। আগামীকাল আবার চালু হবে।
+The email could not be read.,ইমেইলটি পড়া যায়নি।
+The file content does not match its type.,ফাইলের ভেতরের বিষয় তার ধরনের সঙ্গে মেলে না।
+The file could not be read.,ফাইলটি পড়া যায়নি।
+The file did not arrive. Please attach it again.,ফাইলটি পৌঁছায়নি। আবার ফাইল যোগ করুন।
+The file does not look like a text file.,ফাইলটি টেক্সট ফাইলের মতো মনে হচ্ছে না।
+The file does not match what was announced. Please attach it again.,ফাইলটি আগে যা জানানো হয়েছিল তার সঙ্গে মেলে না। আবার ফাইল যোগ করুন।
+The file is bigger than you said it would be.,ফাইলটি আপনার জানানো আকারের চেয়ে বড়।
+The file type does not match its name.,ফাইলের ধরন তার নামের সঙ্গে মেলে না।
+The filter is not valid.,ফিল্টারটি সঠিক নয়।
+"The key can use lowercase letters, numbers and _ (start with a letter, up to 32).","কী-তে ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও _ ব্যবহার করা যাবে (অক্ষর দিয়ে শুরু করুন, সর্বোচ্চ 32টি)।"
+The message cannot be empty.,মেসেজ খালি রাখা যাবে না।
+The message could not be read.,মেসেজটি পড়া যায়নি।
+The message is empty.,মেসেজটি খালি।
+The message is too large.,মেসেজটি অনেক বড়।
+The monthly support AI limit is used up. A person will answer instead.,এই মাসের সাপোর্ট এআই সীমা শেষ। এর বদলে একজন মানুষ উত্তর দেবেন।
+The order must be a number.,ক্রম একটি সংখ্যা হতে হবে।
+The original document is not available. Upload it again.,আসল ডকুমেন্টটি পাওয়া যাচ্ছে না। আবার আপলোড করুন।
+The page marker is not valid.,পাতার চিহ্নটি সঠিক নয়।
+The position must be a number.,অবস্থান একটি সংখ্যা হতে হবে।
+The privacy link must start with https://,গোপনীয়তার লিংক https:// দিয়ে শুরু হতে হবে।
+The request is not valid.,অনুরোধটি সঠিক নয়।
+The request is too large.,অনুরোধটি অনেক বড়।
+"The short code can use lowercase letters, numbers, - and _ (up to 32).","ছোট কোডে ছোট হাতের ইংরেজি অক্ষর, সংখ্যা, - ও _ ব্যবহার করা যাবে (সর্বোচ্চ 32টি)।"
+The site address is not set.,সাইটের ঠিকানা সেট করা নেই।
+"The translation link can use letters, numbers, hyphens and underscores only.","অনুবাদের লিংকে শুধু ইংরেজি অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর ব্যবহার করা যাবে।"
+"The web address can use letters, numbers and single hyphens only.","ওয়েব ঠিকানায় শুধু ইংরেজি অক্ষর, সংখ্যা ও একটি করে হাইফেন ব্যবহার করা যাবে।"
+The webhook address did not answer.,ওয়েবহুক ঠিকানা সাড়া দেয়নি।
+The webhook address is not a public https address.,ওয়েবহুক ঠিকানাটি সবার জন্য খোলা https ঠিকানা নয়।
+There is already a translation in that language.,ওই ভাষায় অনুবাদ আগেই আছে।
+There is no customer message to answer yet.,উত্তর দেওয়ার মতো গ্রাহকের কোনো মেসেজ এখনো নেই।
+There is nothing to summarise yet.,সারসংক্ষেপ করার মতো কিছু এখনো নেই।
+There was no text to import.,ইম্পোর্ট করার মতো কোনো লেখা ছিল না।
+These switches are only for WhatsApp inboxes.,এই সুইচগুলো শুধু হোয়াটসঅ্যাপ ইনবক্সের জন্য।
+This action has a setting that is not allowed.,এই কাজে এমন একটি সেটিং আছে যা অনুমোদিত নয়।
+This action is not available.,এই কাজটি পাওয়া যাচ্ছে না।
+"This article was published once, so it cannot be deleted. Archive it instead.","এই লেখা একবার প্রকাশ হয়েছে, তাই মুছে ফেলা যাবে না। এর বদলে আর্কাইভ করুন।"
+This channel is not set up.,এই চ্যানেল সেট করা নেই।
+This channel is not supported.,এই চ্যানেল সাপোর্ট করা হয় না।
+This chat has no key yet. Save the chat settings first.,এই চ্যাটের এখনো কোনো কী নেই। আগে চ্যাটের সেটিংস সেভ করুন।
+This contact asked us to stop. They need to agree again themselves.,এই কন্টাক্ট আমাদের যোগাযোগ বন্ধ করতে বলেছেন। তাঁকে নিজেকেই আবার সম্মতি দিতে হবে।
+This conversation reached its daily AI limit.,এই কনভারসেশনের আজকের এআই সীমা শেষ।
+This file is empty.,এই ফাইল খালি।
+This file is larger than 5 MB.,এই ফাইল 5 MB-এর চেয়ে বড়।
+"This file is not the kind it says it is, so it was not sent.","ফাইলটি যে ধরনের বলে দাবি করছে সেই ধরনের নয়, তাই পাঠানো হয়নি।"
+This file is too large to open here.,এই ফাইল এখানে খোলার জন্য অনেক বড়।
+"This file type cannot be sent. You can send JPG, PNG, WebP, PDF or text files.","এই ধরনের ফাইল পাঠানো যায় না। আপনি JPG, PNG, WebP, পিডিএফ বা টেক্সট ফাইল পাঠাতে পারবেন।"
+This file was already uploaded.,এই ফাইল আগেই আপলোড করা হয়েছে।
+This help center does not offer that language yet. Add it to the help center first.,এই হেল্প সেন্টারে এখনো ওই ভাষা নেই। আগে হেল্প সেন্টারে ভাষাটি যোগ করুন।
+This inbox cannot send files.,এই ইনবক্স থেকে ফাইল পাঠানো যায় না।
+This inbox does not accept attachments.,এই ইনবক্সে ফাইল যোগ করা যায় না।
+This inbox is turned off.,এই ইনবক্স বন্ধ করা আছে।
+This is not a Meta channel.,এটি মেটার কোনো চ্যানেল নয়।
+"This kind of file cannot be sent. Use a picture, a PDF, a text, Word or Excel file, or a voice note.","এই ধরনের ফাইল পাঠানো যায় না। ছবি, পিডিএফ, টেক্সট, Word বা Excel ফাইল, অথবা ভয়েস নোট ব্যবহার করুন।"
+This macro does something you are not allowed to do.,এই ম্যাক্রো এমন কাজ করে যার অনুমতি আপনার নেই।
+This message does not belong to this inbox.,এই মেসেজ এই ইনবক্সের নয়।
+This message is not waiting for approval.,এই মেসেজ অনুমোদনের অপেক্ষায় নেই।
+This upload has expired. Please attach the file again.,এই আপলোডের সময় শেষ হয়ে গেছে। আবার ফাইল যোগ করুন।
+"To send answers without approval, type {0} to confirm.","অনুমোদন ছাড়া উত্তর পাঠাতে, নিশ্চিত করতে {0} লিখুন।"
+"To turn on automatic replies, type {0} to confirm.","নিজে থেকে উত্তর পাঠানো চালু করতে, নিশ্চিত করতে {0} লিখুন।"
+Too many values at once.,একসঙ্গে অনেক বেশি মান দেওয়া হয়েছে।
+Turn on automatic replies in the assistant settings first.,আগে অ্যাসিস্ট্যান্টের সেটিংসে নিজে থেকে উত্তর পাঠানো চালু করুন।
+Type a question a customer might ask.,"গ্রাহক যে প্রশ্ন করতে পারেন, তা লিখুন।"
+"Upload a PDF, Word (.docx), text (.txt), Markdown (.md), HTML or CSV file.","একটি পিডিএফ, Word (.docx), টেক্সট (.txt), Markdown (.md), HTML বা সিএসভি ফাইল আপলোড করুন।"
+Use a colour like #1a73e8.,#1a73e8-এর মতো একটি রং দিন।
+"Use a short key with lowercase letters, numbers and underscores.","ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও আন্ডারস্কোর দিয়ে একটি ছোট কী দিন।"
+Use the WhatsApp switches under this inbox to turn on automatic replies.,নিজে থেকে উত্তর পাঠানো চালু করতে এই ইনবক্সের নিচের হোয়াটসঅ্যাপ সুইচগুলো ব্যবহার করুন।
+"Use the full address of a public page, starting with https://.","সবার জন্য খোলা একটি পাতার পুরো ঠিকানা দিন, https:// দিয়ে শুরু করে।"
+We do not have an email address for this customer.,এই গ্রাহকের কোনো ইমেইল ঠিকানা আমাদের কাছে নেই।
+Write a message first.,আগে একটি মেসেজ লিখুন।
+Write both the question and the answer.,প্রশ্ন ও উত্তর দুটোই লিখুন।
+Write holidays like 2026-12-25.,ছুটির দিন এভাবে লিখুন: 2026-12-25।
+Write the note first.,আগে নোটটি লিখুন।
+Write the reply (up to 3000 characters).,উত্তরটি লিখুন (সর্বোচ্চ 3000টি অক্ষর)।
+You are not part of a Company.,আপনি কোনো কোম্পানির সদস্য নন।
+You can only edit your own drafts. Ask a manager to change a published article.,আপনি শুধু নিজের খসড়া এডিট করতে পারবেন। প্রকাশিত লেখা বদলাতে ম্যানেজারকে বলুন।
+You can only send your own drafts for review.,আপনি শুধু নিজের খসড়া রিভিউয়ের জন্য পাঠাতে পারবেন।
+You cannot send articles for review.,আপনি রিভিউয়ের জন্য লেখা পাঠাতে পারবেন না।
+You cannot use this macro.,এই ম্যাক্রো ব্যবহারের অনুমতি আপনার নেই।
+You do not have access to that answer.,ওই উত্তরে আপনার অ্যাক্সেস নেই।
+You do not have access to that article.,ওই লেখায় আপনার অ্যাক্সেস নেই।
+You do not have access to that category.,ওই বিভাগে আপনার অ্যাক্সেস নেই।
+You do not have access to that help center.,ওই হেল্প সেন্টারে আপনার অ্যাক্সেস নেই।
+You do not have access to that inbox.,ওই ইনবক্সে আপনার অ্যাক্সেস নেই।
+You do not have access to that knowledge source.,ওই নলেজ উৎসে আপনার অ্যাক্সেস নেই।
+You do not have access to that message.,ওই মেসেজে আপনার অ্যাক্সেস নেই।
+You do not have permission to do this.,এটি করার অনুমতি আপনার নেই।
+You do not have permission to open this file.,এই ফাইল খোলার অনুমতি আপনার নেই।
+Your company settings are not set up yet.,আপনার কোম্পানির সেটিংস এখনো সেট করা হয়নি।
+Your company's AI limit for this month is used up. You can write the reply yourself.,আপনার কোম্পানির এই মাসের এআই সীমা শেষ। উত্তরটি আপনি নিজে লিখতে পারবেন।
+{0} is too long (at most {1} characters).,{0} অনেক বড়। সর্বোচ্চ {1}টি অক্ষর লিখুন।
+“{0}” is not a website address we can use. Write it like https://www.example.com (no path). Use https://*.example.com for all subdomains.,“{0}” ব্যবহারযোগ্য ওয়েবসাইটের ঠিকানা নয়। এভাবে লিখুন: https://www.example.com (পাতার অংশ ছাড়া)। সব সাবডোমেইনের জন্য https://*.example.com দিন।
+a title,শিরোনাম
+the name,নাম
+the description,বিবরণ
+the summary,সারসংক্ষেপ
+the page title,পাতার শিরোনাম
+The name,নাম
+The description,বিবরণ
+The summary,সারসংক্ষেপ
+The page title,পাতার শিরোনাম
+A title,শিরোনাম
+the most records to show,সর্বোচ্চ কয়টি রেকর্ড দেখানো হবে
+the lookups allowed per day,দিনে কতবার অনুসন্ধান করা যাবে
+conversation,কনভারসেশন
+message,মেসেজ
+inbox,ইনবক্স
+label,লেবেল
+macro,ম্যাক্রো
+article,লেখা
+category,বিভাগ
+contact,কন্টাক্ট
+help center,হেল্প সেন্টার
+lookup,খোঁজ
+source,উৎস
+draft,খসড়া
+in review,রিভিউতে
+archived,আর্কাইভ করা
+user,ব্যবহারকারী
+team,টিম
+priority,গুরুত্ব
+canned,দ্রুত উত্তর
+text,লেখা
+subscription,ওয়েবহুক
+key,কী

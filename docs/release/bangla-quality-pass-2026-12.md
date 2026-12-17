@@ -224,3 +224,31 @@ A scan of `_("…")` literals in non-test Python files found 167 with no row. 14
 
 - Fragments such as "The picture", "The post" are subjects of "{0} belongs to another Company." and were translated as noun+টি; they read well only in that sentence.
 - CI for these commits has not been read (GitHub rate limit).
+
+---
+
+# Round 3: Conversations server messages
+
+263 staged rows from `conv_ca1_bn.csv` (CA1, `e815b05`) were rewritten and appended to `bn.csv`, plus 10 slot-word rows (draft, in review, archived, user, team, priority, hours, canned, subscription and similar field names) that had no row. 273 rows appended, `bn.csv` now has 5,798 rows. `tests/test_conv_i18n.py` and the full pre-push check pass. `conv_ca1_bn.csv` was left unchanged.
+
+Choice words follow the existing screen labels (খোলা, অপেক্ষমাণ, স্নুজ করা, সমাধান হয়েছে, আমার, কাউকে দেওয়া হয়নি, গুরুত্ব, বিভাগ, ম্যাক্রো, লেবেল); article is লেখা as elsewhere. Slot sentences keep the slot as a standalone word.
+
+## Round 3: rows to confirm
+
+- `A {0} article cannot be moved that way.` → লেখাটির অবস্থা: {0}। এভাবে সরানো যাবে না। : slot is a lowercased English status (draft/in review/published/archived); needs the extra rows to be translated
+- `contact` → কন্টাক্ট : bn.csv has Contact=যোগাযোগ (label); noun item uses কন্টাক্ট as elsewhere
+- `article` → লেখা : follows bn.csv (লেখা, হেল্প সেন্টারের লেখা) though quick draft said আর্টিকেল
+- `Please enter a number for {0}.` → {0}: একটি সংখ্যা লিখুন। : slot reads as a heading; check how it looks
+- `Choose Open, Pending, Snoozed or Resolved.` → খোলা, অপেক্ষমাণ, স্নুজ করা বা সমাধান হয়েছে বেছে নিন। : uses exact bn.csv status words; 'সমাধান হয়েছে' reads verbal in a list
+- `Fill in '{0}' for this action.` → এই কাজের জন্য ‘{0}’ পূরণ করুন। : {0} is a snake-case field name turned to English words (user, team, text...); extras added
+
+## Round 3: read these first
+
+1. A {0} article cannot be moved that way. → লেখাটির অবস্থা: {0}। এভাবে সরানো যাবে না।
+2. contact → কন্টাক্ট
+3. article → লেখা
+4. Please enter a number for {0}. → {0}: একটি সংখ্যা লিখুন।
+5. Choose Open, Pending, Snoozed or Resolved. → খোলা, অপেক্ষমাণ, স্নুজ করা বা সমাধান হয়েছে বেছে নিন।
+6. Fill in '{0}' for this action. → এই কাজের জন্য ‘{0}’ পূরণ করুন।
+7. Choose agreed or asked not to be contacted. → সম্মতি দিয়েছেন, অথবা যোগাযোগ করতে বারণ করেছেন, এর একটি বেছে নিন।
+8. That website asks software not to read it (robots.txt), so it was not added. → ওই ওয়েবসাইট সফটওয়্যারকে এটি পড়তে বারণ করে (robots.txt), তাই এটি যোগ করা হয়নি।
