@@ -161,3 +161,44 @@ Re-tested as Administrator, language `en`, dark theme (light checked on all six 
 
 - Library: both `QA2-` captions deleted. Ideas: `QA2 idea` set to "Not now". Post `gobiu078o9` ("QA2-r3 topic") is Cancelled (posts cannot be hard-deleted).
 - Round 1 records are still Cancelled or Dismissed (ids above). Language `en`, theme restored to dark (page only), no setting changed, localStorage not cleared, no account connected, nothing sent.
+
+## Round 4 status (re-test on erpdev, `f75fab1`, assets `?v=20261217f`)
+
+Administrator, language `en` at the start and at every action (see the note on a Bangla blip below), dark theme, hard refresh first.
+
+| ID | Status | What I saw |
+|---|---|---|
+| SC-029 | Fixed | "+" on 5 Dec (past) opens the composer with a notice "That day has already passed, so no time was set. Choose a day from today on." "Go out on" stays empty. One leftover: the address keeps `?planned_date=2026-12-05`. |
+| SC-030 | Fixed | The 300-letter name wraps inside the Library delete confirm; No / Yes stay visible. |
+| SC-031 | Fixed | A plain note sits under "Last Error": "This is the platform's own message, so it can sound technical. Press Check Connection, or connect the account again." The raw text is still shown, as designed. |
+| SC-018 | Fixed | Hub row reads "Connected. Posts from here are made by hand". Other channels read "You post this one by hand". |
+| SC-014, SC-015, SC-017, SC-022 | Unchanged (decided or outside this repo) | SC-022: see the request list below. |
+
+All earlier fixes (SC-001 to SC-028) still hold in a quick pass: tab title right on all six pages at 3.6 s, no pale solid blocks in dark, light theme readable on the Hub, one `hub_summary` request, one data-driven inline width left (`content_views.js:106`).
+
+**Full pass:** six Content pages, the Social account form and the Integrations cards: no console errors; no sideways scroll at 390 px or 768 px (all six pages and Integrations); Social publishing card says "Off"; Facebook "Needs attention / Reconnect needed", Instagram "Connected", LinkedIn, X, TikTok, YouTube "Not connected". Labels and names are one style.
+
+**Calendar drag with the real mouse (`left_click_drag`):** works. A post dragged from 24 Dec to 26 Dec showed "Moved." and the day changed (stored `planned_at` 2026-12-26 03:00:00, which is 09:00 local, so the time of day is kept).
+
+**Non-manager refusal:** not tested. Non-manager users exist, but I cannot sign in as them (shared session, no passwords) and I was told not to create users or change roles.
+
+**Requests over 3 s, for the record (Library page, fresh load):** `/api/method/reckon_sales_agent.api_v1_media.asset_file` 8545 ms, 5943 ms, 4614 ms, 3450 ms; `/api/method/reckon_sales_agent.api_v1_video.video_file` 7331 ms; `/api/method/reckon_sales_agent.api_conversations.dock_access` 3138 ms (the Conversations dock, not Content). Hub: none over 3 s. Media files left untouched.
+
+### New in round 4
+
+| ID | Page | Steps | Expected | Actual | Severity | Likely file |
+|---|---|---|---|---|---|---|
+| SC-032 | Content Calendar, drag | Drag a post (24 Dec) onto a day that has passed (16 Dec), then watch for a message. | A short notice such as "That day has already passed." | The post stays where it was and no message appeared (looked about 1.5 s after the drop). Could not tell if the drop is refused by design. | low | `content_cal.js` drop handler |
+
+### Note for the lead: language blip
+
+While my 390 px and 768 px runs were going (frames loaded one after another over about 90 s), the page titles came back in Bangla for a while ("কনটেন্ট হাব" and so on), and the last frame was English again. Before and after the run, `frappe.boot.lang` and the Administrator user language were `en`. Someone else's Bangla check appears to have set `bn` for a short time and put it back. I did not change the language. The widths were measured while it was Bangla, so they hold for both languages (no sideways scroll).
+
+## Round 4 counts
+
+Re-tested 4 (SC-029, SC-030, SC-031, SC-018): 4 fixed. 28 earlier items still hold. 1 new low bug (SC-032). Open overall: SC-014 (decided), SC-015 (Drive rule, lead), SC-017 (Aura, outside this repo), SC-022 (decided, not adopted), SC-032.
+
+## Round 4 clean-up
+
+- Post `ueao85m0jg` ("QA2-r4 topic") is Cancelled (posts cannot be hard-deleted). The long `QA2yyy…` caption is deleted from the Library. No idea created in this round.
+- Language `en`, theme restored to dark (page only), no setting changed, `localStorage` not cleared, no account connected, nothing sent.
