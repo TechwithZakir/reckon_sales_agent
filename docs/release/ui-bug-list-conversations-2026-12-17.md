@@ -120,3 +120,35 @@ Created and deleted: 2 website-chat conversations (#14, #15) and their 2 throwaw
 
 Counts after round 1b: 10 pages or areas, 27 bugs in total (blocker 0, high 3, medium 7, low 17). New in 1b: CV-019 (high), CV-024 and CV-025 (medium), CV-020, 021, 022, 023, 026, 027 (low).
 
+
+---
+
+# Round 2 status (fixes; commits 9fc6ee7, 8abd6d2, 5c4ca76, 40241d9; not deployed, waiting for round 3 re-test)
+
+| ID | Status | Fix (file) |
+|---|---|---|
+| CV-001 | Fixed | History calls `list_article_versions` (`help_article_editor.js`) |
+| CV-002 | Fixed | `.sa-tabs` styled with Aura variables (`public/css/conv_pages.css`, loaded by the page) |
+| CV-003 | Fixed | A panel bar above the thread (Menu, List, Details, Show all) is never inside a panel; the empty screen offers "Show the list" (`conv_app.js`, `conv.css`) |
+| CV-004, CV-005 | Fixed | Save is disabled while saving and a second click is ignored (`conv_settings.js`); the server already refuses duplicate names and short codes under the Company lock (`unique_title`, canned check) |
+| CV-006 | Fixed | Server refuses a finish time shorter than the answer time (`conversations/sla.py`) |
+| CV-007 | Fixed | Add a channel, topic and similar dialogs show a plain inline message instead of the raw popup (`conversation_inboxes.js`, `help_center.js`) |
+| CV-008 | Fixed | Account pickers start hidden and show only for the chosen channel |
+| CV-009 | Fixed | Reports shows an inline message for a bad range (`conv_reports.js`) |
+| CV-010 | Fixed | From and To labels are visible and linked to their fields |
+| CV-011 | Fixed (to re-test) | Article editor row no longer adds width (`conv_pages.css`) |
+| CV-012 | Fixed | Confirms name the thing and the action with a Cancel (`rsa_ui.confirm`); every form dialog has Cancel; Held messages shows Loading, then the list or an error; topic order below 0 refused; the translate button becomes "Open the translation" when one exists |
+| CV-013 | Fixed | The widget ignores an identical second send within 1.5 s (`rsa_widget_frame.js`) |
+| CV-014 | Not changed | By design: an unknown key gets the same 404 as any missing page so nobody can tell which keys exist. A friendlier 404 would be a site-wide page, not ours. |
+| CV-015 | Fixed | The Live pill sits in the panel bar; full names show as a tooltip when cut |
+| CV-016 | Fixed | A wrong settings address says so and shows the real section |
+| CV-017 | Fixed | Add a source lists help centers by title |
+| CV-018 | Partly fixed | The open conversation is in the address; the tab (Mine, Not assigned, All) is not |
+| CV-019 | Fixed | Panel bar buttons, `m` key for the menu, "Show all" resets the layout, all outside the panels |
+| CV-020..CV-023 | Fixed | `conv.css` takes its colours from Aura variables; page files have no `style=`, `cssText` or hex (the help-centre accent default is data); cards use the Aura card surface |
+| CV-024 | Fixed | Block asks first (`conv_app.js`) |
+| CV-025 | Fixed | Erased people's conversations are hidden from the list and counts (`conversations/service.py`); the empty state shows one Add button |
+| CV-026 | Fixed | Cut names have a tooltip; the Merge picker is unchanged and stays BLOCKED for the test |
+| CV-027 | Fixed | One rule: create = "Add a ...", confirm button = the action plus Cancel, "Start a conversation", "My conversations". Bangla staged in `translations/conv_qa1_bn.csv` |
+
+Still BLOCKED: data export download (needs the owner's own yes), Try it (cannot tell the fake model from a real one), Merge (real data).
