@@ -170,10 +170,17 @@ class DriveStorageService:
                                    code="permission_denied")
         marker = idem_value(tenant_id, idempotency_key)
         name = os.path.basename(local_path)
-        existing = self._call(lambda: api.find(folder.folder_id, app_properties={IDEMPOTENCY_PROPERTY: marker}))
-        meta = existing[0] if existing else self._call(lambda: api.upload(
-            local_path, name, folder.folder_id, mime,
-            self._props(tenant_id, **{IDEMPOTENCY_PROPERTY: marker, SHA_PROPERTY: sha256})))
+
+        def find_or_upload() -> dict:
+            # The look-up is part of every attempt: when Google stored the file but the reply was lost, the retry
+            # finds that file by its idempotency marker instead of uploading a second copy.
+            existing = api.find(folder.folder_id, app_properties={IDEMPOTENCY_PROPERTY: marker})
+            if existing:
+                return existing[0]
+            return api.upload(local_path, name, folder.folder_id, mime,
+                              self._props(tenant_id, **{IDEMPOTENCY_PROPERTY: marker, SHA_PROPERTY: sha256}))
+
+        meta = self._call(find_or_upload)
         return self._verify(api, tenant_id, meta, folder.folder_id, mime, sha256, info.st_size)
 
     def _verify(self, api: DriveApi, tenant_id: str, meta: dict, folder_id: str, mime: str, sha256: str,

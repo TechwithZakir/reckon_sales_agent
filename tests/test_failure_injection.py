@@ -165,7 +165,6 @@ class OauthRevocationTests(Media):
 
 
 class DriveInterruptionTests(Media):
-    @unittest.expectedFailure      # F-9: storage/service.py upload() retries api.upload inside _call without a fresh find()
     def test_an_upload_that_succeeded_at_google_but_whose_answer_was_lost_creates_no_second_file(self):
         asset = self.asset(self.generate())
         drive = self.w.drives["acme"]
