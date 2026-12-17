@@ -165,7 +165,8 @@ class TrackingEndpointTests(unittest.TestCase):
 
     def test_the_short_link_page_redirects_or_answers_404(self):
         source = read("www", "l.py")
-        self.assertIn("raise frappe.DoesNotExistError", source)
+        self.assertNotIn("raise frappe.DoesNotExistError", source)  # a missing link is the plain 404 page, never Frappe's error page
+        self.assertIn("plain404.apply(context)", source)
         self.assertIn("frappe.local.flags.redirect_location = destination", source)
         self.assertIn("no_cache = 1", source)
 
