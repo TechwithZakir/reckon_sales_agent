@@ -171,6 +171,17 @@
    "show_arrow": 0
   },
   {
+   "type": "Link",
+   "label": "Coverage map",
+   "link_to": "prospect-map",
+   "link_type": "Page",
+   "icon": "map",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
    "type": "Section Break",
    "label": "Campaign",
    "icon": "megaphone",
@@ -437,6 +448,17 @@
    "link_to": "operations-dashboard",
    "link_type": "Page",
    "icon": "activity",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Data protection",
+   "link_to": "data-protection",
+   "link_type": "Page",
+   "icon": "shield",
    "child": 1,
    "indent": 0,
    "collapsible": 1,

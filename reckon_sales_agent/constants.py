@@ -166,7 +166,7 @@ ALLOWED_PAGES = frozenset({HOME_PAGE, REVIEW_PAGE, ANALYTICS_PAGE, STUDIO_PAGE, 
                            AUTOMATION_STUDIO_PAGE, "media-studio", "video-studio", "drive-connection",
                            "content-hub", "content-calendar", "content-studio", "content-library", "content-ideas",
                            "content-performance",
-                           "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "print", "user-profile", "home",
+                           "approval-inbox", "agent-runs", "usage-overview", "operations-dashboard", "prospect-map", "data-protection", "lead-capture-tokens", "print", "user-profile", "home",
                            *CONVERSATION_PAGES})
 
 LEAD_SOURCE = "Sales Agent"

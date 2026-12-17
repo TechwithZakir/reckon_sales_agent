@@ -152,8 +152,8 @@
    "email": 1
   }
  ],
- "autoname": "hash",
- "naming_rule": "Random",
+ "autoname": "format:DNC-{#####}",
+ "naming_rule": "Expression",
  "title_field": "display_value",
  "show_title_field_in_link": 1
 }
