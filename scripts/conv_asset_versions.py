@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "reckon_sales_agent"
 MAP = ROOT / "tests" / "conv_asset_versions.json"
-FILES = sorted([*(APP / "public" / "js" / "conv").glob("*.js"), APP / "public" / "css" / "conv.css",
+FILES = sorted([*(APP / "public" / "js" / "conv").glob("*.js"), APP / "public" / "css" / "conv.css", APP / "public" / "css" / "conv_pages.css",
                 APP / "public" / "js" / "rsa_rate.js"])
 
 

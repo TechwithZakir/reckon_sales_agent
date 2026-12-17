@@ -32,7 +32,7 @@
 			${p.location ? `<div class="cv-copyrow"><span class="cv-muted">${e(__("Place"))}</span><span class="cv-copyv">${e(plain(p.location, 80))}</span></div>` : ""}
 			${social ? `<div class="cv-socs">${social}</div>` : ""}
 			<div class="cv-cactions">
-				<button type="button" class="cv-btn" data-act="c-start">${icon("compose")}${e(__("New conversation"))}</button>
+				<button type="button" class="cv-btn" data-act="c-start">${icon("compose")}${e(__("Start a conversation"))}</button>
 				<button type="button" class="cv-btn" data-act="c-edit">${icon("edit")}${e(__("Edit"))}</button>
 				${perm.manager ? `<button type="button" class="cv-btn" data-act="c-merge">${icon("merge")}${e(__("Merge"))}</button>
 				${p.consent_state === "Withdrawn" ? "" : `<button type="button" class="cv-btn" data-act="c-stop">${icon("lock")}${e(__("They asked us to stop"))}</button>`}

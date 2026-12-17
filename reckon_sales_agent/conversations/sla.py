@@ -192,6 +192,8 @@ def save_policy(company: str, actor: str, data: dict, name: str | None = None) -
         raise ValidationFailed("Set a first reply time, a resolution time, or both.")
     if not 0 <= first <= 525600 or not 0 <= resolution <= 525600 or not 1 <= percent <= 99:
         raise ValidationFailed("Minutes must be between 0 and 525600, and 'at risk' between 1 and 99 percent.")
+    if first and resolution and resolution < first:
+        raise ValidationFailed("The time to finish cannot be shorter than the time to answer.")
     priority = data.get("applies_to_priority") or ""
     if priority not in ("", "Low", "Medium", "High", "Urgent"):
         raise ValidationFailed("Choose a priority from the list.")

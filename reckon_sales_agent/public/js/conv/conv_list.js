@@ -103,7 +103,7 @@
 			<button type="button" class="cv-ibtn cv-primary" data-act="compose" aria-label="${e(__("Start a new conversation"))}" title="${e(__("Start a new conversation"))}">${icon("compose")}</button>
 		</div>
 		<div class="cv-rail-scroll">
-			<ul class="cv-rg-list">${navBtn("my", icon("inbox"), __("My inbox"), c.my_unread != null ? c.my_unread : c.mine, active)}</ul>
+			<ul class="cv-rg-list">${navBtn("my", icon("inbox"), __("My conversations"), c.my_unread != null ? c.my_unread : c.mine, active)}</ul>
 			${group("conv", __("Conversations"),
 				navBtn("all", icon("all"), __("All conversations"), c.all, active) + navBtn("mentions", icon("mention"), __("Mentions"), c.mentions, active)
 				+ navBtn("participating", icon("people"), __("Taking part"), c.participating, active) + navBtn("unattended", icon("unattended"), __("Waiting for a reply"), c.unattended, active), closed.conv)}

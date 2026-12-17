@@ -335,6 +335,7 @@
 			}
 		});
 	}
+	var lastSent = "", lastSentAt = 0;
 	form.addEventListener("submit", function (e) {
 		e.preventDefault();
 		var value = text.value.trim();
@@ -343,6 +344,9 @@
 			if (cfg.collect_email_mode === "Required" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inEmail.value.trim())) { err.textContent = t("emailReq"); inEmail.focus(); return; }
 			if (cfg.consent_text && !consentBox.checked) { err.textContent = cfg.consent_text; consentBox.focus(); return; }
 		}
+		var now = Date.now();
+		if (value === lastSent && now - lastSentAt < 1500) return; // a double click or a double Enter sends once
+		lastSent = value; lastSentAt = now;
 		var cid = newClientId();
 		var node = addMessage({ text: value }, true, cid);
 		node.classList.add("sending");

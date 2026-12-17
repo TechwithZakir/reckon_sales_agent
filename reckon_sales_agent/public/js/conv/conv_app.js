@@ -37,7 +37,13 @@
 				<aside class="cv-rail" data-role="rail" aria-label="${e(__("Conversation menu"))}"></aside>
 				<section class="cv-list" data-role="list" aria-label="${e(__("Conversations"))}"><div data-role="lhead"></div><div class="cv-list-body" data-role="lbody"></div></section>
 				<main class="cv-thread" data-role="thread" aria-label="${e(__("Conversation"))}">
-					<div class="cv-live" data-role="live" role="status"></div>
+					<div class="cv-viewbar" data-role="viewbar" role="toolbar" aria-label="${e(__("Show or hide panels"))}">
+						<button type="button" class="cv-vb cv-wide-only" data-act="view-menu" aria-pressed="true" title="${e(__("Show or hide the menu (key m)"))}">${icon("panel-left")}<span>${e(__("Menu"))}</span></button>
+						<button type="button" class="cv-vb cv-wide-only" data-act="view-list" aria-pressed="true" title="${e(__("Show or hide the list (key [)"))}">${icon("inbox")}<span>${e(__("List"))}</span></button>
+						<button type="button" class="cv-vb cv-wide-only" data-act="view-details" aria-pressed="true" title="${e(__("Show or hide the customer details (key ])"))}">${icon("user")}<span>${e(__("Details"))}</span></button>
+						<button type="button" class="cv-vb cv-wide-only" data-act="reset-layout" title="${e(__("Show every panel again"))}"><span>${e(__("Show all"))}</span></button>
+						<div class="cv-live" data-role="live" role="status"></div>
+					</div>
 					<div data-role="thead"></div><div class="cv-thread-body" data-role="tbody"></div><div class="cv-composer" data-role="comp"></div></main>
 				<aside class="cv-details" data-role="details" aria-label="${e(__("Customer details"))}"></aside>
 				<nav class="cv-bottombar" aria-label="${e(__("Conversation menu"))}">
@@ -137,11 +143,20 @@
 		}
 
 		// ---- opening a conversation ------------------------------------------------------------------------------------
+		// The open conversation is part of the address, so Back, Refresh and a copied link bring the same conversation.
+		showInAddress(id) {
+			try {
+				const route = frappe.get_route && frappe.get_route();
+				if (!route || route[0] !== "sales-inbox" || decodeURIComponent(route[1] || "") === id) return;
+				history.replaceState(history.state, "", frappe.router.make_url(["sales-inbox", id]));
+			} catch (err) { /* the address is a convenience only */ }
+		}
 		select(id) {
 			if (!id) return;
 			this.composer.unmount();
 			this.current = id; this.conv = this.rows.find((r) => r.name === id) || null; this.panel = null; this.messages = []; this.hasMore = false; this.info = {}; this.wa = null; this.orders = null;
 			this.ui.tab = "messages"; this.ui.editAttrs = false; this.ui.copilot = {};
+			this.showInAddress(id);
 			this.setPane("thread");
 			this.renderListBody(); this.renderThreadShell(true); this.renderDetails();
 			const row = this.rows.find((r) => r.name === id);
@@ -207,7 +222,8 @@
 		}
 		renderEmptyThread() {
 			this.q("thead").empty(); this.q("comp").empty();
-			this.q("tbody").html(`<div class="cv-state" role="status">${icon("all", "cv-state-i")}<p>${e(__("Choose a conversation from the list."))}</p></div>`);
+			const back = this.ui.listHidden ? `<button type="button" class="cv-btn cv-btn-primary" data-act="show-list">${e(__("Show the list"))}</button>` : "";
+			this.q("tbody").html(`<div class="cv-state" role="status">${icon("all", "cv-state-i")}<p>${e(this.ui.listHidden ? __("The list is hidden.") : __("Choose a conversation from the list."))}</p>${back}</div>`);
 		}
 		renderThreadShell(loading) {
 			this.renderHead();
@@ -287,6 +303,13 @@
 		// ---- layout ----------------------------------------------------------------------------------------------------
 		applyLayout() { setTimeout(() => this.ensureOrders(), 0);
 			this.$root.toggleClass("no-list", !!this.ui.listHidden).toggleClass("no-details", !!this.ui.detailsHidden).toggleClass("rail-folded", !!this.ui.railFolded);
+			// The panel bar is never inside a panel, so every hidden panel has a labelled way back.
+			const vb = this.q("viewbar");
+			vb.find('[data-act="view-menu"]').attr("aria-pressed", String(!this.ui.railFolded));
+			vb.find('[data-act="view-list"]').attr("aria-pressed", String(!this.ui.listHidden));
+			vb.find('[data-act="view-details"]').attr("aria-pressed", String(!this.ui.detailsHidden));
+			vb.find('[data-act="reset-layout"]').toggle(!!(this.ui.railFolded || this.ui.listHidden || this.ui.detailsHidden));
+			if (!this.current && !!this.q("tbody").find('[data-act="show-list"]').length !== !!this.ui.listHidden) this.renderEmptyThread();
 		}
 		keepAboveKeyboard() {
 			const vv = window.visualViewport; if (!vv) return;
@@ -370,6 +393,9 @@
 					return;
 				}
 				case "reset-layout": return this.resetLayout();
+				case "view-menu": this.ui.railFolded = !this.ui.railFolded; this.savePrefs(); return this.applyLayout();
+				case "view-list": this.ui.listHidden = !this.ui.listHidden; this.savePrefs(); return this.applyLayout();
+				case "view-details": this.ui.detailsHidden = !this.ui.detailsHidden; this.savePrefs(); return this.applyLayout();
 				case "show-rail": return this.setPane("rail");
 				case "collapse-list": this.ui.listHidden = true; this.savePrefs(); return this.applyLayout();
 				case "show-list": this.ui.listHidden = false; this.savePrefs(); return this.applyLayout();
@@ -458,6 +484,7 @@
 					dlg.hide(); this.setStatus("Snoozed", d.toISOString());
 				},
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 		setMyStatus(status) {
@@ -485,6 +512,7 @@
 					rc.api.call("editDraft", { message: name, text: v.text }).then(() => rc.api.call("approveDraft", { message: name })).then(() => { this.toast(__("Sent"), "ok"); this.loadMessages(true); }, (er) => this.fail(er));
 				},
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 
@@ -506,7 +534,9 @@
 		}
 		blockContact() {
 			const blocked = !(this.panel && this.panel.blocked);
-			rc.api.call("setContactBlocked", { prospect: this.panel.prospect || this.conv.contact, blocked }).then(() => { this.toast(blocked ? __("Blocked") : __("Unblocked"), "ok"); this.loadPanel(); }, (err) => this.fail(err));
+			const go = () => rc.api.call("setContactBlocked", { prospect: this.panel.prospect || this.conv.contact, blocked }).then(() => { this.toast(blocked ? __("Blocked") : __("Unblocked"), "ok"); this.loadPanel(); }, (err) => this.fail(err));
+			if (!blocked || !window.rsa_ui) return go();
+			rsa_ui.confirm(__("Block this person?"), __("They will not be able to write to you, and you cannot write to them, until you unblock them."), __("Block"), go);
 		}
 		mergeContact() {
 			const from = this.panel.prospect || this.conv.contact;
@@ -516,6 +546,7 @@
 				primary_action_label: __("Merge"),
 				primary_action: (v) => { dlg.hide(); rc.api.call("mergeContacts", { prospect: from, into: v.into }).then(() => { this.toast(__("Merged"), "ok"); this.select(this.current); }, (err) => this.fail(err)); },
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 		stopContact() {
@@ -557,6 +588,7 @@
 					}, (err) => this.fail(err));
 				},
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 
@@ -620,6 +652,7 @@
 					}, (err) => this.fail(err));
 				},
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 		// A stored "hidden" choice can never leave a pane stuck: this puts every pane back and forgets the choice.
@@ -635,6 +668,7 @@
 				primary_action_label: __("Reset layout"),
 				primary_action: () => { dlg.hide(); this.resetLayout(); },
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 
@@ -660,6 +694,7 @@
 			else if (k === "z" && this.current && this.perm.assign) { ev.preventDefault(); this.snoozeTomorrow(); }
 			else if (k === "a" && this.current && this.perm.assign) { ev.preventDefault(); this.act("assign", frappe.session.user); }
 			else if (k === "/") { ev.preventDefault(); const s = this.q("rail").find('[data-role="search"]')[0]; if (s) { this.setPane("list"); s.focus(); } }
+			else if (k === "m") { this.ui.railFolded = !this.ui.railFolded; this.savePrefs(); this.applyLayout(); }
 			else if (k === "[") { this.ui.listHidden = !this.ui.listHidden; this.savePrefs(); this.applyLayout(); }
 			else if (k === "]") { this.ui.detailsHidden = !this.ui.detailsHidden; this.savePrefs(); this.applyLayout(); }
 			else if (k === "?") { ev.preventDefault(); this.shortcuts(); }

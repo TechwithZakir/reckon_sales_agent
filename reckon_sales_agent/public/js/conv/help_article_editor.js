@@ -31,7 +31,7 @@
 		constructor(page, $host, opts) {
 			this.page = page;
 			this.opts = opts; // { leave(), open(id), locales: ["en", "bn"] }
-			this.$body = $('<div class="ha-desk" style="padding: 12px 0"></div>').appendTo($host);
+			this.$body = $('<div class="ha-desk rsa-u1"></div>').appendTo($host);
 			this.id = null;
 			this.article = null;
 			this.categories = [];
@@ -66,11 +66,11 @@
 			const cats = this.categories.filter((c) => c.locale === a.locale);
 			this.page.set_title(a.title || __("New article"));
 			this.$body.html(`
-				<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px">
+				<div class="rsa-u62">
 					<span class="indicator-pill ${STATUS_COLOUR[a.status] || "gray"}">${e(__(a.status))}</span>
 					${a.used_by_assistant ? `<span class="text-muted small">${__("Used by the Support assistant ({0} passages)", [a.assistant_passages])}</span>` : ""}
 					${this.id ? `<span class="text-muted small">${__("Views")}: ${a.views || 0} · ${__("Helpful")}: ${a.helpful_yes || 0} / ${a.helpful_no || 0}</span>` : ""}
-					<span style="margin-left: auto" class="ha-actions"></span>
+					<span class="ha-actions rsa-u54"></span>
 				</div>
 				<div class="row">
 					<div class="col-md-6">
@@ -83,8 +83,8 @@
 						</div>
 						<div class="form-group"><label>${__("Text")} <span class="text-muted small">${__("Write plainly. You can use # heading, **bold**, - list, [link](https://…)")}</span></label>
 							<textarea class="form-control ha-body" rows="16">${e(a.body_markdown)}</textarea></div>
-						<details class="ha-more" style="margin-bottom: 12px"><summary class="text-muted">${__("More options")}</summary>
-							<div class="form-group" style="margin-top: 8px"><label>${__("Short summary")}</label><textarea class="form-control ha-summary" rows="2" maxlength="300">${e(a.summary)}</textarea></div>
+						<details class="ha-more rsa-u63"><summary class="text-muted">${__("More options")}</summary>
+							<div class="form-group rsa-u45"><label>${__("Short summary")}</label><textarea class="form-control ha-summary" rows="2" maxlength="300">${e(a.summary)}</textarea></div>
 							<div class="checkbox"><label><input type="checkbox" class="ha-faq" ${a.is_faq ? "checked" : ""}> ${__("This article is a single question and answer")}</label></div>
 							<div class="checkbox"><label><input type="checkbox" class="ha-noindex" ${a.noindex ? "checked" : ""}> ${__("Hide this article from search engines")}</label></div>
 							<div class="form-group"><label>${__("Title for search engines (optional)")}</label><input class="form-control ha-seo" maxlength="70" value="${e(a.seo_title)}"></div>
@@ -92,8 +92,8 @@
 						<div class="ha-bottom"></div>
 					</div>
 					<div class="col-md-6"><label>${__("Preview")}</label>
-						<div class="ha-preview frappe-card" style="padding: 16px; min-height: 300px; overflow-wrap: anywhere"></div>
-						<div class="ha-extra" style="margin-top: 16px"></div></div>
+						<div class="ha-preview frappe-card rsa-u64"></div>
+						<div class="ha-extra rsa-u65"></div></div>
 				</div>`);
 			this.buttons(this.$body.find(".ha-actions"));
 			this.buttons(this.$body.find(".ha-bottom"));
@@ -112,7 +112,7 @@
 
 		buttons($at) {
 			const a = this.article;
-			const add = (label, fn, cls) => $(`<button class="btn btn-sm ${cls || "btn-default"}" style="margin-left: 6px"></button>`).text(label).on("click", fn).appendTo($at);
+			const add = (label, fn, cls) => $(`<button class="btn btn-sm rsa-ml ${cls || "btn-default"}"></button>`).text(label).on("click", fn).appendTo($at);
 			if (a.status !== "Archived") add(a.status === "Published" ? __("Save changes") : __("Save draft"), () => this.save(), a.status === "Published" ? "btn-primary" : "btn-default");
 			if (["Draft", "In review", "Archived"].includes(a.status)) add(__("Publish"), () => this.act("publish"), "btn-primary");
 			if (this.id && a.status === "Draft") add(__("Send for review"), () => this.act("submit"));
@@ -123,7 +123,10 @@
 				add(__("Import from a web page or text"), () => this.import_dialog());
 				if (this.id) {
 					add(__("History"), () => this.history());
-					add(__("Write a translation"), () => this.translate());
+					const other = a.locale === "en" ? "bn" : "en";
+					const have = (a.translations || []).find((t) => t.locale === other);
+					if (have) add(__("Open the translation"), () => this.opts.open(have.name));
+					else add(__("Write a translation"), () => this.translate());
 				}
 			}
 		}
@@ -163,9 +166,9 @@
 				});
 			});
 			if (action === "publish") {
-				frappe.confirm(__("Publish this article? Your customers will be able to see it."), run);
+				window.rsa_ui_ask(__("Publish this article?"), __("Your customers will be able to see it."), __("Publish"), run);
 			} else if (action === "archive") {
-				frappe.confirm(__("Archive this article? It will disappear from the help center."), run);
+				window.rsa_ui_ask(__("Archive this article?"), __("It will disappear from the help center."), __("Archive"), run);
 			} else {
 				run();
 			}
@@ -173,7 +176,7 @@
 
 		// Only an article that was never published can be deleted for good; the server checks that again.
 		remove() {
-			frappe.confirm(__("Delete this article for good? It was never published. This cannot be undone."), () => {
+			window.rsa_ui_ask(__("Delete this article?"), __("It was never published. This cannot be undone."), __("Delete"), () => {
 				call("delete_article", { id: this.id }, "POST").then(() => {
 					frappe.show_alert({ message: __("The article was deleted."), indicator: "green" });
 					this.dirty = false;
@@ -188,7 +191,7 @@
 		}
 
 		history() {
-			call("article_versions", { id: this.id }).then((d) => {
+			call("list_article_versions", { id: this.id }).then((d) => {
 				const rows = d.items || [];
 				frappe.msgprint({ title: __("History"), message: rows.length ? `<table class="table table-sm"><tbody>${rows.map((v) => `<tr>
 					<td>${e(frappe.datetime.str_to_user(v.when.slice(0, 16)))}</td><td>${e(v.by)}</td><td class="text-muted small">${e((v.changed || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : __("No earlier versions yet.") });
@@ -214,6 +217,7 @@
 					});
 				},
 			});
+			d.set_secondary_action(() => d.hide()); d.set_secondary_action_label(__("Cancel"));
 			d.show();
 		}
 	}

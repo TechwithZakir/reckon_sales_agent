@@ -3,6 +3,12 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	const API = "reckon_sales_agent.api_v1_conversations_inboxes.";
+	const V = "?v=20261217j";
+	const RSA_UI = "/assets/reckon_sales_agent/js/rsa_ui.js" + V + ".js";
+	const PAGES_CSS = "/assets/reckon_sales_agent/css/conv_pages.css" + V + ".css";
+	// A confirmation: a title that names the thing, a button that names the action, and a Cancel.
+	const ask = (title, message, label, done, onCancel) => frappe.require(RSA_UI, () => window.rsa_ui.confirm(title, message, label, done, onCancel));
+	// The colours the visitor can pick for the chat bubble. They are customer-facing data, so they stay fixed hex values.
 	const COLOURS = ["blue", "indigo", "purple", "pink", "red", "orange", "amber", "green", "teal", "grey"];
 	const HEX = { grey: "#4b5563", red: "#c62828", orange: "#d9480f", amber: "#b7791f", green: "#2f855a", teal: "#0f766e", blue: "#1f6feb", indigo: "#4f46e5", purple: "#7e3ff2", pink: "#be185d" };
 
@@ -56,7 +62,7 @@
 				this.options = options;
 				this.body.empty();
 				if (!rows.length) {
-					this.body.append($("<div class='text-muted' style='padding:24px 0'></div>")
+					this.body.append($("<div class='text-muted rsa-u67'></div>")
 						.text(__("You have no channels yet. Choose “Add a channel” to start. Website chat is the quickest.")));
 				}
 				rows.forEach((row) => this.card(row));
@@ -64,20 +70,20 @@
 		}
 
 		card(row) {
-			const box = $("<div class='frappe-card' style='padding:14px;margin-bottom:12px'></div>").appendTo(this.body);
-			const top = $("<div style='display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap'></div>").appendTo(box);
+			const box = $("<div class='frappe-card rsa-u30'></div>").appendTo(this.body);
+			const top = $("<div class='rsa-u68'></div>").appendTo(box);
 			const label = (this.options.channels.find((c) => c.type === row.channel_type) || {}).label || row.channel_type;
 			const who = $("<div></div>").appendTo(top);
-			who.append($("<strong></strong>").text(row.title || row.name)).append($("<span class='text-muted' style='margin-left:8px'></span>").text(label));
+			who.append($("<strong></strong>").text(row.title || row.name)).append($("<span class='text-muted rsa-u69'></span>").text(label));
 			const status = $("<span class='indicator-pill'></span>").text(row.enabled ? __("On") : __("Off"))
 				.addClass(row.enabled ? "green" : "gray").appendTo(who.append(" "));
 			const actions = $("<div></div>").appendTo(top);
 			$("<button class='btn btn-default btn-sm'></button>").text(__("Settings")).appendTo(actions).on("click", () => this.settings(row));
 			if (row.channel_type === "Website") {
 				const held = row.held ? __("Held messages ({0})", [row.held]) : __("Held messages");
-				$("<button class='btn btn-default btn-sm' style='margin-left:6px'></button>").text(held).appendTo(actions).on("click", () => this.heldMessages(row));
+				$("<button class='btn btn-default btn-sm rsa-u66'></button>").text(held).appendTo(actions).on("click", () => this.heldMessages(row));
 			}
-			$("<button class='btn btn-default btn-sm' style='margin-left:6px'></button>").text(__("Send a test")).appendTo(actions).on("click", () => {
+			$("<button class='btn btn-default btn-sm rsa-u66'></button>").text(__("Send a test")).appendTo(actions).on("click", () => {
 				post("test_channel", { inbox: row.name }).then((r) => frappe.msgprint({ title: r.ok ? __("It works") : __("Not working yet"), message: frappe.utils.escape_html(r.detail || ""), indicator: r.ok ? "green" : "orange" }));
 			});
 			void status;
@@ -89,26 +95,32 @@
 			const dialog = new frappe.ui.Dialog({
 				title: __("Add a channel"),
 				fields: [
-					{ fieldtype: "Select", fieldname: "channel_type", label: __("What do you want to connect?"), reqd: 1,
+					{ fieldtype: "Select", fieldname: "channel_type", label: __("What do you want to connect?"),
 						options: channels.filter((c) => c.ready).map((c) => ({ value: c.type, label: c.label })) },
 					{ fieldtype: "HTML", fieldname: "hint" },
-					{ fieldtype: "Data", fieldname: "title", label: __("A name for this channel"), reqd: 1, description: __("Only your team sees this name.") },
-					{ fieldtype: "Select", fieldname: "social_account", label: __("Which account?"), options: [] },
-					{ fieldtype: "Select", fieldname: "email_account", label: __("Which email account?"), options: [] },
-					{ fieldtype: "Select", fieldname: "whatsapp_account", label: __("Which WhatsApp number?"), options: [] },
+					{ fieldtype: "Data", fieldname: "title", label: __("A name for this channel"), description: __("Only your team sees this name.") },
+					{ fieldtype: "Select", fieldname: "social_account", hidden: 1, label: __("Which account?"), options: [] },
+					{ fieldtype: "Select", fieldname: "email_account", hidden: 1, label: __("Which email account?"), options: [] },
+					{ fieldtype: "Select", fieldname: "whatsapp_account", hidden: 1, label: __("Which WhatsApp number?"), options: [] },
 				],
 				primary_action_label: __("Add"),
 				primary_action: (values) => {
-					post("save_inbox", { data: JSON.stringify(values) }).then((row) => { dialog.hide(); this.refresh().then(() => this.settings(row)); });
+					if (dialog._saving) return;
+					const need = [["channel_type", __("What do you want to connect?")], ["title", __("A name for this channel")], ["social_account", __("Which account?")], ["email_account", __("Which email account?")], ["whatsapp_account", __("Which WhatsApp number?")]]
+						.find(([k]) => !(dialog.fields_dict[k].df.hidden) && !String(values[k] || "").trim());
+					if (need) { dialog.$wrapper.find(".rsa-dlg-err").remove(); dialog.$wrapper.find(".modal-body").prepend($("<p class='rsa-dlg-err text-danger' role='alert'></p>").text(__("Please fill in “{0}”.", [need[1]]))); return; }
+					dialog._saving = true; dialog.get_primary_btn().prop("disabled", true);
+					post("save_inbox", { data: JSON.stringify(values) }).then((row) => { dialog.hide(); this.refresh().then(() => this.settings(row)); },
+						() => { dialog._saving = false; dialog.get_primary_btn().prop("disabled", false); });
 				},
 			});
+			dialog.set_secondary_action(() => dialog.hide()); dialog.set_secondary_action_label(__("Cancel"));
 			const sync = () => {
 				const type = dialog.get_value("channel_type");
 				const pick = (field, list, show) => {
 					dialog.set_df_property(field, "options", list);
 					dialog.set_df_property(field, "hidden", show ? 0 : 1);
-					dialog.set_df_property(field, "reqd", show ? 1 : 0);
-				};
+									};
 				const o = this.options;
 				pick("social_account", (type === "Messenger" ? o.facebook_pages : o.instagram_accounts).map((a) => ({ value: a.name, label: a.label })), type === "Messenger" || type === "Instagram");
 				pick("email_account", o.email_accounts.map((a) => ({ value: a.name, label: a.email || a.name })), type === "Email");
@@ -128,19 +140,20 @@
 				fields: [{ fieldtype: "HTML", fieldname: "list" }] });
 			this.present(dialog);
 			const holder = dialog.fields_dict.list.$wrapper;
+			holder.empty().append($("<p class='text-muted'></p>").text(__("Loading")));
 			const load = () => call("list_held_messages", { inbox: row.name }).then((items) => {
 				holder.empty().append($("<p class='text-muted'></p>").text(__("These messages looked like spam, so they were not added to Conversations. The visitor was not told. Approve a message that is real, or dismiss it to delete it.")));
 				if (!items.length) { holder.append($("<p></p>").text(__("Nothing is waiting. Messages that look like spam will appear here."))); return; }
 				items.forEach((it) => {
-					const box = $("<div class='frappe-card' style='padding:10px;margin-bottom:8px'></div>").appendTo(holder);
-					box.append($("<div class='text-muted' style='font-size:12px'></div>").text([it.reason, it.name, it.email, it.phone].filter(Boolean).join(" · ")));
-					box.append($("<div style='white-space:pre-wrap;margin:6px 0'></div>").text(it.text + (it.long ? "…" : "")));
+					const box = $("<div class='frappe-card rsa-held'></div>").appendTo(holder);
+					box.append($("<div class='text-muted rsa-small'></div>").text([it.reason, it.name, it.email, it.phone].filter(Boolean).join(" · ")));
+					box.append($("<div class='rsa-prewrap'></div>").text(it.text + (it.long ? "…" : "")));
 					const buttons = $("<div></div>").appendTo(box);
 					const act = (action) => post("review_held_message", { session: it.session, item: it.item, action }).then(load);
 					$("<button class='btn btn-primary btn-xs'></button>").text(__("Approve")).appendTo(buttons).on("click", () => act("approve"));
-					$("<button class='btn btn-default btn-xs' style='margin-left:6px'></button>").text(__("Dismiss")).appendTo(buttons).on("click", () => act("dismiss"));
+					$("<button class='btn btn-default btn-xs rsa-ml'></button>").text(__("Dismiss")).appendTo(buttons).on("click", () => act("dismiss"));
 				});
-			});
+			}, () => holder.empty().append($("<p class='text-danger'></p>").text(__("Could not load the held messages. Please try again."))));
 			load();
 			dialog.onhide = () => this.refresh();
 		}
@@ -166,18 +179,19 @@
 				primary_action_label: __("Save"),
 				primary_action: (v) => post("save_inbox", { data: JSON.stringify({ name: inbox.name, title: v.title, enabled: v.enabled }) }).then(() => { dialog.hide(); this.refresh(); }),
 			});
+			dialog.set_secondary_action(() => dialog.hide()); dialog.set_secondary_action_label(__("Cancel"));
 			this.present(dialog);
 			this.removeButton(dialog, inbox);
 		}
 
 		removeButton(dialog, inbox) {
-			const link = $("<a href='#'></a>").text(__("Remove this channel")).css({ color: "#c62828" });
+			const link = $("<a href='#'></a>").text(__("Remove this channel")).addClass("rsa-danger-link");
 			link.on("click", (e) => {
 				e.preventDefault();
-				frappe.confirm(__("Remove this channel? Its past conversations stay in Conversations."), () => post("delete_inbox", { inbox: inbox.name }).then(() => { dialog.hide(); this.refresh(); }));
+				ask(__("Remove this channel?"), __("Its past conversations stay in Conversations."), __("Remove"), () => post("delete_inbox", { inbox: inbox.name }).then(() => { dialog.hide(); this.refresh(); }));
 			});
 			const holder = dialog.fields_dict.danger ? dialog.fields_dict.danger.$wrapper : dialog.$body;
-			holder.append($("<div style='margin-top:8px'></div>").append(link));
+			holder.append($("<div class='rsa-u45'></div>").append(link));
 		}
 
 		websiteSettings(inbox) {
@@ -228,13 +242,14 @@
 						.then(() => { dialog.hide(); this.refresh(); });
 				},
 			});
+			dialog.set_secondary_action(() => dialog.hide()); dialog.set_secondary_action_label(__("Cancel"));
 			this.present(dialog);
 			const paint = () => {
 				const colour = HEX[dialog.get_value("colour")] || HEX.blue;
 				const p = dialog.fields_dict.preview.$wrapper.empty();
-				const frame = $("<div style='max-width:280px;border:1px solid #e1e4e8;border-radius:12px;overflow:hidden'></div>").appendTo(p);
-				$("<div style='padding:10px 12px;color:#fff'></div>").css("background", colour).append($("<strong></strong>").text(dialog.get_value("title") || __("Chat"))).append($("<div style='font-size:12px'></div>").text(dialog.get_value("tagline") || "")).appendTo(frame);
-				$("<div style='padding:10px;background:#f6f8fa;font-size:13px'></div>").text(dialog.get_value("welcome_text") || __("Hello! How can we help?")).appendTo(frame);
+				const frame = $("<div class='rsa-u70'></div>").appendTo(p);
+				$("<div class='rsa-u71'></div>").css("background", colour).append($("<strong></strong>").text(dialog.get_value("title") || __("Chat"))).append($("<div class='rsa-u72'></div>").text(dialog.get_value("tagline") || "")).appendTo(frame);
+				$("<div class='rsa-u73'></div>").text(dialog.get_value("welcome_text") || __("Hello! How can we help?")).appendTo(frame);
 			};
 			["title", "tagline", "welcome_text", "colour"].forEach((f) => { dialog.fields_dict[f].df.onchange = paint; });
 			paint();
@@ -244,9 +259,9 @@
 				if (!r || !r.snippet) { holder.append($("<p class='text-muted'></p>").text(__("Save the chat settings first."))); return; }
 				holder.append($("<p class='text-muted'></p>").text(__("Paste this line just before the closing </body> tag of your website.")));
 				const code = $("<textarea class='form-control' rows='3' readonly></textarea>").val(r.snippet).appendTo(holder);
-				$("<button class='btn btn-default btn-sm' style='margin-top:6px'></button>").text(__("Copy")).appendTo(holder).on("click", () => { frappe.utils.copy_to_clipboard(code.val()); });
-				$("<button class='btn btn-default btn-sm' style='margin:6px 0 0 6px'></button>").text(__("Make a new key")).appendTo(holder).on("click", () => {
-					frappe.confirm(__("The old embed code will stop working. Continue?"), () => post("rotate_widget_key", { inbox: inbox.name }).then((n) => { code.val(n.snippet || ""); }));
+				$("<button class='btn btn-default btn-sm rsa-u74'></button>").text(__("Copy")).appendTo(holder).on("click", () => { frappe.utils.copy_to_clipboard(code.val()); });
+				$("<button class='btn btn-default btn-sm rsa-u75'></button>").text(__("Make a new key")).appendTo(holder).on("click", () => {
+					ask(__("Make a new key?"), __("The old embed code will stop working."), __("Make a new key"), () => post("rotate_widget_key", { inbox: inbox.name }).then((n) => { code.val(n.snippet || ""); }));
 				});
 			});
 			this.removeButton(dialog, inbox);
@@ -270,6 +285,7 @@
 						.then(() => { dialog.hide(); this.refresh(); });
 				},
 			});
+			dialog.set_secondary_action(() => dialog.hide()); dialog.set_secondary_action_label(__("Cancel"));
 			this.present(dialog);
 			dialog.fields_dict.state.$wrapper.empty().append($("<p></p>").text(t.connected
 				? __("Connected to {0}. Paste a new token to replace it.", [t.bot || __("your bot")]) : __("Not connected yet.")));
@@ -297,6 +313,7 @@
 						});
 				},
 			});
+			dialog.set_secondary_action(() => dialog.hide()); dialog.set_secondary_action_label(__("Cancel"));
 			this.present(dialog);
 			const holder = dialog.fields_dict.key.$wrapper.empty();
 			holder.append($("<p></p>").text(api.key_set ? __("Your key ends with {0}.", [api.key_hint]) : __("No key yet.")));
@@ -310,6 +327,7 @@
 	}
 
 	frappe.pages["conversation-inboxes"].on_page_load = function (wrapper) {
+		frappe.require(PAGES_CSS);
 		new Screen(wrapper);
 	};
 })();

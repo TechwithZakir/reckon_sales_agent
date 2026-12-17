@@ -211,7 +211,16 @@
 			this.bind();
 		}
 		get sec() { return sections().find((s) => s.id === this.id) || sections()[0]; }
-		show(id) { if (id && sections().some((s) => s.id === id)) this.id = id; this.state = { items: [], loading: true, error: "", editing: null, tab: "", saving: false }; this.draw(); this.load(); }
+		show(id) {
+			if (id && sections().some((s) => s.id === id)) this.id = id;
+			else if (id && id !== this.id && !this.warned) {
+				this.warned = true;
+				// An address that names no settings page: say so, and put the real section in the address.
+				frappe.show_alert({ message: __("That settings page does not exist. Showing “{0}”.", [(sections().find((s) => s.id === this.id) || {}).title || this.id]), indicator: "orange" }, 6);
+				setTimeout(() => { this.warned = false; frappe.set_route("conversation-settings", this.id); }, 0);
+			}
+			this.state = { items: [], loading: true, error: "", editing: null, tab: "", saving: false }; this.draw(); this.load();
+		}
 
 		load() {
 			const s = this.sec;
@@ -244,7 +253,7 @@
 			if (s.custom) return this["body_" + s.custom]($b);
 			if (st.editing) return $b.html(this.editorHtml(s, st.editing));
 			const canAdd = !s.readonly && !s.noNew;
-			$b.html(`<div class="cvs-bar"><span class="cv-muted" role="status">${e(__("{0} in the list", [st.items.length]))}</span>${canAdd ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${icon("plus")}${e(__("Add"))}</button>` : ""}</div>${
+			$b.html(`<div class="cvs-bar"><span class="cv-muted" role="status">${e(__("{0} in the list", [st.items.length]))}</span>${canAdd && st.items.length ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${icon("plus")}${e(__("Add"))}</button>` : ""}</div>${
 				st.items.length ? `<ul class="cvs-list" aria-label="${e(s.title)}">${st.items.map((x, i) => `<li class="cvs-item"><div class="cvs-t"><b>${e(plain(s.title_of(x), 70))}</b>${s.chip ? ` <span class="cv-chip cv-lab-${e(s.chip(x))}">${e(colourName(s.chip(x)))}</span>` : ""}<small>${e(plain(s.sub(x), 120))}</small></div>${
 					s.readonly ? "" : `<button type="button" class="cv-btn" data-act="edit" data-i="${i}" aria-label="${e(__("Edit {0}", [plain(s.title_of(x), 70)]))}">${icon("edit")}${e(__("Edit"))}</button>`}${s.del ? `<button type="button" class="cv-btn cv-btn-danger" data-act="delete" data-i="${i}" aria-label="${e(__("Delete {0}", [plain(s.title_of(x), 70)]))}">${icon("trash")}${e(__("Delete"))}</button>` : ""}</li>`).join("")}</ul>`
 					: `<div class="cvs-state" role="status"><p>${e(s.empty)}</p>${canAdd ? `<button type="button" class="cv-btn cv-btn-primary" data-act="new">${e(__("Add"))}</button>` : ""}</div>`}`);
@@ -369,6 +378,7 @@
 			return null;
 		}
 		save(form) {
+			if (this.state.saving) return; // a second click or Enter while saving must not save twice
 			const s = this.sec, tabs = s.tabs;
 			this.keepForm();
 			const data = Object.assign({}, this.state.editing);
@@ -379,8 +389,9 @@
 			if (this.state.editing.name) data.name = this.state.editing.name;
 			if (s.id === "hours") { data.holidays = String(data.holidays_json || "").split(/\s+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)); delete data.holidays_json; }
 			this.state.saving = true;
+			const $sub = $(form).find('button[type="submit"]').prop("disabled", true);
 			rc.api.call(s.save, this.state.editing.name ? { data, id: this.state.editing.name } : { data }).then(() => { this.state.saving = false; this.state.editing = null; frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.load(); },
-				(err) => { this.state.saving = false; this.$root.find('[data-role="err"]').text(err.message).prop("hidden", false); });
+				(err) => { this.state.saving = false; $sub.prop("disabled", false); this.$root.find('[data-role="err"]').text(err.message).prop("hidden", false); });
 		}
 		saveNotify(form) {
 			const data = {};
@@ -395,6 +406,7 @@
 				primary_action_label: __("Save"),
 				primary_action: (v) => { dlg.hide(); rc.api.call("saveInbox", { data: { name: inbox.name, csat_enabled: v.csat_enabled ? 1 : 0, csat_message: v.csat_message || "" } }).then(() => { frappe.show_alert({ message: __("Saved"), indicator: "green" }, 3); this.load(); }, (err) => frappe.show_alert({ message: e(err.message), indicator: "red" }, 6)); },
 			});
+			dlg.set_secondary_action(() => dlg.hide()); dlg.set_secondary_action_label(__("Cancel"));
 			dlg.show();
 		}
 	}

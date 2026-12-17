@@ -1,0 +1,95 @@
+/* Layout helpers for the Support assistant, Help Center and Chat and channels pages. Colours come from the Aura variables only. */
+.rsa-u1 { padding: 12px 0; }
+.rsa-u2 { padding: 14px 16px; margin-bottom: 14px; }
+.rsa-u3 { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.rsa-u4 { flex: 1; min-width: 140px; height: 6px; background: var(--aura-line-soft); border-radius: 3px; }
+.rsa-u5 { margin: 8px 0 0; }
+.rsa-u6 { padding-top: 14px; }
+.rsa-u7 { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; }
+.rsa-u8 { margin-top: 4px; }
+.rsa-u9 { margin: 6px 0 0 16px; }
+.rsa-u10 { margin-bottom: 10px; }
+.rsa-u11 { text-align: right; white-space: nowrap; }
+.rsa-u12 { margin-top: 12px; }
+.rsa-u13 { margin: 6px 0 0; }
+.rsa-u14 { margin-left: 20px; }
+.rsa-u15 { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; max-width: 520px; }
+.rsa-u16 { max-width: 320px; }
+.rsa-u17 { display: flex; gap: 8px; max-width: 760px; }
+.rsa-u18 { margin-top: 16px; max-width: 760px; }
+.rsa-u19 { padding: 14px; }
+.rsa-u20 { white-space: pre-wrap; margin: 10px 0; }
+.rsa-u21 { max-width: 860px; }
+.rsa-u22 { padding: 14px; margin-top: 16px; }
+.rsa-u23 { font-weight: 600; margin-bottom: 4px; }
+.rsa-u24 { margin: 0 0 8px; }
+.rsa-u25 { display: flex; gap: 8px; flex-wrap: wrap; }
+.rsa-u26 { flex: 2; min-width: 240px; }
+.rsa-u27 { flex: 1; min-width: 200px; }
+.rsa-u28 { margin: 0; }
+.rsa-u29 { display: inline-block; margin: 2px 14px 2px 0; font-weight: normal; }
+.rsa-u30 { padding: 14px; margin-bottom: 12px; }
+.rsa-u31 { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rsa-u32 { margin-top: 2px; }
+.rsa-u33 { font-weight: normal; white-space: nowrap; }
+.rsa-u34 { margin-bottom: 2px; }
+.rsa-u35 { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.rsa-u36 { font-weight: normal; }
+.rsa-u37 { width: 70px; display: inline-block; }
+.rsa-u38 { width: 90px; display: inline-block; }
+.rsa-u39 { margin-top: 10px; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; }
+.rsa-u40 { font-weight: 600; margin: 0; }
+.rsa-u41 { margin-top: 10px; }
+.rsa-u42 { padding: 12px; }
+.rsa-u43 { margin: 8px 0; }
+.rsa-u44 { white-space: pre-wrap; margin-top: 8px; padding: 8px; background: var(--control-bg); border-radius: 6px; }
+.rsa-u45 { margin-top: 8px; }
+.rsa-u46 { padding: 12px; margin-bottom: 10px; }
+.rsa-u47 { margin: 6px 0; }
+.rsa-u48 { white-space: pre-wrap; }
+.rsa-u50 { padding: 40px 0; text-align: center; }
+.rsa-u51 { padding: 16px; margin-bottom: 16px; }
+.rsa-u52 { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rsa-u53 { max-width: 260px; }
+.rsa-u54 { margin-left: auto; }
+.rsa-u55 { padding: 16px; }
+.rsa-u56 { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.rsa-u57 { max-width: 160px; }
+.rsa-u58 { max-width: 140px; }
+.rsa-u59 { max-width: 240px; }
+.rsa-u60 { display: flex; justify-content: space-between; align-items: center; }
+.rsa-u61 { text-align: right; }
+.rsa-u62 { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.rsa-u63 { margin-bottom: 12px; }
+.rsa-u64 { padding: 16px; min-height: 300px; overflow-wrap: anywhere; }
+.rsa-u65 { margin-top: 16px; }
+.rsa-u66 { margin-left: 6px; }
+.rsa-u67 { padding: 24px 0; }
+.rsa-u68 { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rsa-u69 { margin-left: 8px; }
+.rsa-u70 { max-width: 280px; border: 1px solid var(--aura-line); border-radius: 12px; overflow: hidden; }
+.rsa-u71 { padding: 10px 12px; color: #fff; }
+.rsa-u72 { font-size: 12px; }
+.rsa-u73 { padding: 10px; background: var(--aura-hover); font-size: 13px; }
+.rsa-u74 { margin-top: 6px; }
+.rsa-u75 { margin: 6px 0 0 6px; }
+.rsa-held { padding: 10px; margin-bottom: 8px; }
+.rsa-small { font-size: 12px; }
+.rsa-prewrap { white-space: pre-wrap; margin: 6px 0; }
+.rsa-ml { margin-left: 6px; }
+.rsa-danger-link, .rsa-danger-link:hover { color: var(--aura-bad-fg); }
+.sa-bar { flex: 1; min-width: 140px; height: 6px; background: var(--aura-line-soft); border-radius: 3px; }
+.sa-bar > span { display: block; height: 6px; border-radius: 3px; background: var(--aura-ok-fg); }
+.sa-bar.hot > span { background: var(--aura-bad-fg); }
+.sa-off { opacity: .55; }
+.sa-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--aura-line); }
+.sa-tabs > li > a { display: block; padding: 8px 14px; border-radius: var(--aura-r-ctl) var(--aura-r-ctl) 0 0; color: var(--aura-muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.sa-tabs > li > a:hover { color: var(--aura-text); background: var(--aura-hover); }
+.sa-tabs > li.active > a { color: var(--aura-accent); border-bottom-color: var(--aura-accent); font-weight: 600; }
+.sa-tabs > li > a:focus-visible { outline: 2px solid var(--aura-accent); outline-offset: 2px; }
+.ha-desk { max-width: 100%; box-sizing: border-box; }
+.ha-desk .row { margin-left: 0; margin-right: 0; }
+.ha-desk .row > [class*="col-"] { padding-left: 0; padding-right: 8px; }
+/* Cards on these pages use the Aura card surface, so they stand out in light and dark. */
+.hc-desk .frappe-card, .sa-desk .frappe-card, .ha-desk .frappe-card { background: var(--aura-card, var(--fg-color)); border: 1px solid var(--aura-card-line, var(--aura-line)); border-radius: var(--aura-r-card, 10px); }
+.hc-desk .btn-primary, .sa-desk .btn-primary, .ha-desk .btn-primary { background: var(--aura-accent); border-color: var(--aura-accent); color: #fff; }

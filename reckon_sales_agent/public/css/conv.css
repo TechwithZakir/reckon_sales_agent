@@ -1,34 +1,26 @@
 /* Conversations: the support desk, its settings and its reports. Own CSS and own icons.
  *
- * Colours are theme tokens only. The light values follow the Aura look (Aura variables first, Frappe's second); the dark
- * variant changes the tokens in one place (:root[data-theme="dark"]) and nothing else.
+ * Colours come from the Aura variables (light, dark and the chosen accent follow the theme by themselves); Frappe's own
+ * variables and a plain value are only the fallback when Aura is not loaded.
  */
 .cv, .cvs {
 	--cv-accent: var(--aura-accent, var(--primary, #2a78d6));
 	--cv-accent-soft: color-mix(in srgb, var(--cv-accent) 12%, transparent);
-	--cv-bg: #ffffff;                       /* solid: the theme's card colour is see-through */
-	--cv-bg2: #f6f7f9;
+	--cv-bg: var(--aura-solid, var(--fg-color, #ffffff));   /* solid: the theme's card colour is see-through */
+	--cv-bg2: var(--aura-hover, var(--control-bg, #f6f7f9));
 	--cv-line: var(--aura-line, var(--border-color, #e3e5ea));
-	--cv-text: var(--text-color, #1f2937);
+	--cv-text: var(--aura-text, var(--text-color, #1f2937));
 	--cv-muted: var(--aura-muted, var(--text-muted, #5b6270));
-	--cv-in-bg: #eef0f3; --cv-in-text: #1f2937;
-	--cv-out-bg: #2a78d6; --cv-out-text: #ffffff;
-	--cv-note-bg: #fff4d6; --cv-note-line: #f0cf7a; --cv-note-text: #5b4300;
-	--cv-ok: #0f9d58; --cv-warn: #b45309; --cv-bad: #d92d20;
-	--cv-focus: #1d4ed8;
-	--cv-shadow: 0 8px 24px rgba(15, 23, 42, .16);
+	--cv-on-accent: #ffffff;
+	--cv-in-bg: var(--aura-hover, #eef0f3); --cv-in-text: var(--cv-text);
+	--cv-out-bg: var(--cv-accent); --cv-out-text: var(--cv-on-accent);
+	--cv-note-bg: var(--aura-warn-bg, #fff4d6); --cv-note-line: color-mix(in srgb, var(--aura-warn-fg, #b45309) 40%, transparent); --cv-note-text: var(--aura-warn-fg, #5b4300);
+	--cv-ok: var(--aura-ok-fg, #0f9d58); --cv-warn: var(--aura-warn-fg, #b45309); --cv-bad: var(--aura-bad-fg, #d92d20);
+	--cv-focus: var(--cv-accent);
+	--cv-shadow: 0 8px 24px color-mix(in srgb, var(--cv-text) 18%, transparent);
 	color: var(--cv-text);
 	font-size: 13px;
 	line-height: 1.45;
-}
-:root[data-theme="dark"] .cv, :root[data-theme="dark"] .cvs, [data-theme="dark"] .cv, [data-theme="dark"] .cvs {
-	--cv-bg: #15132b; --cv-bg2: #1c1a36;
-	--cv-in-bg: #2a2748; --cv-in-text: #eceaf7;
-	--cv-out-bg: #3b82f6; --cv-out-text: #ffffff;
-	--cv-note-bg: #3a3012; --cv-note-line: #8a6d1a; --cv-note-text: #f6e3a1;
-	--cv-ok: #34d399; --cv-warn: #fbbf24; --cv-bad: #f87171;
-	--cv-focus: #93c5fd;
-	--cv-shadow: 0 8px 24px rgba(0, 0, 0, .5);
 }
 .cv *, .cvs * { box-sizing: border-box; }
 .cv button, .cvs button { font: inherit; color: inherit; }
@@ -45,14 +37,14 @@
 .cv-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--cv-line); background: var(--cv-bg); border-radius: 8px; padding: 6px 12px; cursor: pointer; min-height: 32px; }
 .cv-btn:hover { background: var(--cv-accent-soft); }
 .cv-btn:disabled { opacity: .55; cursor: not-allowed; }
-.cv-btn-primary { background: var(--cv-accent); border-color: var(--cv-accent); color: #fff; }
+.cv-btn-primary { background: var(--cv-accent); border-color: var(--cv-accent); color: var(--cv-on-accent); }
 .cv-btn-primary:hover { background: var(--cv-accent); filter: brightness(1.08); }
 /* ".cv button, .cvs button { color: inherit }" is more specific than the rule above and left Add and Save dark on purple. */
-.cv .cv-btn-primary, .cvs .cv-btn-primary { color: #fff; }
+.cv .cv-btn-primary, .cvs .cv-btn-primary { color: var(--cv-on-accent); }
 .cv-btn-danger { color: var(--cv-bad); border-color: color-mix(in srgb, var(--cv-bad) 45%, var(--cv-line)); }
 .cv-ibtn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--cv-muted); flex: none; }
 .cv-ibtn:hover, .cv-ibtn.on { background: var(--cv-accent-soft); color: var(--cv-accent); }
-.cv-ibtn.cv-primary { background: var(--cv-accent); color: #fff; }
+.cv-ibtn.cv-primary { background: var(--cv-accent); color: var(--cv-on-accent); }
 .cv-linkbtn { border: 0; background: transparent; color: var(--cv-accent); cursor: pointer; padding: 2px 0; text-align: left; }
 .cv-linkbtn:hover { text-decoration: underline; }
 .cv-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--cv-accent-soft); color: var(--cv-accent); white-space: nowrap; max-width: 100%; }
@@ -64,12 +56,12 @@
 .cv-st-bad { color: var(--cv-bad); background: color-mix(in srgb, var(--cv-bad) 14%, transparent); }
 .cv-st-ok { color: var(--cv-ok); background: color-mix(in srgb, var(--cv-ok) 14%, transparent); }
 .cv-count, .cv-tab-n { font-size: 11px; min-width: 20px; text-align: center; padding: 0 6px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); margin-left: auto; }
-.cv-unread { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--cv-accent); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.cv-unread { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--cv-accent); color: var(--cv-on-accent); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .cv-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--cv-muted)); flex: none; }
 .cv-lab-gray { --c: #6b7280; } .cv-lab-red { --c: #dc2626; } .cv-lab-orange { --c: #ea580c; } .cv-lab-amber { --c: #b45309; } .cv-lab-green { --c: #16a34a; }
 .cv-lab-teal { --c: #0d9488; } .cv-lab-blue { --c: #2563eb; } .cv-lab-indigo { --c: #4f46e5; } .cv-lab-purple { --c: #9333ea; } .cv-lab-pink { --c: #db2777; }
 .cv-chip[class*="cv-lab-"] { color: color-mix(in srgb, var(--c) 78%, var(--cv-text)); background: color-mix(in srgb, var(--c) 15%, transparent); }
-.cv-av { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 600; color: #fff; background: var(--t, #64748b); flex: none; }
+.cv-av { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 600; color: var(--cv-on-accent); background: var(--t, #64748b); flex: none; }
 .cv-av-s { width: 26px; height: 26px; font-size: 10px; } .cv-av-m { width: 38px; height: 38px; font-size: 13px; } .cv-av-l { width: 64px; height: 64px; font-size: 22px; }
 .cv-tone-0 { --t: #2563eb; } .cv-tone-1 { --t: #7c3aed; } .cv-tone-2 { --t: #0d9488; } .cv-tone-3 { --t: #c2410c; } .cv-tone-4 { --t: #be185d; } .cv-tone-5 { --t: #4d7c0f; } .cv-tone-6 { --t: #0369a1; } .cv-tone-7 { --t: #a16207; }
 .cv-av-badge { position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 50%; background: var(--cv-bg); color: var(--cv-accent); border: 1px solid var(--cv-line); display: flex; align-items: center; justify-content: center; }
@@ -181,16 +173,19 @@
 .cv-card-prev-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cv-card-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; padding-left: 48px; }
 .cv-prio { display: inline-flex; color: var(--cv-muted); }
-.cv-prio-low { color: #0d9488; } .cv-prio-medium { color: var(--cv-warn); } .cv-prio-high { color: #ea580c; } .cv-prio-urgent { color: var(--cv-bad); }
+.cv-prio-low { color: var(--cv-ok); } .cv-prio-medium { color: var(--cv-warn); } .cv-prio-high { color: var(--cv-warn); } .cv-prio-urgent { color: var(--cv-bad); }
 .cv-sla { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); margin-left: auto; }
 .cv-sla-warn { color: var(--cv-warn); background: color-mix(in srgb, var(--cv-warn) 14%, transparent); }
-.cv-sla-bad { color: #fff; background: var(--cv-bad); }
+.cv-sla-bad { color: var(--cv-on-accent); background: var(--cv-bad); }
 .cv-sla-ok { color: var(--cv-ok); background: color-mix(in srgb, var(--cv-ok) 12%, transparent); }
 .cv-sla .cv-i { width: 12px; height: 12px; }
 .cv-more { text-align: center; padding: 10px; color: var(--cv-muted); }
 
 /* thread */
-.cv-live { position: absolute; left: 50%; transform: translateX(-50%); top: 3px; z-index: 3; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); border: 1px solid var(--cv-line); pointer-events: none; }
+.cv-viewbar { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-bottom: 1px solid var(--cv-line); flex: none; }
+.cv-vb { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid var(--cv-line); border-radius: 8px; background: transparent; color: var(--cv-muted); font-size: 12px; cursor: pointer; }
+.cv-vb:hover { background: var(--cv-bg2); color: var(--cv-text); } .cv-vb[aria-pressed="true"] { color: var(--cv-text); border-color: var(--cv-accent); } .cv-vb .cv-i { width: 14px; height: 14px; }
+.cv-viewbar .cv-live { position: static; transform: none; margin-left: auto; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: var(--cv-bg2); color: var(--cv-muted); border: 1px solid var(--cv-line); pointer-events: none; }
 .cv-live.on { color: var(--cv-ok); } .cv-live.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cv-ok); margin-right: 5px; }
 .cv-live.bad { color: var(--cv-bad); }
 .cv-thread { position: relative; }
@@ -214,7 +209,7 @@
 .cv-msg .cv-bub { max-width: min(78%, 620px); border-radius: 14px; padding: 8px 12px; }
 .cv-msg.in .cv-bub { background: var(--cv-in-bg); color: var(--cv-in-text); border-bottom-left-radius: 4px; }
 .cv-msg.out .cv-bub { background: var(--cv-out-bg); color: var(--cv-out-text); border-bottom-right-radius: 4px; }
-.cv-msg.out .cv-bub a, .cv-msg.out .cv-bub .cv-sources a { color: #fff; text-decoration: underline; }
+.cv-msg.out .cv-bub a, .cv-msg.out .cv-bub .cv-sources a { color: var(--cv-on-accent); text-decoration: underline; }
 .cv-msg.out.failed .cv-bub { outline: 2px solid var(--cv-bad); }
 .cv-msg.out.draft .cv-bub { background: var(--cv-bg); color: var(--cv-text); border: 1px dashed var(--cv-accent); max-width: min(86%, 680px); }
 .cv-msg.note { justify-content: center; }
@@ -225,12 +220,12 @@
 .cv-bub-t p { margin: 0; } .cv-bub-t ul { margin: 4px 0; padding-left: 18px; } .cv-bub-t code { background: rgba(0, 0, 0, .12); border-radius: 4px; padding: 0 4px; }
 .cv-bub-f { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; opacity: .8; margin-top: 3px; }
 .cv-msg.note .cv-bub-f { justify-content: flex-start; font-style: italic; }
-.cv-tick { display: inline-flex; } .cv-tick .cv-i { width: 14px; height: 14px; } .cv-tick.seen { color: #bfe3ff; } .cv-tick.bad { color: #ffd0cc; }
+.cv-tick { display: inline-flex; } .cv-tick .cv-i { width: 14px; height: 14px; } .cv-tick.seen { color: color-mix(in srgb, var(--cv-on-accent) 85%, var(--cv-accent)); } .cv-tick.bad { color: color-mix(in srgb, var(--cv-on-accent) 80%, var(--cv-bad)); }
 .cv-mention { background: color-mix(in srgb, var(--cv-accent) 22%, transparent); border-radius: 4px; padding: 0 3px; font-weight: 600; }
 .cv-aitag { font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .25); }
 .cv-sources { font-size: 11px; margin-top: 6px; opacity: .95; }
 .cv-fail { margin-top: 6px; font-size: 12px; background: rgba(255, 255, 255, .16); border-radius: 6px; padding: 4px 8px; }
-.cv-fail .cv-linkbtn { color: #fff; text-decoration: underline; }
+.cv-fail .cv-linkbtn { color: var(--cv-on-accent); text-decoration: underline; }
 .cv-draft-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .cv-draft-actions .cv-muted { flex-basis: 100%; }
 .cv-atts, .cv-pending { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -279,8 +274,12 @@
 
 /* menus (popovers appended to the page) */
 .cv-menu { list-style: none; margin: 0; padding: 4px; background: var(--cv-bg); border: 1px solid var(--cv-line); border-radius: 10px; box-shadow: var(--cv-shadow); }
-.cv-menu-pop { position: fixed; z-index: 1200; max-height: 70vh; overflow-y: auto; color: var(--cv-text); font-size: 13px; --cv-bg: #ffffff; --cv-line: #e3e5ea; --cv-text: #1f2937; --cv-accent-soft: rgba(42, 120, 214, .12); --cv-accent: #2a78d6; --cv-muted: #6b7280; --cv-bg2: #f6f7f9; --cv-focus: #1d4ed8; --cv-shadow: 0 8px 24px rgba(15, 23, 42, .16); }
-:root[data-theme="dark"] .cv-menu-pop, [data-theme="dark"] .cv-menu-pop { --cv-bg: #1c1a36; --cv-line: #38355a; --cv-text: #eceaf7; --cv-accent: #7aa8ff; --cv-accent-soft: rgba(122, 168, 255, .16); --cv-muted: #a6a3c4; --cv-bg2: #15132b; --cv-focus: #93c5fd; }
+/* The pop-up menu sits outside .cv (on the page body), so it takes the same Aura tokens itself. */
+.cv-menu-pop { position: fixed; z-index: 1200; max-height: 70vh; overflow-y: auto; font-size: 13px;
+	--cv-accent: var(--aura-accent, var(--primary, #2a78d6)); --cv-accent-soft: color-mix(in srgb, var(--cv-accent) 14%, transparent);
+	--cv-bg: var(--aura-solid, var(--fg-color, #ffffff)); --cv-bg2: var(--aura-hover, #f6f7f9); --cv-line: var(--aura-line, var(--border-color, #e3e5ea));
+	--cv-text: var(--aura-text, var(--text-color, #1f2937)); --cv-muted: var(--aura-muted, #6b7280); --cv-focus: var(--cv-accent);
+	--cv-bad: var(--aura-bad-fg, #d92d20); --cv-shadow: 0 8px 24px color-mix(in srgb, var(--cv-text) 18%, transparent); color: var(--cv-text); }
 .cv-menu li { margin: 0; }
 .cv-menu button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 6px; cursor: pointer; color: inherit; }
 .cv-menu button:hover, .cv-menu button:focus-visible { background: var(--cv-accent-soft); }
@@ -288,7 +287,7 @@
 .cv-menu :focus-visible { outline: 2px solid var(--cv-focus); outline-offset: -2px; }
 .cv-filterpop { padding: 10px; overflow-y: auto; }
 .cv-filterform fieldset { border: 0; margin: 0 0 8px; padding: 0; } .cv-filterform legend { font-size: 11px; font-weight: 700; color: var(--cv-muted); text-transform: uppercase; letter-spacing: .04em; padding: 0; margin-bottom: 2px; }
-.cv-keys { width: 100%; border-collapse: collapse; } .cv-keys th, .cv-keys td { padding: 6px 4px; border-bottom: 1px solid var(--border-color, #e5e7eb); text-align: left; } .cv-keys kbd { white-space: nowrap; }
+.cv-keys { width: 100%; border-collapse: collapse; } .cv-keys th, .cv-keys td { padding: 6px 4px; border-bottom: 1px solid var(--cv-line); text-align: left; } .cv-keys kbd { white-space: nowrap; }
 
 /* details */
 .cv-det-body { padding: 8px 12px 24px; }
@@ -446,7 +445,6 @@
 	.cv-tab { padding: 8px 2px; font-size: 12px; }
 	.cv-bb span { font-size: 11px; }
 }
-:root[data-theme="dark"] .cv, [data-theme="dark"] .cv { --cv-muted: #b4b1d2; }
 @media (forced-colors: active) { .cv-card.on, .cv-nav.on, .cv-tab.on { outline: 2px solid Highlight; } }
 @media (prefers-reduced-motion: reduce) { .cv *, .cvs * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 [dir="rtl"] .cv-card.on { box-shadow: inset -3px 0 0 var(--cv-accent); }
@@ -505,3 +503,5 @@
 .cv-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--cv-line); border-radius: 8px; color: var(--cv-text); text-decoration: none; min-height: 44px; }
 .cv-order:hover { background: var(--cv-accent-soft); } .cv-order b, .cv-order-t, .cv-order-m { overflow-wrap: anywhere; line-height: 1.5; }
 .cv-order-t { text-align: end; font-weight: 600; } .cv-order-m { grid-column: 1 / -1; color: var(--cv-muted); font-size: 12px; }
+
+.cvs-datelab { font-size: 12px; color: var(--cv-muted); margin: 0 4px 0 8px; }

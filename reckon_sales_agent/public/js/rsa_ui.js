@@ -32,13 +32,18 @@
 	const money = (amount, currency) => (currency || "USD") + " " + Number(amount || 0).toFixed(2);
 
 	// Asks before anything that spends money or posts. Calls done() only on a clear yes.
-	function confirm(title, message, actionLabel, done) {
+	// The button names the action ("Delete", not "Yes"), and there is always a Cancel.
+	function confirm(title, message, actionLabel, done, onCancel) {
+		let chosen = false;
 		const d = new frappe.ui.Dialog({
 			title,
 			fields: [{ fieldtype: "HTML", fieldname: "m", options: `<p>${e(message)}</p>` }],
 			primary_action_label: actionLabel,
-			primary_action: () => { d.hide(); done(); },
+			primary_action: () => { chosen = true; d.hide(); done(); },
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => d.hide(),
 		});
+		d.onhide = () => { if (!chosen && onCancel) onCancel(); };
 		d.show();
 	}
 

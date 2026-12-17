@@ -27,6 +27,14 @@
 
 	// Platform staff keep the old Desk list of conversations and messages; a note on top points them to Conversations.
 	const OLD_LISTS = ["Sales Conversation", "Sales Chat Message"];
+	// One style block for the note (Aura variables), added once; no inline style attributes.
+	function styleOnce() {
+		if (document.getElementById("rsa-moved-css")) return;
+		const st = document.createElement("style");
+		st.id = "rsa-moved-css";
+		st.textContent = ".rsa-moved{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--aura-line,var(--border-color));border-radius:var(--aura-r-card,8px);background:var(--aura-hover,var(--control-bg))}.rsa-moved-text{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.rsa-moved-btn{min-height:36px}";
+		document.head.appendChild(st);
+	}
 	function pointer(tries) {
 		try {
 			const route = frappe.get_route && frappe.get_route();
@@ -36,12 +44,12 @@
 			if (main.querySelector(".rsa-moved")) return;
 			const box = document.createElement("div");
 			box.className = "rsa-moved"; box.setAttribute("role", "note");
-			box.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border-color,#e3e5ea);border-radius:8px;background:var(--control-bg,#f6f7f9)";
+			styleOnce();
 			const t = document.createElement("span");
-			t.style.cssText = "flex:1 1 240px;min-width:0;overflow-wrap:anywhere";
+			t.className = "rsa-moved-text";
 			t.textContent = __("Conversations has moved: WhatsApp, Messenger, website chat and email now arrive in Conversations");
 			const b = document.createElement("button");
-			b.type = "button"; b.className = "btn btn-primary btn-sm"; b.style.minHeight = "36px";
+			b.type = "button"; b.className = "btn btn-primary btn-sm rsa-moved-btn";
 			b.textContent = __("Open Conversations");
 			b.addEventListener("click", () => frappe.set_route("sales-inbox"));
 			box.appendChild(t); box.appendChild(b);

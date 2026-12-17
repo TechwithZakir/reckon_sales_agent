@@ -7,7 +7,7 @@
 (function () {
 	"use strict";
 	const rc = (window.rsa_conv = window.rsa_conv || {});
-	rc.V = "?v=20261217i";
+	rc.V = "?v=20261217j";
 	rc.ASSET = "/assets/reckon_sales_agent/";
 	rc.EVENT = "rsa_conv"; // constants.CONV_REALTIME_EVENT
 
@@ -253,7 +253,8 @@
 		{ keys: "z", id: "snooze", label: __("Snooze until tomorrow") },
 		{ keys: "a", id: "mine", label: __("Assign to me") },
 		{ keys: "/", id: "search", label: __("Search conversations") },
-		{ keys: "[ / ]", id: "panes", label: __("Show or hide the side panels") },
+		{ keys: "m", id: "menu", label: __("Show or hide the menu") },
+		{ keys: "[ / ]", id: "panes", label: __("Show or hide the list and the customer details") },
 		{ keys: "Ctrl + Enter", id: "send", label: __("Send") },
 		{ keys: "Esc", id: "esc", label: __("Close a menu, or go back") },
 		{ keys: "?", id: "help", label: __("Show this list") },

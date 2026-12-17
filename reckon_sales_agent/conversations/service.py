@@ -281,11 +281,14 @@ def _like(text: str) -> str:
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
+ERASED_TITLE = "Erased contact"  # an erased person's conversation is kept as an empty number only and never listed
+
+
 def _filter_clauses(company: str, ctx: UserCtx, filters: ConversationFilters, tab: str) -> list[list] | None:
     """AND filters for the chosen tab and filter set; None when the filters can match nothing."""
     import frappe
 
-    clauses: list[list] = [["status", "in", list(filters.status or ACTIVE_STATUSES)]]
+    clauses: list[list] = [["status", "in", list(filters.status or ACTIVE_STATUSES)], ["title", "!=", ERASED_TITLE]]
     if _supports_soft_delete():
         clauses.append(["deleted_on", "is", "not set"])
     if tab == "mine":
@@ -438,7 +441,7 @@ def counts(company: str, ctx: UserCtx) -> dict[str, int]:
 
     if ctx.company != company:
         raise PermissionDenied(permissions.DENIED)
-    base: list[list] = [["status", "in", list(ACTIVE_STATUSES)]]
+    base: list[list] = [["status", "in", list(ACTIVE_STATUSES)], ["title", "!=", ERASED_TITLE]]
     if _supports_soft_delete():
         base.append(["deleted_on", "is", "not set"])
     out = {"mine": 0, "unassigned": 0, "all": 0}
@@ -892,7 +895,7 @@ def erase_contact(company: str, prospect: str, actor: str) -> dict:
         drop("Conv Visitor Session", {"company": company, "name": ["in", sessions]}, "sessions")
     for conv in conversations:
         frappe.db.set_value("Sales Conversation", conv, {
-            "title": "Erased contact", "last_message_preview": "", "source_channel_ref": None, "visitor_session": None,
+            "title": ERASED_TITLE, "last_message_preview": "", "source_channel_ref": None, "visitor_session": None,
             "handoff_reason": None, "labels_text": None, "unread_for_agent": 0})
     profile = frappe.db.get_value("Conv Contact Profile", {"company": company, "prospect": prospect})
     if profile:
