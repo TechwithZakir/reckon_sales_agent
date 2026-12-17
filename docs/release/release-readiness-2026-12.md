@@ -86,10 +86,36 @@ Support assistant and WhatsApp auto-reply (O3), real posting to any platform (O5
 
 ## 6. Release gates (tick when done, with date)
 
-- [ ] Security fixes deployed with backups (F-3 to F-10 closed)
-- [ ] Combined browser test passed on erpdev after the deploy
+- [x] Security fixes deployed with backups (F-3 to F-10 closed; F-7 hardening is a decision, see 7) - 2026-12-17, 76ed82b
+- [x] Combined browser test run on erpdev and re-tested after the fix deploy 89486de - 2026-12-17 (one open item, D-8; see 7)
 - [ ] B4 backup and restore rehearsal run
 - [ ] B5 manual acceptance steps ticked
 - [ ] B6 scans added and green
 - [ ] Owner decisions O8 and the contracts approval O11
 - [ ] Production deploy with backups, smoke checks, rollback path confirmed
+
+## 7. Combined browser test, 2026-12-17 (erpdev, Administrator, Chrome)
+
+Four testers, one results file each in `docs/release/combined-ui-test-*-2026-12-17.md`. Defects found were fixed at once
+and deployed as `89486de` (backups first, migrate clean, 8 of 8 services running), then re-tested.
+
+| Area | First pass | Re-test after 89486de |
+|---|---|---|
+| Conversations and WhatsApp | 18 pass, 2 fail, 3 blocked | all 5 re-checked items pass |
+| Lead Agent | 20 pass, 3 fail, 2 blocked | pass (focus rings, Bangla, 390 px overflow, merge dialog) |
+| Social Content | 3 defects found | all fixed and pass (Hub reconnect state, results-file code, Bangla dates) |
+| Sales Agent core | video, 390 px, keyboard focus pass | 7 of 8 pass; D-8 Agent Studio home only partly in Bangla (16 rows merged in `de36009`, funnel labels being traced) |
+
+Real defects fixed: Help Center showed a traceback for a private or missing portal; Hub showed a dead Facebook connection as
+Connected; Approval Inbox offered expired drafts; five pages and the Drive page had no keyboard focus ring; Bangla refusals
+and advice lines stayed English; Review queue overflowed at 390 px; the WhatsApp templates refusal sent people to the wrong
+screen; sidebar icons and a Health check item were missing.
+
+Not tested, and why: the Chrome extension (cannot be loaded here); a non-manager login (the browser session is shared);
+other Connect WhatsApp states (they change routing); the widget on a real customer site; campaign research and content
+steps (need an approved template and an AI key); Canva and publishing (no desk page); live Anthropic, Google Places, Meta.
+
+Open decisions for the owner: F-7 (moving provider secrets to a higher permission level would stop a Company manager from
+entering their own keys on the settings forms; Frappe already masks them and a test shows no endpoint returns one in
+clear text); the chat, rating and widget frame pages still raise bare errors for a bad key or token (CA3 lane, needs an
+asset-version bump).
