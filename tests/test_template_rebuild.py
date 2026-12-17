@@ -433,7 +433,7 @@ class ScreenTests(unittest.TestCase):
 
     def test_the_page_has_the_builder_layout_and_stacks_on_small_screens(self):
         for needle in (".tb-work { display: grid; grid-template-columns: minmax(230px, 270px) minmax(0, 1fr) minmax(290px, 340px)",
-                       ".tb-phone", ".tb-tag", "@media (max-width: 1150px)", "--tb-navy: #121733"):
+                       ".tb-phone", ".tb-tag", "@media (max-width: 1150px)", "--tb-navy: var(--aura-card, var(--card-bg))"):
             self.assertIn(needle, self.css)
 
     def test_the_old_email_health_column_is_gone(self):

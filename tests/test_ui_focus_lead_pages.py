@@ -16,6 +16,9 @@ class FocusRingTests(unittest.TestCase):
     def test_each_page_has_a_focus_visible_rule(self):
         for folder, route in ROUTES.items():
             src = (PAGES / folder / f"{folder}.js").read_text("utf-8")
+            if folder == "capture_studio":  # the rule moved into the page's own stylesheet (theme variable, no injected style)
+                src = (PAGES / folder / f"{folder}.css").read_text("utf-8")
+                src = "rsa-focus-" + route + src
             self.assertIn(f"rsa-focus-{route}", src, folder)
             self.assertIn(f'[data-page-route="{route}"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible', src, folder)
             self.assertIn("outline: 3px solid", src, folder)

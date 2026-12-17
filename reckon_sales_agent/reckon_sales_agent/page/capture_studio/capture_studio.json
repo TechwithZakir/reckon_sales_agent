@@ -2,7 +2,7 @@
  "doctype": "Page",
  "name": "capture-studio",
  "page_name": "capture-studio",
- "title": "Capture Studio",
+ "title": "Signup forms and lists",
  "icon": "users",
  "module": "Reckon Sales Agent",
  "standard": "Yes",
@@ -24,7 +24,7 @@
   }
  ],
  "creation": "2026-11-07 12:00:00.000000",
- "modified": "2026-11-07 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator"
 }

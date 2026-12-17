@@ -2,7 +2,7 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["capture-studio"].on_page_load = function (wrapper) {
-const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studio"), single_column: true });
+const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Signup forms and lists"), single_column: true });
 		page.add_inner_button(__("Campaign Studio"), () => frappe.set_route("campaign-studio"));
 		page.add_inner_button(__("Automation Studio"), () => frappe.set_route("automation-studio"));
 		wrapper.cap = new Capture(page);
@@ -378,7 +378,7 @@ const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studi
 			const opts = (cur) => `<option value="">${__("— leave out —")}</option>${p.fields.map((f) => `<option value="${f}" ${f === cur ? "selected" : ""}>${field_label[f] || f}</option>`).join("")}`;
 			const rows = p.headers.map((h, i) => `<div class="cap-map"><b>${e(h)}</b><select class="form-control cap-m" data-i="${i}">${opts(p.mapping[i])}</select><span class="cap-muted">${p.sample.slice(0, 3).map((r) => e(r[i] || "")).filter(Boolean).join(" · ")}</span></div>`).join("");
 			const bases = Object.keys(p.bases).map((k) => `<option value="${k}" ${k === (keep.basis === "other" && !keep.statement ? "customers" : keep.basis) ? "selected" : ""}>${e(__(p.bases[k]))}</option>`).join("");
-			this.$body.find(".cap-import").html(`<h4>${__("{0} rows found in {1}", [num(p.total), e(this.imp.file_name)])}</h4><div>${rows}</div>
+			this.$body.find(".cap-import").html(`<h4>${p.total === 1 ? __("1 row found in {0}", [e(this.imp.file_name)]) : __("{0} rows found in {1}", [num(p.total), e(this.imp.file_name)])}</h4><div>${rows}</div>
 				<div class="cap-u9 cap-two"><label>${__("Name this import")}<input class="form-control cap-label" value="${e(keep.label.replace(/\.\w+$/, ""))}"></label>
 				<label>${__("Country of the phone numbers")}<input class="form-control cap-country" value="${e(keep.country || "Bangladesh")}" placeholder="Bangladesh"></label></div>
 				<div class="cap-two"><label>${__("What are these?")}<select class="form-control cap-mode"><option value="leads" ${keep.mode !== "people" ? "selected" : ""}>${__("Businesses and people to review first")}</option><option value="people" ${keep.mode === "people" ? "selected" : ""}>${__("People who already agreed to hear from us (ready for campaigns)")}</option></select></label>
@@ -397,14 +397,25 @@ const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studi
 			const line = (n, text) => (n ? `<div><b>${num(n)}</b><span>${text}</span></div>` : "");
 			const lab = { rejected: __("Rows that cannot be used"), repeat: __("Repeated in this file"), duplicate_prospect: __("Already in your prospects"), duplicate_crm: __("Already in your CRM"), suppressed: __("On your do-not-contact list") };
 			const examples = Object.keys(s.examples || {}).map((k) => `<div class="cap-sample"><b>${lab[k] || k}</b>: ${s.examples[k].map((x) => `${__("Row {0}", [x.row])} ${e(x.name)}`).join(" · ")}</div>`).join("");
-			const warn = [s.invalid_email ? __("{0} email addresses look wrong and will be left out", [num(s.invalid_email)]) : "", s.invalid_phone ? __("{0} phone numbers look wrong and will be left out", [num(s.invalid_phone)]) : "",
-				s.invalid_website ? __("{0} websites look wrong and will be left out", [num(s.invalid_website)]) : ""].filter(Boolean);
+			const one = (n, single, many) => (n === 1 ? __(single) : __(many, [num(n)]));
+			const warn = [s.invalid_email ? one(s.invalid_email, "1 email address looks wrong and will be left out", "{0} email addresses look wrong and will be left out") : "",
+				s.invalid_phone ? one(s.invalid_phone, "1 phone number looks wrong and will be left out", "{0} phone numbers look wrong and will be left out") : "",
+				s.invalid_website ? one(s.invalid_website, "1 website looks wrong and will be left out", "{0} websites look wrong and will be left out") : ""].filter(Boolean);
 			this.$body.find(".cap-check-result").html(`<h4>${__("What will happen")}</h4><div class="cap-num"><div><b>${num(s.importable)}</b><span>${__("will be added")}</span></div>
 				${line(s.duplicate_prospects, __("already in your prospects"))}${line(s.duplicate_crm, __("already in your CRM"))}${line(s.suppressed, __("on your do-not-contact list"))}${line(s.repeats, __("repeated in this file"))}${line(s.rejected, __("cannot be used"))}</div>
 				${warn.length ? `<div class="cap-sample">${warn.map(e).join(" · ")}</div>` : ""}${examples}
 				<div class="cap-u11 cap-muted">${__("Nothing has been saved yet. People already known are never changed. Rows that are left out can be downloaded with the reason.")}</div>
-				<button class="cap-u1 btn btn-primary btn-sm cap-go" ${s.importable ? "" : "disabled"}>${__("Import {0} rows", [num(s.importable)])}</button><div class="cap-u9 cap-result"></div>`);
+				<button class="cap-u1 btn btn-primary btn-sm cap-go" ${s.importable ? "" : "disabled"}>${s.importable === 1 ? __("Import 1 row") : __("Import {0} rows", [num(s.importable)])}</button><div class="cap-u9 cap-result"></div>`);
 			this.$body.find(".cap-go").on("click", (ev) => {
+				// The source statement is required: say so right under its box (not in a pop-up) and put the cursor there.
+				const $st = this.$body.find(".cap-consent");
+				$st.siblings(".rsa-field-error").remove();
+				if (!String($st.val() || "").trim()) {
+					$st.attr("aria-invalid", "true").after($('<div class="rsa-field-error" role="alert"></div>').text(__("Say where these people come from, in a few words. This is saved with each person.")));
+					$st.trigger("focus");
+					return;
+				}
+				$st.attr("aria-invalid", "false");
 				$(ev.currentTarget).prop("disabled", true);
 				frappe.xcall(F_IMPORT + "start", { csv_text: this.imp.text, mapping: mapping(), options: this.options() })
 					.then((job) => this.watch(job)).catch(() => $(ev.currentTarget).prop("disabled", false));
