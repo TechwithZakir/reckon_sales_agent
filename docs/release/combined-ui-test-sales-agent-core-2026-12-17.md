@@ -1,7 +1,7 @@
 # Combined UI test: Sales Agent core (erpdev.reckon.tech, 2026-12-17)
 
 Tester: S6 session, Claude in Chrome, signed in as Administrator, build 76ed82b. erpdev only; nothing sent; fake provider ($0.00).
-Throwaway data made: audience "UI test audience (delete me)" (1 person), picture "UI test: a bright banner for a spring sale (delete me)" (approved, saved to the company's Drive by the existing connection). Cleanup: see the last section.
+Throwaway data made (the audience was deleted afterwards; the pictures and the test video stay as test data): audience "UI test audience (delete me)" (1 person), picture "UI test: a bright banner for a spring sale (delete me)" (approved, saved to the company's Drive by the existing connection). Cleanup: see the last section.
 
 | Area | Page or flow | Result | Evidence | Defect |
 |---|---|---|---|---|
@@ -16,13 +16,13 @@ Throwaway data made: audience "UI test audience (delete me)" (1 person), picture
 | Campaigns | Research and evidence review | BLOCKED | Needs a real lead search and AI keys (out of scope) | - |
 | Approval Inbox | List of waiting pictures | FAIL | Two pictures show a broken thumbnail: the preview call answers 417 "This draft expired. Please create it again." yet the card says "Waiting for approval" with an Approve button | D-1 |
 | Approval Inbox | Approve an expired draft | PASS | Plain message "This draft expired. Please create it again."; nothing changed | - |
-| Approval Inbox | Refuse as a non-manager | BLOCKED | Only the Administrator session is available; no second user was signed in | - |
+| Approval Inbox | Refuse as a non-manager | BLOCKED | Signing in as a throwaway user would sign out the shared Administrator session that the other three testers use. Covered by `test_security_api_surface` (every approval endpoint checks the manager role) and `test_security_controls` | - |
 | Media Studio | Make something: check the cost, Make it (fake), confirm | PASS | "Expected cost $0.00", confirm dialog, job appears under In progress as "Ready for your review" | - |
 | Media Studio | Review in Your pictures, Approve with a comment box | PASS | Toast "Approved."; card changes to Approved; image still shows (read back from Drive) | - |
 | Media Studio | Drive retrieve | PASS | Approved picture renders after approval | - |
 | Media Studio | Edit in Canva, Post it buttons | BLOCKED | Look only; not clicked | - |
 | Video Studio | Page loads, step 1 form | PASS | Loads, in Bangla too | - |
-| Video Studio | Generate a video with fake providers | BLOCKED | Not run: out of time in this session | - |
+| Video Studio | Describe, write the plan, approve, make the video (fake providers) | PASS | Step 1 to 3 shown; plan of 3 scenes (15 s); scenes went Ready, Creating, Waiting; "Your video is ready" with a player and "Approve it under Your videos". Note: "Expected cost: not shown yet" on the plan step | - |
 | Canva | Canva page | BLOCKED | There is no separate Canva page; Canva appears only as "Edit in Canva" on pictures | - |
 | Publishing | Publishing queue and webhooks pages | BLOCKED | No Desk page exists for them (no sidebar link, no Page record); only the API | - |
 | Agent Studio | Agent Runs list, run view | PASS (load) | Lists test runs; opens without error; no run created | - |
@@ -32,11 +32,12 @@ Throwaway data made: audience "UI test audience (delete me)" (1 person), picture
 | Bangla | Video Studio, sidebar | PASS with gaps | Translated. Left in English: "Notification", "Meetings", "Social Content Agent", "Collapse", "Actions" | D-2 |
 | Bangla | Health check page | FAIL | Entire page English: the 42 strings are not in bn.csv | D-4 |
 | Bangla | Agent Studio home | FAIL | Card texts, "YOUR PIPELINE AT A GLANCE", "Needs you first" etc. in English | D-6 |
-| Mobile 390 px | All pages | BLOCKED | The browser tool cannot emulate a 390 px viewport | - |
-| Keyboard focus | Dialogs | BLOCKED | Not tested | - |
+| Mobile 390 px | 10 pages (Agent Studio home, Campaigns, Media, Video, Approval Inbox, Agent Runs, Usage, Health check, Integrations, Drive) in a 390 px frame | PASS | No sideways scroll on any page (page width 382 of 386). Integrations has a hidden slide-in panel off to the right, not visible | - |
+| Keyboard focus | Media Studio (Tab through the form), Approval Inbox, Video, Usage, Health check, Agent Runs | PASS | Every control shows a 2 to 3 px solid ring | - |
+| Keyboard focus | Google Drive page | FAIL | "Reconnect Google Drive" and "Disconnect and remove" had no outline and no shadow | D-7 (fixed, not deployed) |
 | Console | Pages visited | PASS | No console errors on the pages inspected | - |
 
-Counts: PASS 16, FAIL 5 (D-1, D-3, D-4, D-5, D-6; D-2 is a gap inside a PASS), BLOCKED 9.
+Counts after the second pass: PASS 20, FAIL 6 (D-1 and D-7 fixed in code and waiting for the deploy; D-3, D-4, D-5, D-6 applied by the lead in `1ae36a8` and waiting for the deploy to verify; D-2 was a gap inside a PASS), BLOCKED 5 (campaign content draft, research, non-manager refusal, Canva page and buttons, publishing pages).
 
 ## Defects
 - D-1 Approval Inbox lists expired drafts as approvable with broken thumbnails (`api_v1_media.approval_inbox` or `approval-inbox.js`; S2/S5 files). Fix: leave expired items out of the waiting list, or show "This draft expired" with only a Remove button.
@@ -45,6 +46,13 @@ Counts: PASS 16, FAIL 5 (D-1, D-3, D-4, D-5, D-6; D-2 is a gap inside a PASS), B
 - D-4 Health check page has no Bangla. Lead edit: merge `docs/release/health-check-bn-strings.csv` into `translations/bn.csv`.
 - D-5 Three sidebar items without icons (sidebar data, lead-owned).
 - D-6 Agent Studio home texts not in bn.csv (lead-owned).
+
+- D-7 The Google Drive page's buttons showed no keyboard focus ring. Fixed in `35f8f25` (page CSS, with `tests/test_release_ui_focus.py`).
+
+## Fixes waiting for the combined deploy
+- Server: `d6a5676` Approval Inbox leaves out expired drafts (D-1); earlier `6774195`, `9b11d6b`, `c23c420`, `6de6d7a`, `529ffd6`, `d4ac9d0` are already deployed with 76ed82b or later only if the deploy was after them: check `release_manifest.json`.
+- Front end: `35f8f25` Drive page focus ring (D-7); `1ae36a8` (lead) Health check sidebar item, three icons (`trending-up`, `list-checks`, `gauge`), 82 Bangla rows. After the deploy, re-check: the icon names exist, the Health check item opens, and Bangla shows on Health check and Agent Studio home.
+- No migrate is needed for any of them.
 
 ## Migrate warning
 "Tenant users holding platform roles. Administrator (Reckon Technologies Ltd., TUA-00002): System Manager" comes from `reckon_saas_platform/tenant_security.py` line 125, added in commit 2ebf292 on 2026-10-18 ("close P0 go-live blockers in the SaaS platform"). It is two months old and only warns; no user was changed. Harmless as long as the tenant user is the platform Administrator.
