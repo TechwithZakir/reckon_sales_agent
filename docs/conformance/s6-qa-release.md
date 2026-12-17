@@ -13,7 +13,7 @@ main, no PRs or held branches; CI is the gate and is read after every push.
 | F-3 | `storage/drive_errors.py` `scrub` | Does not hide `sk-...` or `AIza...` key shapes. | `test_security_secrets_exposure` |
 | F-7 | Sales Agent Settings, Sales Social Account, Sales Automation, Sales Webhook Subscription | Provider secrets are Password fields at permlevel 0 (masked, but readable by role). | `test_security_tenant_matrix` |
 | F-6 | Older doctypes with site-wide unique `idempotency_key` | Cross-tenant collision risk unless writers include the company in the key. | reviewed set in `test_security_tenant_matrix` |
-| F-10 | `constants.COMPANY_DOCTYPES` (lead) | `Media Publication` has a `company` field but is not listed, so the tenant hooks do not reach it. | `test_security_tenant_matrix` (fails until fixed) |
+| F-10 (fixed: listed in COMPANY_DOCTYPES) | `constants.COMPANY_DOCTYPES` (lead) | `Media Publication` has a `company` field but is not listed, so the tenant hooks do not reach it. | `test_security_tenant_matrix` (fails until fixed) |
 
 ## Registrations for the lead
 `constants.ALLOWED_PAGES += "operations-dashboard"`; sidebar entry; scheduler cron for

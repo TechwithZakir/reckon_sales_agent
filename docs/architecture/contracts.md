@@ -153,7 +153,7 @@ operation; the Drive invariant test; `ruff check .` and the unit suite green; be
 ## 12. Media Studio service (Phase 3, frozen)
 
 Typed in `reckon_sales_agent/contracts/media.py`: `MediaGenerationRequest`, `MediaJobRef`, `MediaAssetView`, and the
-`MediaService` Protocol. Lane A implements it in `reckon_sales_agent/media/service.py` (`build_media_service()`),
+`MediaService` Protocol. `MediaGenerationRequest.trace_id` is optional (`str | None`, pattern `^[A-Za-z0-9_.-]{1,64}$`); the graph step passes the execution's trace id so a media job, its usage rows and logs can be followed. Lane A implements it in `reckon_sales_agent/media/service.py` (`build_media_service()`),
 together with the model registry, provider adapters (`providers/media/`), skills loader, Media DocTypes and the
 generation pipeline (which uses `storage.pipeline.run_drive_stages` with a `commit_metadata` callback that writes the
 Media Asset). Lane B builds `api_v1_media.py`, the Media Studio, approval inbox and Drive connection pages, and the
