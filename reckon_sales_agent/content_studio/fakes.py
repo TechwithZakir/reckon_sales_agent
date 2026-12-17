@@ -197,12 +197,14 @@ class MemAccounts:
     def __init__(self):
         self.rows: list[dict] = []
 
-    def add(self, company: str, account: str, platform: str, label: str = "", enabled: bool = True) -> None:
+    def add(self, company: str, account: str, platform: str, label: str = "", enabled: bool = True,
+            needs_reconnect: bool = False) -> None:
         self.rows.append({"company": company, "account": account, "platform": platform, "label": label or account,
-                          "enabled": enabled})
+                          "enabled": enabled, "needs_reconnect": needs_reconnect})
 
     def accounts(self, company):
-        return [{k: r[k] for k in ("account", "label", "platform")} for r in self.rows if r["company"] == company and r["enabled"]]
+        return [{k: r[k] for k in ("account", "label", "platform", "needs_reconnect")}
+                for r in self.rows if r["company"] == company and r["enabled"]]
 
     def ok(self, company, channel, account):
         from reckon_sales_agent.content_studio.channel_rules import RULES

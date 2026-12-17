@@ -1,7 +1,7 @@
 // Post Composer: write one post for several channels, see how each will look, check it, send it for approval and schedule it.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217b";
+	const V = "?v=20261217c";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Post Composer"), single_column: true });

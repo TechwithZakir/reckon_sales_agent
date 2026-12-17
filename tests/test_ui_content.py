@@ -327,6 +327,7 @@ class TestHubReadsWhatTheServerSends(unittest.TestCase):
 
     def test_channel_badges_use_state_and_accounts_not_fields_the_server_never_sends(self):
         self.assertIn('c.state === "connected"', self.js)
+        self.assertIn('c.state === "needs_reconnect"', self.js)
         self.assertIn("c.accounts", self.js)
         self.assertNotIn("c.connected", self.js)
         self.assertNotIn("s.best_post", self.js)

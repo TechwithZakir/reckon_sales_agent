@@ -206,6 +206,16 @@ class PlanTests(Base):
         self.assertFalse(plan.hub_summary(self.svc, "acme", "usr@acme")["can_approve"])
         self.assertEqual(plan.hub_summary(self.svc, "beta", "usr@beta")["counts"]["drafts"], 0)
 
+    def test_hub_does_not_say_connected_when_every_account_needs_reconnect(self):
+        for row in self.d.accounts.rows:
+            if row["company"] == "acme" and row["platform"] == "Facebook Page":
+                row["needs_reconnect"] = True
+        by = {c["channel"]: c for c in plan.hub_summary(self.svc, "acme", "mgr@acme")["channels"]}
+        self.assertEqual(by["facebook"]["state"], "needs_reconnect")
+        self.d.accounts.add("acme", "acme-fb2", "Facebook Page", "Second page")
+        by = {c["channel"]: c for c in plan.hub_summary(self.svc, "acme", "mgr@acme")["channels"]}
+        self.assertEqual(by["facebook"]["state"], "connected")
+
     def test_request_media_asks_for_confirmation_first(self):
         name = self.svc.create_item("acme", "usr@acme", "Eid", variants=[self.w.fb_post()])["name"]
         first = self.svc.request_media("acme", "usr@acme", name, "image")

@@ -281,6 +281,12 @@ class FrappeShapedTests(unittest.TestCase):
         t["c"] = {"name": "c", "company": "acme", "enabled": 0, "platform": "LinkedIn", "account_name": "Off"}
         accounts = self.fp.FrappeAccounts()
         self.assertEqual([x["account"] for x in accounts.accounts("acme")], ["a"])
+        t["d"] = {"name": "d", "company": "acme", "enabled": 1, "platform": "LinkedIn", "account_name": "Dead", "last_error": "refused"}
+        t["e"] = {"name": "e", "company": "acme", "enabled": 1, "platform": "LinkedIn", "account_name": "Old",
+                  "token_expires_on": "2026-12-01"}
+        flags = {x["account"]: x["needs_reconnect"] for x in accounts.accounts("acme")}
+        self.assertEqual(flags, {"a": False, "d": True, "e": True})
+        del t["d"], t["e"]
         self.assertTrue(accounts.ok("acme", "facebook", "a"))
         self.assertFalse(accounts.ok("acme", "facebook", "b"))
         self.assertFalse(accounts.ok("acme", "linkedin", "c"))

@@ -216,9 +216,14 @@ class FrappeContentRepo:
 
 class FrappeAccounts:
     def accounts(self, company):
-        rows = frappe.get_all(ACCOUNT, filters={"company": company, "enabled": 1}, fields=["name", "account_name", "platform"],
+        rows = frappe.get_all(ACCOUNT, filters={"company": company, "enabled": 1},
+                              fields=["name", "account_name", "platform", "last_error", "token_expires_on"],
                               order_by="account_name asc", limit_page_length=100)
-        return [{"account": r.name, "label": r.account_name or r.name, "platform": r.platform} for r in rows]
+        today = frappe.utils.nowdate()  # "YYYY-MM-DD": plain text compares in date order
+        # Same rule as the Integrations page: a recorded error, or a token past its end date, means "reconnect".
+        return [{"account": r.name, "label": r.account_name or r.name, "platform": r.platform,
+                 "needs_reconnect": bool(r.last_error) or bool(r.token_expires_on and str(r.token_expires_on) < today)}
+                for r in rows]
 
     def ok(self, company, channel, account):
         row = frappe.db.get_value(ACCOUNT, account, ["company", "platform", "enabled"], as_dict=True) if account else None

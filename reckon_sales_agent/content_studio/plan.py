@@ -145,7 +145,14 @@ def hub_summary(service: ContentService, company: str, user: str) -> dict:
     for ch in cr.CHANNELS:
         r = cr.RULES[ch]
         mine = [{"account": a["account"], "label": a["label"]} for a in accounts if r.account_platform and a["platform"] == r.account_platform]
-        state = "by_hand" if r.publish_mode == "manual" else ("connected" if mine else "not_connected")
+        if r.publish_mode == "manual":
+            state = "by_hand"
+        elif not mine:
+            state = "not_connected"
+        elif all(a.get("needs_reconnect") for a in accounts if r.account_platform and a["platform"] == r.account_platform):
+            state = "needs_reconnect"  # every account for this channel has a dead token: do not show "Connected"
+        else:
+            state = "connected"
         channels.append({"channel": ch, "label": r.label, "publish_mode": r.publish_mode, "state": state, "accounts": mine})
     published = repo.find("item", company, {"status": "Published", "modified": (">=", now - WEEK)}, "", 0, 1, "modified desc")[1]
     best = None

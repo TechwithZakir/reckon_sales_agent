@@ -1,7 +1,7 @@
 // Performance: top posts, best times, channel comparison, plain-language advice, and a file import for channels that cannot be read directly.
 // The ?v= number changes with every release so a browser never keeps an old copy.
 (() => {
-	const V = "?v=20261217b";
+	const V = "?v=20261217c";
 	const B = "/assets/reckon_sales_agent/";
 	frappe.pages["content-performance"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Performance"), single_column: true });
