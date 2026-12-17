@@ -12,6 +12,12 @@ from reckon_sales_agent.agents.analytics_media import ai_recommendations, read_m
 from reckon_sales_agent.campaigns.replies import POSITIVE
 from reckon_sales_agent.usage import log_activity
 
+
+def _translate_tip(template: str, *args) -> str:
+    """Advice lines are translated here (the rule code stays pure); numbers fill {0}, {1}, {2}."""
+    return frappe._(template).format(*args)
+
+
 NOT_TREATED = ("Holdout", "Ineligible", "Eligible")
 NOT_A_REPLY = ("out_of_office", "irrelevant", None, "")
 
@@ -213,7 +219,7 @@ def dashboard(company: str, days: int = 30, campaign: str | None = None) -> dict
         "campaigns": [{**c, "metrics": campaign_metrics(c.name)} for c in campaigns],
         "campaign_options": frappe.get_list("Sales Campaign", fields=["name", "campaign_name"],
                                             order_by="modified desc", page_length=50),
-        "recommendations": ai_recommendations(segments=segments, sources=sources, media=media, runs=runs),
+        "recommendations": ai_recommendations(segments=segments, sources=sources, media=media, runs=runs, tr=_translate_tip),
         "media": media.as_dict() if media else None,
         "agent_runs": runs,
         "channels": channel_report(company, str(start)),

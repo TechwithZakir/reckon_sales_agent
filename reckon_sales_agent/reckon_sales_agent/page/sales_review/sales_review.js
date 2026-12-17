@@ -1,7 +1,7 @@
 frappe.pages["sales-review"].on_page_load = function (wrapper) {
 	// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
 	if (!document.getElementById("rsa-focus-sales-review")) {
-		$(`<style id="rsa-focus-sales-review">.page-container[data-page-route="sales-review"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		$(`<style id="rsa-focus-sales-review">.page-container[data-page-route="sales-review"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; } @media (max-width: 576px) { .page-container[data-page-route="sales-review"] .row { margin-left: 0; margin-right: 0; } }</style>`).appendTo(document.head);
 	}
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,

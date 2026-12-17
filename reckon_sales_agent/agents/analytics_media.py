@@ -174,45 +174,54 @@ def read_media_analytics(company: str, days: int = 30) -> MediaAnalytics:
 # --------------------------------------------------------------------------- recommendations
 
 
-def media_recommendations(media: MediaAnalytics | None) -> list[str]:
-    """Plain advice from media facts only. Silent when there is nothing recorded."""
+def _plain(template: str, *args: Any) -> str:
+    return template.format(*args)
+
+
+def media_recommendations(media: MediaAnalytics | None, tr=_plain) -> list[str]:
+    """Plain advice from media facts only. Silent when there is nothing recorded.
+
+    ``tr(template, *args)`` puts the sentence in the user's language; the default is plain English, so this stays pure.
+    The templates use {0}, {1}, {2} so one translation fits every number."""
     if media is None:
         return []
     tips: list[str] = []
     waits = media.waits
     if waits.pending and waits.oldest_pending_hours >= 48:
-        tips.append(f"{waits.pending} creative(s) are waiting for approval; the oldest has waited "
-                    f"{int(waits.oldest_pending_hours)} hours. Approve or reject them so campaigns are not held up.")
+        tips.append(tr("{0} creative(s) are waiting for approval; the oldest has waited {1} hours. "
+                       "Approve or reject them so campaigns are not held up.", waits.pending, int(waits.oldest_pending_hours)))
     elif waits.decided >= 3 and waits.avg_hours >= 24:
-        tips.append(f"Creatives wait about {int(waits.avg_hours)} hours for approval on average. "
-                    "Ask another approver to share the reviewing.")
+        tips.append(tr("Creatives wait about {0} hours for approval on average. "
+                       "Ask another approver to share the reviewing.", int(waits.avg_hours)))
     if media.jobs.total >= 5 and media.jobs.failed * 100 >= 20 * media.jobs.total:
-        tips.append(f"{media.jobs.failed} of {media.jobs.total} creative jobs failed. Check the Drive connection "
-                    "and the provider setting before making more.")
+        tips.append(tr("{0} of {1} creative jobs failed. Check the Drive connection "
+                       "and the provider setting before making more.", media.jobs.failed, media.jobs.total))
     for usage in media.usage:
         if media.monthly_limit and usage.currency == "USD" and usage.counted >= 0.8 * media.monthly_limit:
-            tips.append(f"Picture and video spend is {usage.counted:.2f} of the {media.monthly_limit:.2f} monthly "
-                        "limit. Use the economy tier for drafts, or raise the limit.")
+            tips.append(tr("Picture and video spend is {0} of the {1} monthly "
+                           "limit. Use the economy tier for drafts, or raise the limit.",
+                           f"{usage.counted:.2f}", f"{media.monthly_limit:.2f}"))
         if usage.reconciled >= 3 and media.approved_assets:
             per = usage.actual / media.approved_assets
-            tips.append(f"Each approved creative cost about {per:.2f} {usage.currency} (including the ones not used).")
+            tips.append(tr("Each approved creative cost about {0} {1} (including the ones not used).",
+                           f"{per:.2f}", usage.currency))
     return tips
 
 
 def ai_recommendations(metrics: dict | None = None, segments: list[dict] | None = None,
                        sources: list[dict] | None = None, media: MediaAnalytics | None = None,
-                       runs: dict | None = None) -> list[str]:
+                       runs: dict | None = None, tr=_plain) -> list[str]:
     """Campaign recommendations: the existing rule-based insight code, plus what media usage and runs show.
 
     ``runs`` is ``runtime.observability.metrics_snapshot()``; used only for facts it records (failures, approvals)."""
     from reckon_sales_agent.agents.analytics import recommendations
 
     tips = recommendations(metrics, segments, sources)
-    extra = media_recommendations(media)
+    extra = media_recommendations(media, tr)
     if runs and runs.get("total", 0) >= 5 and runs.get("failure_rate", 0) >= 0.3:
-        extra.append("Many agent runs ended in failure this week. Open the runs list and read the first failed step.")
+        extra.append(tr("Many agent runs ended in failure this week. Open the runs list and read the first failed step."))
     waiting = (runs or {}).get("approval_wait_seconds", {})
     if waiting.get("oldest_waiting", 0) >= 48 * 3600:
-        extra.append("An agent run has waited more than two days for an approval. Decide it or cancel it.")
+        extra.append(tr("An agent run has waited more than two days for an approval. Decide it or cancel it."))
     not_enough = "Not enough data for a confident recommendation yet; keep the pilot running."
     return [t for t in tips if not (extra and t == not_enough)] + extra

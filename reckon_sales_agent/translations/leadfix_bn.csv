@@ -1,0 +1,10 @@
+Completed,সম্পন্ন হয়েছে
+Running,চলছে
+Lead import,লিড ইমপোর্ট
+"{0} creative(s) are waiting for approval; the oldest has waited {1} hours. Approve or reject them so campaigns are not held up.","{0}টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায় আছে; সবচেয়ে পুরোনোটি {1} ঘণ্টা ধরে অপেক্ষা করছে। এগুলো অনুমোদন বা বাতিল করুন, যাতে ক্যাম্পেইন আটকে না থাকে।"
+"Creatives wait about {0} hours for approval on average. Ask another approver to share the reviewing.","অনুমোদনের জন্য ক্রিয়েটিভকে গড়ে প্রায় {0} ঘণ্টা অপেক্ষা করতে হয়। আরেকজন অনুমোদনকারীকে পর্যালোচনা ভাগ করে নিতে বলুন।"
+"{0} of {1} creative jobs failed. Check the Drive connection and the provider setting before making more.","{1}টির মধ্যে {0}টি ক্রিয়েটিভ কাজ ব্যর্থ হয়েছে। আরও তৈরি করার আগে ড্রাইভ সংযোগ ও প্রোভাইডার সেটিং দেখে নিন।"
+"Picture and video spend is {0} of the {1} monthly limit. Use the economy tier for drafts, or raise the limit.","ছবি ও ভিডিওতে খরচ হয়েছে {0}, মাসিক সীমা {1}। খসড়ার জন্য সাশ্রয়ী স্তর ব্যবহার করুন, অথবা সীমা বাড়ান।"
+"Each approved creative cost about {0} {1} (including the ones not used).","অনুমোদিত প্রতিটি ক্রিয়েটিভের খরচ প্রায় {0} {1} (যেগুলো ব্যবহার হয়নি সেগুলোসহ)।"
+Many agent runs ended in failure this week. Open the runs list and read the first failed step.,এই সপ্তাহে অনেক এজেন্ট রান ব্যর্থ হয়েছে। রানের তালিকা খুলে প্রথম ব্যর্থ ধাপটি পড়ুন।
+An agent run has waited more than two days for an approval. Decide it or cancel it.,একটি এজেন্ট রান দুই দিনের বেশি অনুমোদনের অপেক্ষায় আছে। এটি অনুমোদন করুন বা বাতিল করুন।

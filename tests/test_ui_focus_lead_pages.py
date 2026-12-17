@@ -20,6 +20,10 @@ class FocusRingTests(unittest.TestCase):
             self.assertIn(f'[data-page-route="{route}"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible', src, folder)
             self.assertIn("outline: 3px solid", src, folder)
 
+    def test_review_queue_rows_do_not_overflow_on_a_phone(self):
+        src = (PAGES / "sales_review" / "sales_review.js").read_text("utf-8")
+        self.assertIn('@media (max-width: 576px) { .page-container[data-page-route="sales-review"] .row { margin-left: 0; margin-right: 0; } }', src)
+
 
 if __name__ == "__main__":
     unittest.main()
