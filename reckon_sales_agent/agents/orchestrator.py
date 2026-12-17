@@ -35,9 +35,13 @@ class Step:
     title: str
     detail: str = ""
     ref: dict = field(default_factory=dict)
+    raw_title: str = ""  # the wording before the plural fix: the key a translation row is written against
+    raw_detail: str = ""
 
     def as_dict(self) -> dict:
-        return asdict(self)
+        item = asdict(self)
+        item.pop("raw_title"), item.pop("raw_detail")
+        return item
 
 
 _COUNT_S = re.compile(r"(?P<n>\d+) (?P<noun>[A-Za-z][A-Za-z -]*?)\(s\)(?P<rest>[^.;:,]*)")
@@ -58,12 +62,44 @@ def fix_plural(text: str) -> str:
     return _COUNT_S.sub(one, text or "")
 
 
+def localize(raw: str, fixed: str, translate) -> str:
+    """``fixed`` (the English shown by default) in the person's language, when a row exists for ``raw``.
+
+    Numbers in ``raw`` become ``{0}``, ``{1}`` ... so one translation row fits any count: "24 lead(s) need your
+    decision." is looked up as "{0} lead(s) need your decision.". Without a row the plural-fixed English stands."""
+    if not raw:
+        return fixed
+    numbers: list[str] = []
+
+    def hole(m: re.Match) -> str:
+        numbers.append(m.group(0))
+        return "{%d}" % (len(numbers) - 1)
+
+    template = re.sub(r"\d+", hole, raw)
+    for key in (template, raw):
+        said = translate(key)
+        if said and said != key:
+            for i, n in enumerate(numbers):
+                said = said.replace("{%d}" % i, n)
+            return said
+    return fixed
+
+
+def shown(step: "Step", translate) -> "Step":
+    """A copy of the step with its title and detail in the person's language."""
+    import dataclasses
+
+    return dataclasses.replace(step, title=localize(step.raw_title, step.title, translate),
+                               detail=localize(step.raw_detail, step.detail, translate))
+
+
 def plan(state: dict) -> list[Step]:
     """The next steps for a pipeline snapshot. ``state`` holds counts and names only, never contact data."""
     auto = bool(state.get("autopilot"))
     steps: list[Step] = []
 
     def add(step: Step) -> None:
+        step.raw_title, step.raw_detail = step.title, step.detail
         step.title, step.detail = fix_plural(step.title), fix_plural(step.detail)
         steps.append(step)
 

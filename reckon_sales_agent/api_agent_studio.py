@@ -12,7 +12,7 @@ import json
 import frappe
 from frappe import _
 
-from reckon_sales_agent.agents.orchestrator import ASK, DO, WAIT, collect_state, lane_status, plan
+from reckon_sales_agent.agents.orchestrator import ASK, DO, WAIT, collect_state, lane_status, plan, shown
 from reckon_sales_agent.api_studio import _can_manage
 from reckon_sales_agent.tenant import current_company, get_tenant_doc
 from reckon_sales_agent.usage import assert_entitled, get_settings, log_activity
@@ -52,7 +52,7 @@ def state() -> dict:
     company = current_company()
     settings = get_settings(company)
     snapshot = collect_state(company)
-    steps = plan(snapshot)
+    steps = [shown(s, _) for s in plan(snapshot)]  # lines with a count are translated from their "{0}" template
     count = lambda doctype, **f: frappe.db.count(doctype, {"company": company, **f})  # noqa: E731
     events = lambda *types: count("Sales Communication Event", event_type=["in", list(types)])  # noqa: E731
     funnel = [
