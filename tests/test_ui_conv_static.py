@@ -54,7 +54,7 @@ def server_functions() -> dict[str, dict[str, str]]:
 
 def bangla() -> set[str]:
     have: set[str] = set()
-    for name in ("bn.csv", "conv_ca2_bn.csv", "conv_ca6_bn.csv"):
+    for name in ("bn.csv", "conv_ca2_bn.csv", "conv_ca6_bn.csv", "conv_qa1_bn.csv"):
         p = APP / "translations" / name
         if p.exists():
             with p.open(encoding="utf-8", newline="") as f:

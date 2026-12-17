@@ -136,7 +136,8 @@ class Aura(unittest.TestCase):
             src = text(f)
             self.assertNotRegex(src, r"""style=["']""", f.name)
             self.assertNotIn("cssText", src, f.name)
-            self.assertNotRegex(re.sub(r'"#[0-9a-fA-F]{6}"\)?, description', "", src), r"""["'`: ]#[0-9a-fA-F]{3,6}\b""", f.name)
+            own = re.sub(r"(default: [^\n]*\"#[0-9a-fA-F]{6}\"[^\n]*|description: __\(\"For example #[0-9a-fA-F]{6}\"\))", "", src)  # the help centre accent is data the owner picks
+            self.assertNotRegex(own, r"""["'`: ]#[0-9a-fA-F]{3,6}\b""", f.name)
 
     def test_the_support_assistant_tabs_have_css(self):
         css = text(APP / "public" / "css" / "conv_pages.css")

@@ -18,7 +18,7 @@ def files():
 
 def bangla_rows():
     rows = {}
-    for name in ("bn.csv", "conv_ca1_bn.csv"):
+    for name in ("bn.csv", "conv_ca1_bn.csv", "conv_qa1_bn.csv"):
         with open(ROOT / "translations" / name, encoding="utf-8", newline="") as fh:
             for r in csv.reader(fh):
                 if len(r) >= 2 and r[1].strip():

@@ -58,7 +58,7 @@ class DeleteRule(unittest.TestCase):
     def test_the_editor_confirms_in_plain_words_before_deleting(self):
         js = (PKG / "public" / "js" / "conv" / "help_article_editor.js").read_text(encoding="utf-8")
         remove = js.split("remove() {")[1].split("translate()")[0]
-        self.assertLess(remove.index("frappe.confirm"), remove.index('call("delete_article"'))
+        self.assertLess(remove.index("rsa_ui_ask"), remove.index('call("delete_article"'))
         self.assertIn("can_delete", js)
 
 

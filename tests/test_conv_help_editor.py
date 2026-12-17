@@ -39,7 +39,7 @@ class EditorScreen(unittest.TestCase):
     def test_publish_saves_first_so_a_new_article_can_be_published_at_once(self):
         run = EDITOR.split("act(action) {")[1].split("translate()")[0]
         self.assertLess(run.index("this.save()"), run.index('call("article_action"'))
-        self.assertIn("frappe.confirm", run)  # publishing and archiving ask first
+        self.assertIn("rsa_ui_ask", run)  # publishing and archiving ask first, with a named button and a Cancel
 
     def test_the_editor_does_not_hold_an_ai_key_or_call_a_model(self):
         for word in ("api_key", "openai", "anthropic"):
