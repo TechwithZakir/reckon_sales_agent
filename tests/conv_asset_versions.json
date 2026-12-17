@@ -3,17 +3,17 @@
   "public/css/conv.css": "c197c3136391af844ee418dfdf2da842259de821280675656c8386c4d195366a",
   "public/js/conv/conv_api.js": "14af473670e9f6e867c991932dc9e5eda74d48c2badeff7b921b7d91c5a95c8f",
   "public/js/conv/conv_app.js": "6d876c353e33416c795828cff5661c28a01a7f3a01c05187d1907364412b2a89",
-  "public/js/conv/conv_composer.js": "292011893c2717eade93d3a31719d228a1951a51c8542a074f24b4a17ca362cc",
+  "public/js/conv/conv_composer.js": "a81c2b42bd84540126f428c82ffb2fad6b56788d013bc97639ba977fd0f697ef",
   "public/js/conv/conv_contact.js": "29cff2549d712d5885c68ae5241358864b694a5bb660438ae617190ed0fd35ad",
-  "public/js/conv/conv_i18n.js": "442eec656181ea14d1ea64d3de2094030c5a2f99c9c811c49f089e4c88c0286d",
+  "public/js/conv/conv_i18n.js": "a4531361b7d7682bc6dcff61857ab8ed81d27f030751966e065a0d57c320aa69",
   "public/js/conv/conv_list.js": "ba25cba90ce150e10e1e28172c22c6e937447b809de82e9e6306e020f58d548a",
   "public/js/conv/conv_live.js": "199bac44395ee73fa237a17fe85a84611ea9145a5c8bb90038648a7cc711539d",
   "public/js/conv/conv_reports.js": "26bd16b12746fd1e5399e4bc5796b2f4d86a9689c264db6da7cbb330458daa77",
   "public/js/conv/conv_routes.js": "a873d3d90b5f3f16595d6393a39f9d84313bfd1a19428079a0ed17f66d725d0b",
   "public/js/conv/conv_settings.js": "bc9162c2d839ded081f6aa02515e8d205454d0212af9ea4031cde07c28af2ebd",
-  "public/js/conv/conv_thread.js": "2a74a7eb262c05dfb91bc981282be096d3d07b4e88ba4bf3d047e3908e416497",
+  "public/js/conv/conv_thread.js": "5710940970c62ff3c2e9ab93dff73e8e0f71b40356e669ae179706db7e6eeb4c",
   "public/js/conv/help_article_editor.js": "93cee45b869616ff9dcf30be82db5994a48e0d273d3a3cb0b9448ec2524d0b8c",
   "public/js/rsa_rate.js": "a4937e093bdf9f8ecfdb2fcefd0bcda18095254baba62513676dc3b9ad92d376"
  },
- "version": "20261217h"
+ "version": "20261217i"
 }
