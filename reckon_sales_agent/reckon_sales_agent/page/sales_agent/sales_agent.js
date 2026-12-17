@@ -92,9 +92,11 @@
 		competitors_checked: __("Checked competitors"), customer_checkins: __("Found customers to call"),
 		call_summarized: __("Summarised a call"), meta_lead_ads_received: __("New Meta ad lead"),
 		linkedin_lead_gen_received: __("New LinkedIn ad lead"),
+		leadcapture_switched_on: __("Switched on the Chrome extension"), leadcapture_switched_off: __("Switched off the Chrome extension"),
+		library_deleted: __("Deleted a content library"),
 		social_connected: __("Connected social accounts"), reply_drafted_omni: __("Drafted a reply"),
 	};
-	const label = (a) => ACTIONS[a] || (a || "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+	const label = (a) => ACTIONS[a] || __((a || "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()));
 	const plain = (html) => $("<div>").html(html || "").text();
 	// Each agent's colour, from the CSS variable named after it ("Data Quality" -> --Data-Quality).
 	const tint = (agent) => `style="background: var(--${String(agent || "Governance").replace(/[^A-Za-z]+/g, "-")}, var(--Governance))"`;
@@ -407,7 +409,7 @@
 						<span class="ags-status ${e(l.status)}" ${l.status === "needs_you" ? `role="button" title="${e(__("Show what needs you"))}"` : ""}>${e(STATUS[l.status])}</span></div>
 					<div class="ags-lane-now">${l.now.length ? l.now.map((n) => `<div>${l.status === "working" ? '<span class="ags-spin"></span>' : ""}${e(__(n))}</div>`).join("")
 						: `<div class="ags-muted">${l.last ? e(label(l.last.action)) + " · " + e(frappe.datetime.prettyDate(l.last.creation)) : __("Nothing yet")}</div>`}</div>
-					<div class="ags-metrics">${l.metrics.map(([k, v]) => `<span><b>${e(v)}</b> ${e(k)}</span>`).join("")}</div>
+					<div class="ags-metrics">${l.metrics.map(([k, v]) => `<span><b>${e(v)}</b> ${e(__(k))}</span>`).join("")}</div>
 					<div class="ags-lane-foot"><button type="button" class="btn btn-default btn-xs ags-lane-details">${__("Details")}</button>
 						${(AGENT_LINKS[l.agent] || [])[0] ? `<button type="button" class="btn btn-default btn-xs ags-lane-go">${e(__((AGENT_LINKS[l.agent] || [])[0][0]))} →</button>` : ""}</div>
 				</div>` })), {
@@ -455,12 +457,12 @@
 				<h4>${__("Right now")}</h4>
 				<div>${l.now.length ? l.now.map((n) => `<div>${l.status === "working" ? '<span class="ags-spin"></span>' : ""}${e(__(n))}</div>`).join("")
 					: `<div class="ags-muted">${l.last ? e(label(l.last.action)) + " · " + e(frappe.datetime.prettyDate(l.last.creation)) : __("Nothing yet")}</div>`}</div>
-				<div class="ags-metrics" style="margin-top:10px">${l.metrics.map(([k, v]) => `<span><b>${e(v)}</b> ${e(k)}</span>`).join("")}</div>
+				<div class="ags-metrics" style="margin-top:10px">${l.metrics.map(([k, v]) => `<span><b>${e(v)}</b> ${e(__(k))}</span>`).join("")}</div>
 				${asks.length ? `<h4>${__("Waiting for you")}</h4>${asks.map((a) => `<div class="ags-dlg-ask"><div><b>${e(__(a.title))}</b><div class="ags-muted">${e(__(a.detail || ""))}</div></div>
 					<button type="button" class="btn btn-primary btn-xs ags-dlg-show" data-agent="${e(agent)}">${__("Show me")}</button></div>`).join("")}` : ""}
 				<h4>${__("Latest work")}</h4>
 				${feed.length ? feed.map((a) => `<div class="ags-event"><div class="grow"><div><b>${e(label(a.action))}</b>${a.reference_name ? ` · <a href="/desk/${frappe.router.slug(a.reference_doctype || "")}/${encodeURIComponent(a.reference_name)}">${e(a.reference_name)}</a>` : ""}</div>
-					${a.summary ? `<div class="ags-muted ags-clip">${e(a.summary)}</div>` : ""}</div><span class="ags-muted ags-when">${e(frappe.datetime.prettyDate(a.creation))}</span></div>`).join("")
+					${a.summary ? `<div class="ags-muted ags-clip">${e(__(a.summary))}</div>` : ""}</div><span class="ags-muted ags-when">${e(frappe.datetime.prettyDate(a.creation))}</span></div>`).join("")
 					: `<div class="ags-muted">${__("No recent work from this agent.")}</div>`}
 				<h4>${__("Go to")}</h4>
 				<div class="ags-links">${(AGENT_LINKS[agent] || []).map(([name, target], i) => `<button type="button" class="btn btn-default btn-sm ags-dlg-go" data-i="${i}">${e(__(name))} →</button>`).join("")}</div>
@@ -474,7 +476,7 @@
 			const max = Math.max(1, ...s.funnel.map(([, v]) => v));
 			this.$root.find(".ags-funnel").html(s.funnel.map(([k, v]) => `<div class="ags-stage">
 				<div class="ags-bar"><div style="height:${Math.max(4, Math.round((100 * v) / max))}%"></div></div>
-				<b>${e(v)}</b><span>${e(k)}</span></div>`).join(""));
+				<b>${e(v)}</b><span>${e(__(k))}</span></div>`).join(""));
 		}
 
 		render_feed(s) {
@@ -483,7 +485,7 @@
 				html: `<div class="ags-event">
 				<span class="ags-dot" ${tint(a.agent)} title="${e(__(a.agent || "Governance"))}">${icon(a.agent || "Governance", 13)}</span>
 				<div class="grow"><div><b>${e(label(a.action))}</b>${a.reference_name ? ` · <a href="/desk/${frappe.router.slug(a.reference_doctype || "")}/${encodeURIComponent(a.reference_name)}">${e(a.reference_name)}</a>` : ""}</div>
-					${a.summary ? `<div class="ags-muted ags-clip">${e(a.summary)}</div>` : ""}</div>
+					${a.summary ? `<div class="ags-muted ags-clip">${e(__(a.summary))}</div>` : ""}</div>
 				<span class="ags-muted ags-when">${e(frappe.datetime.prettyDate(a.creation))}</span></div>`,
 			}));
 			this.listing("feed", this.$root.find(".ags-feed"), items, {
