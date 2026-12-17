@@ -120,7 +120,7 @@
 		return `<li class="cv-msg out${ctx.grouped ? " grouped" : ""}${m.delivery_status === "Failed" ? " failed" : ""}" data-m="${e(m.name)}"><div class="cv-bub">
 			${ctx.grouped && !OUTSIDE(m) ? "" : `<div class="cv-bub-h"><b>${e(who)}</b>${ai ? `<span class="cv-aitag">${e(__("AI"))}</span>` : ""}</div>`}${body}
 			<div class="cv-bub-f">${time}${ticks(m)}</div>
-			${m.delivery_status === "Failed" ? `<div class="cv-fail" role="alert"><span>${e(plain(m.delivery_error, 160) || __("This message could not be sent."))}</span> <button type="button" class="cv-linkbtn" data-act="retry" data-m="${e(m.name)}">${e(__("Try again"))}</button></div>` : ""}
+			${m.delivery_status === "Failed" ? `<div class="cv-fail" role="alert"><span>${e(__(plain(m.delivery_error, 160)) || __("This message could not be sent."))}</span> <button type="button" class="cv-linkbtn" data-act="retry" data-m="${e(m.name)}">${e(__("Try again"))}</button></div>` : ""}
 			</div>${ctx.grouped ? '<span class="cv-av-gap"></span>' : avatar(who || "?", "s")}</li>`;
 	}
 

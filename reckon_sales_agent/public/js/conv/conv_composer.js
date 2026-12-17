@@ -352,7 +352,7 @@
 			const key = recon ? "conn" : "window";
 			if ($w.attr("data-kind") === key && ($w.find("[data-wa-form]").length || recon)) return;
 			const w = this.app.wa || {};
-			const closed = w.window_open === false ? `<p class="cv-wa-why" role="status">${icon("alert")}<span>${e(plain(w.reason, 200) || __("More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now."))}</span></p>` : "";
+			const closed = w.window_open === false ? `<p class="cv-wa-why" role="status">${icon("alert")}<span>${e((w.reason ? __(plain(w.reason, 200)) : "") || __("More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now."))}</span></p>` : "";
 			$w.attr("data-kind", key).prop("hidden", false).html(recon
 				? `<p class="cv-wa-why" role="alert">${icon("alert")}<span>${e(__("WhatsApp is disconnected. Reconnect it to send messages."))}</span></p>${closed}
 					<button type="button" class="cv-btn cv-btn-primary" data-c="wa-reconnect">${e(__("Reconnect WhatsApp"))}</button>`
