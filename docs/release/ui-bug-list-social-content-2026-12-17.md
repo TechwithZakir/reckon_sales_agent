@@ -194,9 +194,22 @@ All earlier fixes (SC-001 to SC-028) still hold in a quick pass: tab title right
 
 While my 390 px and 768 px runs were going (frames loaded one after another over about 90 s), the page titles came back in Bangla for a while ("কনটেন্ট হাব" and so on), and the last frame was English again. Before and after the run, `frappe.boot.lang` and the Administrator user language were `en`. Someone else's Bangla check appears to have set `bn` for a short time and put it back. I did not change the language. The widths were measured while it was Bangla, so they hold for both languages (no sideways scroll).
 
+### SC-032 re-test (round 4b, `a0bd70b`, fix `3bd5fad`, assets `?v=20261217g`)
+
+Administrator, language `en`, hard refresh first. Post `7qslf15dj5` ("QA2-r5 topic", Facebook, Draft, planned 22 Dec 09:00).
+
+| ID | Check | Result |
+|---|---|---|
+| SC-032 | Real mouse drag of the post onto a past day (16 Dec). | **Fixed.** The post stays on 22 Dec, an orange toast shows "That time has already passed. Choose a time later than now.", and the same message stays in a bar at the top of the page (with a Close button). |
+| SC-032 | Real mouse drag onto a future day (24 Dec). | "Moved." shows and the post is on 24 Dec; `planned_at` 2026-12-24 03:00:00 (09:00 local kept). Still works. |
+
+Note: the Composer saved this post with no planned time (the "Go out on" box stayed greyed), so I set `planned_at` on my own QA2 post by hand to put it on the calendar. Not a new finding unless that box is meant to be usable.
+
+Clean-up: `7qslf15dj5` is Cancelled. Language `en`, nothing sent, no setting changed, `localStorage` not cleared, tab closed.
+
 ## Round 4 counts
 
-Re-tested 4 (SC-029, SC-030, SC-031, SC-018): 4 fixed. 28 earlier items still hold. 1 new low bug (SC-032). Open overall: SC-014 (decided), SC-015 (Drive rule, lead), SC-017 (Aura, outside this repo), SC-022 (decided, not adopted), SC-032.
+Re-tested 4 (SC-029, SC-030, SC-031, SC-018): 4 fixed. 28 earlier items still hold. 1 new low bug (SC-032), now fixed (see re-test above). Open overall: SC-014 (decided), SC-015 (Drive rule, lead), SC-017 (Aura, outside this repo), SC-022 (decided, not adopted).
 
 ## Round 4 clean-up
 
