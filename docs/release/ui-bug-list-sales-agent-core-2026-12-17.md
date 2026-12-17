@@ -145,3 +145,18 @@ Re-test of the 25 bugs on the deployed build. Commit with the Round 3 fixes: see
 | SA-025 Reject wording | reopened, fixed in code | Approval Inbox still said "Do not approve" because browsers kept the old rsa_media.js (`?v=20261213a`); tag now `20261217a` in 4 pages. Needs re-deploy |
 
 New in round 3: the hard-coded `?v=20261213a` helper tag (the cause of SA-001/008/025 not showing), the Meetings dialog popup, pager button names, three "(s)" strings. Not fixed: the "Book" time prompt on a meeting still uses Frappe's required-field popup.
+
+## Round 4 status (erpdev after deploy f75fab1, Administrator; language flipped to Bangla for the last check and restored to English)
+
+| Bug | Round 4 result | Note |
+|---|---|---|
+| SA-001 double click "Make it" | fixed | Two quick clicks open one confirm; button disabled while it is open and enabled again after "No" |
+| SA-006 missing-value messages | fixed for Media Studio (message under the field, no popup); Meetings fixed in code (26c6a34, needs deploy) | The Starts on message was hidden because a Datetime field replaces its description with the time zone; now a separate line |
+| SA-008 money format | fixed | "$0.00" in the confirm |
+| SA-011 pager button names | fixed | All table pager buttons have a name and the current page is marked |
+| SA-016 "(s)" wording | fixed | No "(s)" on Analytics, Integrations, Review, Home, Get started, Campaigns, Content Hub, Agent Runs, Leads |
+| SA-025 Reject wording | fixed | Approval Inbox buttons say Approve / Reject |
+| 64-route sweep | no page errors, titles match | |
+| Bangla check | pages translated | Gaps: the plan lines on Home (for example "24 leads need your decision.") and activity-log lines ("Content rescheduled") are built on the server as plain English and stay English; this existed before round 2 |
+
+Not done: the QA4- deletions (waiting for the owner's own yes in this chat).
