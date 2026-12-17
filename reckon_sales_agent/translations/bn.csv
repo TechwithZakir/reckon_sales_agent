@@ -9,7 +9,7 @@ Waiting for review,রিভিউয়ের অপেক্ষায়
 Qualified,যোগ্য
 Not Qualified,অযোগ্য
 Needs Review,রিভিউ প্রয়োজন
-In CRM,সিআরএম-এ
+In CRM,সিআরএমে
 Running jobs,চলমান কাজ
 Active campaigns,সক্রিয় ক্যাম্পেইন
 Drafts to approve,অনুমোদনের অপেক্ষায় খসড়া
@@ -42,7 +42,7 @@ Cancel Job,কাজ বাতিল করুন
 Research Website,ওয়েবসাইট রিসার্চ করুন
 Score Again,আবার স্কোর করুন
 Create CRM Lead,সিআরএম লিড তৈরি করুন
-Open in CRM,সিআরএম-এ খুলুন
+Open in CRM,সিআরএমে খুলুন
 Override Result,ফলাফল পরিবর্তন করুন
 Submit for Approval,অনুমোদনের জন্য জমা দিন
 Approve and Start,অনুমোদন করে শুরু করুন
@@ -204,7 +204,7 @@ A business or person you may want to sell to.,যে ব্যবসা বা �
 Press New campaign and pick what you want to do.,“নতুন ক্যাম্পেইন” চাপুন এবং কী করতে চান তা বেছে নিন।
 New here? Press Help on any page for a short guide.,নতুন এসেছেন? যেকোনো পাতায় “সাহায্য” চাপলে ছোট একটি নির্দেশিকা পাবেন।
 Confirm a booked meeting and it goes in the calendar.,নিশ্চিত করলে বুক হওয়া মিটিং ক্যালেন্ডারে যুক্ত হয়ে যায়।
-"How well a lead matches your ideal customer, 0 to 100.","একটি লিড আপনার আদর্শ গ্রাহকের সঙ্গে কতটা মেলে, ০ থেকে ১০০।"
+"How well a lead matches your ideal customer, 0 to 100.","একটি লিড আপনার আদর্শ গ্রাহকের সঙ্গে কতটা মেলে, 0 থেকে 100।"
 Press New automation and start from a ready-made flow.,“নতুন অটোমেশন” চাপুন এবং তৈরি করা একটি ফ্লো থেকে শুরু করুন।
 "Open a campaign to see who opened, clicked and replied.","কারা খুলেছে, ক্লিক করেছে ও উত্তর দিয়েছে তা দেখতে একটি ক্যাম্পেইন খুলুন।"
 "A message, or a series of messages, sent to an audience.","একটি মেসেজ, বা পরপর কয়েকটি মেসেজ, যা একটি অডিয়েন্সের কাছে পাঠানো হয়।"
@@ -236,7 +236,7 @@ Saved wording you can reuse. Fields such as the first name are filled in for eac
 "Every conversation with your leads in one place: email, WhatsApp, Messenger and website chat.","আপনার লিডদের সঙ্গে সব কনভারসেশন এক জায়গায়: ইমেইল, হোয়াটসঅ্যাপ, মেসেঞ্জার ও ওয়েবসাইট চ্যাট।"
 "Steps that happen on their own for each person, such as a welcome email followed by a reminder.","প্রতিটি মানুষের জন্য নিজে নিজে ঘটে এমন ধাপ, যেমন একটি স্বাগত ইমেইলের পর একটি রিমাইন্ডার।"
 "The wording of your emails, SMS and WhatsApp messages. Write it once, use it in many campaigns.","আপনার ইমেইল, এসএমএস ও হোয়াটসঅ্যাপ মেসেজের লেখা। একবার লিখুন, অনেক ক্যাম্পেইনে ব্যবহার করুন।"
-"A saved group made by rules, always up to date. For example “opened an email in the last 30 days”.","নিয়ম দিয়ে সেভ করা একটি দল, যা সবসময় আপডেট থাকে। যেমন “গত ৩০ দিনে ইমেইল খুলেছেন”।"
+"A saved group made by rules, always up to date. For example “opened an email in the last 30 days”.","নিয়ম দিয়ে সেভ করা একটি দল, যা সবসময় আপডেট থাকে। যেমন “গত 30 দিনে ইমেইল খুলেছেন”।"
 Idle,নিষ্ক্রিয়
 Seen,দেখা হয়েছে
 AI on,এআই চালু
@@ -327,7 +327,7 @@ Open the full review,সম্পূর্ণ রিভিউ খুলুন
 Review sent messages,পাঠানো মেসেজ দেখুন
 Autopilot switched on,অটোপাইলট চালু করা হয়েছে
 Call via office phone,অফিসের ফোনে কল করুন
-Daily digest at 08:00,প্রতিদিন সকাল ০৮:০০টায় ডাইজেস্ট
+Daily digest at 08:00,প্রতিদিন সকাল 08:00টায় ডাইজেস্ট
 Note (what they said),নোট (তারা যা বলেছেন)
 Reading your website…,আপনার ওয়েবসাইট পড়া হচ্ছে…
 Sent the daily digest,দৈনিক ডাইজেস্ট পাঠানো হয়েছে
@@ -477,7 +477,7 @@ cannot be reached,যোগাযোগ করা যাচ্ছে না
 Invite to an event,ইভেন্টে আমন্ত্রণ জানান
 Most clicked links,সবচেয়ে বেশি ক্লিক হওয়া লিংক
 Offer or next step,প্রস্তাব বা পরের পদক্ষেপ
-"Sent, last 30 days","পাঠানো, গত ৩০ দিনে"
+"Sent, last 30 days","পাঠানো, গত 30 দিনে"
 of the step before,আগের ধাপের মধ্যে
 {0} drafts written,{0}টি খসড়া লেখা হয়েছে
 Copilot & Autopilot,কোপাইলট ও অটোপাইলট
@@ -489,7 +489,7 @@ Submit for approval,অনুমোদনের জন্য জমা দিন
 What will you send?,আপনি কী পাঠাবেন?
 Build a new template,নতুন একটি টেমপ্লেট বানান
 Follow up a new lead,নতুন লিডের ফলো-আপ করুন
-"Funnel, last 30 days","ফানেল, গত ৩০ দিন"
+"Funnel, last 30 days","ফানেল, গত 30 দিন"
 Make an announcement,একটি ঘোষণা দিন
 Offer customers more,গ্রাহকদের আরও কিছু প্রস্তাব করুন
 pre-send checks open,পাঠানোর আগের পরীক্ষা বাকি
@@ -515,7 +515,7 @@ They agreed to receive SMS,তারা এসএমএস পেতে রা�
 An offer and one follow-up.,একটি প্রস্তাব ও একটি ফলো-আপ।
 An invitation and a reminder.,একটি আমন্ত্রণ ও একটি রিমাইন্ডার।
 Choose who should receive it.,কারা এটি পাবেন তা বেছে নিন।
-For example: Q4 re-engagement,যেমন: ৪র্থ কোয়ার্টারে আবার যোগাযোগ
+For example: Q4 re-engagement,যেমন: 4র্থ কোয়ার্টারে আবার যোগাযোগ
 Nothing to suggest right now.,এখনই পরামর্শ দেওয়ার কিছু নেই।
 Create and submit for approval,তৈরি করুন ও অনুমোদনের জন্য জমা দিন
 "Search by name, email or phone","নাম, ইমেইল বা ফোন দিয়ে খুঁজুন"
@@ -614,7 +614,7 @@ Could not be decided,সিদ্ধান্ত নেওয়া যায়
 Delete this segment?,এই সেগমেন্ট মুছবেন?
 Delete this webhook?,এই ওয়েবহুক মুছবেন?
 Nothing to check yet,যাচাই করার মতো কিছু নেই
-e.g. trade fair 2026,যেমন: বাণিজ্য মেলা ২০২৬
+e.g. trade fair 2026,যেমন: বাণিজ্য মেলা 2026
 left out (opted out),বাদ দেওয়া হয়েছে (আগে অপ্ট-আউট করেছেন)
 Each path starts with,প্রতিটি পথ শুরু হয়
 Everything is checked,সবকিছু যাচাই করা আছে
@@ -647,9 +647,9 @@ How did these people agree to hear from you? (required),এই মানুষ�
 e.g. Customers who asked for our newsletter at checkout,যেমন: যে গ্রাহকরা চেকআউটে আমাদের নিউজলেটার চেয়েছেন
 Delete this form? People who signed up stay on your list.,এই ফর্ম মুছবেন? যারা সাইনআপ করেছেন তারা আপনার তালিকায় থাকবেন।
 Put it on your website (paste before the closing body tag),এটি আপনার ওয়েবসাইটে বসান (বডি ট্যাগ বন্ধ হওয়ার আগে পেস্ট করুন)
-No segments yet. Try “opened an email in the last 30 days”.,এখনো কোনো সেগমেন্ট নেই। চেষ্টা করুন “গত ৩০ দিনে ইমেইল খুলেছেন”।
+No segments yet. Try “opened an email in the last 30 days”.,এখনো কোনো সেগমেন্ট নেই। চেষ্টা করুন “গত 30 দিনে ইমেইল খুলেছেন”।
 Comma separated. Automations and segments can start from a tag.,কমা দিয়ে আলাদা। অটোমেশন ও সেগমেন্ট একটি ট্যাগ থেকে শুরু হতে পারে।
-"That file is too large. Split it into parts of 20,000 rows or fewer.","ফাইলটি অনেক বড়। এটিকে ২০,০০০ বা তার কম সারির ভাগে ভাগ করুন।"
+"That file is too large. Split it into parts of 20,000 rows or fewer.","ফাইলটি অনেক বড়। এটিকে 20,000 বা তার কম সারির ভাগে ভাগ করুন।"
 "No forms yet. Make one, publish it, and put it on your website or share its page.","এখনো কোনো ফর্ম নেই। একটি বানান, প্রকাশ করুন এবং আপনার ওয়েবসাইটে বসান বা তার পাতা শেয়ার করুন।"
 Ask them to confirm by email (recommended). They are not emailed by any campaign until they do.,ইমেইলে নিশ্চিত করতে বলুন (প্রস্তাবিত)। নিশ্চিত না করা পর্যন্ত কোনো ক্যাম্পেইন তাদের ইমেইল পাঠায় না।
 No,না
@@ -714,14 +714,14 @@ Send an approved template,একটি অনুমোদিত টেমপ্�
 "Nurture, then hand to sales","ফলো-আপ করুন, তারপর সেলস টিমকে দিন"
 "Top to bottom, or left to right","ওপর থেকে নিচে, বা বাঁ থেকে ডানে"
 Wait up to (days) before saying No,“না” বলার আগে সর্বোচ্চ অপেক্ষা (দিন)
-Let the same person go through it again,একই ব্যক্তিকে আবার ফ্লো-তে ঢুকতে দিন
+Let the same person go through it again,একই ব্যক্তিকে আবার ফ্লোতে ঢুকতে দিন
 Everything is in place. You can switch it on.,সবকিছু ঠিক আছে। আপনি এটি চালু করতে পারেন।
 "Pause for minutes, hours or days before moving on.","এগোনোর আগে কয়েক মিনিট, ঘণ্টা বা দিন থামুন।"
 "Email, SMS or WhatsApp to everyone who reaches this step.","যারা এই ধাপে পৌঁছান তাদের সবার কাছে ইমেইল, এসএমএস বা হোয়াটসঅ্যাপ।"
 Send the person's details to another system's web address.,ব্যক্তির তথ্য অন্য একটি সিস্টেমের ওয়েব ঠিকানায় পাঠান।
 Follow one person through the flow. Nothing is sent or changed.,একজন মানুষের জন্য পুরো ফ্লো চালিয়ে দেখুন। কিছুই পাঠানো বা বদলানো হয় না।
 "You enrol people by hand or from a segment, on the automation's page.",অটোমেশনের পাতা থেকে নিজে হাতে বা সেগমেন্ট থেকে মানুষকে যুক্ত করতে পারেন।
-"Split into Yes and No: opened, clicked, replied, has a tag, is in a segment.","হ্যাঁ ও না-তে ভাগ করুন: খুলেছেন, ক্লিক করেছেন, উত্তর দিয়েছেন, ট্যাগ আছে, কোনো সেগমেন্টে আছেন।"
+"Split into Yes and No: opened, clicked, replied, has a tag, is in a segment.","হ্যাঁ ও নাতে ভাগ করুন: খুলেছেন, ক্লিক করেছেন, উত্তর দিয়েছেন, ট্যাগ আছে, কোনো সেগমেন্টে আছেন।"
 No automations yet. Start from a ready-made flow and choose your own templates.,এখনো কোনো অটোমেশন নেই। রেডিমেড একটি ফ্লো থেকে শুরু করুন এবং নিজের টেমপ্লেট বেছে নিন।
 "Add or remove a tag, create a CRM task, notify the owner, change a field, or stop.","ট্যাগ যোগ বা সরান, সিআরএম কাজ তৈরি করুন, মালিককে জানান, ফিল্ড বদলান, বা থামুন।"
 Your system starts it for a person with the API: reckon_sales_agent.api_automation.trigger.,আপনার সিস্টেম এপিআই দিয়ে একজন মানুষের জন্য এটি শুরু করে: reckon_sales_agent.api_automation.trigger।
@@ -743,7 +743,7 @@ Where you sell,আপনি যেখানে বিক্রি করেন
 Read my website,আমার ওয়েবসাইট পড়ুন
 Save and continue,সেভ করে চালিয়ে যান
 Use Smart Sources,স্মার্ট সোর্স ব্যবহার করুন
-Let AI fill this in,এআই-কে এটি পূরণ করতে দিন
+Let AI fill this in,এআইকে এটি পূরণ করতে দিন
 Who makes the calls,কে কল করেন
 Approve ticked facts,টিক দেওয়া তথ্য অনুমোদন করুন
 Emails are signed by,ইমেইল যার নামে যায়
@@ -769,11 +769,11 @@ Untick anything that is not true.,যা সত্য নয় তার টি
 Say what you sell in one sentence.,আপনি কী বিক্রি করেন তা এক বাক্যে বলুন।
 e.g. Rahim from Reckon Technologies,যেমন: রেকন টেকনোলজিসের রহিম
 Products and services (one per line),পণ্য ও সেবা (প্রতি লাইনে একটি)
-Describe your business first (step 1).,আগে আপনার ব্যবসার বিবরণ দিন (ধাপ ১)।
+Describe your business first (step 1).,আগে আপনার ব্যবসার বিবরণ দিন (ধাপ 1)।
 Approve leads automatically at fit score,এই মানানসই স্কোরে লিড নিজে থেকে অনুমোদন করুন
 How a day with your AI sales team works.,আপনার এআই সেলস টিমের সঙ্গে একটি দিন কেমন চলে।
 Reading your website and drafting facts…,আপনার ওয়েবসাইট পড়ে তথ্যের খসড়া করা হচ্ছে…
-Suggested: the priority 1 and 2 segments.,প্রস্তাবিত: অগ্রাধিকার ১ ও ২ সেগমেন্ট।
+Suggested: the priority 1 and 2 segments.,প্রস্তাবিত: অগ্রাধিকার 1 ও 2 সেগমেন্ট।
 Also send the daily digest to (one per line),দৈনিক ডাইজেস্টও পাঠান (প্রতি লাইনে একজন)
 "Business listings (Brave Places, Google Maps)","ব্যবসার তালিকা (ব্রেভ প্লেসেস, গুগল ম্যাপস)"
 Approved leads before a pilot campaign is drafted,পাইলট ক্যাম্পেইনের খসড়ার আগে অনুমোদিত লিড
@@ -1009,7 +1009,7 @@ Competitors (never leads),প্রতিযোগী (কখনো লিড �
 Import from won CRM deals,জেতা সিআরএম ডিল থেকে ইম্পোর্ট করুন
 "e.g. Pharmaceutical, FMCG","যেমন: ওষুধ, এফএমসিজি"
 Business types you sell to,আপনি যে ধরনের ব্যবসার কাছে বিক্রি করেন
-Buyer types (B2B segments),ক্রেতার ধরন (বি২বি সেগমেন্ট)
+Buyer types (B2B segments),ক্রেতার ধরন (বি2বি সেগমেন্ট)
 Researching your market...,আপনার বাজার নিয়ে রিসার্চ হচ্ছে...
 "Skip, I know who to target","এড়িয়ে যান, আমি জানি কাদের টার্গেট করব"
 {0} of {1} leads this month,এই মাসে {1}টির মধ্যে {0}টি লিড
@@ -1092,7 +1092,7 @@ Follow-up task created,ফলো-আপ কাজ তৈরি হয়েছ�
 "Search name, phone, tag","নাম, ফোন, ট্যাগ খুঁজুন"
 "no email, phone or chat","ইমেইল, ফোন বা চ্যাট নেই"
 Add a tag and press Enter,একটি ট্যাগ যোগ করে এন্টার চাপুন
-Or tell the AI what to say,অথবা এআই-কে বলুন কী বলতে হবে
+Or tell the AI what to say,অথবা এআইকে বলুন কী বলতে হবে
 Approve and send this message?,এই মেসেজ অনুমোদন করে পাঠাবেন?
 "Summary from CRM facts, read-only","সিআরএমের তথ্য থেকে সারসংক্ষেপ, শুধু পড়ার জন্য"
 Reconnecting; checking every minute,আবার কানেক্ট হচ্ছে; প্রতি মিনিটে যাচাই চলছে
@@ -1100,7 +1100,7 @@ Meeting proposal drafted in Meetings,মিটিংয়ের প্রস্
 Write your reply… (Ctrl+Enter to send),আপনার উত্তর লিখুন… (পাঠাতে Ctrl+Enter)
 Create a follow-up task on the CRM lead?,সিআরএম লিডে একটি ফলো-আপ কাজ তৈরি করবেন?
 Reading the conversation and writing a reply…,কনভারসেশন পড়ে একটি উত্তর লেখা হচ্ছে…
-24-hour window closed: send an approved template,২৪ ঘণ্টার সময়সীমা শেষ: একটি অনুমোদিত টেমপ্লেট পাঠান
+24-hour window closed: send an approved template,24 ঘণ্টার সময়সীমা শেষ: একটি অনুমোদিত টেমপ্লেট পাঠান
 A meeting fits here. Draft a meeting proposal for you to approve?,এখানে মিটিং করলে ভালো হয়। আপনার অনুমোদনের জন্য মিটিংয়ের প্রস্তাবের খসড়া করবেন?
 This conversation could not be loaded. Pick it again from the list.,এই কনভারসেশন লোড করা যায়নি। তালিকা থেকে আবার বেছে নিন।
 "No conversations yet. Replies, chats, texts, calls and lead forms appear here.","এখনো কোনো কনভারসেশন নেই। উত্তর, চ্যাট, টেক্সট, কল ও লিড ফর্ম এখানে আসে।"
@@ -1108,16 +1108,16 @@ Day,দিন
 Won,জেতা
 Stop,থামুন
 Leads,লিড
-7 days,৭ দিন
+7 days,7 দিন
 Misfit,মানানসই নয়
 Period,সময়কাল
 Unsure,অনিশ্চিত
-of {0},{0}-এর মধ্যে
-30 days,৩০ দিন
-90 days,৯০ দিন
+of {0},{0} থেকে
+30 days,30 দিন
+90 days,90 দিন
 Iterate,পুনরাবৃত্তি করুন
 Measure,মাপুন
-180 days,১৮০ দিন
+180 days,180 দিন
 Answered,উত্তর দেওয়া হয়েছে
 Pipeline,পাইপলাইন
 Demo data,ডেমো তথ্য
@@ -1168,7 +1168,7 @@ No conversations in this period.,এই সময়ে কোনো কনভ�
 No agent activity in this period.,এই সময়ে কোনো এজেন্ট কার্যকলাপ নেই।
 Which sources find leads that convert,কোন উৎসের লিড থেকে বিক্রি হয়
 Outreach (messages and answered calls),আউটরিচ (মেসেজ ও উত্তর দেওয়া কল)
-"Last {0}, compared with the {0} before.","গত {0}, তার আগের {0}-এর সঙ্গে তুলনায়।"
+"Last {0}, compared with the {0} before.","গত {0}, তার আগের {0}-এর সঙ্গে তুলনা করা হয়েছে।"
 "Outreach results, pilots and AI analysis","আউটরিচের ফলাফল, পাইলট ও এআই বিশ্লেষণ"
 Leads found in the period and how far they got,এই সময়ে পাওয়া লিড এবং তারা কতদূর এগিয়েছে
 Which customer segments turn into replies and deals,কোন গ্রাহক সেগমেন্ট থেকে উত্তর ও ডিল আসে
@@ -1398,14 +1398,14 @@ Messaging Service SID (for RCS),মেসেজিং সার্ভিস এ�
 Sales team (one email per line),সেলস টিম (প্রতি লাইনে একটি ইমেইল)
 Signed Event Webhook public key,সাইন করা ইভেন্ট ওয়েবহুকের পাবলিক কী
 Waiting for the system provider,সিস্টেম প্রোভাইডারের অপেক্ষায়
-Caller ID (your 09-series number),কলার আইডি (আপনার ০৯-সিরিজের নম্বর)
+Caller ID (your 09-series number),কলার আইডি (আপনার 09-সিরিজের নম্বর)
 Only {0} allowlisted recipient(s),শুধু অনুমোদিত তালিকার {0}জন প্রাপক
 Key (only if the server needs one),কী (শুধু সার্ভারের দরকার হলে)
 Send and receive WhatsApp messages,হোয়াটসঅ্যাপ মেসেজ পাঠান ও গ্রহণ করুন
 From address (verified in SendGrid),সেন্ডারের ঠিকানা (সেন্ডগ্রিডে যাচাই করা)
 Google Maps Platform terms reviewed,গুগল ম্যাপস প্ল্যাটফর্মের শর্ত পড়া হয়েছে
 Paste before </body> on every page:,প্রতিটি পেজে </body>-এর আগে পেস্ট করুন:
-{0} of {1} done · only you see this,{1}-এর মধ্যে {0}টি সম্পন্ন · শুধু আপনি দেখতে পান
+{0} of {1} done · only you see this,{1}টির মধ্যে {0}টি হয়েছে · শুধু আপনি দেখতে পান
 Answer simple chat questions at once,সহজ চ্যাট প্রশ্নের তখনই উত্তর দিন
 Delay between result pages (seconds),ফলাফল পেজের মাঝে বিরতি (সেকেন্ড)
 "Check email health (SPF, DKIM, DMARC)","ইমেইল হেলথ যাচাই করুন (এসপিএফ, ডিকেআইএম, ডিএমএআরসি)"
@@ -1445,7 +1445,7 @@ Paste this into the Meta app's webhook settings,এটি মেটা অ্য
 Webhook callback URL (Meta: Page and Instagram),ওয়েবহুক কলব্যাক ইউআরএল (মেটা: পেজ ও ইনস্টাগ্রাম)
 Your outgoing mailbox for replies and campaigns,উত্তর ও ক্যাম্পেইনের জন্য আপনার আউটগোয়িং মেইলবক্স
 Accept responsibility for Google Search data use,গুগল সার্চের তথ্য ব্যবহারের দায়িত্ব নিন
-Also answer WhatsApp (inside the 24-hour window),হোয়াটসঅ্যাপেও উত্তর দিন (২৪ ঘণ্টার সময়ের মধ্যে)
+Also answer WhatsApp (inside the 24-hour window),হোয়াটসঅ্যাপেও উত্তর দিন (24 ঘণ্টার সময়ের মধ্যে)
 Your system provider has not set up this app yet.,আপনার সিস্টেম প্রোভাইডার এখনো এই অ্যাপ সেটআপ করেনি।
 Connect your Facebook Pages (Facebook & Messenger),আপনার ফেসবুক পেজ কানেক্ট করুন (ফেসবুক ও মেসেঞ্জার)
 "Lead Gen form answers every hour, with a call task","প্রতি ঘণ্টায় লিড জেন ফর্মের উত্তর, কল কাজসহ"
@@ -1467,7 +1467,7 @@ Google Maps and Google Search results through Scrapingdog,স্ক্র্য�
 Share new conversations automatically (fewest open first),নতুন কনভারসেশন নিজে থেকে ভাগ করুন (কম খোলা থাকা আগে)
 "The AI behind every agent, chosen by your system provider","প্রতিটি এজেন্টের পেছনের এআই, আপনার সিস্টেম প্রোভাইডারের বাছাই করা"
 "An OpenAI-compatible server you run, such as Ollama or vLLM","আপনার চালানো ওপেনএআই-সামঞ্জস্যপূর্ণ সার্ভার, যেমন ওলামা বা ভিএলএলএম"
-"Remind {0} when a chat waits longer than (minutes, 0 = off)","কোনো চ্যাট এর চেয়ে বেশি সময় (মিনিট, ০ = বন্ধ) অপেক্ষায় থাকলে {0}-কে মনে করান"
+"Remind {0} when a chat waits longer than (minutes, 0 = off)","কোনো চ্যাট এর চেয়ে বেশি সময় (মিনিট, 0 = বন্ধ) অপেক্ষায় থাকলে {0}-কে মনে করান"
 Answer buying comments on our posts with one private message,আমাদের পোস্টে কেনার মন্তব্যের উত্তর একটি ব্যক্তিগত মেসেজে দিন
 One app for every customer: company pages and Lead Gen forms,সব গ্রাহকের জন্য একটি অ্যাপ: কোম্পানি পেজ ও লিড জেন ফর্ম
 Transcribes recorded calls and writes the summary to the CRM,রেকর্ড করা কলের লিখিত রূপ তৈরি করে সারসংক্ষেপ সিআরএমে লেখে
@@ -1489,7 +1489,7 @@ min to answer,মিনিটে উত্তর
 Lead discovery,লিড অনুসন্ধান
 do not contact,যোগাযোগ করবেন না
 facts approved,তথ্য অনুমোদিত
-90-day forecast,৯০ দিনের পূর্বাভাস
+90-day forecast,90 দিনের পূর্বাভাস
 Unknown action.,কাজটি চেনা যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।
 Unknown source.,উৎসটি চেনা যায়নি। তালিকা থেকে একটি উৎস বেছে নিন।
 Unknown status.,অবস্থাটি চেনা যায়নি। তালিকা থেকে একটি বেছে নিন।
@@ -1535,7 +1535,7 @@ Switch the automation on first.,আগে অটোমেশন চালু ক
 Not one of your Company's tasks.,এটি আপনার কোম্পানির কাজ নয়।
 This prospect is not in CRM yet.,এই প্রসপেক্ট এখনো সিআরএমে নেই।
 Not enabled by your provider yet.,আপনার প্রোভাইডার এখনো চালু করেনি।
-Pass a list of up to 200 records.,সর্বোচ্চ ২০০টি রেকর্ডের একটি তালিকা দিন।
+Pass a list of up to 200 records.,সর্বোচ্চ 200টি রেকর্ডের একটি তালিকা দিন।
 Save your business profile first.,আগে আপনার ব্যবসার প্রোফাইল সেভ করুন।
 A discovery job is already running,একটি অনুসন্ধানের কাজ আগে থেকেই চলছে
 Choose Qualified or Not Qualified.,যোগ্য বা অযোগ্য বেছে নিন।
@@ -1553,7 +1553,7 @@ The Asterisk ARI URL must use HTTPS.,অ্যাস্টেরিস্ক এ
 The Sales Agent is disabled for {0}.,{0}-এর জন্য সেলস এজেন্ট বন্ধ আছে।
 The phone system did not answer: {0},ফোন সিস্টেম সাড়া দেয়নি: {0}
 Only the system provider can do this.,শুধু সিস্টেম প্রোভাইডার এটি করতে পারেন।
-"{0} must be a whole number, 0 or more.",{0} অবশ্যই ০ বা তার বেশি একটি পূর্ণ সংখ্যা হতে হবে।
+"{0} must be a whole number, 0 or more.",{0} অবশ্যই 0 বা তার বেশি একটি পূর্ণ সংখ্যা হতে হবে।
 Only active campaigns take new members.,শুধু সক্রিয় ক্যাম্পেইন নতুন সদস্য নেয়।
 Something went wrong. Please try again.,কিছু ভুল হয়েছে। আবার চেষ্টা করুন।
 Submit the campaign for approval first.,আগে ক্যাম্পেইন অনুমোদনের জন্য জমা দিন।
@@ -1908,7 +1908,7 @@ Access Token,অ্যাক্সেস টোকেন
 Account Name,অ্যাকাউন্টের নাম
 Ai Generated,এআই তৈরি
 Area / Thana,এলাকা / থানা
-B2B Segments,বি২বি সেগমেন্ট
+B2B Segments,বি2বি সেগমেন্ট
 Bounce Count,বাউন্সের সংখ্যা
 Company Size,কোম্পানির আকার
 Confirmed at,নিশ্চিতের সময়
@@ -2028,7 +2028,7 @@ Reference Name,রেফারেন্স নাম
 Sales Audience,সেলস অডিয়েন্স
 Sales Campaign,সেলস ক্যাম্পেইন
 Scanner visits,স্ক্যানারের ভিজিট
-Scores (0-100),স্কোর (০-১০০)
+Scores (0-100),স্কোর (0-100)
 Sending record,পাঠানোর রেকর্ড
 Signing secret,সাইনিং সিক্রেট
 Switched on at,চালু করার সময়
@@ -2144,7 +2144,7 @@ Interests / Needs,আগ্রহ / প্রয়োজন
 Minimum Fit Score,ন্যূনতম মানানসই স্কোর
 Minimum fit score,ন্যূনতম মানানসই স্কোর
 Negative Keywords,নেতিবাচক কীওয়ার্ড
-Priority (1 best),অগ্রাধিকার (১ সবচেয়ে ভালো)
+Priority (1 best),অগ্রাধিকার (1 সবচেয়ে ভালো)
 Probability Model,সম্ভাবনার মডেল
 Qualify Threshold,যোগ্যতার সীমা
 Recommended Offer,প্রস্তাবিত অফার
@@ -2239,7 +2239,7 @@ Source & Provenance,উৎস ও প্রমাণ
 Template Parameters,টেমপ্লেটের প্যারামিটার
 Twilio phone number,টুইলিও ফোন নম্বর
 Waiting for message,মেসেজের অপেক্ষায়
-Weights (total 100),ওজন (মোট ১০০)
+Weights (total 100),ওজন (মোট 100)
 WhatChimp API token,হোয়াটচিম্প এপিআই টোকেন
 Your Best Customers,আপনার সেরা গ্রাহক
 Your own AI API key,আপনার নিজস্ব এআই এপিআই কী
@@ -2348,7 +2348,7 @@ Sales Discovery Campaign,সেলস আবিষ্কার ক্যাম�
 Sales Social Post Target,সেলস সোশ্যাল পোস্টের টার্গেট
 Seconds between messages,মেসেজের মাঝে বিরতি (সেকেন্ড)
 WhatsApp Template Values,হোয়াটসঅ্যাপ টেমপ্লেটের মান
-0 turns the reminder off.,০ দিলে রিমাইন্ডার বন্ধ হয়।
+0 turns the reminder off.,0 দিলে রিমাইন্ডার বন্ধ হয়।
 Caption for This Platform,এই প্ল্যাটফর্মের ক্যাপশন
 Edited in Capture Studio.,ক্যাপচার স্টুডিওতে এডিট করা।
 Hour-before reminder sent,এক ঘণ্টা আগের রিমাইন্ডার পাঠানো হয়েছে
@@ -2445,7 +2445,7 @@ Empty: the post's main text is used.,ফাঁকা থাকলে পোস�
 Research New Prospects Automatically,নতুন প্রসপেক্টের রিসার্চ নিজে থেকে করুন
 Create CRM Tasks for Positive Replies,ইতিবাচক উত্তরের জন্য সিআরএম কাজ তৈরি করুন
 Remind us when a chat waits (minutes),চ্যাট অপেক্ষায় থাকলে মনে করান (মিনিট)
-Your 09-series number from the IPTSP.,আইপিটিএসপি থেকে পাওয়া আপনার ০৯-সিরিজের নম্বর।
+Your 09-series number from the IPTSP.,আইপিটিএসপি থেকে পাওয়া আপনার 09-সিরিজের নম্বর।
 Answer Routine Questions Automatically,নিয়মিত প্রশ্নের উত্তর নিজে থেকে দিন
 Assign new conversations automatically,নতুন কনভারসেশন নিজে থেকে ভাগ করুন
 Local AI key (if the server needs one),লোকাল এআই কী (সার্ভারের দরকার হলে)
@@ -2469,13 +2469,13 @@ Default Plan Limits (per Company per Month),ডিফল্ট প্ল্য�
 Experimental: Headless Browser (Playwright),পরীক্ষামূলক: হেডলেস ব্রাউজার (প্লেরাইট)
 Internal Companies (no subscription needed),ইন্টারনাল কোম্পানি (সাবস্ক্রিপশন লাগে না)
 BulkSMSBD API key or SSL Wireless API token.,বাল্কএসএমএসবিডি এপিআই কী বা এসএসএল ওয়্যারলেস এপিআই টোকেন।
-Share of eligible members held out (max 50).,যোগ্য সদস্যদের যত অংশ বাইরে রাখা হবে (সর্বোচ্চ ৫০)।
+Share of eligible members held out (max 50).,যোগ্য সদস্যদের যত অংশ বাইরে রাখা হবে (সর্বোচ্চ 50)।
 "Words that rule a company out, one per line.","কোম্পানিকে বাদ দেয় এমন শব্দ, প্রতি লাইনে একটি।"
 "How consent was obtained (form, call, event).","সম্মতি কীভাবে নেওয়া হয়েছে (ফর্ম, কল, ইভেন্ট)।"
 "One per line, e.g. 'Dhaka', 'Gulshan, Dhaka'.","প্রতি লাইনে একটি, যেমন 'ঢাকা', 'গুলশান, ঢাকা'।"
 Two-letter country code Google searches from.,যে দেশ থেকে গুগল অনুসন্ধান করবে তার দুই অক্ষরের কোড।
 WhatChimp → Settings → API Developer Console.,হোয়াটচিম্প → সেটিংস → এপিআই ডেভেলপার কনসোল।
-A Brevo account (the free plan sends 300 emails a day) and its API key,একটি ব্রেভো অ্যাকাউন্ট (ফ্রি প্ল্যানে দিনে ৩০০টি ইমেইল যায়) ও তার এপিআই কী
+A Brevo account (the free plan sends 300 emails a day) and its API key,একটি ব্রেভো অ্যাকাউন্ট (ফ্রি প্ল্যানে দিনে 300টি ইমেইল যায়) ও তার এপিআই কী
 A SendGrid API key and a verified sender address,একটি সেন্ডগ্রিড এপিআই কী ও যাচাই করা সেন্ডারের ঠিকানা
 A Twilio phone number (and a Messaging Service ID if you want RCS),একটি টুইলিও ফোন নম্বর (আরসিএস চাইলে একটি মেসেজিং সার্ভিস আইডিও)
 A WhatsApp Business account with a phone number that is not used on the normal WhatsApp app,"একটি হোয়াটসঅ্যাপ বিজনেস অ্যাকাউন্ট, যার ফোন নম্বর সাধারণ হোয়াটসঅ্যাপ অ্যাপে ব্যবহার হয় না"
@@ -2544,7 +2544,7 @@ What you have used this month against your plan limits.,আপনার প্�
 What your business sells and to whom. The agents read this before they write anything.,আপনার ব্যবসা কী বিক্রি করে এবং কাদের কাছে। এজেন্টরা কিছু লেখার আগে এটি পড়ে।
 Where leads are searched for. Your system provider switches these on.,কোথায় লিড খোঁজা হয়। আপনার সিস্টেম প্রোভাইডার এগুলো চালু করেন।
 Who is inside each campaign and how far they have got.,প্রতিটি ক্যাম্পেইনে কে আছেন এবং কতদূর এগিয়েছেন।
-Your 09-series number from the phone provider,ফোন প্রোভাইডারের কাছ থেকে পাওয়া আপনার ০৯-সিরিজের নম্বর
+Your 09-series number from the phone provider,ফোন প্রোভাইডারের কাছ থেকে পাওয়া আপনার 09-সিরিজের নম্বর
 Draft,খসড়া
 Waiting for approval,অনুমোদনের অপেক্ষায়
 Not approved,অনুমোদিত নয়
@@ -2600,9 +2600,9 @@ Most you want to spend on this (optional),এর জন্য সর্বোচ
 Check the cost,খরচ দেখুন
 Make it,তৈরি করুন
 None,কিছু নয়
-"Use an approved picture as a guide (optional, up to 6)","গাইড হিসেবে অনুমোদিত ছবি ব্যবহার করুন (ঐচ্ছিক, সর্বোচ্চ ৬টি)"
+"Use an approved picture as a guide (optional, up to 6)","গাইড হিসেবে অনুমোদিত ছবি ব্যবহার করুন (ঐচ্ছিক, সর্বোচ্চ 6টি)"
 Describe what you want in a few words first.,আগে কয়েকটি শব্দে লিখুন আপনি কী চান।
-Use at most 6 guide pictures.,সর্বোচ্চ ৬টি গাইড ছবি ব্যবহার করুন।
+Use at most 6 guide pictures.,সর্বোচ্চ 6টি গাইড ছবি ব্যবহার করুন।
 Working it out…,হিসাব করা হচ্ছে…
 Expected cost,সম্ভাব্য খরচ
 The cost cannot be shown before you start. You can set a spending limit above.,শুরুর আগে খরচ দেখানো যাচ্ছে না। আপনি উপরে খরচের সীমা ঠিক করতে পারেন।
@@ -2633,8 +2633,8 @@ Your folder is ready.,আপনার ফোল্ডার প্রস্ত�
 Choose approve or reject.,"অনুমোদন দেবেন নাকি বাদ দেবেন, বেছে নিন।"
 "Say briefly why you are rejecting it, so the next try can be better.","কেন বাদ দিচ্ছেন তা সংক্ষেপে লিখুন, যাতে পরের চেষ্টা আরও ভালো হয়।"
 You do not have access to Media Studio.,মিডিয়া স্টুডিও ব্যবহারের অনুমতি আপনার নেই।
-Describe what you want in a few words (at least 3 characters).,আপনি কী চান কয়েকটি শব্দে লিখুন (অন্তত ৩টি অক্ষর)।
-"Keep the description under 4,000 characters.","বর্ণনা ৪,০০০ অক্ষরের মধ্যে রাখুন।"
+Describe what you want in a few words (at least 3 characters).,আপনি কী চান কয়েকটি শব্দে লিখুন (অন্তত 3টি অক্ষর)।
+"Keep the description under 4,000 characters.","বর্ণনা 4,000 অক্ষরের মধ্যে রাখুন।"
 The budget must be a number.,খরচের সীমা একটি সংখ্যা হতে হবে।
 The budget must be zero or more.,খরচের সীমা শূন্য বা তার বেশি হতে হবে।
 Choose a status from the list.,তালিকা থেকে একটি অবস্থা বেছে নিন।
@@ -2659,7 +2659,7 @@ Creating the scenes,দৃশ্যগুলো তৈরি হচ্ছে
 Describe the video in a few words first.,আগে কয়েকটি শব্দে ভিডিওর বর্ণনা দিন।
 Do not approve this video?,এই ভিডিও অনুমোদন করবেন না?
 "First you get a written plan, scene by scene. Nothing is paid for until you approve the plan, and nothing is posted anywhere without your approval.","প্রথমে দৃশ্য ধরে ধরে একটি লিখিত পরিকল্পনা পাবেন। পরিকল্পনা অনুমোদন না করা পর্যন্ত কোনো খরচ হয় না, আর আপনার অনুমোদন ছাড়া কোথাও কিছু পোস্ট হয় না।"
-"For example: a 15 second ad for our new cooking oil, showing a family cooking together","যেমন: আমাদের নতুন রান্নার তেলের ১৫ সেকেন্ডের বিজ্ঞাপন, যেখানে একটি পরিবার একসাথে রান্না করছে"
+"For example: a 15 second ad for our new cooking oil, showing a family cooking together","যেমন: আমাদের নতুন রান্নার তেলের 15 সেকেন্ডের বিজ্ঞাপন, যেখানে একটি পরিবার একসাথে রান্না করছে"
 Length,দৈর্ঘ্য
 Make a video,ভিডিও বানান
 No videos are being made right now. Use “Make a video” to start.,এখন কোনো ভিডিও বানানো হচ্ছে না। শুরু করতে “ভিডিও বানান” ব্যবহার করুন।
@@ -2674,9 +2674,9 @@ Saved. This video will not be used.,সেভ হয়েছে। এই ভ�
 Scene {0},দৃশ্য {0}
 Seconds,সেকেন্ড
 Seconds in scene {0},দৃশ্য {0}-এর সেকেন্ড
-Step 1 of 3: describe your video,ধাপ ১/৩: আপনার ভিডিওর বর্ণনা দিন
-Step 2 of 3: check the plan,ধাপ ২/৩: পরিকল্পনা দেখে নিন
-Step 3 of 3: making your video,ধাপ ৩/৩: আপনার ভিডিও তৈরি হচ্ছে
+Step 1 of 3: describe your video,ধাপ 1/3: আপনার ভিডিওর বর্ণনা দিন
+Step 2 of 3: check the plan,ধাপ 2/3: পরিকল্পনা দেখে নিন
+Step 3 of 3: making your video,ধাপ 3/3: আপনার ভিডিও তৈরি হচ্ছে
 Stop and discard,থামান ও বাতিল করুন
 "Story or reel (tall, full screen)","স্টোরি বা রিল (লম্বা, পুরো স্ক্রিন)"
 The cost can change a little if you change the seconds. Nothing is posted until you approve the finished video.,সেকেন্ড বদলালে খরচ কিছুটা বদলাতে পারে। তৈরি ভিডিও অনুমোদন না করা পর্যন্ত কিছুই পোস্ট হয় না।
@@ -2702,10 +2702,10 @@ Your videos,আপনার ভিডিও
 not shown yet,এখনও দেখানো হচ্ছে না
 {0} seconds,{0} সেকেন্ড
 Check the scenes: they must be numbered in order and add up to at most {0} seconds.,দৃশ্যগুলো দেখে নিন: ক্রমানুসারে নম্বর থাকতে হবে এবং মোট সর্বোচ্চ {0} সেকেন্ড হতে পারবে।
-Choose a length between 5 and {0} seconds.,৫ থেকে {0} সেকেন্ডের মধ্যে একটি দৈর্ঘ্য বেছে নিন।
+Choose a length between 5 and {0} seconds.,5 থেকে {0} সেকেন্ডের মধ্যে একটি দৈর্ঘ্য বেছে নিন।
 Choose which scene to try again.,কোন দৃশ্যটি আবার চেষ্টা করবেন তা বেছে নিন।
-Describe the video in a few words (at least 3 characters).,কয়েকটি শব্দে ভিডিওর বর্ণনা দিন (কমপক্ষে ৩ অক্ষর)।
-Each scene must last more than 0 and at most 10 seconds.,প্রতিটি দৃশ্য ০ সেকেন্ডের বেশি এবং সর্বোচ্চ ১০ সেকেন্ডের হতে হবে।
+Describe the video in a few words (at least 3 characters).,কয়েকটি শব্দে ভিডিওর বর্ণনা দিন (কমপক্ষে 3 অক্ষর)।
+Each scene must last more than 0 and at most 10 seconds.,প্রতিটি দৃশ্য 0 সেকেন্ডের বেশি এবং সর্বোচ্চ 10 সেকেন্ডের হতে হবে।
 That is not a video.,এটি কোনো ভিডিও নয়।
 The plan could not be read. Reload the page and try again.,পরিকল্পনাটি পড়া যায়নি। পেজটি রিলোড করে আবার চেষ্টা করুন।
 The plan is too long.,পরিকল্পনাটি খুব বড়।
@@ -2809,7 +2809,7 @@ Voice,ভয়েস
 Standard voice,সাধারণ ভয়েস
 Logo,লোগো
 Words to show on the video (optional),ভিডিওতে দেখানোর লেখা (ঐচ্ছিক)
-For example: 20% off this week,যেমন: এই সপ্তাহে ২০% ছাড়
+For example: 20% off this week,যেমন: এই সপ্তাহে 20% ছাড়
 Where should the words go?,লেখাটি কোথায় থাকবে?
 How to say certain words (optional),কিছু শব্দ কীভাবে বলা হবে (ঐচ্ছিক)
 "One per line, like: Reckon = Reckon, as in reckoning","প্রতি লাইনে একটি, যেমন: রেকন = রেকন, যেমন হিসাব করা অর্থে"
@@ -2889,7 +2889,7 @@ Brand name,ব্র্যান্ডের নাম
 How should it sound?,এর সুর কেমন হবে?
 "For example: warm, simple, family friendly","যেমন: আন্তরিক, সহজ, পরিবারবান্ধব"
 Brand colours,ব্র্যান্ডের রং
-"One colour per line, like #1A2B3C. Up to 8.","প্রতি লাইনে একটি রং, যেমন #1A2B3C। সর্বোচ্চ ৮টি।"
+"One colour per line, like #1A2B3C. Up to 8.","প্রতি লাইনে একটি রং, যেমন #1A2B3C। সর্বোচ্চ 8টি।"
 Always do,সবসময় করুন
 One rule per line.,প্রতি লাইনে একটি নিয়ম।
 Never do,কখনও করবেন না
@@ -2909,14 +2909,14 @@ Leave empty to use the standard limit.,খালি রাখলে সাধা
 Allow a backup service that follows different data rules,ভিন্ন তথ্য-নিয়মের একটি বিকল্প সেবা ব্যবহারের অনুমতি দিন
 Saved.,সেভ হয়েছে।
 A carousel needs between {0} and {1} slides.,একটি ক্যারোসেলে {0} থেকে {1}টি স্লাইড লাগে।
-Describe what to change in a few words (at least 3 characters).,কী বদলাতে হবে তা কয়েকটি শব্দে লিখুন (অন্তত ৩টি অক্ষর)।
+Describe what to change in a few words (at least 3 characters).,কী বদলাতে হবে তা কয়েকটি শব্দে লিখুন (অন্তত 3টি অক্ষর)।
 Variations are not available yet.,আরও সংস্করণ এখনও পাওয়া যায় না।
 Choose an approved picture for the logo.,লোগোর জন্য একটি অনুমোদিত ছবি বেছে নিন।
 Colours must look like #1A2B3C.,রং এমন হতে হবে: #1A2B3C।
-Use at most 8 colours.,সর্বোচ্চ ৮টি রং ব্যবহার করুন।
+Use at most 8 colours.,সর্বোচ্চ 8টি রং ব্যবহার করুন।
 Choose the logo position from the list.,তালিকা থেকে লোগোর অবস্থান বেছে নিন।
 Please check the numbers.,সংখ্যাগুলো আবার দেখুন।
-"The logo must be 5 to 50 percent of the picture wide, with a margin of 0 to 20 percent.",লোগো ছবির প্রস্থের ৫ থেকে ৫০ শতাংশ হতে হবে এবং ফাঁকা জায়গা ০ থেকে ২০ শতাংশ।
+"The logo must be 5 to 50 percent of the picture wide, with a margin of 0 to 20 percent.",লোগো ছবির প্রস্থের 5 থেকে 50 শতাংশ হতে হবে এবং ফাঁকা জায়গা 0 থেকে 20 শতাংশ।
 Choose the services from the list.,তালিকা থেকে সেবাগুলো বেছে নিন।
 Please shorten the text.,লেখাটি ছোট করুন।
 Please check the brand rules.,ব্র্যান্ডের নিয়মগুলো আবার দেখুন।
@@ -2988,9 +2988,9 @@ Plan a video,একটি ভিডিওর পরিকল্পনা
 Start the campaign,ক্যাম্পেইন শুরু করা
 Send the approved messages,অনুমোদিত মেসেজ পাঠানো
 Measure the campaign,ক্যাম্পেইনের ফলাফল যাচাই করা
-Choose a month like 2026-12.,২০২৬-১২ এর মতো একটি মাস বেছে নিন।
+Choose a month like 2026-12.,2026-12 এর মতো একটি মাস বেছে নিন।
 Add a colour,একটি রং যোগ করুন
-Click a colour to change it. Up to 8.,রং বদলাতে ক্লিক করুন। সর্বোচ্চ ৮টি।
+Click a colour to change it. Up to 8.,রং বদলাতে ক্লিক করুন। সর্বোচ্চ 8টি।
 Brand colour,ব্র্যান্ডের রং
 Remove this colour,এই রংটি সরান
 Friendly,বন্ধুসুলভ
@@ -3080,9 +3080,9 @@ Ideas waiting,অপেক্ষায় থাকা আইডিয়া
 "If you change the words, pictures, channels, link or hashtags, the approval is cleared and the post goes back to draft.","লেখা, ছবি, চ্যানেল, লিংক বা হ্যাশট্যাগ বদলালে অনুমোদন মুছে যাবে এবং পোস্ট খসড়ায় ফিরে যাবে।"
 It goes out right away on every channel you chose.,আপনার বেছে নেওয়া প্রতিটি চ্যানেলে এখনই প্রকাশ হবে।
 It will not go out. You can make a copy of it later.,এটি প্রকাশ হবে না। পরে এর একটি কপি বানাতে পারবেন।
-Last 30 days,গত ৩০ দিন
-Last 7 days,গত ৭ দিন
-Last 90 days,গত ৯০ দিন
+Last 30 days,গত 30 দিন
+Last 7 days,গত 7 দিন
+Last 90 days,গত 90 দিন
 Last week’s best post,গত সপ্তাহের সেরা পোস্ট
 Later,পরে
 Library,লাইব্রেরি
@@ -3164,7 +3164,7 @@ Sun,রবি
 Sunday,রবিবার
 That did not work. Please try again.,কাজটি হয়নি। আবার চেষ্টা করুন।
 That file could not be read.,ফাইলটি পড়া যায়নি।
-That file is too big. Split it into smaller files of under 1 MB.,ফাইলটি অনেক বড়। ১ এমবির কম আকারের ছোট ছোট ফাইলে ভাগ করুন।
+That file is too big. Split it into smaller files of under 1 MB.,ফাইলটি অনেক বড়। 1 এমবির কম আকারের ছোট ছোট ফাইলে ভাগ করুন।
 That time has already passed. Choose a time later than now.,সেই সময় পেরিয়ে গেছে। এখনকার পরের একটি সময় বেছে নিন।
 The AI had nothing to suggest. Try adding a few more words about the post.,এআই কোনো পরামর্শ দিতে পারেনি। পোস্ট নিয়ে আরও কয়েকটি কথা যোগ করে দেখুন।
 "The agent will write about ten draft posts for the week you choose. They are drafts only. You look at each one, change it, and approve it.",আপনার বেছে নেওয়া সপ্তাহের জন্য এজেন্ট প্রায় দশটি খসড়া পোস্ট লিখবে। এগুলো শুধুই খসড়া। আপনি প্রতিটি দেখে বদলাবেন এবং অনুমোদন দেবেন।
@@ -3256,7 +3256,7 @@ A person,একজন ব্যক্তি
 "A rule does something by itself when something happens, for example “when a message mentions a refund, add the Billing label”. Rules can only use the steps listed here.","রুল নিজে থেকেই কিছু করে যখন কিছু ঘটে, যেমন “কোনো মেসেজে রিফান্ডের কথা থাকলে বিলিং লেবেল যোগ করা”। রুল শুধু এখানকার ধাপগুলোই ব্যবহার করতে পারে।"
 "A team is a group of people, for example Support or Billing. Conversations can be given to a team.","টিম হলো একদল মানুষ, যেমন সাপোর্ট বা বিলিং। কনভারসেশন একটি টিমকে দেওয়া যায়।"
 A teammate mentions me in a note,কোনো সহকর্মী নোটে আমাকে উল্লেখ করেন
-AI answer records: 12 months,এআই উত্তরের রেকর্ড: ১২ মাস
+AI answer records: 12 months,এআই উত্তরের রেকর্ড: 12 মাস
 AI assistant,এআই অ্যাসিস্ট্যান্ট
 AI help,এআই সাহায্য
 AI help is not available right now.,এআই সাহায্য এখন পাওয়া যাচ্ছে না।
@@ -3325,7 +3325,7 @@ Change,পরিবর্তন করুন
 Change my availability,আমার অবস্থা বদলান
 Changed. Press Ctrl + Z to undo.,বদলানো হয়েছে। ফিরিয়ে আনতে Ctrl + Z চাপুন।
 Chat and channels,চ্যাট ও চ্যানেল
-Checking for new messages every 30 seconds,প্রতি ৩০ সেকেন্ডে নতুন মেসেজ দেখা হচ্ছে
+Checking for new messages every 30 seconds,প্রতি 30 সেকেন্ডে নতুন মেসেজ দেখা হচ্ছে
 Choose a conversation from the list.,তালিকা থেকে একটি কনভারসেশন বেছে নিন।
 Choose from a list,তালিকা থেকে বেছে নিন
 Choose when you want to be told. These choices are only for you.,কখন আপনাকে জানানো হবে তা বেছে নিন। এই পছন্দ শুধু আপনার জন্য।
@@ -3344,7 +3344,7 @@ Conversation number,কনভারসেশন নম্বর
 Conversation reports,কনভারসেশনের রিপোর্ট
 Conversation settings,কনভারসেশনের সেটিংস
 Conversations,কনভারসেশন
-Conversations and messages: 24 months,কনভারসেশন ও মেসেজ: ২৪ মাস
+Conversations and messages: 24 months,কনভারসেশন ও মেসেজ: 24 মাস
 Conversations per day,প্রতিদিনের কনভারসেশন
 Copy the link,লিংক কপি করুন
 Copy {0},{0} কপি করুন
@@ -3355,7 +3355,7 @@ Ctrl + Enter to send,পাঠাতে Ctrl + Enter
 Customer dashboard,গ্রাহকের ড্যাশবোর্ড
 Customer details,গ্রাহকের বিবরণ
 Customer rating,গ্রাহকের রেটিং
-Customer ratings: 24 months,গ্রাহকের রেটিং: ২৪ মাস
+Customer ratings: 24 months,গ্রাহকের রেটিং: 24 মাস
 Customer record,গ্রাহকের রেকর্ড
 Data and privacy,ডেটা ও গোপনীয়তা
 Date,তারিখ
@@ -3583,8 +3583,8 @@ Show the menu,মেনু দেখান
 Show this list,এই তালিকা দেখান
 "Small letters, numbers and _ only.","শুধু ছোট হাতের অক্ষর, সংখ্যা এবং _ চলবে।"
 Snooze,স্নুজ
-Snooze for 1 hour,১ ঘণ্টার জন্য স্নুজ
-Snooze for 4 hours,৪ ঘণ্টার জন্য স্নুজ
+Snooze for 1 hour,1 ঘণ্টার জন্য স্নুজ
+Snooze for 4 hours,4 ঘণ্টার জন্য স্নুজ
 Snooze until,কখন পর্যন্ত স্নুজ
 Snooze until a date...,একটি তারিখ পর্যন্ত স্নুজ করুন...
 Snooze until next week,আগামী সপ্তাহ পর্যন্ত স্নুজ করুন
@@ -3657,7 +3657,7 @@ Waiting longest,সবচেয়ে বেশি অপেক্ষায়
 Waiting since,অপেক্ষা শুরু
 Warn when this much time has gone (%),এতটুকু সময় গেলে সতর্ক করুন (%)
 Web address,ওয়েব ঠিকানা
-Website visitors who never wrote: 90 days,যেসব ভিজিটর কিছু লেখেননি: ৯০ দিন
+Website visitors who never wrote: 90 days,যেসব ভিজিটর কিছু লেখেননি: 90 দিন
 What are you writing,আপনি কী লিখছেন
 What it means,এর অর্থ কী
 What the AI assistant may do,এআই অ্যাসিস্ট্যান্ট কী করতে পারবে
@@ -3709,7 +3709,7 @@ until {0},{0} পর্যন্ত
 {0}d,{0}দিন
 {0}h,{0}ঘ
 {0}m,{0}মি
-“{0}” is too big. The limit is 10 MB.,“{0}” অনেক বড়। সীমা ১০ এমবি।
+“{0}” is too big. The limit is 10 MB.,“{0}” অনেক বড়। সীমা 10 এমবি।
 “{0}” will be removed. This cannot be undone.,“{0}” সরিয়ে ফেলা হবে। এটি আর ফেরানো যাবে না।
 Add a channel,চ্যানেল যোগ করুন
 Send a test,টেস্ট পাঠান
@@ -3764,7 +3764,7 @@ This chat has ended. Please start a new one.,এই চ্যাট শেষ �
 The request could not be read.,অনুরোধটি পড়া যায়নি।
 The API key is not valid.,এপিআই কী সঠিক নয়।
 This link is no longer valid.,এই লিংকটি আর কাজ করে না।
-Choose a rating from 1 to 5.,১ থেকে ৫ এর মধ্যে একটি রেটিং বেছে নিন।
+Choose a rating from 1 to 5.,1 থেকে 5 এর মধ্যে একটি রেটিং বেছে নিন।
 Choose what kind of channel to add.,কোন ধরনের চ্যানেল যোগ করবেন তা বেছে নিন।
 Give this inbox a name.,এই ইনবক্সের একটি নাম দিন।
 Mail sent to one of your email accounts opens a conversation. Your replies go out from the same address.,আপনার ইমেইল অ্যাকাউন্টে আসা ইমেইল থেকে কনভারসেশন খোলে। আপনার উত্তর একই ঠিকানা থেকে যায়।
@@ -3797,7 +3797,7 @@ Contact link,যোগাযোগের লিংক
 Could not do that,এটি করা যায়নি
 Create a help center first.,আগে একটি হেল্প সেন্টার তৈরি করুন।
 Create your help center,আপনার হেল্প সেন্টার তৈরি করুন
-Daily limit of AI answers (0 = no extra limit),প্রতিদিন এআই উত্তরের সীমা (০ = বাড়তি সীমা নেই)
+Daily limit of AI answers (0 = no extra limit),প্রতিদিন এআই উত্তরের সীমা (0 = বাড়তি সীমা নেই)
 Delete this topic?,এই বিষয়টি মুছবেন?
 Document,ডকুমেন্ট
 Drafts,খসড়া
@@ -3816,7 +3816,7 @@ Helping your team,আপনার টিমকে সাহায্য কর�
 Hide from search engines such as Google,গুগলের মতো সার্চ ইঞ্জিন থেকে লুকান
 Hide this article from search engines,এই লেখাটি সার্চ ইঞ্জিন থেকে লুকান
 History,ইতিহাস
-How close a source must match (0 to 1),উৎসটি কতটা মিলতে হবে (০ থেকে ১)
+How close a source must match (0 to 1),উৎসটি কতটা মিলতে হবে (0 থেকে 1)
 How it behaves,কেমন আচরণ করবে
 How it should sound,কেমন সুরে বলবে
 Import from a web page or text,ওয়েব পাতা বা লেখা থেকে ইম্পোর্ট
@@ -3849,7 +3849,7 @@ One per line. Questions about these always go to a person.,প্রতি ল�
 Only helps my team,শুধু আমার টিমকে সাহায্য করে
 Open to the public,সবার জন্য খোলা
 Order,ক্রম
-"PDF, Word, text, Markdown or HTML, up to 10 MB. It is kept in your own Google Drive, not on our servers.","পিডিএফ, ওয়ার্ড, টেক্সট, মার্কডাউন বা এইচটিএমএল, ১০ এমবি পর্যন্ত। এটি আপনার নিজের গুগল ড্রাইভে থাকে, আমাদের সার্ভারে নয়।"
+"PDF, Word, text, Markdown or HTML, up to 10 MB. It is kept in your own Google Drive, not on our servers.","পিডিএফ, ওয়ার্ড, টেক্সট, মার্কডাউন বা এইচটিএমএল, 10 এমবি পর্যন্ত। এটি আপনার নিজের গুগল ড্রাইভে থাকে, আমাদের সার্ভারে নয়।"
 Page address,পাতার ঠিকানা
 Passages,অংশ
 Publish,প্রকাশ করুন
@@ -3864,7 +3864,7 @@ Safety,নিরাপত্তা
 Search by title,শিরোনাম দিয়ে খুঁজুন
 Send for review,রিভিউয়ের জন্য পাঠান
 Short summary,ছোট সারসংক্ষেপ
-Showing {0} of {1},{1} এর মধ্যে {0} দেখানো হচ্ছে
+Showing {0} of {1},{1}টির মধ্যে {0}টি দেখানো হচ্ছে
 Something went wrong.,কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।
 Sources an answer must show,উত্তরে অন্তত কতটি উৎস দেখাতে হবে
 Sources it used,যেসব উৎস ব্যবহার করেছে
@@ -3877,7 +3877,7 @@ The assistant will reply to customers without a person reading the reply first. 
 "The name of the help center, as shown on the Help Center page.","হেল্প সেন্টারের নাম, যেভাবে হেল্প সেন্টার পাতায় দেখানো হয়।"
 Thinking…,ভাবছি…
 This article is a single question and answer,এই লেখাটি একটি মাত্র প্রশ্ন ও উত্তর
-This month: {0} of {1} AI answers used,এই মাসে: {1} এর মধ্যে {0}টি এআই উত্তর ব্যবহার হয়েছে
+This month: {0} of {1} AI answers used,এই মাসে {1}টির মধ্যে {0}টি এআই উত্তর ব্যবহার হয়েছে
 Title for search engines (optional),সার্চ ইঞ্জিনের জন্য শিরোনাম (ঐচ্ছিক)
 Topics,বিষয়
 Topics group your articles on the help center home page.,বিষয়গুলো হেল্প সেন্টারের প্রথম পাতায় আপনার লেখাগুলোকে গ্রুপ করে দেখায়।
@@ -3972,7 +3972,7 @@ today,আজ
 Monthly discovery allowance used by your plan,আপনার প্ল্যানের মাসিক অনুসন্ধান সীমার ব্যবহার
 How to install and connect,কীভাবে ইনস্টল ও কানেক্ট করবেন
 Ask your system provider for the “Save to Reckon” extension link. It is shared privately and is not in public search.,"আপনার সিস্টেম প্রোভাইডারের কাছ থেকে “Save to Reckon” এক্সটেনশনের লিংক চেয়ে নিন। এটি গোপনে শেয়ার করা হয়, প্রকাশ্য সার্চে নেই।"
-Open the link in Chrome and choose “Add to Chrome”. The installation steps are in extension/README.md.,লিংকটি ক্রোমে খুলে “Add to Chrome” বেছে নিন। ইনস্টলের ধাপগুলো extension/README.md-তে আছে।
+Open the link in Chrome and choose “Add to Chrome”. The installation steps are in extension/README.md.,লিংকটি ক্রোমে খুলে “Add to Chrome” বেছে নিন। ইনস্টলের ধাপগুলো extension/README.md ফাইলে আছে।
 "Come back here, create a connection, and copy the secret code and the site address.",এখানে ফিরে এসে কানেকশন তৈরি করুন এবং গোপন কোড ও সাইটের ঠিকানা কপি করুন।
 "Open the extension, paste both, and press Connect.",এক্সটেনশন খুলে দুটোই পেস্ট করুন এবং Connect চাপুন।
 "On a business page, press Save. The business appears in your review list, waiting for a person to approve it.",কোনো ব্যবসার পাতায় Save চাপুন। ব্যবসাটি আপনার রিভিউ তালিকায় আসে এবং একজন মানুষের অনুমোদনের অপেক্ষায় থাকে।
@@ -4010,7 +4010,7 @@ City A to Z,শহর (ক থেকে হ)
 To review,রিভিউ বাকি
 Put aside,পরে দেখার জন্য রাখা
 Rejected,বাদ দেওয়া
-Approved but not in the CRM,অনুমোদিত কিন্তু সিআরএম-এ নেই
+Approved but not in the CRM,অনুমোদিত কিন্তু সিআরএমে নেই
 Skipped records,বাদ পড়া রেকর্ড
 Search by name,নাম দিয়ে খুঁজুন
 Needs review,রিভিউ দরকার
@@ -4033,11 +4033,11 @@ Compare,তুলনা করুন
 Why this score,এই স্কোর কেন
 Select this page,এই পাতা বাছুন
 Phone and email check,ফোন ও ইমেইল যাচাই
-Try the CRM sync again,সিআরএম-এ আবার পাঠান
-"These are approved, but no CRM lead has been made. Some sources only let us keep a business name for a short time until the website confirms it.","এগুলো অনুমোদিত, কিন্তু সিআরএম-এ লিড তৈরি হয়নি। কিছু উৎস ওয়েবসাইট নিশ্চিত না করা পর্যন্ত ব্যবসার নাম অল্প সময়ের জন্য রাখতে দেয়।"
-Why it is not in the CRM,সিআরএম-এ নেই কেন
+Try the CRM sync again,সিআরএমে আবার পাঠান
+"These are approved, but no CRM lead has been made. Some sources only let us keep a business name for a short time until the website confirms it.","এগুলো অনুমোদিত, কিন্তু সিআরএমে লিড তৈরি হয়নি। কিছু উৎস ওয়েবসাইট নিশ্চিত না করা পর্যন্ত ব্যবসার নাম অল্প সময়ের জন্য রাখতে দেয়।"
+Why it is not in the CRM,সিআরএমে নেই কেন
 What to do,কী করবেন
-Everything approved is in the CRM.,অনুমোদিত সবকিছু সিআরএম-এ আছে।
+Everything approved is in the CRM.,অনুমোদিত সবকিছু সিআরএমে আছে।
 {0}–{1} of {2},{2}টির মধ্যে {0}–{1}
 Showing the first {0} that match the check.,যাচাইয়ের সঙ্গে মেলে এমন প্রথম {0}টি দেখানো হচ্ছে।
 Previous,আগের
@@ -4057,7 +4057,7 @@ There is no draft campaign to add people to. Make a campaign first (people canno
 Add to a campaign,ক্যাম্পেইনে যোগ করুন
 No list of specific people yet. Make one in Audiences first.,নির্দিষ্ট মানুষের কোনো তালিকা এখনও নেই। আগে অডিয়েন্সে একটি বানান।
 Add to a list,তালিকায় যোগ করুন
-Approve {0} prospects? Approved leads are copied to the CRM.,{0}টি প্রসপেক্ট অনুমোদন করবেন? অনুমোদিত লিড সিআরএম-এ কপি হয়।
+Approve {0} prospects? Approved leads are copied to the CRM.,{0}টি প্রসপেক্ট অনুমোদন করবেন? অনুমোদিত লিড সিআরএমে কপি হয়।
 Reject {0} prospects?,{0}টি প্রসপেক্ট বাদ দেবেন?
 {0} done,{0}টি হয়েছে
 {0} not done,{0}টি হয়নি
@@ -4092,8 +4092,8 @@ You do not have access to the review queue.,রিভিউ তালিকা �
 You are not allowed to change this record.,আপনি এই রেকর্ড বদলাতে পারবেন না।
 Not found.,পাওয়া যায়নি।
 This record was merged into another lead.,এই রেকর্ড অন্য একটি লিডের সঙ্গে মার্জ করা হয়েছে।
-Approved and added to the CRM.,অনুমোদিত এবং সিআরএম-এ যোগ হয়েছে।
-"Approved. It is not in the CRM yet; see the tab ""Approved but not in the CRM"".","অনুমোদিত। এখনও সিআরএম-এ নেই; ""অনুমোদিত কিন্তু সিআরএম-এ নেই"" ট্যাব দেখুন।"
+Approved and added to the CRM.,অনুমোদিত এবং সিআরএমে যোগ হয়েছে।
+"Approved. It is not in the CRM yet; see the tab ""Approved but not in the CRM"".","অনুমোদিত। এখনও সিআরএমে নেই; ""অনুমোদিত কিন্তু সিআরএমে নেই"" ট্যাব দেখুন।"
 Rejected.,বাদ দেওয়া হয়েছে।
 Put aside for later.,পরে দেখার জন্য রাখা হয়েছে।
 Approve the prospect first.,আগে প্রসপেক্ট অনুমোদন করুন।
@@ -4116,15 +4116,15 @@ List not found.,তালিকা পাওয়া যায়নি।
 Choose a list of specific people.,নির্দিষ্ট মানুষের একটি তালিকা বাছুন।
 This record could not be changed.,এই রেকর্ড বদলানো যায়নি।
 Something went wrong with this record. Nothing was changed for it.,এই রেকর্ডে কিছু সমস্যা হয়েছে। এর কিছুই বদলানো হয়নি।
-Select between 1 and {0} prospects.,১ থেকে {0}টি প্রসপেক্ট বাছুন।
+Select between 1 and {0} prospects.,1 থেকে {0}টি প্রসপেক্ট বাছুন।
 Research queued.,রিসার্চ সারিতে রাখা হয়েছে।
 Prospect not found.,প্রসপেক্ট পাওয়া যায়নি।
 This prospect has no possible duplicate.,এই প্রসপেক্টের কোনো সম্ভাব্য ডুপ্লিকেট নেই।
 Give the view a name.,ভিউয়ের একটি নাম দিন।
 You can keep {0} views. Delete one first.,আপনি {0}টি ভিউ রাখতে পারেন। আগে একটি মুছুন।
-"The source only allows the business name to be kept for a short time. Research the website; once it confirms the name, the lead can go to the CRM.",উৎসটি ব্যবসার নাম শুধু অল্প সময় রাখতে দেয়। ওয়েবসাইট রিসার্চ করুন; নাম নিশ্চিত হলে লিড সিআরএম-এ যেতে পারবে।
-Some contact details come from a source that does not allow keeping them. Try the CRM sync; it copies only what is allowed.,কিছু যোগাযোগের তথ্য এমন উৎস থেকে যা রাখতে দেয় না। সিআরএম-এ পাঠানোর চেষ্টা করুন; এটি শুধু অনুমোদিত তথ্য কপি করে।
-"Approved, but the CRM copy has not been made yet. Try again.","অনুমোদিত, কিন্তু সিআরএম-এ কপি এখনও হয়নি। আবার চেষ্টা করুন।"
+"The source only allows the business name to be kept for a short time. Research the website; once it confirms the name, the lead can go to the CRM.",উৎসটি ব্যবসার নাম শুধু অল্প সময় রাখতে দেয়। ওয়েবসাইট রিসার্চ করুন; নাম নিশ্চিত হলে লিড সিআরএমে যেতে পারবে।
+Some contact details come from a source that does not allow keeping them. Try the CRM sync; it copies only what is allowed.,কিছু যোগাযোগের তথ্য এমন উৎস থেকে যা রাখতে দেয় না। সিআরএমে পাঠানোর চেষ্টা করুন; এটি শুধু অনুমোদিত তথ্য কপি করে।
+"Approved, but the CRM copy has not been made yet. Try again.","অনুমোদিত, কিন্তু সিআরএমে কপি এখনও হয়নি। আবার চেষ্টা করুন।"
 "Records that a search skipped because they were outside your market or matched a word you excluded are not kept yet, so they cannot be listed. Ask your administrator to turn on the skipped-records log.","যেসব রেকর্ড আপনার বাজারের বাইরে বা বাদ দেওয়া শব্দের সঙ্গে মিলে যাওয়ায় অনুসন্ধানে বাদ পড়েছে, সেগুলো এখনও রাখা হয় না, তাই দেখানো যায় না। বাদ পড়া রেকর্ডের লগ চালু করতে আপনার অ্যাডমিনকে বলুন।"
 Industry match,ইন্ডাস্ট্রির মিল
 How complex the business is,ব্যবসা কতটা জটিল
@@ -4188,7 +4188,7 @@ Deferred,স্থগিত
 Open these prospects,এই প্রসপেক্টগুলো খুলুন
 Cities you search with few prospects,যেসব শহরে খোঁজেন কিন্তু প্রসপেক্ট কম
 {0} smaller cities are not shown.,{0}টি ছোট শহর দেখানো হয়নি।
-"Only the first 20,000 prospects were counted.","শুধু প্রথম ২০,০০০ প্রসপেক্ট গণনা করা হয়েছে।"
+"Only the first 20,000 prospects were counted.","শুধু প্রথম 20,000 প্রসপেক্ট গণনা করা হয়েছে।"
 Download as CSV,সিএসভি হিসেবে ডাউনলোড করুন
 {0} prospects,{0}টি প্রসপেক্ট
 Each number is how many prospects you have in that city and business type. Darker means more. Click a number to open them.,প্রতিটি সংখ্যা বলে ওই শহর ও ব্যবসার ধরনে আপনার কতগুলো প্রসপেক্ট আছে। গাঢ় রঙ মানে বেশি। খুলতে সংখ্যায় ক্লিক করুন।
@@ -4270,7 +4270,7 @@ Your AI answer limit is used up for now.,আপাতত আপনার এআ�
 The assistant could not decide which lookup to use.,অ্যাসিস্ট্যান্ট ঠিক করতে পারেনি কোন অনুসন্ধান ব্যবহার করবে।
 No records were found for this customer.,এই গ্রাহকের কোনো রেকর্ড পাওয়া যায়নি।
 The assistant would hand this over to a person.,অ্যাসিস্ট্যান্ট এটি একজন মানুষের হাতে তুলে দিত।
-"0 keeps everything. After this time a resolved conversation is hidden, and 14 days later it is removed for good.",০ দিলে সবকিছু রাখা হয়। এই সময়ের পর সমাধান হওয়া কনভারসেশন লুকানো হয় এবং ১৪ দিন পর চিরতরে মুছে ফেলা হয়।
+"0 keeps everything. After this time a resolved conversation is hidden, and 14 days later it is removed for good.",0 দিলে সবকিছু রাখা হয়। এই সময়ের পর সমাধান হওয়া কনভারসেশন লুকানো হয় এবং 14 দিন পর চিরতরে মুছে ফেলা হয়।
 Download their data,তাঁদের তথ্য ডাউনলোড করুন
 Keep resolved conversations for (months),সমাধান হওয়া কনভারসেশন কত মাস রাখবেন
 "Open the conversation, then in the details on the right choose Download their data or Delete.","কনভারসেশন খুলুন, তারপর ডানদিকের বিবরণে ""তাঁদের তথ্য ডাউনলোড করুন"" বা ""মুছুন"" বেছে নিন।"
@@ -4278,7 +4278,7 @@ Remove or download a person's data,একজন ব্যক্তির তথ�
 They asked us to stop,তাঁরা আমাদের থামতে বলেছেন
 They asked us to stop?,তাঁরা কি আমাদের থামতে বলেছেন?
 We will not send them automatic messages again. They can agree again themselves in the chat.,আমরা আর তাঁদের স্বয়ংক্রিয় মেসেজ পাঠাব না। তাঁরা চাইলে চ্যাটে নিজেই আবার সম্মতি দিতে পারবেন।
-Website visitors who never wrote: 90 days. AI answer records: 12 months. Customer ratings: 24 months.,যে ওয়েবসাইট দর্শক কখনও লেখেননি: ৯০ দিন। এআই উত্তরের রেকর্ড: ১২ মাস। গ্রাহকের রেটিং: ২৪ মাস।
+Website visitors who never wrote: 90 days. AI answer records: 12 months. Customer ratings: 24 months.,যে ওয়েবসাইট দর্শক কখনও লেখেননি: 90 দিন। এআই উত্তরের রেকর্ড: 12 মাস। গ্রাহকের রেটিং: 24 মাস।
 What the next clean-up would do,পরের পরিষ্কারে কী হবে
 "Yes, stop","হ্যাঁ, বন্ধ করুন"
 {0} AI answer records would be removed,{0}টি এআই উত্তরের রেকর্ড মুছে যাবে
@@ -4290,23 +4290,23 @@ Facebook no longer accepts this connection. Sign in with Facebook again.,ফে�
 Facebook asked us to slow down. Try again in a few minutes.,ফেসবুক অনুরোধ পাঠানোর গতি কমাতে বলেছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।
 We could not reach the service. Try again in a few minutes.,সার্ভিসটির সঙ্গে যোগাযোগ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
 "This connection needs attention. Press Test, or sign in again.","এই কানেকশনে সমস্যা আছে। “পরীক্ষা” চাপুন, অথবা আবার সাইন ইন করুন।"
-"(Settings → SMTP & API → API keys), verifies its sender address in Brevo, then pastes the key here. Your emails never share another business's account or limit.","(Settings → SMTP ও API → API keys) থেকে একটি কী তৈরি করুন, Brevo-তে পাঠানোর ঠিকানা যাচাই করুন, তারপর কীটি এখানে বসান। আপনার ইমেইল কখনও অন্য ব্যবসার অ্যাকাউন্ট বা সীমা ব্যবহার করে না।"
-0 means no hourly cap. The daily limit and warm-up still apply.,০ মানে ঘণ্টায় কোনো সীমা নেই। দৈনিক সীমা ও ওয়ার্ম-আপ আগের মতোই কাজ করবে।
+"(Settings → SMTP & API → API keys), verifies its sender address in Brevo, then pastes the key here. Your emails never share another business's account or limit.","(Settings → SMTP ও API → API keys) থেকে একটি কী তৈরি করুন, ব্রেভোতে পাঠানোর ঠিকানা যাচাই করুন, তারপর কীটি এখানে বসান। আপনার ইমেইল কখনও অন্য ব্যবসার অ্যাকাউন্ট বা সীমা ব্যবহার করে না।"
+0 means no hourly cap. The daily limit and warm-up still apply.,0 মানে ঘণ্টায় কোনো সীমা নেই। দৈনিক সীমা ও ওয়ার্ম-আপ আগের মতোই কাজ করবে।
 "A chat button on your website, answered by the AI and your team",আপনার ওয়েবসাইটে একটি চ্যাট বাটন; উত্তর দেয় এআই ও আপনার দল
 A lead who texts STOP (or বন্ধ) is never texted again. Replies by SMS arrive through Twilio.,যে লিড STOP (বা বন্ধ) লেখে তাকে আর কখনও এসএমএস পাঠানো হয় না। এসএমএসের উত্তর Twilio দিয়ে আসে।
 "Add your webhook secret in place of &lt;your secret&gt; in the notify URL. Brevo does not sign its events, so the secret is the check.","নোটিফাই ইউআরএলে &lt;your secret&gt;-এর জায়গায় আপনার ওয়েবহুক সিক্রেট বসান। Brevo ইভেন্টে স্বাক্ষর দেয় না, তাই এই সিক্রেটই যাচাই।"
-"After a customer writes, you can reply freely for 24 hours; after that only an approved template can be sent.",গ্রাহক লিখলে ২৪ ঘণ্টা আপনি স্বাধীনভাবে উত্তর দিতে পারবেন; তারপর শুধু অনুমোদিত টেমপ্লেট পাঠানো যায়।
+"After a customer writes, you can reply freely for 24 hours; after that only an approved template can be sent.",গ্রাহক লিখলে 24 ঘণ্টা আপনি স্বাধীনভাবে উত্তর দিতে পারবেন; তারপর শুধু অনুমোদিত টেমপ্লেট পাঠানো যায়।
 All status,সব অবস্থা
 "Answer simple chats at once, share conversations among your team","সহজ চ্যাটের উত্তর সঙ্গে সঙ্গে দিন, কনভারসেশন দলের মধ্যে ভাগ করুন"
 "Answers incoming calls from your approved facts, connects a person for the rest","আসা কলের উত্তর দেয় আপনার অনুমোদিত তথ্য থেকে, বাকিটার জন্য একজন মানুষকে লাইনে দেয়"
 Bounces and spam reports from your email provider reach the do-not-contact list,আপনার ইমেইল প্রোভাইডারের বাউন্স ও স্প্যাম রিপোর্ট যোগাযোগ-নিষিদ্ধ তালিকায় পৌঁছায়
 Bounces and spam reports then reach your do-not-contact list.,তখন বাউন্স ও স্প্যাম রিপোর্ট আপনার যোগাযোগ-নিষিদ্ধ তালিকায় পৌঁছাবে।
-"Brave is the default. Every other provider switched on joins Smart Sources. Monthly budgets per provider are set in the <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> form.","Brave ডিফল্ট। চালু করা অন্য প্রতিটি প্রোভাইডার Smart Sources-এ যোগ দেয়। প্রোভাইডার অনুযায়ী মাসিক বাজেট <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> ফর্মে ঠিক করা হয়।"
+"Brave is the default. Every other provider switched on joins Smart Sources. Monthly budgets per provider are set in the <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> form.","Brave ডিফল্ট। চালু করা অন্য প্রতিটি প্রোভাইডার স্মার্ট সোর্সে যোগ দেয়। প্রোভাইডার অনুযায়ী মাসিক বাজেট <a href=""/desk/sales-agent-platform-settings"">Sales Agent Platform Settings</a> ফর্মে ঠিক করা হয়।"
 Brevo,Brevo
-Brevo's free plan sends up to 300 emails a day. Each business signs up for its own free account at,Brevo-র বিনামূল্যের প্ল্যানে দিনে ৩০০টি পর্যন্ত ইমেইল যায়। প্রতিটি ব্যবসা নিজের বিনামূল্যের অ্যাকাউন্ট খোলে এখানে:
+Brevo's free plan sends up to 300 emails a day. Each business signs up for its own free account at,ব্রেভোর বিনামূল্যের প্ল্যানে দিনে 300টি পর্যন্ত ইমেইল যায়। প্রতিটি ব্যবসা নিজের বিনামূল্যের অ্যাকাউন্ট খোলে এখানে:
 "Built-in: the address's form, a rule list and a DNS lookup. ZeroBounce also checks the mailbox itself (billed by ZeroBounce).","বিল্ট-ইন: ঠিকানার গঠন, নিয়মের তালিকা ও DNS খোঁজ। ZeroBounce মেইলবক্সও যাচাই করে (ZeroBounce বিল করে)।"
 "CRM copilot: summaries, next steps and the CRM lane (AI when set up)","সিআরএম কো-পাইলট: সারাংশ, পরের ধাপ ও সিআরএম লেন (সেট করা থাকলে এআই)"
-Change these in Sales Agent Settings → Email safety and deliverability.,এগুলো বদলান Sales Agent Settings → Email safety and deliverability-তে।
+Change these in Sales Agent Settings → Email safety and deliverability.,এগুলো বদলান সেলস এজেন্ট সেটিংস → ইমেইলের নিরাপত্তা ও ডেলিভারিতে।
 Choose it above and save. Tick Is Default Outgoing only if it is your only account; this setting takes priority over the default.,উপরে এটি বেছে সেভ করুন। এটিই আপনার একমাত্র অ্যাকাউন্ট হলে তবেই Is Default Outgoing টিক দিন; এই সেটিং ডিফল্টের ওপর প্রাধান্য পায়।
 Connect the channels your leads use. Each one feeds Conversations and the agents.,আপনার লিডরা যে চ্যানেল ব্যবহার করে সেগুলো কানেক্ট করুন। প্রতিটি চ্যানেল কনভারসেশন ও এজেন্টদের তথ্য দেয়।
 Connection status,কানেকশনের অবস্থা
@@ -4314,20 +4314,20 @@ Connection status,কানেকশনের অবস্থা
 Customers,গ্রাহক
 Customers' own recordings are transcribed with this service. Callers must hear a recording notice.,গ্রাহকদের নিজস্ব রেকর্ডিং এই সার্ভিস দিয়ে লেখায় রূপান্তর হয়। কলারকে অবশ্যই রেকর্ডিংয়ের নোটিশ শোনাতে হবে।
 Discovery,অনুসন্ধান
-Dry run is on: approved replies are recorded but not delivered. Switch it off in Sales Agent Settings when you are ready.,"ড্রাই রান চালু: অনুমোদিত উত্তর রেকর্ড হয়, কিন্তু পাঠানো হয় না। প্রস্তুত হলে Sales Agent Settings-এ এটি বন্ধ করুন।"
+Dry run is on: approved replies are recorded but not delivered. Switch it off in Sales Agent Settings when you are ready.,"ড্রাই রান চালু: অনুমোদিত উত্তর রেকর্ড হয়, কিন্তু পাঠানো হয় না। প্রস্তুত হলে সেলস এজেন্ট সেটিংসে এটি বন্ধ করুন।"
 "Each message waits a little more or less, so the rhythm is not mechanical.","প্রতিটি মেসেজ আগে একটু কম বা বেশি সময় অপেক্ষা করে, যাতে সবকিছু যান্ত্রিক না লাগে।"
-"Email API for campaigns. Free plan: 300 emails a day, each business signs up for its own","ক্যাম্পেইনের জন্য ইমেইল এপিআই। বিনামূল্যের প্ল্যান: দিনে ৩০০ ইমেইল, প্রতিটি ব্যবসা নিজে সাইন আপ করে"
-"Email, SMS and WhatsApp go out one at a time, not in a burst. 0 turns the gap off.","ইমেইল, এসএমএস ও হোয়াটসঅ্যাপ একটি একটি করে যায়, একসঙ্গে নয়। ০ দিলে ব্যবধান বন্ধ থাকে।"
+"Email API for campaigns. Free plan: 300 emails a day, each business signs up for its own","ক্যাম্পেইনের জন্য ইমেইল এপিআই। বিনামূল্যের প্ল্যান: দিনে 300 ইমেইল, প্রতিটি ব্যবসা নিজে সাইন আপ করে"
+"Email, SMS and WhatsApp go out one at a time, not in a burst. 0 turns the gap off.","ইমেইল, এসএমএস ও হোয়াটসঅ্যাপ একটি একটি করে যায়, একসঙ্গে নয়। 0 দিলে ব্যবধান বন্ধ থাকে।"
 "Every campaign email carries a one-click Unsubscribe header, as Gmail and Yahoo require for bulk mail.","প্রতিটি ক্যাম্পেইন ইমেইলে এক-ক্লিকের Unsubscribe হেডার থাকে, যেমন Gmail ও Yahoo বাল্ক মেইলে চায়।"
 "Facebook and Instagram lead forms, in real time, with a call task","ফেসবুক ও ইনস্টাগ্রাম লিড ফর্ম, রিয়েল টাইমে, কল টাস্কসহ"
 Fill in the fields in this panel and press Save. The reference links below show where to find each value.,এই প্যানেলের ঘরগুলো পূরণ করে সেভ চাপুন। নিচের রেফারেন্স লিংকে প্রতিটি মান কোথায় পাবেন তা দেখানো আছে।
 "Finds businesses through Google Places, with the Google Maps data rules","গুগল Places দিয়ে ব্যবসা খোঁজে, গুগল Maps ডেটার নিয়ম মেনে"
-"Frappe CRM's own Lead Syncing keeps working; the same lead is linked, never duplicated","Frappe সিআরএম-এর নিজস্ব Lead Syncing চলতে থাকে; একই লিড যুক্ত হয়, দুবার তৈরি হয় না"
-"Free plan: 300. After upgrading in Brevo, raise it, or enter 0 for no cap.","বিনামূল্যের প্ল্যান: ৩০০। Brevo-তে আপগ্রেড করার পর এটি বাড়ান, অথবা সীমাহীন করতে ০ দিন।"
+"Frappe CRM's own Lead Syncing keeps working; the same lead is linked, never duplicated","Frappe সিআরএমের নিজস্ব Lead Syncing চলতে থাকে; একই লিড যুক্ত হয়, দুবার তৈরি হয় না"
+"Free plan: 300. After upgrading in Brevo, raise it, or enter 0 for no cap.","বিনামূল্যের প্ল্যান: 300। ব্রেভোতে আপগ্রেড করার পর এটি বাড়ান, অথবা সীমাহীন করতে 0 দিন।"
 From the WhatsApp Embedded Signup configuration in your Meta app. Lets each customer connect their own number in one step.,আপনার মেটা অ্যাপের হোয়াটসঅ্যাপ Embedded Signup কনফিগারেশন থেকে। এতে প্রতিটি গ্রাহক এক ধাপে নিজের নম্বর কানেক্ট করতে পারে।
-Headless browsers for Google Maps and Search: off unless you have reviewed the terms,গুগল Maps ও Search-এর জন্য হেডলেস ব্রাউজার: শর্ত পড়ে না থাকলে বন্ধ রাখুন
+Headless browsers for Google Maps and Search: off unless you have reviewed the terms,গুগল ম্যাপস ও সার্চের জন্য হেডলেস ব্রাউজার: শর্ত পড়ে না থাকলে বন্ধ রাখুন
 "How the agents read a lead's website: politeness, limits and size","এজেন্টরা লিডের ওয়েবসাইট কীভাবে পড়ে: ভদ্রতা, সীমা ও আকার"
-"In Meta Developers, create a Business app with the WhatsApp product, and get a permanent token, the Phone ID and the Business ID.","মেটা Developers-এ হোয়াটসঅ্যাপ পণ্যসহ একটি Business অ্যাপ তৈরি করুন, এবং স্থায়ী টোকেন, Phone ID ও Business ID নিন।"
+"In Meta Developers, create a Business app with the WhatsApp product, and get a permanent token, the Phone ID and the Business ID.","মেটা ডেভেলপার্সে হোয়াটসঅ্যাপ পণ্যসহ একটি Business অ্যাপ তৈরি করুন, এবং স্থায়ী টোকেন, Phone ID ও Business ID নিন।"
 Install the Frappe WhatsApp app (frappe_whatsapp) on this site to use WhatsApp.,হোয়াটসঅ্যাপ ব্যবহার করতে এই সাইটে Frappe হোয়াটসঅ্যাপ অ্যাপ (frappe_whatsapp) ইনস্টল করুন।
 Make a new verify token? The old one stops working in the Meta app.,নতুন ভেরিফাই টোকেন বানাবেন? পুরোনোটি মেটা অ্যাপে আর কাজ করবে না।
 "Monthly limits per Company, research budgets and internal companies","কোম্পানি অনুযায়ী মাসিক সীমা, রিসার্চের বাজেট ও অভ্যন্তরীণ কোম্পানি"
@@ -4336,13 +4336,13 @@ Make a new verify token? The old one stops working in the Meta app.,নতুন
 "One app for every customer: Pages, Instagram, Messenger and lead ads","সব গ্রাহকের জন্য একটি অ্যাপ: পেজ, ইনস্টাগ্রাম, মেসেঞ্জার ও লিড বিজ্ঞাপন"
 "Only facts from your approved knowledge. Prices it cannot find, discounts, complaints and anything unsure go to a person.","শুধু আপনার অনুমোদিত নলেজ থেকে তথ্য। যে দাম খুঁজে পায় না, ছাড়, অভিযোগ ও অনিশ্চিত যেকোনো কিছু একজন মানুষের কাছে যায়।"
 "Optional. Links and the open pixel in your emails use this domain instead of this site's address, so clicks build your own reputation.","ঐচ্ছিক। আপনার ইমেইলের লিংক ও ওপেন পিক্সেল এই সাইটের ঠিকানার বদলে এই ডোমেইন ব্যবহার করে, ফলে ক্লিকে আপনার নিজের সুনাম গড়ে ওঠে।"
-"Paste the callback address above into Meta, with the verify token, and subscribe to messages and message_template_status_update.",ওপরের কলব্যাক ঠিকানা ভেরিফাই টোকেনসহ মেটাতে বসান এবং messages ও message_template_status_update-এ সাবস্ক্রাইব করুন।
+"Paste the callback address above into Meta, with the verify token, and subscribe to messages and message_template_status_update.",ওপরের কলব্যাক ঠিকানা ভেরিফাই টোকেনসহ মেটাতে বসান এবং messages ও message_template_status_update ইভেন্টে সাবস্ক্রাইব করুন।
 "Publishing approved posts to Facebook, Instagram and LinkedIn: API versions","ফেসবুক, ইনস্টাগ্রাম ও লিংকডইনে অনুমোদিত পোস্ট প্রকাশ: এপিআই ভার্সন"
-Results are in Capture Studio → Clean list. An invalid address is never emailed by a campaign.,ফলাফল Capture Studio → Clean list-এ আছে। অবৈধ ঠিকানায় ক্যাম্পেইন কখনও ইমেইল পাঠায় না।
+Results are in Capture Studio → Clean list. An invalid address is never emailed by a campaign.,ফলাফল ক্যাপচার স্টুডিও → পরিষ্কার তালিকায় আছে। অবৈধ ঠিকানায় ক্যাম্পেইন কখনও ইমেইল পাঠায় না।
 Robots.txt is always respected; private network addresses are always refused.,Robots.txt সবসময় মানা হয়; ব্যক্তিগত নেটওয়ার্কের ঠিকানায় কখনও যাওয়া হয় না।
-"Serve the site over HTTPS, in production mode: Meta refuses webhooks otherwise.","সাইট HTTPS-এ, প্রোডাকশন মোডে চালান: নইলে মেটা ওয়েবহুক নেবে না।"
+"Serve the site over HTTPS, in production mode: Meta refuses webhooks otherwise.","সাইট এইচটিটিপিএসে, প্রোডাকশন মোডে চালান: নইলে মেটা ওয়েবহুক নেবে না।"
 "Sign in, pick or create your number in Meta, then return here. Each customer connects its own number.","সাইন ইন করুন, মেটাতে আপনার নম্বর বেছে নিন বা তৈরি করুন, তারপর এখানে ফিরে আসুন। প্রতিটি গ্রাহক নিজের নম্বর কানেক্ট করে।"
-Subscribe to messages and message_template_status_update. The verify token is on the WhatsApp Account (Webhook Verify Token).,messages ও message_template_status_update-এ সাবস্ক্রাইব করুন। ভেরিফাই টোকেন হোয়াটসঅ্যাপ Account-এ আছে (Webhook Verify Token)।
+Subscribe to messages and message_template_status_update. The verify token is on the WhatsApp Account (Webhook Verify Token).,messages ও message_template_status_update ইভেন্টে সাবস্ক্রাইব করুন। ভেরিফাই টোকেন হোয়াটসঅ্যাপ অ্যাকাউন্টে আছে (Webhook Verify Token)।
 "Terms, country and language for lead search on Google results","গুগল ফলাফলে লিড খোঁজার শর্ত, দেশ ও ভাষা"
 The AI for every customer; customers may bring their own if you allow it,প্রতিটি গ্রাহকের জন্য এআই; অনুমতি দিলে গ্রাহকরা নিজেরটিও আনতে পারে
 The AI guide is not available right now. The quick help above still applies.,এআই গাইড এখন পাওয়া যাচ্ছে না। উপরের দ্রুত সহায়তা আগের মতোই পাবেন।
@@ -4353,10 +4353,10 @@ These drive a headless browser on Google's pages. They break when Google changes
 This integration is not available right now.,এই ইন্টিগ্রেশন এখন পাওয়া যাচ্ছে না।
 "To use one: point the domain at this server with a DNS record, add it to the site (bench setup add-domain), and get a certificate for it. Then save it here and check.","ব্যবহার করতে: DNS রেকর্ড দিয়ে ডোমেইনটি এই সার্ভারে পয়েন্ট করুন, সাইটে যোগ করুন (bench setup add-domain) এবং এর জন্য সার্টিফিকেট নিন। তারপর এখানে সেভ করে যাচাই করুন।"
 WhatChimp,WhatChimp
-WhatChimp sends text messages inside the 24-hour window. Templates still go through frappe_whatsapp.,WhatChimp ২৪ ঘণ্টার জানালার ভেতরে টেক্সট মেসেজ পাঠায়। টেমপ্লেট এখনও frappe_whatsapp দিয়ে যায়।
-"WhatsApp text messages through WhatChimp, inside the 24-hour window","WhatChimp দিয়ে হোয়াটসঅ্যাপ টেক্সট মেসেজ, ২৪ ঘণ্টার জানালার ভেতরে"
+WhatChimp sends text messages inside the 24-hour window. Templates still go through frappe_whatsapp.,WhatChimp 24 ঘণ্টার জানালার ভেতরে টেক্সট মেসেজ পাঠায়। টেমপ্লেট এখনও frappe_whatsapp দিয়ে যায়।
+"WhatsApp text messages through WhatChimp, inside the 24-hour window","WhatChimp দিয়ে হোয়াটসঅ্যাপ টেক্সট মেসেজ, 24 ঘণ্টার জানালার ভেতরে"
 "When they ask for a person, or the answer is not in your approved facts.","যখন তারা একজন মানুষ চায়, অথবা উত্তর আপনার অনুমোদিত তথ্যে নেই।"
-Which provider each lookup uses by default; the others join Smart Sources,প্রতিটি খোঁজে ডিফল্ট কোন প্রোভাইডার; বাকিরা Smart Sources-এ যোগ দেয়
+Which provider each lookup uses by default; the others join Smart Sources,প্রতিটি খোঁজে ডিফল্ট কোন প্রোভাইডার; বাকিরা স্মার্ট সোর্সে যোগ দেয়
 available,পাওয়া যায়
 connected,কানেক্ট করা
 AI calls this month,এই মাসে এআই কল
@@ -4391,15 +4391,15 @@ Read products and orders from BigCommerce,BigCommerce থেকে পণ্য 
 Your products,আপনার পণ্য
 "Items from your books, or a CSV file you upload",আপনার হিসাব থেকে বা আপলোড করা CSV ফাইল থেকে পণ্য
 Parcel status for customers who ask where their order is,"যে গ্রাহক জানতে চান অর্ডার কোথায়, তাঁদের জন্য পার্সেলের অবস্থা"
-"Parcel status for customers (limited: Pathao's own status text, unofficial)","গ্রাহকের জন্য পার্সেলের অবস্থা (সীমিত: Pathao-র নিজস্ব অবস্থার লেখা, অনানুষ্ঠানিক)"
+"Parcel status for customers (limited: Pathao's own status text, unofficial)","গ্রাহকের জন্য পার্সেলের অবস্থা (সীমিত: পাঠাওয়ের নিজস্ব অবস্থার লেখা, অনানুষ্ঠানিক)"
 How the assistant finds articles,অ্যাসিস্ট্যান্ট কীভাবে আর্টিকেল খুঁজে পায়
-"Keyword search, with Claude's help (usual choice)","কীওয়ার্ড অনুসন্ধান, Claude-এর সাহায্যে (সাধারণ পছন্দ)"
-"Keyword search, with Claude's help","কীওয়ার্ড অনুসন্ধান, Claude-এর সাহায্যে"
+"Keyword search, with Claude's help (usual choice)","কীওয়ার্ড অনুসন্ধান, ক্লডের সাহায্যে (সাধারণ পছন্দ)"
+"Keyword search, with Claude's help","কীওয়ার্ড অনুসন্ধান, ক্লডের সাহায্যে"
 Small help centre: Claude reads everything,ছোট হেল্প সেন্টার: Claude সবকিছু পড়ে
 Advanced: needs a separate embeddings provider,উন্নত: আলাদা এমবেডিং প্রোভাইডার লাগে
 "Claude reads everything only works while all your articles fit in one request, and each question then uses one AI call from your monthly limit. Vector search only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.","""Claude সবকিছু পড়ে"" ততক্ষণই কাজ করে যতক্ষণ আপনার সব আর্টিকেল একটি অনুরোধে ধরে, আর প্রতিটি প্রশ্নে মাসিক সীমা থেকে একটি এআই কল লাগে। ভেক্টর অনুসন্ধান তখনই কাজ করে যখন কেউ আলাদা এমবেডিং প্রোভাইডার যোগ করে; তার আগে অ্যাসিস্ট্যান্ট চুপচাপ কীওয়ার্ড অনুসন্ধান ব্যবহার করে।"
 "The assistant finds articles by the words in the question (also Bangla and Banglish, and your own synonyms). When the words match badly, Claude suggests better search words and puts the best articles in order. This is the usual choice.","অ্যাসিস্ট্যান্ট প্রশ্নের শব্দ দিয়ে আর্টিকেল খোঁজে (বাংলা, বাংলিশ ও আপনার সমার্থক শব্দসহ)। শব্দ ভালো না মিললে Claude ভালো সার্চ শব্দ দেয় এবং সেরা আর্টিকেলগুলো সাজায়। এটাই সাধারণ পছন্দ।"
-"For a small help centre: the assistant sends all your articles to Claude with each question and lets it choose. If your articles are too many to fit, it uses keyword search instead.",ছোট হেল্প সেন্টারের জন্য: অ্যাসিস্ট্যান্ট প্রতিটি প্রশ্নের সঙ্গে আপনার সব আর্টিকেল Claude-কে পাঠায় এবং সে বেছে নেয়। আর্টিকেল বেশি হলে এটি কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
+"For a small help centre: the assistant sends all your articles to Claude with each question and lets it choose. If your articles are too many to fit, it uses keyword search instead.",ছোট হেল্প সেন্টারের জন্য: অ্যাসিস্ট্যান্ট প্রতিটি প্রশ্নের সঙ্গে আপনার সব আর্টিকেল ক্লডকে পাঠায় এবং সে বেছে নেয়। আর্টিকেল বেশি হলে এটি কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
 Finds articles by meaning. It only works when someone adds a separate embeddings provider; until then the assistant quietly uses keyword search.,অর্থ দিয়ে আর্টিকেল খোঁজে। আলাদা এমবেডিং প্রোভাইডার যোগ করা হলেই কাজ করে; তার আগে অ্যাসিস্ট্যান্ট চুপচাপ কীওয়ার্ড অনুসন্ধান ব্যবহার করে।
 "Your articles are too many for this choice right now, so keyword search is used instead.","আপনার আর্টিকেল এই পছন্দের জন্য এখন অনেক বেশি, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
 "No embeddings provider is added, so keyword search is used instead.","কোনো এমবেডিং প্রোভাইডার যোগ করা নেই, তাই কীওয়ার্ড অনুসন্ধান ব্যবহার হচ্ছে।"
@@ -4409,10 +4409,10 @@ Customer rating over time,সময় অনুযায়ী গ্রাহ�
 Busiest hours,সবচেয়ে ব্যস্ত সময়
 "No conversations in this time, so there is no busy hour to show.","এই সময়ে কোনো কনভারসেশন নেই, তাই ব্যস্ত সময় দেখানোর কিছু নেই।"
 Conversations by hour of the day. The busiest hour is {0}.,দিনের প্রতি ঘণ্টায় কনভারসেশন। সবচেয়ে ব্যস্ত ঘণ্টা {0}।
-"Each bar is one hour of the day, from 00:00 to 23:00. Busiest: {0} ({1} conversations).","প্রতিটি বার দিনের এক ঘণ্টা, ০০:০০ থেকে ২৩:০০। সবচেয়ে ব্যস্ত: {0} ({1}টি কনভারসেশন)।"
+"Each bar is one hour of the day, from 00:00 to 23:00. Busiest: {0} ({1} conversations).","প্রতিটি বার দিনের এক ঘণ্টা, 00:00 থেকে 23:00। সবচেয়ে ব্যস্ত: {0} ({1}টি কনভারসেশন)।"
 No customer ratings yet in this time.,এই সময়ে এখনো কোনো গ্রাহক রেটিং নেই।
-"Customer rating per day, out of 5. Latest: {0}.","প্রতিদিনের গ্রাহক রেটিং, ৫-এর মধ্যে। সর্বশেষ: {0}।"
-Each bar is one day. A full bar is 5 out of 5.,প্রতিটি বার এক দিন। পূর্ণ বার মানে ৫-এর মধ্যে ৫।
+"Customer rating per day, out of 5. Latest: {0}.","প্রতিদিনের গ্রাহক রেটিং, 5-এর মধ্যে। সর্বশেষ: {0}।"
+Each bar is one day. A full bar is 5 out of 5.,প্রতিটি বার এক দিন। পূর্ণ বার মানে 5-এর মধ্যে 5।
 "Results by person, team, label or channel","ব্যক্তি, টিম, লেবেল বা চ্যানেল অনুযায়ী ফল"
 Edit {0},{0} এডিট করুন
 Delete {0},{0} মুছুন
@@ -4517,7 +4517,7 @@ vLLM,vLLM
 {0} reaches this site over https. Links in new emails will use it.,{0} https দিয়ে এই সাইটে পৌঁছায়। নতুন ইমেইলের লিংক এটি ব্যবহার করবে।
 Telegram: {0},টেলিগ্রাম: {0}
 Bot token from BotFather,BotFather থেকে পাওয়া বট টোকেন
-"Open Telegram, chat with @BotFather, make a bot, and paste the token here. It is saved safely and never shown again.","টেলিগ্রাম খুলে @BotFather-এর সাথে চ্যাট করুন, একটি বট বানান এবং টোকেনটি এখানে পেস্ট করুন। এটি নিরাপদে সেভ হয় এবং আর দেখানো হয় না।"
+"Open Telegram, chat with @BotFather, make a bot, and paste the token here. It is saved safely and never shown again.","টেলিগ্রাম খুলে @BotFather বটের সঙ্গে চ্যাট করুন, একটি বট বানান এবং টোকেনটি এখানে পেস্ট করুন। এটি নিরাপদে সেভ হয় এবং আর দেখানো হয় না।"
 Connected to {0}. Paste a new token to replace it.,{0}-এর সাথে কানেক্ট করা আছে। বদলাতে নতুন টোকেন পেস্ট করুন।
 Not connected yet.,এখনো কানেক্ট করা হয়নি।
 Only a Telegram inbox has a bot.,শুধু টেলিগ্রাম ইনবক্সে বট থাকে।
@@ -4551,7 +4551,7 @@ Okay. You can bring it back from “Not now”.,ঠিক আছে। “এখ
 Only a manager can do that.,এটি শুধু ম্যানেজার করতে পারেন।
 Open Video Studio,ভিডিও স্টুডিও খুলুন
 Open approvals,অনুমোদন খুলুন
-Posts can be planned up to 90 days ahead.,পোস্ট সর্বোচ্চ ৯০ দিন আগে থেকে পরিকল্পনা করা যায়।
+Posts can be planned up to 90 days ahead.,পোস্ট সর্বোচ্চ 90 দিন আগে থেকে পরিকল্পনা করা যায়।
 "Someone changed this post after it was approved, so it needs approving again. The screen was refreshed.","অনুমোদনের পরে কেউ এই পোস্ট বদলেছেন, তাই আবার অনুমোদন লাগবে। স্ক্রিন নতুন করে দেখানো হয়েছে।"
 Someone else changed this post while you were looking. The screen was refreshed. Look at the new version and try again.,আপনি দেখার সময় অন্য কেউ এই পোস্ট বদলেছেন। স্ক্রিন নতুন করে দেখানো হয়েছে। নতুন সংস্করণটি দেখে আবার চেষ্টা করুন।
 The picture could not be made.,ছবিটি তৈরি করা যায়নি।
@@ -4685,7 +4685,7 @@ added,যোগ হয়েছে
 already in your CRM,সিআরএমে আগে থেকেই আছে
 already in your prospects,প্রসপেক্ট তালিকায় আগে থেকেই আছে
 cannot be used,ব্যবহার করা যাবে না
-"e.g. Customers who asked for our newsletter at checkout, or the 2026 trade fair exhibitor list","যেমন: চেকআউটে আমাদের নিউজলেটার চেয়েছেন এমন গ্রাহক, অথবা ২০২৬ সালের বাণিজ্য মেলার প্রদর্শকদের তালিকা"
+"e.g. Customers who asked for our newsletter at checkout, or the 2026 trade fair exhibitor list","যেমন: চেকআউটে আমাদের নিউজলেটার চেয়েছেন এমন গ্রাহক, অথবা 2026 সালের বাণিজ্য মেলার প্রদর্শকদের তালিকা"
 on your do-not-contact list,যোগাযোগ-নিষিদ্ধ তালিকায় আছে
 repeated in this file,এই ফাইলে বারবার আছে
 will be added,যোগ হবে
@@ -4705,10 +4705,10 @@ Choose which column holds the company or the person's name.,কোন কলা�
 "Choose which column holds the email, the phone number or the website.","কোন কলামে ইমেইল, ফোন নম্বর বা ওয়েবসাইট আছে তা বেছে নিন।"
 That is not a Google Sheets link. Copy the address from the browser while the sheet is open.,এটি গুগল শিটের লিংক নয়। শিট খোলা অবস্থায় ব্রাউজার থেকে ঠিকানাটি কপি করুন।
 "The sheet could not be read. Open it, choose Share, and set General access to 'Anyone with the link' as Viewer, then try again.","শিটটি পড়া যায়নি। এটি খুলে শেয়ার বেছে নিন, সাধারণ অ্যাক্সেস 'লিংক থাকলে যে কেউ' (দর্শক) করুন, তারপর আবার চেষ্টা করুন।"
-"The sheet is too large. Split it into parts of 20,000 rows or fewer.","শিটটি অনেক বড়। এটিকে ২০,০০০ বা তার কম সারির অংশে ভাগ করুন।"
-"The file is too large. Split it into parts of 20,000 rows or fewer.","ফাইলটি অনেক বড়। এটিকে ২০,০০০ বা তার কম সারির অংশে ভাগ করুন।"
+"The sheet is too large. Split it into parts of 20,000 rows or fewer.","শিটটি অনেক বড়। এটিকে 20,000 বা তার কম সারির অংশে ভাগ করুন।"
+"The file is too large. Split it into parts of 20,000 rows or fewer.","ফাইলটি অনেক বড়। এটিকে 20,000 বা তার কম সারির অংশে ভাগ করুন।"
 The file needs a header row and at least one person.,ফাইলে একটি হেডার সারি এবং অন্তত একজন মানুষের তথ্য থাকতে হবে।
-"That is more than 20,000 rows. Split the file into parts.","এটি ২০,০০০ সারির বেশি। ফাইলটিকে অংশে ভাগ করুন।"
+"That is more than 20,000 rows. Split the file into parts.","এটি 20,000 সারির বেশি। ফাইলটিকে অংশে ভাগ করুন।"
 "Say how these people were gathered or how they agreed (for example: customers who asked for our newsletter, or a public trade directory).","এই মানুষগুলোকে কীভাবে সংগ্রহ করা হয়েছে বা তারা কীভাবে রাজি হয়েছেন তা লিখুন (যেমন: আমাদের নিউজলেটার চেয়েছেন এমন গ্রাহক, বা একটি প্রকাশ্য বাণিজ্য ডিরেক্টরি)।"
 That import is not available.,এই ইম্পোর্টটি পাওয়া যাচ্ছে না।
 Only an import that stopped can be continued.,শুধু থেমে যাওয়া ইম্পোর্ট চালিয়ে যাওয়া যায়।
@@ -4814,8 +4814,8 @@ Your system provider creates a Google Cloud project and turns on the YouTube API
 Your system provider creates the TikTok app and adds the video posting product.,আপনার সিস্টেম প্রোভাইডার টিকটক অ্যাপ খুলে ভিডিও পোস্ট করার সুবিধা যোগ করেন।
 Your system provider creates the X app (it needs a paid X plan that allows posting).,আপনার সিস্টেম প্রোভাইডার X অ্যাপ খোলেন (পোস্ট করার অনুমতি আছে এমন পেইড X প্ল্যান লাগে)।
 Your system provider turns on posting for TikTok. Until then every TikTok post is a task for a person.,আপনার সিস্টেম প্রোভাইডার টিকটকে পোস্ট করা চালু করেন। তার আগে প্রতিটি টিকটক পোস্ট একজন মানুষের কাজ হিসেবে থাকে।
-Your system provider turns on posting for X. Until then every X post is a task for a person.,আপনার সিস্টেম প্রোভাইডার X-এ পোস্ট করা চালু করেন। তার আগে প্রতিটি X পোস্ট একজন মানুষের কাজ হিসেবে থাকে।
-Your system provider turns on posting for YouTube Shorts. Until then every Short is a task for a person.,আপনার সিস্টেম প্রোভাইডার ইউটিউব Shorts-এ পোস্ট করা চালু করেন। তার আগে প্রতিটি Short একজন মানুষের কাজ হিসেবে থাকে।
+Your system provider turns on posting for X. Until then every X post is a task for a person.,আপনার সিস্টেম প্রোভাইডার এক্সে পোস্ট করা চালু করেন। তার আগে প্রতিটি X পোস্ট একজন মানুষের কাজ হিসেবে থাকে।
+Your system provider turns on posting for YouTube Shorts. Until then every Short is a task for a person.,আপনার সিস্টেম প্রোভাইডার ইউটিউব শর্টসে পোস্ট করা চালু করেন। তার আগে প্রতিটি Short একজন মানুষের কাজ হিসেবে থাকে।
 What we tell people when we contact them,যোগাযোগ করার সময় আমরা মানুষকে কী বলি
 Add a place,স্থান যোগ করুন
 Area,এলাকা
@@ -4859,7 +4859,7 @@ Off: the assistant finds answers by the words in your question.,বন্ধ: �
 Needs a look: the meaning index could not be built. The assistant still answers by words.,দেখা দরকার: অর্থ-সূচি তৈরি করা যায়নি। অ্যাসিস্ট্যান্ট এখনো শব্দ ধরে উত্তর দেয়।
 Delete this article for good? It was never published. This cannot be undone.,এই লেখাটি চিরতরে মুছে ফেলবেন? এটি কখনো প্রকাশিত হয়নি। এটি আর ফেরানো যাবে না।
 The article was deleted.,লেখাটি মুছে ফেলা হয়েছে।
-"The 24-hour window is closed, send a template.","২৪ ঘণ্টার সময় শেষ, একটি টেমপ্লেট পাঠান।"
+"The 24-hour window is closed, send a template.","24 ঘণ্টার সময় শেষ, একটি টেমপ্লেট পাঠান।"
 WhatsApp does not accept this kind of message.,হোয়াটসঅ্যাপ এই ধরনের মেসেজ গ্রহণ করে না।
 The number is not on WhatsApp.,নম্বরটি হোয়াটসঅ্যাপে নেই।
 The number is the same as ours.,এটি আমাদের নিজেদেরই নম্বর।
@@ -4877,7 +4877,7 @@ This template has no values to fill in.,এই টেমপ্লেটে প�
 Pick the place your team works from. It starts with the time zone of this computer.,আপনার টিম যেখান থেকে কাজ করে সেই জায়গাটি বেছে নিন। শুরুতে এই কম্পিউটারের টাইম জোন দেওয়া থাকে।
 "Only a company admin can turn this on. It replies only inside your working hours, only on website, Messenger and Instagram inboxes you set to ""Replies by itself"" and on WhatsApp inboxes you switch on yourself, and only when its answer passes every safety check. Everything else waits for your team.","শুধু কোম্পানির অ্যাডমিন এটি চালু করতে পারেন। এটি শুধু আপনার কাজের সময়ের মধ্যে উত্তর দেয়; শুধু সেইসব ওয়েবসাইট, মেসেঞ্জার ও ইনস্টাগ্রাম ইনবক্সে, যেগুলো আপনি ""Replies by itself"" করেছেন, আর আপনার নিজে চালু করা হোয়াটসঅ্যাপ ইনবক্সে; এবং শুধু তখনই, যখন উত্তরটি সব নিরাপত্তা যাচাই পাস করে। বাকি সব আপনার টিমের জন্য অপেক্ষা করে।"
 Answer on WhatsApp by itself,হোয়াটসঅ্যাপে নিজে থেকে উত্তর দিন
-"Only inside the 24 hours after the customer's last message, only from your approved sources, and never on topics you keep for people. Anything else goes to your team.","শুধু গ্রাহকের শেষ মেসেজের ২৪ ঘণ্টার মধ্যে, শুধু আপনার অনুমোদিত উৎস থেকে, এবং আপনি যে বিষয়গুলো মানুষের জন্য রাখেন সেগুলোতে কখনো নয়। বাকি সব আপনার টিমের কাছে যায়।"
+"Only inside the 24 hours after the customer's last message, only from your approved sources, and never on topics you keep for people. Anything else goes to your team.","শুধু গ্রাহকের শেষ মেসেজের 24 ঘণ্টার মধ্যে, শুধু আপনার অনুমোদিত উৎস থেকে, এবং আপনি যে বিষয়গুলো মানুষের জন্য রাখেন সেগুলোতে কখনো নয়। বাকি সব আপনার টিমের কাছে যায়।"
 Test mode,টেস্ট মোড
 The assistant writes its replies but does not send them. You read them in the conversation and approve them yourself.,অ্যাসিস্ট্যান্ট উত্তর লেখে কিন্তু পাঠায় না। আপনি কনভারসেশনে সেগুলো পড়ে নিজে অনুমোদন দেন।
 Trust new contacts,নতুন যোগাযোগকে বিশ্বাস করুন
@@ -4890,7 +4890,7 @@ Value {0},মান {0}
 Please fill in every value.,অনুগ্রহ করে প্রতিটি মান লিখুন।
 Template sent,টেমপ্লেট পাঠানো হয়েছে
 No templates are ready yet. Ask your manager to add one.,এখনো কোনো টেমপ্লেট প্রস্তুত নেই। আপনার ম্যানেজারকে একটি যোগ করতে বলুন।
-More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now.,গ্রাহক শেষ লেখার পর ২৪ ঘণ্টার বেশি সময় পার হয়েছে। এখন হোয়াটসঅ্যাপে মুক্ত উত্তর দেওয়া যাবে না।
+More than 24 hours have passed since the customer last wrote. A free reply is not allowed on WhatsApp now.,গ্রাহক শেষ লেখার পর 24 ঘণ্টার বেশি সময় পার হয়েছে। এখন হোয়াটসঅ্যাপে মুক্ত উত্তর দেওয়া যাবে না।
 Agent (sent outside the inbox),এজেন্ট (ইনবক্সের বাইরে থেকে পাঠানো)
 "This customer asked not to be contacted, so their records are not looked up.","এই গ্রাহক যোগাযোগ না করতে বলেছেন, তাই তাঁর রেকর্ড খোঁজা হয়নি।"
 "This phone number matches more than one customer, so a person has to check.","এই ফোন নম্বর একাধিক গ্রাহকের সাথে মেলে, তাই কাউকে নিজে দেখে যাচাই করতে হবে।"
@@ -4903,21 +4903,21 @@ Recommended,প্রস্তাবিত
 Web,ওয়েব
 Web Search,ওয়েব সার্চ
 Your data,আপনার তথ্য
-"Apify's Google Maps scraper; slower, very detailed.","Apify-এর গুগল ম্যাপস স্ক্র্যাপার; ধীর, কিন্তু খুব বিস্তারিত।"
-Business websites from Brave's search results.,Brave-এর সার্চ ফলাফল থেকে ব্যবসার ওয়েবসাইট।
-Business websites from Google results via ScrapingBee.,ScrapingBee-র মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
-Business websites from Google results via Scrapingdog.,Scrapingdog-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
-Business websites from Google results via SerpAPI.,SerpAPI-এর মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+"Apify's Google Maps scraper; slower, very detailed.","অ্যাপিফাইয়ের গুগল ম্যাপস স্ক্র্যাপার; ধীর, কিন্তু খুব বিস্তারিত।"
+Business websites from Brave's search results.,ব্রেভের সার্চ ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via ScrapingBee.,স্ক্র্যাপিংবির মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via Scrapingdog.,স্ক্র্যাপিংডগের মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
+Business websites from Google results via SerpAPI.,সার্পএপিআইয়ের মাধ্যমে গুগল ফলাফল থেকে ব্যবসার ওয়েবসাইট।
 Crawl a business directory you may use.,আপনি যে ব্যবসায়িক ডিরেক্টরি ব্যবহার করতে পারেন তা ক্রল করুন।
 "Every active lead source in one search: Brave Places, LLM Context and more.","একটি অনুসন্ধানে চালু থাকা সব লিডের উৎস: Brave Places, LLM Context ও আরও।"
-Experimental headless browser on google.com.,google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
-Experimental headless browser on maps.google.com.,maps.google.com-এ পরীক্ষামূলক হেডলেস ব্রাউজার।
+Experimental headless browser on google.com.,google.com সাইটে পরীক্ষামূলক হেডলেস ব্রাউজার।
+Experimental headless browser on maps.google.com.,maps.google.com সাইটে পরীক্ষামূলক হেডলেস ব্রাউজার।
 Fictional businesses for training. No network.,প্রশিক্ষণের জন্য কাল্পনিক ব্যবসা। কোনো নেটওয়ার্ক লাগে না।
 Google's official Places API.,গুগলের অফিসিয়াল Places API।
 "Local businesses with phone, website and address (official API).","ফোন, ওয়েবসাইট ও ঠিকানাসহ স্থানীয় ব্যবসা (অফিসিয়াল এপিআই)।"
-Maps search through Scrapingdog's API.,Scrapingdog-এর এপিআই দিয়ে ম্যাপ অনুসন্ধান।
+Maps search through Scrapingdog's API.,স্ক্র্যাপিংডগের এপিআই দিয়ে ম্যাপ অনুসন্ধান।
 Maps search through SerpAPI.,SerpAPI দিয়ে ম্যাপ অনুসন্ধান।
-Reliable Maps search through ScrapingBee's API.,ScrapingBee-র এপিআই দিয়ে নির্ভরযোগ্য ম্যাপ অনুসন্ধান।
+Reliable Maps search through ScrapingBee's API.,স্ক্র্যাপিংবির এপিআই দিয়ে নির্ভরযোগ্য ম্যাপ অনুসন্ধান।
 Search results with page text: phones and emails from the page.,পেজের লেখাসহ সার্চ ফলাফল: পেজ থেকে ফোন ও ইমেইল।
 Upload your own list of businesses.,নিজের ব্যবসার তালিকা আপলোড করুন।
 CSV Import,সিএসভি ইম্পোর্ট
@@ -4949,7 +4949,7 @@ Check the connection,কানেকশন যাচাই করুন
 Disconnect,ডিসকানেক্ট করুন
 Disconnect WhatsApp?,হোয়াটসঅ্যাপ ডিসকানেক্ট করবেন?
 Your conversations are kept.,আপনার কনভারসেশন থেকে যাবে।
-Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).,মেটা আপনার কাছ থেকে সরাসরি চার্জ নেয়: হোয়াটসঅ্যাপ Manager-এ নিজের পেমেন্ট মেথড যোগ করুন (আমরা এর টাকা দিতে পারি না)।
+Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).,মেটা আপনার কাছ থেকে সরাসরি চার্জ নেয়: হোয়াটসঅ্যাপ ম্যানেজারে নিজের পেমেন্ট মেথড যোগ করুন (আমরা এর টাকা দিতে পারি না)।
 Not connected. Connect your own WhatsApp number to chat with customers here.,কানেক্ট করা নেই। গ্রাহকদের সাথে এখানে চ্যাট করতে আপনার নিজের হোয়াটসঅ্যাপ নম্বর কানেক্ট করুন।
 Waiting for Meta approval. WhatsApp connection opens as soon as Meta approves our app. Nothing to do.,মেটার অনুমোদনের অপেক্ষায়। মেটা আমাদের অ্যাপ অনুমোদন করলেই হোয়াটসঅ্যাপ কানেকশন চালু হবে। আপনার কিছু করার নেই।
 The connection has expired. Connect WhatsApp again; your conversations are kept.,কানেকশনের মেয়াদ শেষ। হোয়াটসঅ্যাপ আবার কানেক্ট করুন; আপনার কনভারসেশন থেকে যাবে।
@@ -4968,13 +4968,13 @@ Meta had a problem on its side. Try again in a few minutes.,মেটার দ�
 Meta could not be reached. Try again in a few minutes.,মেটার সাথে যোগাযোগ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
 The two-step PIN is not valid.,দুই ধাপের পিন সঠিক নয়।
 This address is not allowed.,এই ঠিকানা অনুমোদিত নয়।
-"Connected. Customer messages arrive in Conversations. To reply, add a payment method to your WhatsApp account in Meta's WhatsApp Manager.",কানেক্ট করা আছে। গ্রাহকের মেসেজ কনভারসেশনে আসবে। উত্তর দিতে মেটার হোয়াটসঅ্যাপ Manager-এ আপনার হোয়াটসঅ্যাপ অ্যাকাউন্টে একটি পেমেন্ট মেথড যোগ করুন।
+"Connected. Customer messages arrive in Conversations. To reply, add a payment method to your WhatsApp account in Meta's WhatsApp Manager.",কানেক্ট করা আছে। গ্রাহকের মেসেজ কনভারসেশনে আসবে। উত্তর দিতে মেটার হোয়াটসঅ্যাপ ম্যানেজারে আপনার হোয়াটসঅ্যাপ অ্যাকাউন্টে একটি পেমেন্ট মেথড যোগ করুন।
 This number was set up too many times in a short while. Try again in three days.,এই নম্বরটি অল্প সময়ে অনেকবার সেট আপ করা হয়েছে। তিন দিন পরে আবার চেষ্টা করুন।
 The WhatsApp sign-in ran out of time. Press the button and try again.,হোয়াটসঅ্যাপ সাইন ইনের সময় শেষ হয়ে গেছে। বোতাম চেপে আবার চেষ্টা করুন।
 The WhatsApp connection was cancelled.,হোয়াটসঅ্যাপ কানেকশন বাতিল করা হয়েছে।
 Meta could not finish the WhatsApp connection. Try again in a few minutes.,মেটা হোয়াটসঅ্যাপ কানেকশন শেষ করতে পারেনি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
 A number that is used in the WhatsApp Business app cannot be connected yet. Use a number that is not on WhatsApp.,"হোয়াটসঅ্যাপ Business অ্যাপে ব্যবহার করা নম্বর এখনো কানেক্ট করা যায় না। যে নম্বর হোয়াটসঅ্যাপে নেই, এমন নম্বর ব্যবহার করুন।"
-"Sign in, pick or create your number in Meta, then return here. You keep your own WhatsApp account. Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).","মেটাতে সাইন ইন করে আপনার নম্বর বাছাই বা তৈরি করুন, তারপর এখানে ফিরে আসুন। হোয়াটসঅ্যাপ অ্যাকাউন্ট আপনারই থাকে। মেটা সরাসরি আপনার কাছ থেকে চার্জ নেয়: হোয়াটসঅ্যাপ Manager-এ আপনার নিজের পেমেন্ট মেথড যোগ করুন (আমরা এর টাকা দিতে পারি না)।"
+"Sign in, pick or create your number in Meta, then return here. You keep your own WhatsApp account. Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).","মেটাতে সাইন ইন করে আপনার নম্বর বাছাই বা তৈরি করুন, তারপর এখানে ফিরে আসুন। হোয়াটসঅ্যাপ অ্যাকাউন্ট আপনারই থাকে। মেটা সরাসরি আপনার কাছ থেকে চার্জ নেয়: হোয়াটসঅ্যাপ ম্যানেজারে আপনার নিজের পেমেন্ট মেথড যোগ করুন (আমরা এর টাকা দিতে পারি না)।"
 "Your Company already has a WhatsApp number connected. Disconnect it first, then connect the new one.","আপনার কোম্পানিতে আগে থেকেই একটি হোয়াটসঅ্যাপ নম্বর কানেক্ট করা আছে। আগে সেটি ডিসকানেক্ট করুন, তারপর নতুনটি কানেক্ট করুন।"
 Connect your WhatsApp number first.,আগে আপনার হোয়াটসঅ্যাপ নম্বর কানেক্ট করুন।
 Your WhatsApp is not connected. Connect it again first.,আপনার হোয়াটসঅ্যাপ কানেক্ট করা নেই। আগে আবার কানেক্ট করুন।
@@ -5035,7 +5035,7 @@ running,চলছে
 scheduled,শিডিউল করা
 waiting,অপেক্ষমাণ
 waiting for a person,মানুষের অপেক্ষায়
-0 rows,০টি সারি
+0 rows,0টি সারি
 Action A–Z,কাজ অনুযায়ী ক-হ
 Agent A–Z,এজেন্ট অনুযায়ী ক-হ
 Agent order,এজেন্টের ক্রম
