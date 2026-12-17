@@ -8,23 +8,23 @@ All test records were named `QA3-` and have been deleted (see "Cleanup"). Nothin
 
 PASS = no defect found in that column. FAIL = at least one bug (id in the last column). "n/t" = not tested (reason below the tables).
 
-| Page | Navigation | Controls | Forms | Events | Responsive | Console | Bugs |
-|---|---|---|---|---|---|---|---|
-| Find customers (lead-finder) | PASS | FAIL | n/t (launch needs live providers) | PASS | PASS | PASS | LA-012 |
-| Capture Studio (import, forms, segments tabs) | PASS | PASS | FAIL | PASS | FAIL (390 px) | PASS | LA-001, LA-002, LA-007, LA-008 |
-| Review new leads (Review queue) | PASS | FAIL | FAIL | PASS | PASS | PASS | LA-003 to LA-006, LA-009, LA-010 |
-| All leads and contacts (Sales Prospect list and form) | PASS | PASS | FAIL | PASS | n/t | PASS | LA-013, LA-014, LA-015, LA-017 |
-| Do-not-contact list (Sales Suppression Entry) | PASS | PASS | PASS | PASS | n/t | PASS | LA-015, LA-016 |
-| Sales Analytics | PASS | PASS | PASS (search not verified) | PASS | PASS | PASS | none |
-| Coverage Map (prospect-map) | PASS | PASS | n/a | PASS (no zoom or pan: it is a table, not a map) | PASS | PASS | LA-011 |
-| Territory (catalog, split place, via API and Lead Finder fields) | n/a | n/a | PASS | n/a | n/a | PASS | none |
-| Data Protection | PASS | PASS | PASS (invalid values did not save; message not seen) | PASS | PASS | PASS | none |
-| Save to Reckon token page (lead-capture-tokens) | PASS | n/t (Create/Switch off change connections and keys) | n/t | PASS | PASS | PASS | none |
-| Privacy page /lead-capture-privacy | PASS (200; /xyz gives 404) | PASS | n/a | n/a | n/a | PASS | none |
-| Lead searches, Lead scores, Scoring rules, Lead source settings (list pages) | PASS | PASS | n/t | PASS | n/t | PASS | LA-015 |
-| People in campaigns (Sales Campaign Member list) | PASS | PASS | n/t (created by "Add to campaign": no duplicate) | PASS | n/t | PASS | LA-015 |
-| Sales Import Job (via Capture Studio "Recent imports") | PASS | PASS | PASS (bad file, empty file, empty statement, double click) | PASS | n/t | PASS | LA-001 |
-| Get started (sales-setup), Home (sales-agent) | PASS (load only) | n/t | n/t | n/t | n/t | PASS | none |
+| Page | Navigation | Controls | Forms | Events | Responsive | Console | Aura theme | Bugs |
+|---|---|---|---|---|---|---|---|---|
+| Find customers (lead-finder) | PASS | FAIL | n/t (launch needs live providers) | PASS | PASS | PASS |FAIL (LA-021, LA-022)| LA-012, LA-021, LA-022, LA-024 |
+| Capture Studio (import, forms, segments tabs) | PASS | PASS | FAIL | PASS | FAIL (390 px) | PASS |FAIL (LA-022)| LA-001, LA-002, LA-007, LA-008, LA-022, LA-024 |
+| Review new leads (Review queue) | PASS | FAIL | FAIL | PASS | PASS | PASS |FAIL (LA-022)| LA-003 to LA-006, LA-009, LA-010, LA-022, LA-024 |
+| All leads and contacts (Sales Prospect list and form) | PASS | PASS | FAIL | PASS | n/t | PASS |PASS (stock Aura look)| LA-013, LA-014, LA-015, LA-017 |
+| Do-not-contact list (Sales Suppression Entry) | PASS | PASS | PASS | PASS | n/t | PASS |PASS (stock Aura look)| LA-015, LA-016 |
+| Sales Analytics | PASS | PASS | PASS (search not verified) | PASS | PASS | PASS |FAIL (LA-020, LA-022)| LA-020, LA-022 |
+| Coverage Map (prospect-map) | PASS | PASS | n/a | PASS (no zoom or pan: it is a table, not a map) | PASS | PASS |FAIL (LA-018, LA-019, LA-022)| LA-011, LA-018, LA-019, LA-022 |
+| Territory (catalog, split place, via API and Lead Finder fields) | n/a | n/a | PASS | n/a | n/a | PASS |n/a| none |
+| Data Protection | PASS | PASS | PASS (invalid values did not save; message not seen) | PASS | PASS | PASS |FAIL (LA-019, LA-023)| LA-019, LA-023 |
+| Save to Reckon token page (lead-capture-tokens) | PASS | n/t (Create/Switch off change connections and keys) | n/t | PASS | PASS | PASS |PASS (light and dark look right; own CSS variables)| none |
+| Privacy page /lead-capture-privacy | PASS (200; /xyz gives 404) | PASS | n/a | n/a | n/a | PASS |n/t (public page, own template)| none |
+| Lead searches, Lead scores, Scoring rules, Lead source settings (list pages) | PASS | PASS | n/t | PASS | n/t | PASS |PASS (stock Aura look)| LA-015 |
+| People in campaigns (Sales Campaign Member list) | PASS | PASS | n/t (created by "Add to campaign": no duplicate) | PASS | n/t | PASS |PASS (stock Aura look)| LA-015 |
+| Sales Import Job (via Capture Studio "Recent imports") | PASS | PASS | PASS (bad file, empty file, empty statement, double click) | PASS | n/t | PASS |PASS| LA-001 |
+| Get started (sales-setup), Home (sales-agent) | PASS (load only) | n/t | n/t | n/t | n/t | PASS |n/t| none |
 
 Widths: 390 px and 768 px checked with same-site frames on the seven Lead pages (Capture Studio and Review queue at 768 as well),
 1280 px on all seven; 1914 px is the real window. Console: no script error on any route change or action.
@@ -51,6 +51,13 @@ Requests: no 4xx or 5xx seen from the page calls; page loads 0.5 to 2.5 s (first
 | LA-015 | List pages | Open "All leads and contacts", "Do-not-contact list", "Lead searches", "Lead scores", "People in campaigns" from the sidebar | Page title matches the sidebar name | Titles are the DocType names: Sales Prospect, Sales Suppression Entry, Sales Discovery Campaign, Sales Qualification, Sales Campaign Member | low | shared DocType/workspace JSON (lead-owned) |
 | LA-016 | Do-not-contact list form | New entry, Reason `QA3 test` | Dropdown only, plain error | The Reason accepts typing and answers with Frappe's stock "Reason cannot be ... It should be one of ..."; saved records get a random 10-letter ID | low | Sales Suppression Entry DocType (lead-owned JSON) |
 | LA-017 | All leads and contacts list | Look at a prospect not yet scored | Empty status shows nothing or "Not scored" | An empty dark badge shows in the Qualification Status column | low | Sales Prospect list settings |
+| LA-018 | Coverage Map, dark theme | Switch to the dark theme and open the map | Cells follow the theme | The empty and low-count cells stay near white (`#f4f6f8`, `#d6e6f5`) on the dark page; the heat scale is a fixed blue palette and the text colour is the only thing that follows the theme | medium | `page/prospect_map/prospect_map.js` lines 16 (`RSA_HEAT`) and 101 |
+| LA-019 | Coverage Map, Data Protection | Open either page; look at the left sidebar | No item highlighted, or the page's own parent | "Home" is highlighted on both pages | low | workspace sidebar JSON (lead-owned) |
+| LA-020 | Sales Analytics, Daily activity chart | Look at the right end of the chart | Series labels do not overlap | The four end-of-line labels (Replies, Leads found, Contacted, Positive) are printed on top of each other | low | `page/sales_analytics/sales_analytics.js` (chart label code, near line 261) |
+| LA-021 | Find customers | Open the page with the invalid Anthropic key | Plain sentence | Red text "AI is paused: invalid x-api key" (technical words) | low | `page/lead_finder/lead_finder.js` or the usage API text |
+| LA-022 | All seven pages | Read the page CSS and JS (no `--aura-*` token is used on any of these pages; `skills/conversations-ui.md` rule 4 says colours come from `--aura-*` and dark is token overrides) | Theme variables, no one-off colours | Own palettes and hard-coded values: `sales_analytics.css` 7-16, 25-31 (own `--ink-2`, `--s1`...`--q8`, dark overrides), 43 (`#fff`), 107-109 (`rgba`, `#1a1a19`, `#f0efec`); `lead_finder.css` 10-12 (`--lfs-ok/warn/bad` hex), 34, 72, 157 (`#fff`), 28 fixed `px` font sizes; `capture_studio.css` 8 (hex), 41 (`#fff`), 16 fixed `px` font sizes; `capture_studio.js` 38 (`#4f46e5`), 239 (status colours); `prospect_map.js` 16, 101; `lead_capture_tokens.css` 9 hex, 5 `px` sizes; inline `style=` attributes: `sales_review.js` 24 (for example line 372), `capture_studio.js` 28, `lead_finder.js` 17, `sales_analytics.js` 15, `prospect_map.js` 7, `data_protection.js` 5. The focus ring I added earlier (commits `ba2494b`, `5a7fd85`) uses `#2b6cb0` in five JS files (sales_review, capture_studio, lead_finder, sales_analytics, prospect_map, data_protection, tokens) and should use the theme primary variable. Accent colour switching was not tried (saved user setting), so these pages probably do not follow another accent | low | the files named; Aura guide `skills/conversations-ui.md` |
+| LA-023 | Data Protection | Look at the five "how long to keep" boxes | Same spacing as the other fields | The label sits tight under the checkbox above and the five number boxes are small with no gap before the next label | low | `page/data_protection/data_protection.js` |
+| LA-024 | Find customers, Review queue, Capture Studio, Coverage Map | Compare page title with the sidebar name | Same wording | Sidebar says "Find customers", "Review new leads", "Signup forms and lists"; page titles say "Lead Finder Studio", "Prospect Review", "Capture Studio"; the Coverage Map is not in the sidebar at all | low | page JSON `title` files and workspace JSON |
 
 ## Items I could not test, and why
 
@@ -61,6 +68,8 @@ Requests: no 4xx or 5xx seen from the page calls; page loads 0.5 to 2.5 s (first
 - Lead Finder form fields (Business name etc.) and Data Protection invalid-value messages: saved settings, so I did not change them beyond one invalid-number save that did not persist (the five number fields read back 180, 180, 30, 730, 30, which are the defaults).
 - Sales Analytics search box: typing did not change the row count in my script; needs a human check.
 - Bangla: not in scope (separate check).
+- Aura accent colours: the accent picker is a saved user setting, so it was not used. Light and dark were switched on the page only (`data-theme` attribute, not saved); the saved theme was not changed.
+- Aura guide: `skills/conversations-ui.md` (rule 4: `--aura-*` tokens, dark as `[data-theme="dark"]` overrides). There is no separate `reckon_aura_theme` guide in this repo.
 
 ## What I did by mistake, and what I restored
 
