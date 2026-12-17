@@ -8,17 +8,17 @@ Tester: Social Content QA side session. Test records were named `QA2-` (see "Cle
 Navigation = sidebar, direct URL, link from another page, Back, refresh, title, sidebar item.
 The 1914 / 1280 px columns were only looked at in the main window (about 1920 px). 768 and 390 px were measured in same-site frames.
 
-| Page | Date | Navigation | Controls | Forms | Events | Responsive | Console |
-|---|---|---|---|---|---|---|---|
-| Content Hub | 2026-12-17 | FAIL (SC-001, SC-003) | PASS | n/a | PASS | PASS (390, 768) | PASS |
-| Content Calendar | 2026-12-17 | FAIL (SC-001, SC-002) | PASS | PASS (move dialog) | PASS (Enter dialog, move) | PASS (390, 768) | PASS |
-| Post Composer | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-008, SC-009, SC-011) | PASS (double Save gave one post) | PASS (390, 768) | PASS |
-| Content Library | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-004, SC-005, SC-008) | PASS | PASS (390) | PASS |
-| Content Ideas | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-006, SC-008) | PASS | PASS (390) | PASS |
-| Performance | 2026-12-17 | FAIL (SC-001) | PASS | PASS (import dialog) | PASS | PASS (390) | PASS |
-| Social accounts list + form + new form | 2026-12-17 | PASS | PASS | PASS (required-field list) | not tested | PASS (list scrolls inside its box) | PASS |
-| Social posts list + form | 2026-12-17 | PASS | PASS (look only) | not tested | not tested | not tested | PASS |
-| Integrations, social items (9 cards) | 2026-12-17 | PASS | PASS (look only) | not tested (secrets) | not tested | PASS (390) | PASS |
+| Page | Date | Navigation | Controls | Forms | Events | Responsive | Console | Aura theme |
+|---|---|---|---|---|---|---|---|---|
+| Content Hub | 2026-12-17 | FAIL (SC-001, SC-003) | PASS | n/a | PASS | PASS (390, 768) | PASS | FAIL (SC-025, SC-026, SC-028) |
+| Content Calendar | 2026-12-17 | FAIL (SC-001, SC-002) | PASS | PASS (move dialog) | PASS (Enter dialog, move) | PASS (390, 768) | PASS | FAIL (SC-025, SC-027) |
+| Post Composer | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-008, SC-009, SC-011) | PASS (double Save gave one post) | PASS (390, 768) | PASS | FAIL (SC-010, SC-023, SC-025, SC-026) |
+| Content Library | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-004, SC-005, SC-008) | PASS | PASS (390) | PASS | FAIL (SC-025, SC-026) |
+| Content Ideas | 2026-12-17 | FAIL (SC-001) | PASS | FAIL (SC-006, SC-008) | PASS | PASS (390) | PASS | PASS in light and dark; inline style only (SC-026) |
+| Performance | 2026-12-17 | FAIL (SC-001) | PASS | PASS (import dialog) | PASS | PASS (390) | PASS | FAIL (SC-025, SC-026) |
+| Social accounts list + form + new form | 2026-12-17 | PASS | PASS | PASS (required-field list) | not tested | PASS (list scrolls inside its box) | PASS | FAIL (SC-017) |
+| Social posts list + form | 2026-12-17 | PASS | PASS (look only) | not tested | not tested | not tested | PASS | PASS (stock Frappe look) |
+| Integrations, social items (9 cards) | 2026-12-17 | PASS | PASS (look only) | not tested (secrets) | not tested | PASS (390) | PASS | PASS (stock Aura look) |
 
 ## Bugs
 
@@ -33,7 +33,7 @@ The 1914 / 1280 px columns were only looked at in the main window (about 1920 px
 | SC-007 | Content Library | Save a caption whose name is 300 letters with no spaces. | Name wraps or is cut with "...". | Name is cut off at the card edge with no sign it is longer. | low | `content_views.js` / library card CSS |
 | SC-008 | Library save box, Ideas box, Composer | Press Save with the name empty or only spaces. | Short plain message next to the field. | A stock Frappe box "Missing Values Required. Following fields have missing values: Give it a name" (Composer: a separate "Message" box). Not next to the field and not the plain wording of docs/plain-language-ui.md. | low | `content_studio.js`, `content_ideas.js` (use `frappe.ui.Dialog` mandatory check) |
 | SC-009 | Post Composer | Set "Go out on" to 2020-01-01 09:00 and Save. | A plain warning that the time has passed, or refusal. | Saved without any warning. | low | `content_studio/plan.py`, `content_studio.js` |
-| SC-010 | Post Composer, "How it will look" | Type a post and look at the preview card. | Readable text. | Card is white with very pale text ("Your words appear here as you type", the title line). Low contrast, hard to read in the dark theme. | low | content studio preview CSS (`content_studio.js`) |
+| SC-010 | Post Composer, "How it will look" | Type a post and look at the preview card. | Readable text (root cause SC-025). | Card is white with very pale text ("Your words appear here as you type", the title line). Low contrast, hard to read in the dark theme. | low | content studio preview CSS (`content_studio.js`) |
 | SC-011 | Post Composer | Save a post with words. Look at "Send for approval". | A hint on why it is greyed (for example "Check tone and facts first"). | Button is greyed with no hint and no tooltip. | low | `content_studio.js` |
 | SC-012 | Post Composer, Cancel this post | Press "Cancel this post". | A clear way to keep the post ("Keep it"). | Box has only one button, named the same as the action, and a close X. Escape keeps the post. | low | `content_studio.js` (`frappe.confirm` secondary button hidden) |
 | SC-013 | Content Hub | Open the Hub and watch requests. | One request for the summary. | `hub_summary` is asked twice at the same moment. | low | `content_hub.js` |
@@ -47,7 +47,20 @@ The 1914 / 1280 px columns were only looked at in the main window (about 1920 px
 | SC-021 | Post Composer | Change only "Go out on" (valid new date) and press Save. | The same "Saved." message as other saves. | No message appeared in the 2.4 s watched (value was saved). Not fully confirmed. | low | `content_studio.js` |
 | SC-022 | All pages | Load the six pages in one session. | Every request under 2 s. | Three requests took 3.6 s, 4.4 s and 5.9 s (the tool hides the address, probably static files or the first load). Content API calls themselves were about 130 ms. | low | to find: check the browser Network tab for the slow files |
 
-Severity count: blocker 0, high 1, medium 7, low 14 (22 in all).
+| SC-023 | Post Composer, "Where will it go?" | Press Tab until a channel (Facebook, Instagram...) is focused. | A visible focus ring on the channel chip. | The real checkbox is hidden (1 px, opacity 0) and the chip draws no outline or shadow when focused, so a keyboard user cannot see where they are. The rule at `content.css:54` covers buttons, links and inputs but not `label:focus-within`. | medium | `content.css:54`, `content_studio.js:179` |
+| SC-024 | Post Composer, "Where will it go?" | Focus a channel chip, press Space. | Channel toggles and focus stays on it. | Channel toggles but keyboard focus is lost (the page redraws), so the next Tab starts from the top. | low | `content_studio.js` (redraw after toggle; keep focus) |
+| SC-025 | Hub, Calendar, Library, Performance, Composer | Switch to the dark theme. Look at Hub channel badges, Performance notes ("Based on general patterns"), Composer "How it will look" card, Library thumbnails. | Colours follow the theme in light and dark. | `content.css` has no dark rules and hard-codes light colours: badges and notes stay pale yellow, blue and green with dark text; the preview phone is white. Hard-coded colours at `content.css` lines 12 (#f59e0b), 13-17 (badge and note colours), 19, 22, 47, 52 (#f3f4f6 picture boxes), 30 and 32 and 41 (#2563eb), 33-35 (chip colours), 43, 46, 49 (#fff, #6b7280, #e5e7eb), 53 (#f59e0b), 63 (#e5e7eb). The Aura guide (`skills/conversations-ui.md` rule 4) says colours come from `--aura-*` tokens and dark is token overrides only; this file uses Frappe fallbacks (`var(--card-bg, #fff)`) and ignores `--aura-*`. | medium | `reckon_sales_agent/public/css/content.css` |
+| SC-026 | Hub, Ideas, Library, Performance, Composer | Read the page scripts. | No one-off inline styles. | Inline `style=` attributes: `content_hub.js:52`, `content_ideas.js:47`, `content_library.js:53`, `content_performance.js:45`, `content_studio.js:162, 170, 172, 174, 179, 185, 222`, `content_views.js:44` (the meter width at `content_views.js:96` is dynamic and fine). | low | the files listed; move to classes in `content.css` |
+| SC-027 | Calendar, Composer | Pick another Aura accent colour. | Today's border, the + buttons and selected tabs follow the accent. | They use fixed blue `#2563eb` (`content.css:30, 32, 41`), so they cannot follow the accent. Fixed `px` font sizes at `content.css` lines 3, 4, 11, 13, 16, 23, 28, 31, 32, 42, 44, 45, 49, 53, 62 instead of theme sizes. (Accent switch itself not tried, see "Not tested".) | low | `content.css` |
+| SC-028 | All Content pages | Compare the wording of the same page in the sidebar, the page-top buttons, the page heading and the Hub. | One name per page, one capitalisation style. | Page names differ: "Content Ideas" (sidebar) / "Ideas" (top button) / "Ideas for your posts" (heading); "Performance" / "How your posts did"; "Post Composer" / "Write one post" / "A new post". Title Case on the top buttons and sidebar, sentence case on action buttons. | low | page `.js` files, `public/js/content/content_core.js` nav labels, `translations` |
+
+Severity count: blocker 0, high 1, medium 9, low 18 (28 in all).
+
+## Aura theme and button behaviour notes (added after the owner's addendum)
+
+- Light theme and dark theme were both looked at on the Calendar (light looks right) and by a scan of all six pages in dark (light blocks found: Hub badges, Performance notes, Library picture boxes, Composer preview). The theme was switched only on the page (not saved) and put back to dark. Accent colours were not tried (the picker saves a user setting).
+- The Content pages have no collapse or panel-hide button. Their toggles (channel chips, Month/Week/List, tabs, the "What readers see after See more" fold) all behave as expected, except the keyboard focus points in SC-023 and SC-024. The only Hub menu is the stock Frappe Actions menu.
+- The Aura guide read: `skills/conversations-ui.md` (colours from `--aura-*` tokens, dark as `[data-theme="dark"]` overrides). `skills/content/` holds AI skills, not theme guides. No `reckon_aura_theme` guide file exists in this repo.
 
 ## What was checked and found fine
 
@@ -69,6 +82,7 @@ Severity count: blocker 0, high 1, medium 7, low 14 (22 in all).
 - Non-manager refusal: no non-manager test user is available.
 - Pagination of long lists: lists hold too few rows (3 to 4).
 - Bangla: out of scope in this round. The language stayed English.
+- Aura accent colours: the picker changes a saved user setting, so it was not used.
 - Window widths 1280 px and 1914 px were not measured separately (main window about 1920 px, looks fine).
 
 ## Clean-up
