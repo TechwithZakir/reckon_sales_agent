@@ -51,7 +51,7 @@ def run_generate_media(inp: AgentExecutionInput, service_factory: Callable[[], M
         campaign=data.campaign or inp.campaign_id, brief=data.brief, asset_type=data.asset_type,
         language=data.language, aspect_ratio=data.aspect_ratio, reference_asset_ids=data.reference_asset_ids,
         provider_tier=data.provider_tier, budget_limit=inp.budget_limit,
-        idempotency_key=f"agent:{inp.task_id}"[:64])
+        idempotency_key=f"agent:{inp.task_id}"[:64], trace_id=inp.trace_id or None)
     ref = (service_factory or _default_service)().create_generation(inp.tenant_id, inp.user_id, request)
     output: dict[str, Any] = {
         "job_id": ref.job_id, "job_status": ref.status, "estimated_cost": ref.estimated_cost,

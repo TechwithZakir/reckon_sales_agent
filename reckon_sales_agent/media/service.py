@@ -360,7 +360,7 @@ class MediaStudioService:
             if request.budget_limit is not None and estimate > float(request.budget_limit) + 1e-9:
                 raise BudgetExceeded("The estimated cost is above the spending limit you set.", "request limit")
             monthly = float(brand.get("monthly_media_budget") or 0) or self.settings.default_monthly_budget
-            trace = uuid.uuid4().hex
+            trace = request.trace_id or uuid.uuid4().hex     # keep the execution's trace id when there is one
             common = {"company": company, "requested_by": user, "campaign": campaign if request.campaign else "",
                       "language": request.language, "aspect_ratio": request.aspect_ratio,
                       "provider_tier": request.provider_tier, "budget_limit": request.budget_limit or 0,

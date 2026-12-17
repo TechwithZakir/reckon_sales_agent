@@ -22,6 +22,8 @@ class MediaGenerationRequest(BaseModel):
     provider_tier: Literal["economy", "standard", "premium"] = "standard"
     budget_limit: float | None = None
     idempotency_key: str | None = None
+    # The agent execution's trace id, so one id follows the run into its media job (observability). Optional.
+    trace_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]{1,64}$")
 
 
 class MediaJobRef(BaseModel):

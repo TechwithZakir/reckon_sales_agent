@@ -50,7 +50,6 @@ class TraceFlowTests(unittest.TestCase):
         self.assertEqual(line["trace_id"], "a" * 32)
         self.assertNotIn("LEAK", str(line))
 
-    @unittest.expectedFailure
     def test_the_media_job_started_by_a_graph_step_keeps_the_executions_trace_id(self):
         # Finding F-8: MediaStudioService.create_generation mints its own uuid, and MediaGenerationRequest has no
         # trace_id, so an execution's trace cannot be followed into the media job, its usage rows or its logs.
