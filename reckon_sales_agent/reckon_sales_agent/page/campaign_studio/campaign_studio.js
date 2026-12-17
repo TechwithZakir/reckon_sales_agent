@@ -453,7 +453,7 @@
 
 		wz_next() {
 			const w = this.wz;
-			const bad = (sel, msg) => window.rsa_field.error(this.$body, this.$body.find(sel), msg);
+			const bad = (sel, msg) => window.rsa_field.error(this.$body, this.$body.find(sel).length ? this.$body.find(sel) : this.$body.find(".cst-empty"), msg);
 			window.rsa_field.clear(this.$body);
 			if (w.step === 1 && !(w.name || "").trim()) return bad('[data-w="name"]', __("Give the campaign a name."));
 			if (w.step === 2 && !w.audience) return bad(".cst-w-aud:first", __("Choose who should receive it."));

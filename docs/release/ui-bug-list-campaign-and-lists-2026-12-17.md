@@ -99,3 +99,40 @@ toggle, filter box and row selection work. The collapse-panel style problem the 
 
 Pages and views touched: 5 studio pages in depth, 23 list views and 21 new forms probed, about 50 pages in total.
 Bugs: 0 blocker, 1 high, 9 medium, 16 low (26 in total). No console errors or failed requests were seen on any page tested.
+
+## Round 3 status (erpdev after deploy of 9b91493, Administrator, English)
+
+Re-tested in the browser on 2026-12-17: Campaign Studio (wizard, audience dialog), Capture Studio (form, segment, clean list), Automation Studio, Message templates, Get started. Every QA5- record was deleted afterwards.
+
+| Bug | Round 3 status | Evidence |
+|---|---|---|
+| CL-001 | Fixed | Empty name at step 1 and empty/spaces audience name: inline "Give the campaign/audience a name.", field focused, no pop-up |
+| CL-002 | Fixed | Triple click on Save audience, Save form, Save segment, Create automation, Create template: exactly one record each |
+| CL-003 | Fixed | Name box has `maxlength=140` |
+| CL-004 | Fixed | Inline "Give the form a name." |
+| CL-005 | Fixed | Inline "Give the segment a name." |
+| CL-006 | Fixed | Inline "Give the automation a name." and "Give the template a name."; no stock box |
+| CL-007 | Reopened, fixed in the next push | A blank API insert still created a record: the Select field always holds a first option, so the empty-type check never fired. Now a blank save from the desk form is refused unless a campaign, person, message or reference is set (tests added). Needs a re-deploy |
+| CL-008 | Not fixed (lead-owned) | Stock list empty states; sidebar and list settings are lead-owned |
+| CL-009 | Fixed | At 390 px every element past the edge sits inside a scrolling strip (tabs, tables); no unclipped overflow |
+| CL-010 | Fixed | Same check |
+| CL-011 | Fixed | Template created, editor opened with no stale box |
+| CL-012 | Not a bug | All six step headers open when clicked (the first run used stale buttons) |
+| CL-013 | Not fixed | Frappe default title for unsaved documents |
+| CL-014 | Not fixed (lead edit) | Record name still random (`hnkbq7ah28`). Edit: in `sales_message_template.json` set `"autoname": "format:TPL-{#####}"` |
+| CL-015 | Fixed | Funnel bars sit in `.cst-track` beside their numbers |
+| CL-016 | Fixed | Placeholder colour readable on dark |
+| CL-017 | Fixed | Separate empty states (no templates / no match) |
+| CL-018 | Not fixed (lead-owned) | Sidebar items still open the desk lists |
+| CL-019 | Fixed | Message templates CSS has no hex; palette is Aura variables |
+| CL-020 | Fixed | No hex in the four stylesheets |
+| CL-021 | Partly fixed | No hex and no static `style=` left; only data-driven ones (widths, positions). `font-size: Npx` is still used in the five stylesheets (theme scale not adopted) |
+| CL-022 | Fixed | Button reads "Change autopilot settings" |
+| CL-023 | Fixed | Steps are buttons (earlier ones clickable), "All campaigns" has an href and role |
+| CL-024 | Fixed | Back arrow titled "Back to all automations"; Add a step closes on Escape |
+| CL-025 | Fixed | List shows "You have an unfinished campaign"; wizard says "Continuing your unfinished campaign" |
+| CL-026 | Fixed | "19 addresses · Basic checks only" |
+
+New this round: none beyond the CL-007 reopening. Wizard Next with no audience or template showed only a toast; it is now anchored inline on the empty box.
+
+Counts after Round 3: 19 fixed, 1 partly fixed (CL-021), 1 not a bug (CL-012), 1 reopened and fixed pending deploy (CL-007), 4 open (CL-008, CL-013, CL-014, CL-018; all need a lead edit or are a Frappe default).

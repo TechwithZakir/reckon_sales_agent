@@ -65,11 +65,29 @@ class CampaignListsRound2(unittest.TestCase):
             self.assertIn(en.replace('"', '\\"'), srcs + read(PAGES / "capture_studio" / "capture_studio.js"), en)
 
     def test_blank_records_are_refused(self):
-        for d, field in (("sales_communication_event", "event_type"), ("sales_discovery_job", "job_type")):
+        for d, field in (("sales_communication_event", "campaign"), ("sales_discovery_job", "discovery_campaign")):
             py = read(APP / "reckon_sales_agent" / "doctype" / d / f"{d}.py")
             self.assertIn("def validate", py)
+            self.assertIn("is_blank_form_save", py)
             self.assertIn(field, py)
+            self.assertIn("frappe.desk.form.save.savedocs", py)
 
+    def test_blank_form_save_logic(self):
+        import types
+        for d in ("sales_communication_event", "sales_discovery_job"):
+            src = read(APP / "reckon_sales_agent" / "doctype" / d / f"{d}.py")
+            # run only the pure helper, without importing frappe
+            head = src.split("class ")[0].replace("import frappe", "").replace("from frappe import _", "").replace(
+                "from frappe.model.document import Document", "")
+            ns = {}
+            exec(head, ns)
+            fn = ns["is_blank_form_save"]
+            ident = ns["IDENTIFYING"][0]
+            blank = types.SimpleNamespace(get=lambda k, default=None: default)
+            filled = types.SimpleNamespace(get=lambda k, default=None, ident=ident: "X" if k == ident else default)
+            self.assertTrue(fn(blank, "frappe.desk.form.save.savedocs"))
+            self.assertFalse(fn(blank, "frappe.client.insert"))
+            self.assertFalse(fn(filled, "frappe.desk.form.save.savedocs"))
 
 if __name__ == "__main__":
     unittest.main()
