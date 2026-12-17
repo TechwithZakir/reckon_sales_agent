@@ -10,7 +10,7 @@ import re
 import unittest
 
 from media_fakes import USER, api
-from s6_support import APP, parse, python_files, rel
+from s6_support import APP, parse, python_files, rel, whitelisted_functions
 
 from reckon_sales_agent.contracts import ProviderUnavailable, SalesAgentError
 from reckon_sales_agent.providers.media.base import translate_sdk_error
@@ -174,6 +174,35 @@ class SourceHygieneTests(unittest.TestCase):
             for pattern in patterns:
                 if pattern.search(text):
                     bad.append(f"{path.relative_to(root)}: {pattern.pattern}")
+        self.assertEqual(bad, [])
+
+
+class StoredSecretsAreNeverReturnedTests(unittest.TestCase):
+    """F-7: Password fields are masked by Frappe on every form and REST read; the only way to read one in clear is
+    ``get_password`` on the server. No whitelisted function may hand that value to the browser."""
+
+    @staticmethod
+    def _tainted_names(func):
+        names = set()
+        for node in ast.walk(func):
+            if isinstance(node, ast.Assign) and "get_password" in ast.unparse(node.value):
+                names |= {t.id for t in node.targets if isinstance(t, ast.Name)}
+        return names
+
+    def test_no_whitelisted_function_returns_a_decrypted_password(self):
+        bad = []
+        for path, func, _deco in whitelisted_functions():
+            tainted = self._tainted_names(func)
+            for node in ast.walk(func):
+                if not isinstance(node, ast.Return) or node.value is None:
+                    continue
+                text = ast.unparse(node.value)
+                if "get_password" in text and "bool(" not in text and "==" not in text:
+                    bad.append(f"{rel(path)}:{func.name} returns get_password(...)")
+                for name in tainted:
+                    if re.search(rf"(?<![\w.]){name}(?![\w(])", text) and f"bool({name}" not in text \
+                            and f"not {name}" not in text and f"if {name}" not in text and "compare" not in text:
+                        bad.append(f"{rel(path)}:{func.name} may return {name}")
         self.assertEqual(bad, [])
 
 
