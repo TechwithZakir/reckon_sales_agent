@@ -38,3 +38,18 @@ These need the deploy that includes them, which erpdev already has.
 ## Left over on erpdev
 Cancelled Content Items (5 QA posts and the CT posts) cannot be deleted: the append-only activity log points at them. Library entries,
 ideas, metrics and variants were deleted.
+
+## Re-test after 89486de (erpdev, Administrator)
+
+| Area | Page or flow | Result | Evidence |
+|---|---|---|---|
+| D-SC-1 | Hub, only Facebook account has an error | PASS | State `needs_reconnect`; the row reads "Reconnect needed" |
+| D-SC-1 | Throwaway working account added | PASS | State `connected`, both accounts listed |
+| D-SC-1 | Throwaway account with an ended token, other account has an error | PASS | Back to `needs_reconnect`. The throwaway account (fake id and placeholder secret) was deleted; the four original accounts are unchanged |
+| D-SC-2 | Composer after saving | PASS | "Code for a results file: <id>" shown under the channel's pictures |
+| D-SC-2 | Import dialog | PASS | Second paragraph explains that the variant column is that code |
+| D-SC-3 | Calendar in Bangla | PASS | Month title "ডিসেম্বর ২০২৬", weekday heads in Bangla |
+| Bangla | Hub in Bangla | PASS | Channel row reads "আবার সংযোগ করতে হবে" |
+| Regression | All six pages, English | PASS | Hub, calendar, composer, library, ideas, performance load, show the expected text, no console errors |
+
+Note: the Administrator language is shared with the other testers and was switched under me twice during the run. I set it to bn only for the Bangla checks and left it at en afterwards. The retest post was cancelled (cannot be deleted, the activity log links it).
