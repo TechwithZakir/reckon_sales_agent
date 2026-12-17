@@ -703,9 +703,12 @@ def receive_reply(message_name: str, text: str, source_key: str, channel: str) -
     from reckon_sales_agent.campaigns.replies import actions_for, classify_rules
 
     message = frappe.get_doc("Sales Outreach Message", message_name)
-    if frappe.db.exists("Sales Communication Event", {"idempotency_key": f"received:{source_key}"}):
+    from reckon_sales_agent.idempotency import scoped_key
+
+    received_key = scoped_key(message.company, "received", source_key)    # the same email can reach two companies
+    if frappe.db.exists("Sales Communication Event", {"idempotency_key": received_key}):
         return  # the same inbound message delivered twice: handled already
-    record_event(message, "received", f"received:{source_key}")
+    record_event(message, "received", received_key)
     from reckon_sales_agent.agents.conversations import touch_inbound
 
     touch_inbound(message.company, message.prospect, channel)

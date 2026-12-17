@@ -22,6 +22,7 @@ from reckon_sales_agent.agents.engagement import (
 )
 from reckon_sales_agent.agents.policy import ALLOW, decide
 from reckon_sales_agent.constants import USAGE_AI
+from reckon_sales_agent.idempotency import scoped_key
 from reckon_sales_agent.providers.factory import get_llm
 from reckon_sales_agent.providers.llm import LLMError, untrusted
 from reckon_sales_agent.usage import QuotaExceeded, get_settings, log_activity, remaining, reserve
@@ -102,7 +103,7 @@ def _reply_message(message, answer: str, source_key: str, auto: bool):
         "in_reply_to": source_key[:140],
         "status": "Approved" if auto else "Draft",
         "auto_approved_by_policy": 1 if auto else 0,
-        "idempotency_key": f"answer:{source_key}"[:140],
+        "idempotency_key": scoped_key(message.company, "answer", source_key),
     })
     if auto:
         doc.approval_fingerprint = fingerprint(message_payload(doc))
