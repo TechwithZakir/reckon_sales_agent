@@ -215,3 +215,9 @@ class TestSC016SocialAccountFormWords(unittest.TestCase):
             table = {r[0]: r[1] for r in csv.reader(f) if len(r) >= 2}
         self.assertEqual(len(table), 2)
         self.assertTrue(all(table.values()))
+
+
+class TestSC007LongNames(unittest.TestCase):
+    def test_a_long_unbroken_name_wraps_inside_its_card(self):
+        row = next(ln for ln in CSS_TEXT.splitlines() if ".rsa-ct-tilecard .meta" in ln)
+        self.assertIn("overflow-wrap: anywhere", row)

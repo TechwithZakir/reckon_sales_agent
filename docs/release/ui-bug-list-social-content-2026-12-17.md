@@ -91,3 +91,15 @@ Severity count: blocker 0, high 1, medium 9, low 18 (28 in all).
 - Posts: `QA2-<b>x</b>…` (gfo8ur3hd2), `Copy of QA2-…` (gqno6f8g5u), `QA2-date check` (hcs3jbg7gc) are **Cancelled**; Content Items cannot be hard-deleted (the activity log links them). Please delete them by hand or on the database if needed.
 - Ideas: `QA2-…` ini1hmt6vb and inij10h4ts are **Dismissed**; same reason.
 - No account connected, no setting changed, no real post sent. Language is `en`. The Chrome tab was closed.
+
+## Round 2: what was fixed (commit `35157bf`, assets `?v=20261217e`)
+
+Fixed in the Content pages: SC-001 (title set on every visit), SC-002 (day read from the address too), SC-003 (the Hub tile shows the failed posts on the Hub),
+SC-004 (name escaped in the delete confirm), SC-005 and SC-006 (one save at a time), SC-007 (long names wrap), SC-008 (message under the box),
+SC-009 (warning for a time in the past), SC-010 (preview follows the theme), SC-011 (greyed button says why), SC-012 (Keep it / Not yet),
+SC-013 (one Hub request), SC-016 (form banner in plain words and a plain headline when the account cannot be reached), SC-018 (Hub says
+"Connected. You post this one by hand"), SC-019 (pictures get "Picture from <date>"), SC-020 (settings cards say On or Off),
+SC-021 (a Saved mark after every save), SC-023 and SC-024 (focus ring and focus kept on the chip), SC-025 and SC-027 (Aura tokens, accent, text scale),
+SC-026 (no inline styles), SC-028 (one name per page).
+
+Not fixed here: SC-014, SC-015, SC-017 (shared DocType JSON and the Aura theme app, sent to the lead as exact edits) and SC-022 (needs the browser Network tab).
