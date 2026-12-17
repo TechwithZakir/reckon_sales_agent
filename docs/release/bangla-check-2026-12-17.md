@@ -72,3 +72,41 @@ About 200 error and validation messages in Python (for example "Step numbers mus
 
 ## Blocked
 - Composer refusals (the failed-send reason and the WhatsApp window reason) and the templates refusal pointer: erpdev has no WhatsApp conversation, and a send is not allowed. The rows exist in `bn.csv` (line 1103 for the 24-hour window). Re-test with a WhatsApp conversation when one exists.
+
+# Re-check after 65f37ae (erpdev, Administrator, Chrome, run alone)
+
+27 pages opened in Bangla, then Administrator set back to `en` and read back as `en`. Nothing sent. The big result: the pages are now almost all Bangla and read natural. English text left is mostly data, brand and channel names.
+
+| Page group | Result | Notes |
+|---|---|---|
+| Agent Studio home (lane names, metrics, links, feed lines, server sentences) | PASS | Lane names, metric words, links ("লিড ফাইন্ডার →", "সিআরএমের ডিল →"), feed lines ("কনটেন্ট বাতিল হয়েছে") and the three server sentences are Bangla. Left: "1 hour ago", "3 hours ago" (date helper), data ("template 33eoe8c0al", "ZZ retest post") |
+| Meetings | PASS | No English left |
+| Campaign Studio | PASS | Only the channel word "Email" and test data |
+| Sales setup | PASS (2 headings) | "Your market" and "Sales facts" still English: staged |
+| Automation Studio, Message templates, Signup forms (Capture Studio) | PASS | Bangla. Channel names (Email, SMS, WhatsApp, LinkedIn) are English in the template tabs: fine as brand names, or use ইমেইল/এসএমএস |
+| Sales Agent Platform Settings | FAIL | About 25 field labels and help sentences still English, plus the Frappe form chrome ("Activity", "New Email", "Assign", "Attachments", "Share", "Created By You"): the field texts are staged, form chrome is Frappe core |
+| Health check ("x of y" order) | PASS | The line now reads in the right order; all Bangla |
+| Conversations: inbox, thread, composer, settings, reports, Help Center admin, Support assistant | PASS | Bangla; orders panel sentence translated (fix 6dd8a7e). Left: "WhatsApp", "needs-human" (a stored label), "English" in the Help Center language column |
+| Server errors and refusals in Bangla | PASS | Triggered without sending: empty conversation id → "একটি কনভারসেশন বেছে নিন।"; unknown conversation → "এটি করার অনুমতি আপনার নেই।"; label with a bad name → "লেবেলটির কমা ছাড়া একটি ছোট নাম দিন (সর্বোচ্চ 40টি অক্ষর)।"; duplicate label name → "ওই নাম আগেই ব্যবহার হয়েছে। অন্য একটি নাম দিন।"; an empty audience name → Frappe's own message: "Error: Value missing for সেলস অডিয়েন্স: অডিয়েন্সের নাম" (the words "Error: Value missing for" are Frappe core and stay English) |
+| Sales Analytics, Content pages, Lead Finder, Integrations, Review new leads, Media, Video, Costs, Agent runs, Approval Inbox | PASS | Bangla |
+
+Counts: PASS 9 groups, FAIL 1 (Platform Settings), nothing blocked except the two refusals that need a real WhatsApp send.
+Throwaway data: one label created twice and deleted (verified gone). My browser's saved campaign wizard draft from the earlier test was removed from the browser only (no campaign record existed).
+
+## Sentences that still read stiff or literal
+| English | Bangla now | Suggested |
+|---|---|---|
+| Last {0}, compared with the {0} before. | গত 30 দিন, তার আগের 30 দিন-এর সঙ্গে তুলনা করা হয়েছে। | গত ৩০ দিনকে তার আগের ৩০ দিনের সঙ্গে তুলনা করা হয়েছে। (the "দিন-এর" hyphen is still there; the label is inserted twice into one sentence) |
+| Phone-first pilot, and how AI sorted borderline leads | ফোন-ফার্স্ট পাইলট, আর এআই কীভাবে দোটানার লিডগুলো বাছাই করেছে | ফোন-ফার্স্ট পাইলট, আর যে লিডগুলো নিয়ে দ্বিধা ছিল সেগুলো এআই কীভাবে বাছাই করেছে |
+| Updated: {0}. The numbers only show counts, times and costs… | আপডেট: 17-12-2026 18:13:27. সংখ্যাগুলো শুধু গণনা, সময় ও খরচ দেখায়, আপনার গ্রাহকদের কোনো কনটেন্ট নয়। | সর্বশেষ আপডেট: ১৭-১২-২০২৬ ১৮:১৩। এখানে শুধু সংখ্যা, সময় ও খরচ দেখানো হয়; গ্রাহকদের কোনো বার্তা বা তথ্য নয়। (a full stop follows the time inside the number; drop the seconds) |
+| Weekly, at 09:00 · next 2026-12-08 | সাপ্তাহিক, 09:00-এ · পরবর্তী 2026-12-08 | প্রতি সপ্তাহে, সকাল ৯টায় · পরের বার ০৮-১২-২০২৬ (date order differs from other pages: use one format, day-month-year) |
+| Sources: 0 · Parts: 0 · Last refresh: never | উৎস: 0 · অংশ: 0 · সর্বশেষ রিফ্রেশ: কখনো না · পুরনো: 0 · ব্যর্থ: 0 | উৎস: 0 · টুকরো: 0 · সর্বশেষ রিফ্রেশ: এখনও হয়নি · পুরোনো: 0 · ব্যর্থ: 0 ("অংশ" is vague here; "কখনো না" reads curt) |
+| Keyword search, with Claude's help… | কীওয়ার্ড অনুসন্ধান, ক্লডের সাহায্যে… Claude ভালো সার্চ শব্দ… | Keep one spelling of the name: either Claude both times or ক্লড both times; and use সার্চ not অনুসন্ধান |
+| Setup 2 of 5 done · only you can see | সিস্টেম প্রোভাইডার সেটআপ 5টির মধ্যে 2টি হয়েছে · শুধু আপনি দেখতে পান | সিস্টেম প্রোভাইডারের সেটআপ ৫টির মধ্যে ২টি শেষ · শুধু আপনি দেখতে পান |
+| Page title "কনভারসেশনের সেটিংস" / section name | কনভারসেশন (new) and কথোপকথন (older titles) | Now consistent in the body text; check page titles and the sidebar once more |
+| Create a new rule / Hours bar | প্রতিটি বার দিনের এক ঘণ্টা, 00:00 থেকে 23:00 | প্রতিটি বার দিনের এক ঘণ্টা। সবচেয়ে ব্যস্ত সময়: দুপুর ১টা (3টি কনভারসেশন) |
+| 3 creatives are waiting for approval… | 3টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায় আছে… | ৩টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায়; সবচেয়ে পুরোনোটি ৭২ ঘণ্টা ধরে পড়ে আছে। এগুলো অনুমোদন করুন বা বাদ দিন, যাতে ক্যাম্পেইন আটকে না থাকে। |
+| Numbers | Latin digits (30, 53, 1000টির) now used everywhere | OK, consistent. Keep Latin digits in new text too |
+
+## Still English
+Rows in `docs/release/bangla-recheck-65f37ae_bn.csv` (27 rows, none already in `bn.csv` at the time of writing): the date helper text ("1 hour ago", "3 hours ago" and its family), the two Sales setup headings, "Company address", and the Platform Settings labels and help sentences. Frappe form chrome ("Activity", "New Email", "Assign", "Attachments", "Share") and the "Error: Value missing for" prefix belong to Frappe core.

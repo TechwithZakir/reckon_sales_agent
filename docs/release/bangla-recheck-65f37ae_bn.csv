@@ -1,0 +1,28 @@
+just now,এইমাত্র
+1 minute ago,১ মিনিট আগে
+{0} minutes ago,{0} মিনিট আগে
+1 hour ago,১ ঘণ্টা আগে
+{0} hours ago,{0} ঘণ্টা আগে
+yesterday,গতকাল
+{0} days ago,{0} দিন আগে
+1 week ago,১ সপ্তাহ আগে
+{0} weeks ago,{0} সপ্তাহ আগে
+1 month ago,১ মাস আগে
+{0} months ago,{0} মাস আগে
+Your market,আপনার বাজার
+Sales facts,বিক্রির তথ্য
+Company address,কোম্পানির ঠিকানা
+"Your own companies, one per line exactly as named in Company. They can use the Sales Agent without a SaaS subscription; plan limits still apply.","আপনার নিজের কোম্পানিগুলো, প্রতি লাইনে একটি, Company-তে যে নামে আছে ঠিক সেই নামে। এরা SaaS সাবস্ক্রিপশন ছাড়াই সেলস এজেন্ট ব্যবহার করতে পারবে; প্ল্যানের সীমা তবু প্রযোজ্য।"
+Managed by the system provider; used by every Company.,সিস্টেম প্রোভাইডার এটি ম্যানেজ করে; সব Company এটি ব্যবহার করে।
+Anthropic-compatible address,Anthropic-সামঞ্জস্যপূর্ণ ঠিকানা
+Local (OpenAI-compatible),লোকাল (OpenAI-সামঞ্জস্যপূর্ণ)
+One Meta app for all Companies: each Company connects its own Pages with Facebook Login.,সব Company-র জন্য একটি Meta অ্যাপ: প্রতিটি Company Facebook Login দিয়ে নিজের পেজ কানেক্ট করে।
+I Accept Responsibility for Google Maps Data Use,Google Maps ডেটা ব্যবহারের দায় আমি নিচ্ছি
+I Accept Responsibility for Google Search Data Use,Google Search ডেটা ব্যবহারের দায় আমি নিচ্ছি
+Enable Brave Search (Web, Places, LLM Context),"Brave Search চালু করুন (ওয়েব, জায়গা, LLM Context)"
+"Experimental: Google Search Headless Browser (Playwright)","পরীক্ষামূলক: Google Search হেডলেস ব্রাউজার (Playwright)"
+Monthly Support AI Limit,মাসিক সাপোর্ট এআই সীমা
+Search requests one market research run may use.,একটি মার্কেট রিসার্চ রান সর্বোচ্চ যতগুলো সার্চ রিকোয়েস্ট ব্যবহার করতে পারবে।
+How long Maps-derived fields are kept unless the company's own website confirms them. 0 keeps them.,"Maps থেকে পাওয়া ফিল্ড কতদিন রাখা হবে, যদি না কোম্পানির নিজের ওয়েবসাইট সেগুলো নিশ্চিত করে। ০ দিলে রেখে দেওয়া হয়।"
+How long search-derived fields are kept unless the company's own website confirms them. 0 keeps them.,"সার্চ থেকে পাওয়া ফিল্ড কতদিন রাখা হবে, যদি না কোম্পানির নিজের ওয়েবসাইট সেগুলো নিশ্চিত করে। ০ দিলে রেখে দেওয়া হয়।"
+Google's Terms of Service restrict scraping Google Maps. Enable these only after your own legal review.,Google-এর টার্মস অব সার্ভিস Google Maps স্ক্র্যাপ করা সীমিত করে। নিজের আইনি পর্যালোচনার পরেই এগুলো চালু করুন।
