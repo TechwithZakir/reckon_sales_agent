@@ -66,7 +66,7 @@
 			if (drive) {
 				cards.push(card(__("Google Drive"), bad.has("drive_revoked") || bad.has("drive_upload_failures") ? "bad" : "ok",
 					drive.revoked_connections ? n(drive.revoked_connections) + " " + e(__("need to reconnect")) : e(__("Connected")),
-					[e(__("Saves that failed today")) + ": " + n(drive.upload_failures || 0) + " " + e(__("of")) + " " + n(drive.upload_jobs || 0),
+					[e(__("Saves that failed today")) + ": " + e(__("{0} of {1}", [n(drive.upload_failures || 0), n(drive.upload_jobs || 0)])),
 						e(__("Nothing is lost while a file waits to be saved."))],
 					__("Your pictures and videos are saved only in your own Google Drive.")));
 			}

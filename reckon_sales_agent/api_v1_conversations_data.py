@@ -103,7 +103,11 @@ def get_contact_orders(conversation: str):
     Read only, at most 10 orders, no address, nothing about another customer or Company."""
     def run():
         c = _require_user("reply")
-        return _admin().contact_orders(_company(c), c, name_arg(conversation, "conversation"))
+        result = _admin().contact_orders(_company(c), c, name_arg(conversation, "conversation"))
+        # The pure module holds English sentences; translate the one shown in the panel for the person's language.
+        if isinstance(result, dict) and result.get("message"):
+            result["message"] = frappe._(result["message"])
+        return result
 
     return respond(run)
 

@@ -19,5 +19,18 @@ class AgentStudioTranslationTests(unittest.TestCase):
             self.assertRegex(JS, rf"{action}: __\(")
 
 
+class OrdersPanelMessageTests(unittest.TestCase):
+    def test_the_orders_panel_sentence_is_translated_on_the_server(self):
+        api = (Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "api_v1_conversations_data.py").read_text(encoding="utf-8")
+        self.assertIn('result["message"] = frappe._(result["message"])', api)
+
+
+class OrderOfWordsTests(unittest.TestCase):
+    def test_no_page_glues_the_word_of_between_two_numbers(self):
+        pages = Path(__file__).resolve().parent.parent / "reckon_sales_agent" / "reckon_sales_agent" / "page"
+        for js in pages.rglob("*.js"):
+            self.assertNotIn('__("of")', js.read_text(encoding="utf-8"), f"{js.name}: use __(\"{{0}} of {{1}}\", [a, b]) so Bangla can reorder")
+
+
 if __name__ == "__main__":
     unittest.main()
