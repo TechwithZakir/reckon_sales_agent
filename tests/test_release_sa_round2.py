@@ -76,6 +76,25 @@ class IntegrationsCountTest(unittest.TestCase):
         self.assertNotIn("account(s)", js)
 
 
+class HelperCacheTagTest(unittest.TestCase):
+    """The pages load rsa_media.js / rsa_video.js with a ?v= tag; changing the helpers needs a new tag or browsers keep the old copy."""
+
+    def test_pages_do_not_use_the_stale_tag(self):
+        for page in ("approval_inbox", "drive_connection", "media_studio", "video_studio"):
+            js = read(PAGES / page / f"{page}.js")
+            self.assertNotIn("20261213a", js, page)
+
+
+class MeetingDialogTest(unittest.TestCase):
+    def test_new_meeting_dialog_has_no_frappe_missing_values_popup(self):
+        js = read(PAGES / "sales_meetings" / "sales_meetings.js")
+        start = js.index("new_meeting() {")
+        block = js[start:js.index("details(name)", start)]
+        self.assertNotIn("reqd:", block)
+        self.assertNotIn("mandatory_depends_on", block)
+        self.assertIn("Choose the lead this meeting is with.", block)
+
+
 class ThemeTest(unittest.TestCase):
     PAGES = ("sales_agent", "sales_meetings", "media_studio", "video_studio", "drive_connection", "sales_channels", "operations_dashboard", "lead_capture_tokens")
     HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")

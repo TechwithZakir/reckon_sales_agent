@@ -341,7 +341,7 @@ class ProspectReview {
 					<div class="small text-muted">${e(p.industry || "")} · ${e(p.city || "")} ${p.source_type ? "· " + e(p.source_type) : ""}</div>
 					${p.tags ? `<div class="small text-muted">${e(p.tags)}</div>` : ""}
 					${p.identity_confidence ? `<div class="small ${p.identity_confidence >= 60 ? "text-success" : "text-muted"}" title="${e(p.identity_notes || "")}">
-						${e(__("Identity {0}% · {1} source(s)", [s(p.identity_confidence), (p.sources_seen || "").split("\n").filter(Boolean).length || 1]))}</div>` : ""}</td>
+						${e(((p.sources_seen || "").split("\n").filter(Boolean).length || 1) === 1 ? __("Identity {0}% · 1 source", [s(p.identity_confidence)]) : __("Identity {0}% · {1} sources", [s(p.identity_confidence), (p.sources_seen || "").split("\n").filter(Boolean).length]))}</div>` : ""}</td>
 				<td>${/^https?:\/\//i.test(p.website || "") ? `<a href="${e(p.website)}" target="_blank" rel="noopener noreferrer">${e(p.website)}</a>` : e(p.website || "–")}
 					<div><a href="#" class="small" data-act="origins" data-name="${e(p.name)}">${e(__("Where this came from"))}</a></div></td>
 				<td>${e(__(p.qualification_status || "Not scored"))}</td>

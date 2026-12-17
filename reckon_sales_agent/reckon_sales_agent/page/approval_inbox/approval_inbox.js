@@ -2,7 +2,7 @@
 // Canva, agent runs that paused for approval, and posts waiting to go out. Only admins and managers decide.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
-	const V = "?v=20261213a";
+	const V = "?v=20261217a";
 	const ASSETS = "/assets/reckon_sales_agent/";
 	frappe.pages["approval-inbox"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Approval Inbox"), single_column: true });

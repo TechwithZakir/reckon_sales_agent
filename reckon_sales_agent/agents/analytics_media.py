@@ -188,8 +188,11 @@ def media_recommendations(media: MediaAnalytics | None, tr=_plain) -> list[str]:
     tips: list[str] = []
     waits = media.waits
     if waits.pending and waits.oldest_pending_hours >= 48:
-        tips.append(tr("{0} creative(s) are waiting for approval; the oldest has waited {1} hours. "
-                       "Approve or reject them so campaigns are not held up.", waits.pending, int(waits.oldest_pending_hours)))
+        tips.append(tr("{0} creatives are waiting for approval; the oldest has waited {1} hours. "
+                       "Approve or reject them so campaigns are not held up.", waits.pending, int(waits.oldest_pending_hours))
+                    if waits.pending != 1 else
+                    tr("1 creative is waiting for approval; it has waited {0} hours. "
+                       "Approve or reject it so campaigns are not held up.", int(waits.oldest_pending_hours)))
     elif waits.decided >= 3 and waits.avg_hours >= 24:
         tips.append(tr("Creatives wait about {0} hours for approval on average. "
                        "Ask another approver to share the reviewing.", int(waits.avg_hours)))

@@ -84,7 +84,7 @@
 			$pager.find(".rsa-tinfo").text(hits.length ? __("{0}–{1} of {2}", [from + 1, Math.min(from + st.size, hits.length), hits.length]) : "");
 			const near = [...new Set([1, pages, st.page - 1, st.page, st.page + 1])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
 			let last = 0;
-			const btn = (label, to, cls, off) => `<button type="button" class="btn btn-xs btn-default rsa-tpg ${cls || ""}" data-page="${to}" ${off ? "disabled" : ""}>${label}</button>`;
+			const btn = (label, to, cls, off) => `<button type="button" class="btn btn-xs btn-default rsa-tpg ${cls || ""}" data-page="${to}" ${off ? "disabled" : ""} aria-label="${label === "‹" ? __("Previous page") : label === "›" ? __("Next page") : __("Page {0}", [label])}"${cls ? ' aria-current="page"' : ""}>${label}</button>`;
 			$pager.find(".rsa-tpages").html(pages <= 1 ? "" : btn("‹", st.page - 1, "", st.page === 1)
 				+ near.map((n) => { const gap = n - last > 1 ? '<span class="text-muted">…</span>' : ""; last = n; return gap + btn(n, n, n === st.page ? "btn-primary" : ""); }).join("")
 				+ btn("›", st.page + 1, "", st.page === pages));

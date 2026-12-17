@@ -216,15 +216,28 @@
 			const dialog = new frappe.ui.Dialog({
 				title: __("New meeting"),
 				fields: [
-					{ fieldname: "prospect", fieldtype: "Link", options: "Sales Prospect", label: __("Lead"), reqd: 1 },
+					{ fieldname: "prospect", fieldtype: "Link", options: "Sales Prospect", label: __("Lead") },
 					{ fieldname: "agent", fieldtype: "Check", label: __("Let the agent propose three times and draft the invitation"), default: 0 },
-					{ fieldname: "starts_on", fieldtype: "Datetime", label: __("Starts on"), depends_on: "eval:!doc.agent", mandatory_depends_on: "eval:!doc.agent" },
+					{ fieldname: "starts_on", fieldtype: "Datetime", label: __("Starts on"), depends_on: "eval:!doc.agent" },
 					{ fieldname: "mode", fieldtype: "Select", label: __("How"), options: "\nVideo call\nPhone\nIn person", depends_on: "eval:!doc.agent" },
 					{ fieldname: "location", fieldtype: "Data", label: __("Link or place"), depends_on: "eval:!doc.agent" },
 					{ fieldname: "notes", fieldtype: "Small Text", label: __("Note"), depends_on: "eval:!doc.agent" },
 				],
 				primary_action_label: __("Save"),
 				primary_action: (v) => {
+					// Missing answers are shown under their own field, not in Frappe's "Missing Values Required" popup.
+					let bad = null;
+					const need = (name, msg) => {
+						const f = dialog.get_field(name);
+						f.set_description(msg);
+						f.$wrapper.find(".help-box").addClass("text-danger");
+						if (f.$input) f.$input.attr("aria-invalid", "true");
+						bad = bad || f;
+					};
+					["prospect", "starts_on"].forEach((n) => { const f = dialog.get_field(n); f.set_description(""); if (f.$input) f.$input.removeAttr("aria-invalid"); });
+					if (!v.prospect) need("prospect", __("Choose the lead this meeting is with."));
+					if (!v.agent && !v.starts_on) need("starts_on", __("Choose when the meeting starts."));
+					if (bad) { if (bad.$input) bad.$input.focus(); return; }
 					const call = v.agent ? frappe.xcall(API + "propose", { prospect: v.prospect })
 						: frappe.xcall(API + "schedule", { prospect: v.prospect, starts_on: v.starts_on, mode: v.mode || "", location: v.location || "", notes: v.notes || "" });
 					call.then((r) => {

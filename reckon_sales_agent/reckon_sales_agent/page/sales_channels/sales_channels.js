@@ -122,7 +122,7 @@
 		{ key: "webchat", cat: "messaging", name: __("Website chat is now in Conversations"), glyph: "chat", color: "#db2777",
 			desc: __("Set up and manage the website chat in Chat and channels"),
 			state: (d) => { const p = d.webchat.pointer || { state: "off", count: 0 };
-				return p.state === "on" ? ["on", __("On: {0} website chat(s)", [p.count])]
+				return p.state === "on" ? ["on", (p.count === 1 ? __("On: 1 website chat") : __("On: {0} website chats", [p.count]))]
 					: p.state === "warn" ? ["warn", __("Needs attention: no website is allowed yet")] : ["off", __("Not connected")]; } },
 		{ key: "whatsapp", cat: "messaging", name: "WhatsApp", glyph: "whatsapp", color: "#16a34a",
 			desc: __("WhatsApp Business Cloud API: replies, templates, opt-ins"),

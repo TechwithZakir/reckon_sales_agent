@@ -20,8 +20,8 @@ class TipTests(unittest.TestCase):
         out = am.media_recommendations(m, tr)
         self.assertEqual(len(out), 1)
         self.assertEqual(seen[0][1], (3, 70))
-        self.assertIn("{0} creative(s) are waiting", seen[0][0])
-        self.assertIn("3 creative(s)", out[0])
+        self.assertIn("{0} creatives are waiting", seen[0][0])
+        self.assertIn("3 creatives", out[0])
 
     def test_default_stays_plain_english(self):
         self.assertEqual(am._plain("{0} of {1}", 1, 2), "1 of 2")

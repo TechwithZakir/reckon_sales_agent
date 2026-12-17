@@ -41,7 +41,7 @@ def identity_confidence(sources: list[str], *, website_confirmed: bool = False, 
     if not distinct:
         return 0.0, ["No source recorded."]
     score = min(MAX_FROM_SOURCES, BASE + PER_EXTRA_SOURCE * (len(distinct) - 1))
-    reasons = [f"Found by {len(distinct)} independent source(s): {', '.join(distinct)}."]
+    reasons = [f"Found by {len(distinct)} independent {'source' if len(distinct) == 1 else 'sources'}: {', '.join(distinct)}."]
     if website_confirmed:
         score += WEBSITE_CONFIRMED
         reasons.append("Its own website was reached and read.")
