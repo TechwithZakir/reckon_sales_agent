@@ -5918,3 +5918,15 @@ Select {0},{0} বাছাই করুন
 The picture for this post. Pick it in the Post Composer; the platform needs to be able to open it.,এই পোস্টের ছবি। পোস্ট কম্পোজার থেকে ছবি বাছাই করুন; প্ল্যাটফর্মকে ছবিটি খুলতে পারতে হবে।
 "The number that identifies your page or account: your Facebook Page ID, your Instagram business account ID, or your LinkedIn organization ID.","আপনার পেজ বা অ্যাকাউন্ট চেনার নম্বর: ফেসবুক পেজ আইডি, ইনস্টাগ্রাম বিজনেস অ্যাকাউন্ট আইডি বা লিংকডইন অর্গানাইজেশন আইডি।"
 The access key your platform gave you for posting. It is stored safely and never shown again.,পোস্ট করার জন্য প্ল্যাটফর্ম আপনাকে যে অ্যাক্সেস কী দিয়েছে। এটি নিরাপদে রাখা হয় এবং আর দেখানো হয় না।
+On: 1 website chat,চালু: ১টি ওয়েবসাইট চ্যাট
+On: {0} website chats,চালু: {0}টি ওয়েবসাইট চ্যাট
+Identity {0}% · 1 source,পরিচয় {0}% · ১টি উৎস
+Identity {0}% · {1} sources,পরিচয় {0}% · {1}টি উৎস
+{0} creatives are waiting for approval; the oldest has waited {1} hours. Approve or reject them so campaigns are not held up.,"{0}টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায় আছে; সবচেয়ে পুরোনোটি {1} ঘণ্টা ধরে অপেক্ষা করছে। এগুলো অনুমোদন করুন বা বাদ দিন, যাতে ক্যাম্পেইন আটকে না থাকে।"
+1 creative is waiting for approval; it has waited {0} hours. Approve or reject it so campaigns are not held up.,"১টি ক্রিয়েটিভ অনুমোদনের অপেক্ষায় আছে; এটি {0} ঘণ্টা ধরে অপেক্ষা করছে। এটি অনুমোদন করুন বা বাদ দিন, যাতে ক্যাম্পেইন আটকে না থাকে।"
+Choose the lead this meeting is with.,এই মিটিং কোন লিডের সাথে তা বেছে নিন।
+Choose when the meeting starts.,মিটিং কখন শুরু হবে তা বেছে নিন।
+Connected. Posts from here are made by hand,সংযুক্ত আছে। এখান থেকে পোস্ট নিজে করতে হয়
+"That day has already passed, so no time was set. Choose a day from today on.","এই দিনটি পার হয়ে গেছে, তাই কোনো সময় দেওয়া হয়নি। আজ বা পরের একটি দিন বেছে নিন।"
+"This is the platform's own message, so it can sound technical. Press Check Connection, or connect the account again.","এটি প্ল্যাটফর্মের নিজের বার্তা, তাই কিছুটা কারিগরি শোনাতে পারে। সংযোগ পরীক্ষা চাপুন, অথবা অ্যাকাউন্টটি আবার যুক্ত করুন।"
+Done. Research and scoring continue in the background; leads appear under Review new leads.,সম্পন্ন। রিসার্চ ও স্কোরিং ব্যাকগ্রাউন্ডে চলছে; লিড নতুন লিড রিভিউ করুন পাতায় দেখা যাবে।
