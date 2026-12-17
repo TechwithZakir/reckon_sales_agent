@@ -7,7 +7,7 @@
 		if (!document.getElementById("rsa-focus-lead-capture-tokens")) {
 			const style = document.createElement("style");
 			style.id = "rsa-focus-lead-capture-tokens";
-			style.textContent = '.page-container[data-page-route="lead-capture-tokens"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }';
+			style.textContent = '.page-container[data-page-route="lead-capture-tokens"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid var(--aura-accent, var(--primary)); outline-offset: 2px; }';
 			document.head.appendChild(style);
 		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Save to Reckon (Chrome extension)"), single_column: true });
