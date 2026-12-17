@@ -424,8 +424,20 @@ def approval_inbox(limit: int = 50) -> list[dict]:
         size = max(1, min(int(limit), MAX_LIST))
     except (TypeError, ValueError):
         size = 50
-    rows = _call(default_media_service().list_assets, _company(), _user(), approval_status=status, limit=size)
-    return [_view(a) for a in rows][:size]
+    service, company = default_media_service(), _company()
+    rows = _call(service.list_assets, company, _user(), approval_status=status, limit=size)
+    # A draft whose temporary file expired cannot be previewed or approved: leave it out instead of offering Approve.
+    return [_view(a) for a in rows if _draft_still_there(service, company, a)][:size]
+
+
+def _draft_still_there(service, company: str, asset) -> bool:
+    check = getattr(service, "draft_available", None)
+    if check is None:
+        return True
+    try:
+        return bool(check(company, asset.name))
+    except Exception:  # noqa: BLE001 - when in doubt keep it listed; approving still re-checks
+        return True
 
 
 # --------------------------------------------------------------------------- job list (RSA-5xx: survives a refresh)

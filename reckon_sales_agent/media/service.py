@@ -480,6 +480,22 @@ class MediaStudioService:
         rows = self.repo.list_assets(company, campaign, approval_status, max(1, min(int(limit), 200)))
         return [self._view(r) for r in rows if r["company"] == company]
 
+    def draft_available(self, company: str, asset: str, revision: int | None = None) -> bool:
+        """True when the version can still be shown: saved to Drive, or its draft file is still in the workspace.
+
+        The Approval Inbox uses it so an expired draft is not offered for approval (the preview would fail)."""
+        record = self._asset(company, asset)
+        row = self.repo.get_revision(asset, revision or record["current_revision"])
+        if row is None or row["company"] != company:
+            return False
+        if row.get("drive_file_id"):
+            return True
+        job = self.repo.get_job(row.get("generation_job") or "")
+        snap = self.repo.processing_store().load(job["processing_job"]) if job and job.get("processing_job") else None
+        if not snap or snap.company != company or not snap.temp_file:
+            return False
+        return self.workspaces.file_path(snap.name, snap.temp_file).is_file()
+
     def get_asset(self, company: str, user: str, asset: str) -> MediaAssetView:
         self._guard(company, user, "view")
         return self._view(self._asset(company, asset))

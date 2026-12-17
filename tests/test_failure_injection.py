@@ -194,6 +194,13 @@ class DriveInterruptionTests(Media):
         revision = self.w.repo.revs[(asset, 1)]
         self.assertEqual(hashlib.sha256(data).hexdigest(), revision["checksum_sha256"])
 
+    def test_an_expired_draft_is_not_offered_for_approval(self):
+        asset = self.asset(self.generate())
+        self.assertTrue(self.svc.draft_available("acme", asset))
+        for job_id in self.w.workspaces.list_job_ids():            # the temporary file is cleaned after its time
+            self.w.workspaces.release(job_id)
+        self.assertFalse(self.svc.draft_available("acme", asset))
+
     def test_a_corrupted_read_back_is_never_recorded_as_saved(self):
         asset = self.asset(self.generate())
         self.w.drives["acme"].corrupt = True
