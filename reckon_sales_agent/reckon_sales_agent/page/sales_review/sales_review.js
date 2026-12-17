@@ -14,6 +14,7 @@ frappe.pages["sales-review"].on_page_load = function (wrapper) {
 			.rsa-review .rsa-m4-0 { margin: 4px 0 0; }
 			.rsa-review .rsa-p16 { padding: 16px 0; }
 			.rsa-review .rsa-scroll { overflow-x: auto; }
+			@media (max-width: 768px) { .rsa-review :is(button, .btn, select, input:not([type=checkbox], [type=radio])) { min-height: 36px; } .rsa-review input[type=checkbox] { width: 20px; height: 20px; } }
 			.rsa-review .rsa-wrap-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 			.rsa-review .rsa-auto { width: auto; }
 			.rsa-review .rsa-bulkbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; padding: 8px; background: var(--aura-hover, var(--control-bg)); border-radius: var(--aura-r-card, 6px); }
@@ -333,7 +334,7 @@ class ProspectReview {
 		const body = this.rows
 			.map(
 				(p) => `<tr>
-				<td><input type="checkbox" class="review-select" data-name="${e(p.name)}" ${this.selected.has(p.name) ? "checked" : ""}></td>
+				<td><input type="checkbox" class="review-select" data-name="${e(p.name)}" aria-label="${e(__("Select {0}", [p.name]))}" ${this.selected.has(p.name) ? "checked" : ""}></td>
 				<td><a href="/app/sales-prospect/${encodeURIComponent(p.name)}">${e(p.business_name)}</a>
 					${p.possible_duplicate_of ? `<div class="small text-warning">${e(__("Possible duplicate of"))} ${e(p.possible_duplicate_of)}
 						<a href="#" data-act="duplicate" data-name="${e(p.name)}">${e(__("Compare"))}</a></div>` : ""}
@@ -379,7 +380,7 @@ class ProspectReview {
 		const body = this.rows
 			.map(
 				(p) => `<tr>
-				<td><input type="checkbox" class="review-select" data-name="${e(p.name)}" ${this.selected.has(p.name) ? "checked" : ""}></td>
+				<td><input type="checkbox" class="review-select" data-name="${e(p.name)}" aria-label="${e(__("Select {0}", [p.name]))}" ${this.selected.has(p.name) ? "checked" : ""}></td>
 				<td><a href="/app/sales-prospect/${encodeURIComponent(p.name)}">${e(p.business_name || p.name)}</a>
 					<div class="small text-muted">${e(p.city || "")} ${p.source_type ? "· " + e(p.source_type) : ""}</div></td>
 				<td>${e(p.reason.text)}</td>
