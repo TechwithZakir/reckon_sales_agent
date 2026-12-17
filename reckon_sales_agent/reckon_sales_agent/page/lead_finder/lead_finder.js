@@ -2,6 +2,10 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["lead-finder"].on_page_load = function (wrapper) {
+		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
+		if (!document.getElementById("rsa-focus-lead-finder")) {
+			$(`<style id="rsa-focus-lead-finder">.page-container[data-page-route="lead-finder"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Lead Finder Studio"), single_column: true });
 		page.add_inner_button(__("Prospect Review"), () => frappe.set_route("sales-review"));
 		page.add_inner_button(__("Sales Analytics"), () => frappe.set_route("sales-analytics"));

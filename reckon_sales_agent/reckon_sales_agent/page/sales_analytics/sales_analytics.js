@@ -2,6 +2,10 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["sales-analytics"].on_page_load = function (wrapper) {
+		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
+		if (!document.getElementById("rsa-focus-sales-analytics")) {
+			$(`<style id="rsa-focus-sales-analytics">.page-container[data-page-route="sales-analytics"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Sales Analytics"), single_column: true });
 		page.add_inner_button(__("Agent Studio"), () => frappe.set_route("sales-agent"));
 		wrapper.dashboard = new Dashboard(page);

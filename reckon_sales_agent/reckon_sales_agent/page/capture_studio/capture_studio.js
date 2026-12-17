@@ -2,6 +2,10 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["capture-studio"].on_page_load = function (wrapper) {
+		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
+		if (!document.getElementById("rsa-focus-capture-studio")) {
+			$(`<style id="rsa-focus-capture-studio">.page-container[data-page-route="capture-studio"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Capture Studio"), single_column: true });
 		page.add_inner_button(__("Campaign Studio"), () => frappe.set_route("campaign-studio"));
 		page.add_inner_button(__("Automation Studio"), () => frappe.set_route("automation-studio"));

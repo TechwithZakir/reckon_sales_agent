@@ -3,6 +3,10 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
 	frappe.pages["lead-capture-tokens"].on_page_load = function (wrapper) {
+		// Keyboard users must see where they are: every field, link and button gets a clear focus ring.
+		if (!document.getElementById("rsa-focus-lead-capture-tokens")) {
+			$(`<style id="rsa-focus-lead-capture-tokens">.page-container[data-page-route="lead-capture-tokens"] :is(button, input, select, textarea, a, th[tabindex]):focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }</style>`).appendTo(document.head);
+		}
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Save to Reckon (Chrome extension)"), single_column: true });
 		page.add_inner_button(__("Review prospects"), () => frappe.set_route("sales-review"));
 		wrapper.lct = new TokenPage(page);
