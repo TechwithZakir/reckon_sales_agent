@@ -22,6 +22,11 @@ class RefusalsAreTranslated(unittest.TestCase):
         composer = (ROOT / "public" / "js" / "conv" / "conv_composer.js").read_text(encoding="utf-8")
         self.assertIn("__(plain(w.reason, 200))", composer)
 
+    def test_the_template_refusal_for_a_company_without_a_number_uses_the_connect_sentence(self):
+        src = (ROOT / "conversations" / "wa_templates.py").read_text(encoding="utf-8")
+        self.assertIn('NO_ACCOUNT = "Connect your WhatsApp number first."', src)
+        self.assertNotIn("Integrations, WhatsApp", src)
+
 
 if __name__ == "__main__":
     unittest.main()
