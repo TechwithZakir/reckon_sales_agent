@@ -22,9 +22,12 @@ def summarise(findings: list[dict]) -> list[str]:
 def main(argv: list[str]) -> int:
     path = Path(argv[1])
     findings = json.loads(path.read_text(encoding="utf-8")) if path.exists() and path.stat().st_size else []
-    for line, item in zip(summarise(findings), findings):
+    lines = summarise(findings)
+    for line in lines:
         print(line)
-        print(f"::error file={item.get('File', '')},line={item.get('StartLine', 1)}::gitleaks {line} (value hidden)")
+    if lines:
+        # One annotation for everything: GitHub shows only the first 10 annotations of a step.
+        print("::error title=gitleaks findings (values hidden)::" + "%0A".join(sorted(set(lines))))
     print(f"gitleaks: {len(findings)} finding(s)")
     return 1 if findings else 0
 
