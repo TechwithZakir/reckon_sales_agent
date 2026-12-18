@@ -70,7 +70,7 @@ These decide whether the real-account features can go live. Everything else can 
 | B3 | Phase 5: Canva OAuth, export as a new Drive revision, publishing integration tests | Needs O7 for the real part |
 | B4 | Phase 6: load, migration, backup and restore rehearsal; failure injection on real services | Runbooks exist; the real rehearsal is not yet run |
 | B5 | Blueprint 17.5 sandbox acceptance run (15 steps, `docs/release/acceptance-17-5.md`) | Auto parts pass in CI; manual steps not yet ticked and dated |
-| B6 | CI hardening: secret, dependency and licence scans | Not yet added |
+| B6 | CI hardening: secret, dependency and licence scans | Done 2026-12-18 (`docs/release/ci-scans.md`) |
 | B7 | Publishing dynamic security tests | Not written |
 | B8 | Real-channel checks (email, Telegram, Facebook, Instagram) | Need O5 |
 
@@ -91,7 +91,7 @@ Support assistant and WhatsApp auto-reply (O3), real posting to any platform (O5
 - [x] Page-by-page UI test (navigation, events, layout, labels, Aura theme), fixed and re-tested over 5 rounds, deployed as `a0bd70b` - 2026-12-18 (section 8)
 - [ ] B4 backup and restore rehearsal run
 - [ ] B5 manual acceptance steps ticked
-- [ ] B6 scans added and green
+- [x] B6 scans added and green - 2026-12-18, e58856c (CI #551, Security scans #4); no real secrets or vulnerable Python packages; `e2e` Playwright 1.48.2 dev-tool advisory left as a CI warning until the pin is raised to 1.55.1 (see `ci-scans.md`)
 - [ ] Owner decisions O8 and the contracts approval O11
 - [ ] Production deploy with backups, smoke checks, rollback path confirmed
 
