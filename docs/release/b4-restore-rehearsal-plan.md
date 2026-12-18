@@ -23,7 +23,7 @@ Written 2026-12-18 by the lead. Gate B4 in `release-readiness-2026-12.md`. Nothi
 | # | Step | Who | Done when |
 |---|---|---|---|
 | 1 | Check the script before use: table names in `restore_drill.sh` (`tabMedia Asset`, `tabMedia Job`, `tabMedia Usage`, `tabAgent Execution`) match real DocType names; add Sales Lead, Conversation, Sales Campaign and Sales Suppression Entry counts; copy the source `encryption_key` into the drill site config before the restore | lead session (script edit, tested with `DRY_RUN=1` locally) | dry run prints the intended commands |
-| 2 | Pre-flight on the server: `df -h`, backup list for erpdev and distribution (name, size, age), scheduler backing up nightly | devops session over SSH, read-only | list recorded in the drill log |
+| 2 | DONE 2026-12-18 (result in `backup-restore.md`). Pre-flight on the server: `df -h`, backup list for erpdev and distribution (name, size, age), scheduler backing up nightly | devops session over SSH, read-only | list recorded in the drill log |
 | 3 | Run `restore_drill.sh` for erpdev with a stopwatch | owner starts it with the DB root password in their shell, or runs the script's paste-ready command | script ends with "Drill finished"; time recorded |
 | 4 | Compare counts, open the drill site once (Administrator login not needed: run the import smoke and a `frappe.get_all` count) and confirm one encrypted field (Drive or Meta token on a test Company) decrypts | devops session | counts equal, token reads |
 | 5 | Drop the drill site (the script does this); confirm the site folder and database are gone and disk is back | devops session | `bench list-sites` clean |

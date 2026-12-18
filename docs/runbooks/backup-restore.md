@@ -11,4 +11,18 @@ Backups are **database only**: customer media lives on each customer's Google Dr
 - A restored database still points at each company's Drive connection; the stored tokens are encrypted with the site's
   `encryption_key`. Back up `site_config.json` separately and securely, otherwise tokens cannot be decrypted.
 
-Drill log: _no drill has been run yet._
+## Pre-flight, 2026-12-18 (read-only, over SSH; nothing changed)
+
+| Check | Result |
+|---|---|
+| Disk | 61 GB, 26 GB used, 36 GB free (42 %); memory 7.9 GB, 6.4 GB available. Enough: a restore needs about 3 times the backup size (about 18 MiB) |
+| Backup schedule | bench auto backup every 6 hours for all sites (`0 */6 * * *`, log `logs/backup.log`), plus one before every deploy. So the worst-case data loss for a database fault is about 6 hours (RPO), better than the 24 hours proposed |
+| erpdev backups | 10 database backups kept, newest `20261218_002118` (5.7 MiB), folder 57 MB |
+| distribution (production) backups | 3 database backups kept, newest `20261218_002122` (5.2 MiB), folder 16 MB. Only 3 are kept, so the weekly offsite copy matters |
+| Site config backups | each backup has a `site_config_backup.json` beside it (about 1 KB). It holds the site's `encryption_key`, so treat that folder as secret and never copy it into the repo, chat or Drive |
+| Leftover drill sites | none |
+| Bench | 5.31.0 |
+
+Not yet decided: where the weekly offsite copy goes (owner).
+
+Drill log: _the restore drill itself has not been run yet._
