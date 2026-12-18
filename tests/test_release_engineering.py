@@ -92,6 +92,24 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("*.localhost|*.test", text)
         self.assertNotIn("password=", text.lower().replace("db_root_password=", ""))
 
+    def test_restore_drill_checks_secrets_and_real_table_names(self):
+        text = self.sh("restore_drill.sh")
+        for needle in ("tabCRM Lead", "tabSales Conversation", "tabMedia Generation Job", "auth_decrypt_report", "encryption_key"):
+            self.assertIn(needle, text)
+        self.assertNotIn("tabMedia Job", text)
+        self.assertNotIn("echo \"$key", text)  # the key is never printed
+
+    def test_count_undecryptable_reports_counts_only(self):
+        from reckon_sales_agent.observability.smoke import count_undecryptable
+
+        def decrypt(v):
+            if v == "bad":
+                raise ValueError("secret-value-should-not-leak")
+            return v
+
+        self.assertEqual(count_undecryptable(["a", "bad", "b"], decrypt), {"checked": 3, "undecryptable": 1})
+        self.assertEqual(count_undecryptable([], decrypt), {"checked": 0, "undecryptable": 0})
+
     def test_load_test_refuses_production_and_unsafe_limits(self):
         lt = load("load_test")
         self.assertIsNotNone(lt.validate("https://app.reckon.tech", 2, 10, True))

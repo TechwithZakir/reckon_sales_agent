@@ -36,3 +36,32 @@ def import_all(package_name: str = "reckon_sales_agent", importer=importlib.impo
         raise RuntimeError(f"{len(failures)} of {len(names)} modules failed to import:\n" + "\n".join(failures))
     print(f"imported {len(names)} modules")
     return {"modules": len(names), "failed": 0}
+
+
+def count_undecryptable(rows, decrypt) -> dict:
+    """Pure helper: try to decrypt each stored secret; return counts only, never a value or a name."""
+    bad = 0
+    for value in rows:
+        try:
+            decrypt(value)
+        except Exception:  # noqa: BLE001 - any failure means the key does not fit
+            bad += 1
+    return {"checked": len(rows), "undecryptable": bad}
+
+
+def auth_decrypt_report() -> dict:
+    """Restore drill check: do the stored passwords and tokens still decrypt with this site's encryption key?
+
+    ``bench --site <site> execute reckon_sales_agent.observability.smoke.auth_decrypt_report``
+    Prints and returns counts only. Raises when any value cannot be read, so a drill without the source
+    ``encryption_key`` fails loudly instead of passing quietly.
+    """
+    import frappe
+    from frappe.utils.password import decrypt
+
+    rows = [r[0] for r in frappe.db.sql("select `password` from `__Auth` where `encrypted` = 1")]
+    report = count_undecryptable(rows, decrypt)
+    print(f"stored secrets checked: {report['checked']}, could not be read: {report['undecryptable']}")
+    if report["undecryptable"]:
+        raise RuntimeError(f"{report['undecryptable']} stored secrets cannot be decrypted with this site's key")
+    return report
