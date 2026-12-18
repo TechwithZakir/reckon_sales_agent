@@ -11,7 +11,7 @@ account), BLOCKED (waits for the owner, a key or Meta), OPEN (work not finished)
 
 | Area | State | Note |
 |---|---|---|
-| Platform (Company tenancy, permissions, approvals, budgets) | DONE | Tenant matrix and security suites in CI; 5,061 tests, CI green |
+| Platform (Company tenancy, permissions, approvals, budgets) | DONE | Tenant matrix and security suites in CI; 5,204 tests, CI green (#545) |
 | LangGraph runtime | DONE | Runs, pauses, resumes, recovers on erpdev |
 | Google Drive media storage | DONE (Testing mode app) | Real consent and upload verified; the Google app is still in Testing, see 3 |
 | Media Studio (images) | BUILT | Verified with the fake image provider; no real image key yet |
@@ -66,7 +66,7 @@ These decide whether the real-account features can go live. Everything else can 
 | # | Item | State |
 |---|---|---|
 | B1 | F-3 (key shapes in Drive error text), F-7 (provider secrets readable by role), F-6 (company in unique keys) | Sprint 6 session working |
-| B2 | Combined browser test of every module after the deploy | Queued after the deploy |
+| B2 | Combined browser test of every module after the deploy | Done 2026-12-17; page-by-page UI program done 2026-12-18 (section 8) |
 | B3 | Phase 5: Canva OAuth, export as a new Drive revision, publishing integration tests | Needs O7 for the real part |
 | B4 | Phase 6: load, migration, backup and restore rehearsal; failure injection on real services | Runbooks exist; the real rehearsal is not yet run |
 | B5 | Blueprint 17.5 sandbox acceptance run (15 steps, `docs/release/acceptance-17-5.md`) | Auto parts pass in CI; manual steps not yet ticked and dated |
@@ -88,6 +88,7 @@ Support assistant and WhatsApp auto-reply (O3), real posting to any platform (O5
 
 - [x] Security fixes deployed with backups (F-3 to F-10 closed; F-7 hardening is a decision, see 7) - 2026-12-17, 76ed82b
 - [x] Combined browser test run on erpdev and re-tested after the fix deploy 89486de - 2026-12-17 (one open item, D-8; see 7)
+- [x] Page-by-page UI test (navigation, events, layout, labels, Aura theme), fixed and re-tested over 5 rounds, deployed as `a0bd70b` - 2026-12-18 (section 8)
 - [ ] B4 backup and restore rehearsal run
 - [ ] B5 manual acceptance steps ticked
 - [ ] B6 scans added and green
@@ -119,3 +120,29 @@ Open decisions for the owner: F-7 (moving provider secrets to a higher permissio
 entering their own keys on the settings forms; Frappe already masks them and a test shows no endpoint returns one in
 clear text); the chat, rating and widget frame pages still raise bare errors for a bad key or token (CA3 lane, needs an
 asset-version bump).
+
+## 8. Page-by-page UI test program, 2026-12-17 to 2026-12-18 (erpdev, Administrator, English)
+
+Ordered by the owner: test every page for navigation, submission, events, UI response, layout, fields, labels and the
+shared Aura theme classes; list bugs; fix all; re-test; repeat until none are left. Five areas, one bug list each in
+`docs/release/ui-bug-list-*-2026-12-17.md`. 130 bugs found in round 1, fixed over rounds 2 to 5, deployed in three
+steps (`9b91493`, `f75fab1`, `a0bd70b`), each with backups of erpdev and production first and a clean migrate.
+
+| Area | Found | State after round 5 |
+|---|---|---|
+| Conversations | 27 (+CV-028) | 25 fixed, CV-018 partly (tab not in the address), CV-014 unchanged by design |
+| Social Content | 28 (+SC-029 to SC-032) | all fixed or answered; SC-014 decided, SC-015 handled by plain description, SC-017 Aura rule outside this repo, SC-022 caching not adopted (owner decision) |
+| Lead Agent | 24 (+LA-025, LA-026) | all pass |
+| Campaigns and lists | 26 | 21 fixed, CL-021 partly (font sizes in px), CL-012 not a bug, CL-008/013/018 lead-owned or Frappe defaults |
+| Sales core | 25 | SA-001 to 008, 011, 015 to 018, 020 to 022, 025 pass; SA-009/010/012/019/023 not code bugs or not reproduced; Meetings "Book" time prompt and Frappe list icon buttons still use Frappe defaults |
+
+Real problems found beyond wording: inbox panel collapse hid the whole panel with no way back (CV-019, SA-020/021);
+HTML injection in the Library delete confirm (SC-004); a stale script tag on four pages kept old scripts in browsers, so
+earlier fixes did not show (fixed by a version bump); Block and Delete acted with no confirmation; blank records could
+be saved; several pages used their own colours or inline styles instead of the Aura variables.
+
+Naming changes live now (new records only): Sales Suppression Entry `DNC-#####`, Sales Message Template `TPL-#####`.
+
+Not tested, needs the owner or real records: data export download, "Try it", Merge, non-manager login, Bangla Home lines
+stored in old summaries. Four QA4- test records on erpdev (two Media Studio jobs, two extension connections) wait for the
+owner's own yes in the Sprint 6 session.
