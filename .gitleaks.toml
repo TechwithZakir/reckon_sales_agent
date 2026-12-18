@@ -17,3 +17,21 @@ paths = [
 regexes = [
   '''(?i)(fake|example|dummy|placeholder|redacted|changeme|not-a-real|x{6,})''',
 ]
+
+# Reviewed false positives from the first full-history scan (2026-12-18), all for the generic-api-key rule only, so any
+# other rule still fires on these files. Each one is an obvious test key (tok-SECRET-..., sk-test-..., AIza...SECRET...),
+# a module or file name, or a map of asset file names to their sha256 checksums. None is a credential.
+[[allowlists]]
+description = "Reviewed test keys, identifiers and checksums (generic-api-key only)"
+targetRules = ["generic-api-key"]
+paths = [
+  '''docs/conversation-agent/ca1-notes\.md''',
+  '''extension/dev/mock_server\.mjs''',
+  '''tests/conv_asset_versions\.json''',
+  '''tests/test_channel_publish\.py''',
+  '''tests/test_conv_api_channel\.py''',
+  '''tests/test_conv_i18n\.py''',
+  '''tests/test_media_providers\.py''',
+  '''tests/test_places_lookup\.py''',
+  '''tests/test_video_google\.py''',
+]
