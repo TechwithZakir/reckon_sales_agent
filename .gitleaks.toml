@@ -1,0 +1,19 @@
+# Gitleaks configuration (CI job `history-secrets` in .github/workflows/security-scans.yml).
+# Start from gitleaks' built-in rules and only add path/regex allowlists for known test fixtures.
+# Every entry needs a reason. Never allowlist a real credential: rotate it instead (docs/release/ci-scans.md).
+title = "Reckon Sales Agent"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures that build secret-shaped strings on purpose (same list as .github/secret-scan-allowlist.txt)"
+paths = [
+  '''tests/test_security_secrets_exposure\.py''',
+  '''tests/test_release_.*\.py''',
+  '''docs/security/.*''',
+]
+# Obvious placeholders, as in scripts/secret_scan.py.
+regexes = [
+  '''(?i)(fake|example|dummy|placeholder|redacted|changeme|not-a-real|x{6,})''',
+]

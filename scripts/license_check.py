@@ -11,8 +11,11 @@ copyleft or unknown dependency is a deliberate, recorded decision.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
+
+COPYLEFT = re.compile(r"(?i)(?<![a-z])(a?gpl|lgpl|sspl|eupl|cpal|osl)(?:v?\d|(?![a-z]))|general public licen|server side public")
 
 ALLOWLIST = Path(__file__).resolve().parent.parent / ".github" / "license-allowlist.json"
 
@@ -33,7 +36,8 @@ def violations(packages: list[dict], policy: dict) -> list[str]:
         if not parts or licence in ("unknown", ""):
             bad.append(f"{name}: licence unknown")
         elif not any(any(a in part for a in policy["allowed"]) for part in parts):
-            bad.append(f"{name}: {pkg.get('License')}")
+            kind = "COPYLEFT (GPL/AGPL family) " if COPYLEFT.search(licence) else ""
+            bad.append(f"{name}: {kind}{pkg.get('License')}")
     return bad
 
 

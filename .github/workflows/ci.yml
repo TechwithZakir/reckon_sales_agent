@@ -74,10 +74,12 @@ jobs:
           python -m pip install --upgrade pip
           python scripts/declared_requirements.py > requirements-declared.txt
           python -m pip install -r requirements-declared.txt
-          python -m pip install pip-audit pip-licenses cyclonedx-bom
+          python -m pip install "pip-audit==2.10.1" "pip-licenses==6.0.2" "cyclonedx-bom==9.0.2"
       - name: Known vulnerabilities (pip-audit)
         run: python -m pip_audit --strict --desc
-      - name: Licences against .github/license-allowlist.json
+      - name: Licences of the direct dependencies (report)
+        run: python scripts/licence_report.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Licences against .github/license-allowlist.json (GPL/AGPL and other copyleft fail)
         run: pip-licenses --format=json | python scripts/license_check.py
       - name: Software bill of materials (CycloneDX)
         run: cyclonedx-py environment --output-format JSON -o sbom.json

@@ -1,0 +1,71 @@
+name: Security scans
+
+# Gate B6 (docs/release/release-readiness-2026-12.md). The tracked-file secret scan, pip-audit, licence check and SBOM
+# live in ci.yml (jobs `secrets` and `dependencies`). This workflow adds the git-history secret scan and the JavaScript
+# dependency audit. How to read a failure: docs/release/ci-scans.md.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly: new advisories appear without any commit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scans-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+
+jobs:
+  history-secrets:
+    name: Secret scan (full git history, gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history, not just the pushed commit
+      - name: Install gitleaks ${{ env.GITLEAKS_VERSION }} (checksum verified)
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "$base/$file"
+          curl -fsSL -o "$RUNNER_TEMP/checksums.txt" "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          (cd "$RUNNER_TEMP" && grep " $file\$" checksums.txt | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: Scan every commit (values are redacted in the log)
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --verbose --exit-code 1 .
+
+  js-dependencies:
+    name: JavaScript dependency audit (npm)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Runtime dependencies must be absent or clean (extension has none; it ships as-is)
+        run: |
+          set -euo pipefail
+          for dir in extension e2e; do
+            echo "== $dir"
+            (cd "$dir" && npm install --package-lock-only --ignore-scripts --no-fund --no-audit >/dev/null && npm audit --omit=dev --audit-level=low)
+          done
+      - name: Dev dependencies (e2e test tooling), high and critical
+        # Not shipped to customers, so a finding is a visible warning, not a red build, until the owner bumps the pin
+        # (open finding: @playwright/test 1.48.2, see docs/release/ci-scans.md). Remove continue-on-error once clean.
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cd e2e
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit >/dev/null
+          npm audit --audit-level=high || { echo "::warning title=e2e dev dependency advisory::npm audit found high advisories in e2e (dev only); see docs/release/ci-scans.md"; exit 1; }
