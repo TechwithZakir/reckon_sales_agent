@@ -42,7 +42,10 @@ jobs:
           "$RUNNER_TEMP/gitleaks" version
       - name: Scan every commit (values are redacted in the log)
         run: |
-          "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --verbose --exit-code 1 .
+          set +e
+          "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 0 \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" .
+          python scripts/gitleaks_summary.py "$RUNNER_TEMP/gitleaks.json"
 
   js-dependencies:
     name: JavaScript dependency audit (npm)
