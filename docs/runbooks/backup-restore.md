@@ -25,4 +25,15 @@ Backups are **database only**: customer media lives on each customer's Google Dr
 
 Not yet decided: where the weekly offsite copy goes (owner).
 
-Drill log: _the restore drill itself has not been run yet._
+Drill log:
+
+| Date | Source | Backup | Result |
+|---|---|---|---|
+| 2026-12-19 | erpdev.reckon.tech | `20261219_172509` database, 5.7 MiB, taken by the drill | Restore and migrate into `restore-drill.localhost` worked; 770 modules imported, 0 failed; all 11 compared tables (Company 16, CRM Lead 7, Sales Campaign 2, Sales Conversation 15, Suppression Entry 3, Media Asset 10, Media Generation Job 11, Media Generation Usage 46, Agent Execution 4, Sales Usage Ledger 225, `__Auth` 49) equal source and restored. Drill site dropped, its archive folder, uploaded files and key copy deleted; no leftover site; disk unchanged (36 GB free). |
+
+Findings from the 2026-12-19 drill:
+- The script stopped at the secrets check because the server still ran app commit `a0bd70b`, which predates `auth_decrypt_report`; it exited before the count step and the drop, so both were done by hand (counts by read-only query, drop with `drop_wrap`). Deploy `b8641b5` or later before the next drill.
+- Stored secrets: 29 rows with `encrypted = 1`; 15 decrypt, 14 do not. The live erpdev site gives the same 15 and 14, so the restore is not the cause (the drill site key equals the source key). The 14 are probably old tokens saved under an earlier key; find and re-save or delete them (owner decision). Counts only were read; no value was shown.
+- `bench new-site` and `bench restore` both ask `Enter mysql super user [root]:` even with `--db-root-password`; someone must press Enter at each, so run the drill in a terminal with a person present, or add the `--mariadb-root-username root` option to the script.
+- Windows OpenSSH rejects the key file's permissions; use Git's `ssh.exe` or a copy with locked-down permissions.
+- Timing: the drill needed about 14 minutes by the clock (backup 17:25, drop 17:39) including waits for human input, so a restore itself is well under the 60 minute RTO target.

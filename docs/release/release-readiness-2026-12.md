@@ -68,7 +68,7 @@ These decide whether the real-account features can go live. Everything else can 
 | B1 | F-3 (key shapes in Drive error text), F-7 (provider secrets readable by role), F-6 (company in unique keys) | Sprint 6 session working |
 | B2 | Combined browser test of every module after the deploy | Done 2026-12-17; page-by-page UI program done 2026-12-18 (section 8) |
 | B3 | Phase 5: Canva OAuth, export as a new Drive revision, publishing integration tests | Needs O7 for the real part |
-| B4 | Phase 6: load, migration, backup and restore rehearsal; failure injection on real services | Runbooks exist; the real rehearsal is not yet run |
+| B4 | Phase 6: load, migration, backup and restore rehearsal; failure injection on real services | Restore drill run 2026-12-19 on erpdev (counts equal, 770 modules import); rollback check, offsite copy and the 14 unreadable secrets still open |
 | B5 | Blueprint 17.5 sandbox acceptance run (15 steps, `docs/release/acceptance-17-5.md`) | Auto parts pass in CI; manual steps not yet ticked and dated |
 | B6 | CI hardening: secret, dependency and licence scans | Done 2026-12-18 (`docs/release/ci-scans.md`) |
 | B7 | Publishing dynamic security tests | Not written |
