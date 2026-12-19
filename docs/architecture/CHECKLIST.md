@@ -89,10 +89,11 @@ Lead
 - Gate: exports and publishing follow approval and storage rules
 
 ## Phase 6: QA, security and release
+- [x] Page-by-page UI test program (5 areas, 5 rounds, fixed and deployed by 2026-12-18; results in `docs/release/release-readiness-2026-12.md` section 8)
 - [ ] Tenant isolation, permission, SSRF, prompt injection, malicious upload tests
 - [ ] Failure injection (provider, Drive, worker crash, duplicate webhook)
-- [ ] Load, migration, backup and restore tests
-- [ ] CI hardening (secret, dependency and licence scans)
+- [ ] Load, migration, backup and restore tests (B4: plan, script fix and read-only server check done 2026-12-18; the restore drill itself not yet run, see `docs/release/b4-restore-rehearsal-plan.md`)
+- [x] CI hardening (secret, dependency and licence scans): done 2026-12-18 (B6, CI #551, Security scans #4; see `docs/release/ci-scans.md`)
 - [ ] Sandbox acceptance run (blueprint 17.5)
 - [ ] Production release approval
 - Gate: all release gates pass
@@ -139,3 +140,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 | 2026-12-10 | 5 | Canva gate written from official docs: conditional go, build against a fake client; real use depends on whether outside-company Connect integrations are allowed without Canva Enterprise (open item 6.1) | see git log |
 | 2026-12-14 | Conversations | Step 0 done by the lead: contracts frozen, stubs, fakes, 34 DocTypes, hooks, sidebar. CA1 to CA4 can start in parallel | see git log |
 | 2026-12-14 | Social Content | Plan written; SC1 to SC4 built in parallel and registered by the lead (DocTypes, pages, sidebar group, scheduler, bn.csv). Content tests green locally; other teams' work in the tree still fails some shared tests | see git log |
+| 2026-12-18 | 6 | UI test program finished (5 rounds, 130+ bugs, deployed in three steps with backups first); B6 scans green; B4 plan, drill script fix and read-only server check done; drill, B5 acceptance and owner decisions still open | d536fd9 |
