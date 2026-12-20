@@ -38,3 +38,16 @@ None. No `MAN-core` record was created (the test only read data and opened forms
 ## Light theme retake
 
 All screenshots were retaken in the light theme. Nothing new looked wrong. The only difference found is C-7, which now affects the dark theme only. The help hint (C-8) is a dark box in the light theme, so it stands out more.
+
+## Records created (for later clean-up)
+
+All on erpdev.reckon.tech, made through the normal screens. Nothing was sent or approved, and no AI credit was used. Nothing was deleted.
+
+| Record | Name | How |
+|---|---|---|
+| Sales Prospect | PROS-001644, "MAN-core Rose Textiles Ltd" (rose@example.com, +8801000000001) | New Sales Prospect form |
+| Sales Prospect | PROS-001645, "MAN-core Blue Pharma Ltd" (blue@example.com, +8801000000002) | New Sales Prospect form |
+| Sales Prospect | PROS-001646, "MAN-core Green Foods Ltd" (green@example.com, +8801000000003) | New Sales Prospect form |
+| Sales Meeting (+ its calendar Event and CRM task) | Tue 22 Dec 10:00, Wed 23 Dec 15:00, Thu 24 Dec 11:30, one for each prospect above | Meetings, New meeting, Save |
+
+Inbox stayed empty: a conversation cannot be created from the screen without sending a message, and the new list shows no rows anyway (C-2), so I did not fake rows in the database. The Inbox screenshots still show the empty list. (The earlier line "no MAN-core records were created" no longer applies.)

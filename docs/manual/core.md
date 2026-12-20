@@ -399,8 +399,14 @@ connected in Desk, new meetings are added to it.
 
 ## Good to know
 - Nothing is sent to the lead until you approve the invitation.
-- Not tested, because the sandbox has no meetings: booking buttons, outcome buttons, Reschedule, Cancel, the Details window
-  and the calendar links. **Save** in New meeting was not pressed.
+- The screenshots show three sample meetings (MAN-core test leads with example.com emails), booked by hand with **New meeting**.
+  Tested: **New meeting** with **Save**, the Agenda, Week and All meetings views, and the **Details** window with its calendar
+  links. Not tested: **Reschedule**, **Cancel**, the outcome buttons (**Held**, **No-show**, **Cancelled**), **To book** and
+  **Let the agent propose three times**, because they change or cancel a booking or call the AI.
 - The page works at phone width (390 px): tiles in two columns, **New meeting** becomes the blue plus button.
 
 ![Meetings on a phone](images/core/27-meetings-phone.png)
+
+The **Details** window of a booked meeting:
+
+![Meeting details](images/core/30-meetings-details.png)
