@@ -11,7 +11,7 @@ This chapter covers the six places where you plan, write and watch outbound mess
 
 **Read this first: nothing here sends anything by itself.** A campaign is approved by a person before it starts. On the test
 site (erpdev) sending is switched off, so campaigns run as tests and reach nobody; the Campaigns overview says so in a banner.
-The screenshots come from that test site with test data, in the dark theme. Bugs found while testing are listed in
+The screenshots come from that test site with test data, in the light theme. Bugs found while testing are listed in
 [campaigns-bugs.md](campaigns-bugs.md).
 
 All six pages are in the left menu under **Campaign**: *Campaigns*, *Signup forms and lists*, *Automations*, *Message templates*,
@@ -148,7 +148,7 @@ Buttons on the top right depend on the status:
 
 ![Content check](images/campaigns/21-check-content.png)
 
-On the test site the check answers "AI claim check could not run: The AI service did not accept the key. Ask your administrator to check it in Integrations." That is a sandbox setting, not a mistake of yours.
+When the draft is fine the window says "No issues found." If the AI service is not set up (an earlier test run on the test site, before its key was fixed, showed "AI claim check could not run: The AI service did not accept the key. Ask your administrator to check it in Integrations."), the check says so and a banner stays on the campaign; that is a setting for your administrator, not a mistake of yours.
 
 **Open the form** shows the Sales Campaign record (company, name, status, channel, offer, goal, language, audience, minimum fit score,
 daily limit, start and end date, pilot, steps table) with the buttons Submit for Approval, Write with AI, Check Content, Analyze with AI:

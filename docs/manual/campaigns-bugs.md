@@ -1,6 +1,6 @@
 # Campaigns chapter: bugs and findings
 
-Tested on the sandbox `https://erpdev.reckon.tech` as System Admin, desktop 1440 px and phone 390 px, dark theme. Sending is
+Tested on the sandbox `https://erpdev.reckon.tech` as System Admin, desktop 1440 px and phone 390 px. Screenshots retaken in the light theme. Sending is
 switched off on the sandbox. No console errors on any page; the only failed request was the expected 417 when a bad value
 was saved (see C-11).
 
@@ -18,6 +18,7 @@ was saved (see C-11).
 | C-10 | Signup forms and lists, Clean list | Open Clean list | Each address once | `info@aristopharma.com` and `info@bmtf.com.bd` appear twice in the Risky list (two different lead records with the same address). The "19 addresses" total counts both | Low | Not fixed, belongs to Find customers (duplicate leads); recorded for the owner |
 | C-11 | Do-not-contact list, New | Save with Value `not-an-email` | A friendly message | "not-an-email is not a valid email." is shown (good). The server logs a 417 response, which is normal for a validation message | Info | Works as designed |
 | C-12 | Do-not-contact list, form | Open a saved entry | Technical fields hidden | The form shows Display Value and Value Hash (read only). The list correctly shows only the masked value. The full address is visible on the form for managers | Info | Works as designed; Value Hash could be hidden from business users |
+| C-13 | Message templates, builder, right panel (light theme) | Open a template; look at Subject lines · A/B test | Subject line readable | In the light theme the subject line row had a dark navy background with dark text, almost unreadable (the CSS used the "text on accent" colour as a background) | Medium | Fixed in `sales_templates.css` (row now uses the card colour and text colour); not yet checked live, needs a deploy |
 
 ## Not tested, and why
 - Campaign buttons that change state or can lead to sending: **Submit for approval**, **Approve and start**, **Pause**,
