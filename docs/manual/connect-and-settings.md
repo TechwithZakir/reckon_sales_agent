@@ -1,5 +1,9 @@
 # Connect and settings
 
+## Overview
+
+These seven pages are the control room of the Sales Agent. This is where you connect the tools your leads use (WhatsApp, email, Facebook and more), decide how much the agent may do on its own, keep an eye on what it is doing and what it costs, and look after people's data. You set most of it up once, then come back when something changes or something looks wrong. Everything on these pages is about your own company; other companies on the platform never see it.
+
 This chapter covers the seven pages under **Connect and settings** in the Sales Agent menu:
 
 | Menu label | What it is | Section |
@@ -27,7 +31,14 @@ Who can do what (as seen on screen):
 
 ## 1. Integrations
 
-**What it is for.** One place to connect the channels and services your leads and agents use: chat, WhatsApp, social pages, calls, SMS, email,
+**What this is for.** Integrations is the list of every channel and service the Sales Agent can use to reach people or to do its work: chat and social accounts, email, phone, the AI itself and your online shop. Each one is a card that shows plainly whether it works, needs attention or is not set up yet.
+
+**When you would use it.**
+- A sales rep wants to answer WhatsApp messages inside the Sales Agent and checks that WhatsApp is connected.
+- A manager sees a card marked **Needs attention** and opens it to find out what to fix, or what to ask the IT person.
+- The owner wants to know how many messages and AI calls the company may still use today and this month.
+
+**In short.** One place to connect the channels and services your leads and agents use: chat, WhatsApp, social pages, calls, SMS, email,
 online shops, delivery companies and the AI. Each one feeds **Conversations** and the agents.
 **Who uses it.** Admins and managers (people with other roles can look, but not change).
 
@@ -131,7 +142,14 @@ What the panels contain (all 46 were opened and read; none was saved):
 
 ## 2. Chrome extension (Save to Reckon)
 
-**What it is for.** Lets people on your team press **Save** on a business page in Chrome and have the business appear in **Review new leads**. A person still approves every business before anything is sent to it. Every business saved this way counts as one result in your plan's monthly discovery allowance.
+**What this is for.** This page lets your team save a business they are looking at in Chrome straight into the review list, without copying and pasting. Each computer gets its own connection, and you can switch every connection off in one press.
+
+**When you would use it.**
+- A sales rep finds a promising shop on a website and saves it to the review list in two clicks.
+- A manager connects a new laptop for a new team member, or switches off the connection of a laptop that was lost.
+- The owner checks how many businesses were saved today against the plan limits.
+
+**In short.** Lets people on your team press **Save** on a business page in Chrome and have the business appear in **Review new leads**. A person still approves every business before anything is sent to it. Every business saved this way counts as one result in your plan's monthly discovery allowance.
 **Who uses it.** Admins and managers switch it on and see everyone's connections; each team member creates a connection for their own computer.
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Chrome extension** (the page title reads "Save to Reckon (Chrome extension)"). The top-right button **Review new leads** opens the review list.
@@ -189,7 +207,14 @@ The extension sends saved businesses to **Review new leads**; nothing is sent to
 
 ## 3. Settings (Sales Agent Settings)
 
-**What it is for.** The settings record for one company: how much the Sales Agent may send, which AI and channels it uses, autopilot rules, plan limits, meetings and email safety. Each company has exactly one, named after the company.
+**What this is for.** Settings holds the rules of the Sales Agent for your company: what you sell, how much it may do without asking, when it may propose meetings, and how carefully it sends email. It is one form per company.
+
+**When you would use it.**
+- The owner describes what the company sells so drafted messages sound right.
+- A manager keeps **dry run** on while the team is learning, then switches real sending on when ready.
+- A sales lead sets meeting days and hours so the agent only proposes times that suit the team.
+
+**In short.** The settings record for one company: how much the Sales Agent may send, which AI and channels it uses, autopilot rules, plan limits, meetings and email safety. Each company has exactly one, named after the company.
 **Who uses it.** Admins and managers.
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Settings**. This opens a list with one row per company (16 on the test site: Company, Status = Enabled, ID, last updated). Click your company to open its form.
@@ -258,7 +283,14 @@ The title shows an **Enabled** badge when the **Enabled** box is ticked. This is
 
 ## 4. Agent Runs
 
-**What it is for.** Shows the work the Sales Agent has done for you, each as a card with its steps, so you can see, stop or repeat a run.
+**What this is for.** Agent Runs shows the jobs the Sales Agent worked on, step by step, with a plain status for each: done, waiting for you, stopped or did not work. It answers the question "what is the agent doing right now?".
+
+**When you would use it.**
+- A manager asked for a campaign yesterday and wants to see whether it finished.
+- A sales rep sees a run marked **Waiting for you** and goes to approve it.
+- Someone reports a missing result and the manager opens the steps to see where it stopped.
+
+**In short.** Shows the work the Sales Agent has done for you, each as a card with its steps, so you can see, stop or repeat a run.
 **Who uses it.** Admins and managers.
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Agent Runs**. The top-right button **Approval Inbox** opens decisions waiting for you.
@@ -307,7 +339,14 @@ Stopping keeps work already done and prevents further sending. A run that waits 
 
 ## 5. Costs and Usage
 
-**What it is for.** Shows what pictures and videos cost this month against your monthly limit.
+**What this is for.** Costs and Usage shows how much money the pictures, videos, voice and text made by the agent cost this month, against the monthly limit you set. It stops surprises on the bill.
+
+**When you would use it.**
+- The owner checks halfway through the month how much of the budget is used.
+- A marketing lead sees that videos cost the most and decides to make fewer of them.
+- A manager raises the limit for one busy month.
+
+**In short.** Shows what pictures and videos cost this month against your monthly limit.
 **Who uses it.** Admins and managers only (others see "This could not be shown. Only admins and managers can see costs.").
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Costs and Usage**. The top-right button **Media Studio** opens Media Studio.
@@ -340,7 +379,14 @@ Stopping keeps work already done and prevents further sending. A run that waits 
 
 ## 6. Health check
 
-**What it is for.** One screen that says whether the Sales Agent is working and whether anything needs a person. It only reads: counts, ages and costs, never your customers' content.
+**What this is for.** Health check is a one-page answer to "is everything working?". It lists the agent's background work, Google Drive, posting, and recent errors, each with a colour and a short sentence.
+
+**When you would use it.**
+- A manager sees that posts did not go out and checks here before calling the IT person.
+- The IT person opens it after an update to confirm nothing is failing.
+- The owner looks once a week to be sure the system is healthy.
+
+**In short.** One screen that says whether the Sales Agent is working and whether anything needs a person. It only reads: counts, ages and costs, never your customers' content.
 **Who uses it.** Admins and managers. A manager sees their own company; a System Manager sees **Whole site**.
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Health check**. Top-right button **Refresh**.
@@ -382,7 +428,14 @@ Stopping keeps work already done and prevents further sending. A run that waits 
 
 ## 7. Data protection
 
-**What it is for.** Your own rules for contacting businesses you found (countries, reason, notices, how long to keep data) and tools to erase a person's data when they ask. The page says these are your rules, not legal advice: ask your lawyer to confirm them.
+**What this is for.** Data protection is where you handle privacy duties: check whether a person may be contacted, see what would be deleted for a person, and erase a person's data when they ask. Every erasure is kept in a log.
+
+**When you would use it.**
+- A customer writes "delete all my data" and the manager finds and erases that person.
+- A sales rep checks a prospect before contacting them, to be sure they asked not to be contacted.
+- An auditor asks for proof, and the manager shows the erasure log.
+
+**In short.** Your own rules for contacting businesses you found (countries, reason, notices, how long to keep data) and tools to erase a person's data when they ask. The page says these are your rules, not legal advice: ask your lawyer to confirm them.
 **Who uses it.** Admins and managers. Others see the boxes greyed out with "Only admins and managers can change these rules."
 
 **How to open it.** Sales Agent menu → **Connect and settings** → **Data protection**.
