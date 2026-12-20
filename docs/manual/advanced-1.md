@@ -1,5 +1,7 @@
 # Advanced 1: record types for campaigns, audiences and research
 
+**Chapter overview.** This chapter covers twelve plain lists behind the friendly Sales Agent pages: signup forms, saved groups of people, campaigns, message history, AI advice, your business profile and lead searches. You rarely need them for daily work, because Campaigns, Campaign Studio, Capture Studio and Find customers do the same job with guidance. Open the plain list when you want to find one record fast, filter many at once, check what the app has written, or fix a single field. Each section below starts with what the screen is for and when you would use it, then shows how it works.
+
 These are the "Advanced" record types (DocTypes). Most people never need them: the friendly pages (Campaigns, Campaign Studio, Capture Studio, Find customers) change the same records. Open them directly when you want a plain list, a filter, or to fix one field. All screenshots are from the test site, in the light theme.
 
 **How to open any of them:** type the name in the search box at the top left of the Sales Agent app (for example "Sales Segment") and pick the list, or use the sidebar section **Advanced**. Every list has the same tools: ID / Company / name filter boxes, **Filter**, a sort menu (default "Last Updated On"), page sizes 20 / 100 / 500 / 2500 at the bottom, and a purple **Add …** button at the top right. Your company is filled in for you and you only see your own company's records.
@@ -7,6 +9,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 **Who can do what** (roles): *Reckon Sales Agent User* can read most of these, and also create campaigns and lead searches. *Manager* and *Admin* can create and edit setup records. Message activity, campaign people, AI advice and research reports are written by the app, so only read access is given to normal roles.
 
 ## 1. Sales Capture Form (Signup forms)
+**What this is for.** A signup form is how a visitor on your website gives you their name and email so you can contact them. This list holds every form you have made, whether it is a popup, a block on a page or a page of its own.
+
+**When you would use it.**
+- A marketing person wants to find the "Newsletter signup" form quickly and see how many people signed up.
+- A manager wants to check which forms are still Draft and which are Published.
+- A rep needs to change one headline or button word without opening the full studio.
+
 ![List](images/advanced-1/01-capture-form-list.png)
 **Purpose.** A signup form that visitors fill in on your website, as a popup, or on a page of its own. **Created by** a person, normally in Capture Studio ("Signup forms and lists"); the plain form here is for quick fixes. The list says: change them from "Signup forms and lists"; this list is only for finding one quickly. List filters: Status (Draft, Published).
 
@@ -34,6 +43,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 **Related:** receipts of signups, Campaign Studio, Audiences (people who sign up can be tagged and grouped).
 
 ## 2. Sales Segment (Segments)
+**What this is for.** A segment is a saved rule that picks out a group of people, for example "has an email and is in Dhaka". Because it is checked again each time it is used, the group always stays up to date.
+
+**When you would use it.**
+- A rep wants to message everyone who opened an email but never replied.
+- A marketer wants a group of textile companies in one city for a special offer.
+- A manager wants one reusable rule that several campaigns share.
+
 ![List](images/advanced-1/03-segment-list.png)
 **Purpose.** Saved rules that pick people. They are re-checked every time the segment is used, so it is always current. **Created by** a person (Campaign Studio has the friendly builder). The list shows the test segments `MAN-advanced-1 ...`.
 
@@ -52,6 +68,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 **Tested.** Not-JSON text: "The segment's rules are not valid." A rule without a known field: "Rule 1: Choose what to check." Valid rules saved as `SEG-01621`. People now stays 0 until it is counted (see bug A1-07). **Used by:** Audiences of type Segment, campaigns and automations.
 
 ## 3. Sales Audience (Audiences)
+**What this is for.** An audience is the saved list of who a campaign goes to. It can be all your prospects, your CRM leads, hand-picked people, or the people from a segment.
+
+**When you would use it.**
+- A rep wants a campaign to go only to people with an email and a fit score of 60 or more.
+- A manager wants to count how many people a campaign will reach before approving it.
+- A marketer wants to reuse the same group for a second campaign next month.
+
 ![List](images/advanced-1/05-audience-list.png)
 **Purpose.** A saved list of who a campaign goes to. **Created by** a person (Campaign Studio or here). The list shows Audience name, Who is in it, People.
 
@@ -74,6 +97,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 **Buttons.** **Count people** counts the audience now (tested: 6 people, 3 with an email, 6 with a phone, and the time was filled). **Campaign Studio** opens the studio. **Save.** Managers can create and edit but not delete; users can only read.
 
 ## 4. Sales Campaign (Campaigns list)
+**What this is for.** A campaign is one outreach plan: who gets it, what the messages say, and when they go out. This list shows all campaigns in one table with their status.
+
+**When you would use it.**
+- A sales manager wants to see which campaigns are Draft, Active or Paused at a glance.
+- A rep wants to open a campaign to read its steps or check its result counts.
+- A manager reviews a campaign waiting for approval before anything is sent.
+
 ![List](images/advanced-1/07-campaign-list.png)
 **Purpose.** One outreach campaign: who, what to say, when. **Created by** a person. The friendlier view is the "Campaigns" page. List shows Campaign name and Status, with a banner pointing to "Campaigns".
 **Statuses.** Draft, Pending Approval, Approved, Active, Paused, Completed. The status cannot be typed in; it changes through the buttons.
@@ -103,6 +133,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 ![Phone](images/advanced-1/25-campaign-list-phone.png)
 
 ## 5. Sales Campaign Member (People in campaigns)
+**What this is for.** This list shows each person inside a campaign and where they are in the message sequence. The app adds them for you when a campaign is approved or refreshed.
+
+**When you would use it.**
+- A rep wants to see whether a particular person is still receiving the sequence.
+- A manager wants to find people who were kept out on purpose in a pilot.
+- A rep wants to stop messages to someone who has just asked to be left alone.
+
 ![List](images/advanced-1/09-member-list.png)
 **Purpose.** One person inside one campaign, with where they are in the sequence. **Created by** the app when a campaign is approved or refreshed; people normally do not add them. List: ID, Campaign, Prospect, Status.
 **Statuses.** Eligible, Ineligible, Active, Completed, Stopped, Converted, Holdout (kept out on purpose in a pilot).
@@ -112,6 +149,13 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 Fields: Company, Campaign (required), Prospect, CRM Lead, Audience, Email, Phone, Status, Eligibility Reason, Sequence Position, Next Action On, Last Event, Stop Reason. Read only: Came from, Reply Classification, Converted On. The record also shows two internal keys (hidden in the screenshot; bug A1-02). **Button:** **Stop Sequence** appears on people who are still going through the sequence (from the form script; not pressed). Read access for all roles; Admin and Manager cannot edit.
 
 ## 6. Sales Communication Event (Message activity)
+**What this is for.** This is the history book of every message: drafted, approved, sent, opened, replied and so on. The app writes it automatically, so you can trust it as a record of what really happened.
+
+**When you would use it.**
+- A manager wants to check whether a message was really sent or only rehearsed.
+- A rep wants to see when a prospect replied or opened an email.
+- Someone investigating a complaint wants the exact order of events for one person.
+
 ![List](images/advanced-1/11-event-list.png)
 **Purpose.** The history of what happened to each message: drafted, approved, sent, delivered, opened, clicked, replied, unsubscribed and so on. **Created by** the app only. List: ID, Event Type, Campaign.
 **Event types.** drafted, approved, sent, dry_run (a rehearsal, nothing sent), delivered, bounced, replied, positive_reply, meeting_requested, out_of_office, unsubscribed, complained, failed, stopped, task_created, auto_approved, approval_invalidated, received (an incoming message), call_interested, call_callback, call_not_interested, call_wrong_number, call_no_answer, opened, clicked, read.
@@ -121,12 +165,26 @@ Fields: Company, Campaign (required), Prospect, CRM Lead, Audience, Email, Phone
 Fields: Company, Event Type, Campaign, Member, Message, Channel (for example Web Chat), Reply Class, Event Time, Detail. Two technical ids (Provider Message Id, Idempotency Key) are also shown and are hidden in the screenshot (A1-03). Read only for normal roles.
 
 ## 7. Sales Campaign Insight (AI campaign advice)
+**What this is for.** An insight is a short piece of advice about how a campaign is doing, with the numbers behind it. The AI writes it when you ask for an analysis.
+
+**When you would use it.**
+- A manager wants to know why a campaign gets few replies and what to change.
+- A rep wants to compare advice given last week with this week.
+- A team lead wants a written summary to share in a sales meeting.
+
 ![List](images/advanced-1/13-insight-list.png)
 **Purpose.** A saved piece of advice about how a campaign is doing. **Created by** the app when you press **Analyze with AI** on a campaign (not pressed: needs the AI key). The sample in the screenshots was typed in by hand as test data. Fields: Company, Campaign (required: "Campaign is required."), Generated On, Model, Summary, Recommendations, Metrics (the numbers behind it). The campaign shows the latest one under "Latest Insight".
 
 ![Sample insight](images/advanced-1/14-insight-new.png)
 
 ## 8. Sales Business Profile (Your business profile)
+**What this is for.** The business profile tells the app what your company sells, who it sells to and how it should sound. Everything the agents search for or write is based on it, so a good profile gives better results.
+
+**When you would use it.**
+- A new customer sets up the app and checks what it understood from their website.
+- A manager adds competitors and phrases to avoid so messages stay on brand.
+- A rep updates the target regions when the company enters a new city.
+
 ![List](images/advanced-1/15-profile-list.png)
 **Purpose.** What your company sells, to whom, and how it should sound. Everything the agents write or search is based on it. **Created by** a person (onboarding reads your website and fills it). One per company.
 
@@ -146,6 +204,13 @@ Fields: Company, Event Type, Campaign, Member, Message, Channel (for example Web
 Manager and Admin can edit; users can read.
 
 ## 9. Sales Market Brief (Market briefs)
+**What this is for.** A market brief is an AI research summary of your market, with suggested groups of customers to go after. You review it and approve it before anything is created from it.
+
+**When you would use it.**
+- A manager wants ideas for new customer groups before planning the quarter.
+- A marketer wants to see which sources the AI read and what it could not find.
+- A rep approves a brief so ready-made targeting profiles appear.
+
 ![List](images/advanced-1/17-brief-list.png)
 **Purpose.** An AI research summary of your market with suggested segments to target. **Created by** the app from the business profile. **Statuses.** Researching, Ready, Approved, Failed. The status and the research facts are read only.
 
@@ -154,6 +219,13 @@ Manager and Admin can edit; users can read.
 Fields: Title, Business Profile (required), Status, Researched On, Method, Search Providers, Search Requests, Summary (Market Summary), **Segments to Target** (a table you can edit before approval), Evidence and Gaps (Sources Read, What Is Still Unknown), Approval (Approved By / On, Targeting Profiles Created: approving makes Targeting Profiles).
 
 ## 10. Sales Targeting Profile (Who to target)
+**What this is for.** A targeting profile describes the kind of company you want to find: its industry, size, places and keywords. It is a reusable recipe for lead searches.
+
+**When you would use it.**
+- A rep wants to find small knitwear makers in Dhaka and saves the description to use again.
+- A manager previews which searches a profile would run before spending money.
+- A marketer starts a new lead search straight from a saved profile.
+
 ![List](images/advanced-1/19-targeting-list.png)
 **Purpose.** A reusable description of the kind of company to find: market, size, industries, keywords, places. **Created by** a person, or by approving a market brief. List: Profile Name, Market.
 
@@ -166,6 +238,13 @@ Fields: Profile Name (required), Market (B2B, B2B2C, B2G), Company Size (Any, Mi
 ![Preview Searches](images/advanced-1/20c-targeting-preview.png)
 
 ## 11. Sales Discovery Campaign (Lead searches)
+**What this is for.** A lead search is a job that goes out and finds new companies that match your description. You choose the source, what to look for and how many to find.
+
+**When you would use it.**
+- A rep wants 200 new prospects in one city this month.
+- A manager sets a search to repeat weekly so new companies keep arriving.
+- A rep plans a search first and reads the list of searches before paying for it.
+
 ![List](images/advanced-1/21-discovery-list.png)
 **Purpose.** A lead search: which source to use, what to look for, how many. **Created by** a person, by Autopilot, or from a Targeting Profile. **Statuses.** Draft, Planned, Running, Completed, Cancelled.
 
@@ -176,6 +255,13 @@ Fields: Campaign Name and Source Connector (both required; "Campaign Name is req
 **Buttons.** **Preview Plan** (tested: the message "Searches planned" appears and the status becomes Planned), **Start Discovery** (appears when planned; asks "Run N searches now?"; **not pressed**, it spends provider money), **View > Job / Prospects / Review Queue**.
 
 ## 12. Sales Research Report (Research reports)
+**What this is for.** A research report is what the app learned about one prospect's company from its website: a short summary, key facts, what is still unknown and a suggested offer.
+
+**When you would use it.**
+- A rep reads the report before calling a prospect so the first words are relevant.
+- A manager checks which reports failed and why.
+- A rep looks at the suggested offer to decide which product to mention.
+
 ![List](images/advanced-1/23-report-list.png)
 **Purpose.** The saved result of researching one prospect's company. **Created by** the app. **Statuses.** Done, Partial, Failed, Blocked, Skipped. List: ID, Prospect, Status (46 reports on the test site).
 
