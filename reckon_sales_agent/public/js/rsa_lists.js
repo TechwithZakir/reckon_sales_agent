@@ -84,10 +84,13 @@
 		{ title: __("Need help?"), body: __("Press Help at the top of any page for a short guide in plain words. You can replay this tour from there.") },
 	];
 
+	let tour_open = false;
 	function run_tour(force) {
 		try {
 			if (!force && localStorage.getItem("rsa_tour_done")) return;
 		} catch (err) { if (!force) return; }
+		if (tour_open) return;  // the route change and the page-ready timer can both ask: show one tour only
+		tour_open = true;
 		let i = 0;
 		const d = new frappe.ui.Dialog({ title: STEPS[0].title, fields: [{ fieldtype: "HTML", fieldname: "body" }] });
 		const draw = () => {
@@ -102,7 +105,7 @@
 			d.set_secondary_action_label && d.set_secondary_action_label(__("Skip"));
 		};
 		d.set_secondary_action && d.set_secondary_action(() => d.hide());
-		d.onhide = () => { try { localStorage.setItem("rsa_tour_done", "1"); } catch (err) { /* ignore */ } };
+		d.onhide = () => { tour_open = false; try { localStorage.setItem("rsa_tour_done", "1"); } catch (err) { /* ignore */ } };
 		draw();
 		d.show();
 	}

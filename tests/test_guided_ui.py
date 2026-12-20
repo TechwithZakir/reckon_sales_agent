@@ -46,6 +46,9 @@ class GuidedUiTests(unittest.TestCase):
 
     def test_tour_runs_once_and_can_be_replayed(self):
         self.assertIn("rsa_tour_done", LISTS)
+        # the route change and the page-ready timer both start the tour: only one dialog may open
+        self.assertIn("if (tour_open) return;", LISTS)
+        self.assertIn("tour_open = false;", LISTS)
         self.assertIn("window.rsa_run_tour", LISTS)
         self.assertIn("rsa_run_tour", HELP)
 
