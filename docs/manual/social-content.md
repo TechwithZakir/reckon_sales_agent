@@ -68,7 +68,7 @@ Making the plan uses your AI allowance. If the allowance is used up the button i
 Nothing is published from this page. Phone width (390 px) works: the tiles stack two by two.
 ![Hub on a phone](images/social-content/61-phone-hub.png)
 
-*Not tested:* pressing **Write the drafts** (it spends AI allowance and creates many drafts); the **Open** button on the best post (no results exist yet).
+*Not tested:* pressing **Write the drafts** (it spends AI allowance and creates many drafts); the **Open** button on the best post. After a test results file was added, **Last week’s best post** showed the post’s title in a bar.
 
 ---
 
@@ -111,7 +111,9 @@ If that time has already passed you see "That time has already passed. Choose a 
 On a phone (390 px) the month grid turns into a list of days, each with a **+** button.
 ![Calendar on a phone](images/social-content/63-phone-calendar.png)
 
-*Not tested:* dragging and moving a post (the only posts in this period would have been other people's test posts; moving a real planned time was out of scope).
+In the screenshots three test drafts (22, 23 and 28 December) show on the grid and in the list. In the list each row has **Open** and **Move** buttons.
+
+*Not tested:* dragging and moving a post, and the **Move** button (moving a planned time was out of scope).
 
 ---
 
@@ -273,7 +275,7 @@ Pressing **Add the results** with no file shows "Choose a file first."
 ### Common problems
 "That file could not be read.", "That file is too big. Split it into smaller files of under 1 MB.", "Nothing was added. Fix these problems and try again." followed by the row list.
 
-*Not tested:* a real CSV upload (it would write result records that other chapters and the owner can see; no safe test file was made).
+**Tested with a small file.** One row for a test draft was added with the steps above. The page answered "Results added" and "1 new rows and 0 updated rows saved.", then showed the numbers (1,200 times seen, 900 people reached, 94 likes, comments and shares) and the green bar "These numbers are 3 hours old." (see bug SC-8). A second file with several rows, and a file with mistakes, were not tried.
 
 ---
 
@@ -311,14 +313,16 @@ One idea on the Ideas board. Fields: Company, **Title** (required), **Status** (
 
 ### Content Template
 A saved caption, post or week plan for reuse. Fields: Company, **Name**, **Kind** (caption, post, week), Language, **Text**, Channels, Tags, Times Used.
-![List](images/social-content/73-doctype-content-template-list.png)
+![List](images/social-content/73-doctype-content-template-list.png) ![Form](images/social-content/84-doctype-content-template-form.png)
+In the Text box, words in curly brackets such as {product} are filled in later (the form says so under the box).
 
 ### Content Hashtag Set
 A named set of hashtags. Fields: Company, **Name**, Channel, Language, **Hashtags**, Times Used.
-![List](images/social-content/74-doctype-hashtag-set-list.png)
+![List](images/social-content/74-doctype-hashtag-set-list.png) ![Form](images/social-content/83-doctype-hashtag-set-form.png)
+Hashtags is a list written in square brackets, for example `["#packaging","#winter"]`.
 
 ### Content Metric
 One day's numbers for one post version. Created by the app or the results file, all fields read only: Post version (variant code), Channel, Numbers taken at, Posted at, Where the numbers came from (api, csv, manual), Post summary, Hashtags, Impressions, Reach, Likes, Comments, Shares, Clicks, Saves, Video views.
-![List](images/social-content/76-doctype-content-metric-list.png)
+![List](images/social-content/76-doctype-content-metric-list.png) ![Form](images/social-content/85-doctype-content-metric-form.png)
 
 *Not tested:* edit and Save on these Desk forms (the Composer is the supported way to change a post; a Desk edit could bypass the approval-clearing rule).
