@@ -272,13 +272,20 @@ def audit_whatsapp_reply(company: str, conversation: str, answer: AssistantAnswe
 def run_for_message(company: str, conversation: str, message: str) -> None:
     """Worker entry for one customer message. Re-checks Company ownership, the customer message itself, budget and policy;
     then answers, drafts or hands over. Safe to run twice for the same message (the second run does nothing)."""
+    from reckon_sales_agent import job_guard
+
+    frappe = _frappe()
+    try:
+        job_guard.require_company_context(company, getattr(frappe.session, "user", None))
+    except job_guard.JobRefused as exc:
+        frappe.logger("rsa_jobs").info("assistant job refused: %s", exc)
+        return
     from reckon_sales_agent import usage
     from reckon_sales_agent.conversations import messages, service
     from reckon_sales_agent.conversations.assistant import graph
     from reckon_sales_agent.conversations.assistant.answer import customer_text
     from reckon_sales_agent.conversations.assistant.frappe_ports import FrappePorts
 
-    frappe = _frappe()
     usage.assert_entitled(company)
     service.own(company, "Sales Conversation", conversation)
     row = frappe.db.get_value("Sales Chat Message", {"name": message, "company": company, "conversation": conversation},

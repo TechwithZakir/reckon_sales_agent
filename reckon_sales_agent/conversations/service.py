@@ -800,9 +800,12 @@ def request_assistant(company: str, conversation: str, message: str | None = Non
     if not message:
         return
     try:
-        frappe.enqueue("reckon_sales_agent.conversations.assistant.usage.run_for_message", queue="default",
-                       job_id=f"conv-ai:{conversation}", deduplicate=True, enqueue_after_commit=True,
-                       company=company, conversation=conversation, message=message)
+        from reckon_sales_agent import job_guard
+
+        # May be called from a public widget or channel request (Guest): queue as the system with the Company found on the server.
+        job_guard.enqueue_for_company("reckon_sales_agent.conversations.assistant.usage.run_for_message", company,
+                                      frappe=frappe, queue="default", job_id=f"conv-ai:{conversation}", deduplicate=True,
+                                      enqueue_after_commit=True, conversation=conversation, message=message)
     except Exception:
         frappe.log_error(title="Could not queue the support assistant", message=f"conversation {conversation}")
 

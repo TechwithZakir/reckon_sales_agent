@@ -19,6 +19,7 @@ from __future__ import annotations
 import frappe
 from frappe.rate_limiter import rate_limit
 
+from reckon_sales_agent import job_guard
 from reckon_sales_agent.webhooks import verify as wv
 
 SIGNATURE_HEADER = "Reckon-Webhook-Signature"
@@ -74,9 +75,11 @@ def _find_company(doctype: str, name: str) -> str | None:
 
 
 def _enqueue(provider: str, record: str, event_type: str, event_id: str, company: str) -> None:
-    frappe.enqueue("reckon_sales_agent.api_v1_webhooks.process_event", queue="short", enqueue_after_commit=True,
-                   job_id=f"rsa-wh-{provider}-{event_id}", deduplicate=True,
-                   provider=provider, record=record, event_type=event_type, event_id=event_id, company=company)
+    # The caller is Guest (the signature is its only credential). The Company was found on the server from the job record;
+    # the job is queued as the system user with that Company, and the worker re-checks ownership (``process_event``).
+    job_guard.enqueue_for_company("reckon_sales_agent.api_v1_webhooks.process_event", company, queue="short",
+                                  enqueue_after_commit=True, job_id=f"rsa-wh-{provider}-{event_id}", deduplicate=True,
+                                  provider=provider, record=record, event_type=event_type, event_id=event_id)
 
 
 def _log(provider: str, code: str, event_id: str = "") -> None:
@@ -156,6 +159,10 @@ def process_event(provider: str, record: str, event_type: str, event_id: str, co
     A service takes part by offering ``handle_provider_event(company, job_id, event_type, event_id)``; without it the
     event is only recorded (providers that finish synchronously do not need a callback).
     """
+    try:
+        job_guard.worker_guard(company)
+    except job_guard.JobRefused as exc:
+        return f"refused: {exc}"
     doctype, kind = PROVIDERS[provider]
     if _find_company(doctype, record) != company:
         return "ignored"

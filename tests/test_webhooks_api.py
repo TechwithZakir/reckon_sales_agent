@@ -34,6 +34,7 @@ def endpoint(jobs=None, secret=SECRET, fail_enqueue=False):
     frappe = ModuleType("frappe")
     frappe.whitelist = lambda *a, **k: (lambda fn: setattr(fn, "_whitelist", k) or fn)
     frappe.local = SimpleNamespace(response={}, site="test.local")
+    frappe.session = SimpleNamespace(user="Administrator")  # a queued job runs as the system user, never Guest
     logs = []
     frappe.logger = lambda name: SimpleNamespace(info=lambda *a: logs.append(a[0] % a[1:]))
     rl = ModuleType("frappe.rate_limiter")
