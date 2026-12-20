@@ -1,5 +1,7 @@
 # Media and approval
 
+**In short:** this chapter is about making pictures and videos for your marketing and getting a person's approval before anything goes out. You ask in plain words, the studio makes it, a manager approves it, and the approved file is saved in your own Google Drive. It is useful to anyone who markets the business, and essential for the managers and admins who approve and who keep the Drive connection working.
+
 This chapter covers the four pages where pictures and videos are made, checked and saved, and the record types behind them:
 
 | Page | Menu path | What it is for |
@@ -21,6 +23,13 @@ Three rules hold on every page:
 ---
 
 ## 1. Media Studio
+
+**What this is for.** Media Studio is where you ask for pictures and slide sets for your social posts, in plain words, like briefing a designer. It also keeps every picture in one place, with its approval status and your brand rules.
+
+**When you would use it.**
+- A marketing person needs a banner for a weekend offer and describes it instead of waiting for a designer.
+- A manager opens the Your pictures tab on Monday morning to approve the pictures made last week.
+- The owner sets the brand colours and the most the team may spend, so every picture follows the same rules.
 
 ### What it is for and who uses it
 Media Studio makes pictures and slide sets (carousels) from a short description, in your brand's style. Anyone on the sales team can ask for a
@@ -131,6 +140,13 @@ A request becomes a job. The picture is made, checked automatically (size, text,
 
 ## 2. Video Studio
 
+**What this is for.** Video Studio turns a short description into a finished short video, scene by scene. You check the plan first, so you do not pay for a video you do not want.
+
+**When you would use it.**
+- A shop owner wants a 20-second clip for Instagram Reels about a new product.
+- A rep wants the same video in a second shape for a different social site.
+- A manager checks that a plan has the right scenes before the money is spent making them.
+
 ### What it is for and who uses it
 Video Studio makes short videos in three steps: describe, check a written plan scene by scene, then watch it being made and approve it. Sales team members describe; only admins and managers approve the plan and the finished video.
 
@@ -192,6 +208,13 @@ The plan is approved, each scene is made, the voice and subtitles are added, the
 
 ## 3. Approval Inbox
 
+**What this is for.** The Approval Inbox is one list of everything that is waiting for a person to say yes or no. It exists so nothing goes out, and nothing is saved as final, without a person's decision.
+
+**When you would use it.**
+- A manager starts the day here and clears every picture and video waiting for them.
+- An owner wants to be sure that nothing was approved by mistake and checks what is still open.
+- A team member asks "why has my picture not gone out?" and the answer is that it is still waiting here.
+
 ### What it is for and who uses it
 One place for everything waiting for a decision: pictures, videos, pictures brought back from Canva, agent runs that paused for approval and posts waiting to go out. Only Sales Agent admins and managers can use it; others see *Ask a Sales Agent admin or manager to do this.*
 
@@ -235,6 +258,13 @@ Approval is a permission, not a score: the app never approves for you. Approving
 
 ## 4. Google Drive
 
+**What this is for.** This page connects your company's Google Drive. All pictures and videos are saved there, in your own account, never in a Reckon store. Without the connection nothing can be kept.
+
+**When you would use it.**
+- The admin sets up the Drive connection once, when the company starts using the studios.
+- The admin sees that the connection stopped working and reconnects it.
+- The company wants pictures saved in a fresh folder, or wants to remove Reckon's access.
+
 ### What it is for and who uses it
 Shows whether your company's Google Drive is connected and where pictures and videos are saved. Everyone can see it. Only admins and managers see the buttons. The app only sees the folders and files it creates.
 
@@ -275,6 +305,12 @@ Sign-in details are kept safely by the app and are never shown on screen. Phone 
 All of these are created by the app, not by people. They are in the Sales Agent workspace and can be opened by searching the name in the search bar (or at `/desk/<name-with-dashes>`, for example `/desk/media-asset`). Admins, managers and users can read them; only System Manager and Vendor Superuser can change them, and you should not: the Studio pages are the safe way. The list pages show an **Add** button and the forms a **Save** button even though people should not create or edit these records by hand.
 
 ### Media Asset
+
+**What this is for.** One record for each picture, set of slides or video. It holds the name, the type, the approval status and the Drive file ID. It does not hold the picture itself.
+
+**When you would use it.**
+- An admin checks which pictures are approved and which are still waiting.
+- Someone is asked "where is that picture saved?" and finds its record and Drive ID.
 ![Media Asset list](images/media-and-approval/60-list-media-asset.png)
 ![Media Asset form](images/media-and-approval/80-form-media-asset.png)
 
@@ -296,52 +332,106 @@ One picture, slide or video, with its current approval. Created when a request f
 Further fields (Drive file ID, folder ID, size, origin generated/uploaded/derived, source asset, variant, reference role, human review required) are lower on the form.
 
 ### Media Asset Revision
+
+**What this is for.** One record for each version of a picture. Asking for changes makes a new version, and the old one stays.
+
+**When you would use it.**
+- A manager wants to see how a picture looked before the last change.
+- The team needs proof of which version was approved.
 ![Media Asset Revision list](images/media-and-approval/65-list-media-asset-revision.png)
 ![Media Asset Revision form](images/media-and-approval/85-form-media-asset-revision.png)
 
 Each version of an asset (an asset is never overwritten). Fields: Company, Asset, Version, Approval, Drive file ID, Checksum, File type, Size, Width, Height, **Automatic checks** (not_run, passed, needs_attention, failed) with **Check notes**, Generation job, Canva design, Service, Model, Skills used, **Approved by / Approved on**, Created by, Change description, **Human review required** with **Why a person must review**, Operation and Size preset.
 
 ### Media Approval
+
+**What this is for.** The record of one decision: who approved or rejected which version, and when. It is the proof that a person said yes.
+
+**When you would use it.**
+- An owner checks who approved a picture that went out.
+- A manager looks up why a picture was rejected.
 ![Media Approval list](images/media-and-approval/64-list-media-approval.png)
 ![Media Approval form](images/media-and-approval/84-form-media-approval.png)
 
 The permanent record of each decision: Company, Asset, Version, **Decision** (approve or reject), **Decided by**, **Decided on**, Comment, Generation job, Requested by, Status (Approved or Rejected). Created when someone approves or rejects; nobody can edit or delete it.
 
 ### Media Generation Job
+
+**What this is for.** One record for each picture request, with its progress, cost and any problem. It is the work order behind a picture.
+
+**When you would use it.**
+- A rep asks why a picture is taking long and an admin looks at the job.
+- The owner checks what a picture cost.
 ![Media Generation Job list](images/media-and-approval/61-list-media-generation-job.png)
 ![Media Generation Job form](images/media-and-approval/81-form-media-generation-job.png)
 
 One request for a picture or slide. Fields: Company, **Status** (queued, generating, quality_check, needs_review = ready for your review, uploading, completed, failed, cancelled), Type, Requested by, Campaign, Language, Shape, **Quality level**, **Spending limit**, **Estimated cost**, **Actual cost**, **Brief**, Service, Model, Skills used, Automatic checks, **What went wrong** (when failed), Asset and Version (the result), Drive upload status, Fallbacks used. Slide jobs point to their **Carousel job**; variations point to **Variation of**.
 
 ### Video Generation Job
+
+**What this is for.** One record for each video request. It follows the video from the plan to the finished file.
+
+**When you would use it.**
+- An admin finds out at which step a video stopped.
+- A manager checks the cost of a video.
 ![Video Generation Job list](images/media-and-approval/62-list-video-generation-job.png)
 ![Video Generation Job form](images/media-and-approval/82-form-video-generation-job.png)
 
 One video request. Fields: Company, **Status** (queued, storyboard_review, generating_scenes, voice, assembling, quality_check, needs_review, uploading, completed, failed, cancelled), Requested by, Language, Shape, Quality level, **Planned length (seconds)**, **Voiceover**, **Subtitles**, Spending limit, Estimated and Actual cost, **Brief**, **Storyboard** (the plan as text), Video, Voice and Transcription models, Asset and Version, Automatic checks, Progress message, What went wrong, Restarts. Technical detail is for support only.
 
 ### Video Scene
+
+**What this is for.** One record for each scene of a video, with its words, picture and status. A video is made of scenes.
+
+**When you would use it.**
+- A manager looks at a single scene that failed and needs trying again.
+- A writer checks the exact words spoken in scene 3.
 ![Video Scene list](images/media-and-approval/68-list-video-scene.png)
 ![Video Scene form](images/media-and-approval/88-form-video-scene.png)
 
 One scene of a video: Company, Video job, **Scene** number, **Status** (pending, generating, done, failed, cancelled), **Seconds**, Attempts, Service, Model, **Cost**, **Picture description**, **Spoken words**, What went wrong, **Saved in Google Drive**.
 
 ### Media Publication
+
+**What this is for.** One record for each post made from an approved picture: where it goes, the text, and when. Only exactly what was approved can be sent.
+
+**When you would use it.**
+- A manager checks what is scheduled to go out this week.
+- An admin finds out why a post failed.
 ![Media Publication list](images/media-and-approval/63-list-media-publication.png)
 
 A post of a picture. Created from **Post it**. None existed on the test site (empty list: *No Media Publication created*). Fields: Company, Picture, Version, **Channel** (Facebook Page, LinkedIn, Instagram, Fake (test only)), Account, **Status** (draft, pending_approval, approved, scheduled, publishing, published, failed, cancelled), **Scheduled for**, **Text**, Link, Picture description, Requested by, **Post approved by/on**, **Picture version approved by/on**, Attempts, Channel post ID and address, Published on, Problem. Only exactly what was approved can be sent.
 
 ### Brand Profile
+
+**What this is for.** The company's brand rules: colours, tone, logo and spending limits. Every picture follows them.
+
+**When you would use it.**
+- The owner changes the brand colour once and all later pictures use it.
+- A manager lowers the monthly spending limit.
 ![Brand Profile list](images/media-and-approval/67-list-brand-profile.png)
 ![Brand Profile form](images/media-and-approval/87-form-brand-profile.png)
 
 The company's brand rules (one per company), edited from the **Your brand** tab: Brand name, Brand colours (hex codes, one per line), Tone of voice, Always do, Never do, Claims we never make, Logo must appear, Logo (Drive file ID), Monthly picture budget (USD), Allowed image services, Allow a backup service with different data rules, Logo position, width and margin. Admins and managers can edit; users can read.
 
 ### Media Storage Connection
+
+**What this is for.** The record of the Google Drive connection of the company. It shows whether Drive is connected and which account.
+
+**When you would use it.**
+- An admin checks that Drive is still connected.
+- Support looks at the connection when pictures cannot be saved.
 ![Media Storage Connection list](images/media-and-approval/66-list-media-storage-connection.png)
 
 The Google Drive link of the company (one per company), managed from the Google Drive page. Shows Status (Connected, Expired, Revoked), Google account, Connected by, Root folder name and ID, Last verified, Granted scopes. The **access token** and **refresh token** show only as dots and must never be copied. The form screenshot is left out on purpose because it shows folder IDs.
 
 ### Other technical records
+
+**What this is for.** Records the app keeps for its own work: usage and cost rows, processing jobs and Drive folders. Most people never open them.
+
+**When you would use it.**
+- The owner looks at the usage rows to see monthly AI spend.
+- An admin checks the processing jobs when a video is stuck.
 - **Media Generation Usage** (cost lines per request: service, model, quantity, estimated and actual cost, Reserved/Reconciled/Released) ![list](images/media-and-approval/69-list-media-generation-usage.png)
 - **Media Processing Job** (the step that saves a file to Drive: operation, status, attempts, cleanup, error details) ![list](images/media-and-approval/70-list-media-processing-job.png)
 - **Media Drive Folder** (the folders the app made in your Drive: folder ID, purpose, campaign, display name) ![list](images/media-and-approval/71-list-media-drive-folder.png)
