@@ -26,6 +26,8 @@
 
 	const API = "reckon_sales_agent.api_channels.";
 	const e = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
+	// A browser's saved sign-in must never fill a settings box: it would put the user name "Administrator" into the field next to a secret key.
+	const NOFILL = 'autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other"';
 
 	// A provider's own error text (for example "(#200) Provide valid app ID") is not for business users.
 	// Show a plain sentence that says what to do; the raw text stays in the server log only.
@@ -594,9 +596,9 @@ function social(d, platforms, onText) {
 				if (f.type === "link") return `<label>${e(f.label)}<input class="form-control" list="sch-link-${f.f}" data-f="${f.f}" value="${e(val || "")}" placeholder="${e(__("Search or pick…"))}" autocomplete="off" ${dis}><datalist id="sch-link-${f.f}">${(f.options || []).map((o) => `<option value="${e(o)}">`).join("")}</datalist>${f.create ? `<a class="sch-link-new" href="${e(f.create)}" target="_blank" rel="noopener">+ ${e(f.create_label || __("New"))}</a>` : ""}${help}</label>`;
 				if (f.type === "select") return `<label>${e(f.label)}<select class="form-control" data-f="${f.f}" ${dis}>${f.options.map((o) => `<option ${o === val ? "selected" : ""}>${e(o)}</option>`).join("")}</select>${help}</label>`;
 				if (f.type === "secret") return `<label>${e(f.label)}<input class="form-control" type="password" autocomplete="new-password" data-f="${f.f}" placeholder="${val ? __("Saved · type to replace") : ""}" ${dis}>${help}</label>`;
-				if (f.type === "textarea") return `<label>${e(f.label)}<textarea class="form-control" rows="3" data-f="${f.f}" ${dis}>${e(val || "")}</textarea>${help}</label>`;
-				if (f.type === "number") return `<label>${e(f.label)}<input class="form-control" type="number" min="0" max="100000" data-f="${f.f}" value="${e(val ?? "")}" ${dis}>${help}</label>`;
-				return `<label>${e(f.label)}<input class="form-control" data-f="${f.f}" value="${e(val || "")}" placeholder="${e(f.placeholder || "")}" ${dis}>${help}</label>`;
+				if (f.type === "textarea") return `<label>${e(f.label)}<textarea class="form-control" rows="3" data-f="${f.f}" ${NOFILL} ${dis}>${e(val || "")}</textarea>${help}</label>`;
+				if (f.type === "number") return `<label>${e(f.label)}<input class="form-control" type="number" min="0" max="100000" data-f="${f.f}" value="${e(val ?? "")}" ${NOFILL} ${dis}>${help}</label>`;
+				return `<label>${e(f.label)}<input class="form-control" data-f="${f.f}" value="${e(val || "")}" placeholder="${e(f.placeholder || "")}" ${NOFILL} ${dis}>${help}</label>`;
 			}).join("")}${this.data.can_manage ? `<div class="sch-actions"><button class="btn btn-primary btn-sm sch-save" data-scope="${scope}">${__("Save")}</button></div>` : ""}</div>`;
 		}
 

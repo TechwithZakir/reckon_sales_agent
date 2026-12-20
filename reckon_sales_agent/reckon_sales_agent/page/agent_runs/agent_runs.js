@@ -39,7 +39,7 @@
 			this.page = page;
 			this.$root = $('<div class="rsa-ui rsa-runs"></div>').appendTo(page.main);
 			this.$root.on("click", "[data-open]", (ev) => this.open(ev.currentTarget.dataset.open));
-			this.$root.on("click", "[data-back]", () => { this.detail = null; this.render(); });
+			this.$root.on("click", "[data-back]", (ev) => { ev.preventDefault(); this.detail = null; this.render(); });
 			this.$root.on("click", "[data-stop]", (ev) => this.stop(ev.currentTarget.dataset.stop));
 			this.$root.on("click", "[data-retry]", (ev) => this.retry(ev.currentTarget.dataset.retry));
 			this.$root.on("click", "[data-inbox]", () => frappe.set_route("approval-inbox"));

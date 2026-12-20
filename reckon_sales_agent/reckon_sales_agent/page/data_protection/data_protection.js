@@ -197,7 +197,7 @@ class DataProtectionPage {
 
 	check() {
 		const id = this.$body.find(".dp-check-id").val().trim();
-		if (!id) return;
+		if (!id) return frappe.show_alert({ message: __("Enter the prospect ID."), indicator: "orange" });
 		this.call("get_outreach_check", { prospect: id, notice_ready: 0 }).then((r) => {
 			const m = r.message;
 			const label = { allow: __("OK to contact"), warn: __("Check before contacting"), block: __("Do not contact") }[m.action];
@@ -213,7 +213,7 @@ class DataProtectionPage {
 			const rows = r.message || [];
 			const html = rows.length
 				? `<table class="table table-bordered table-sm"><thead><tr><th>${__("When")}</th><th>${__("Kept (scrambled)")}</th><th>${__("Reason")}</th></tr></thead><tbody>` +
-				  rows.map((x) => `<tr><td>${this.esc(x.when)}</td><td>${this.esc(x.shown)}</td><td>${this.esc(x.reason)}</td></tr>`).join("") +
+				  rows.map((x) => `<tr><td>${this.esc(frappe.datetime.str_to_user(String(x.when || "").slice(0, 19)))}</td><td>${this.esc(x.shown)}</td><td>${this.esc(x.reason)}</td></tr>`).join("") +
 				  "</tbody></table>"
 				: `<p class="text-muted">${__("No erasures yet.")}</p>`;
 			this.$body.find(".dp-log").html(html);
