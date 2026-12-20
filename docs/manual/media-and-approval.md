@@ -122,6 +122,7 @@ A request becomes a job. The picture is made, checked automatically (size, text,
 
 ### Good to know
 - On phones (390 px wide) the page stacks into one column and has no sideways scroll.
+- **You cannot upload your own reference picture.** The only guide you can give is an approved picture that the studio already made. There is no upload screen yet (feature request FR-MA-01 in the bugs list).
 - Keyboard: Tab moves through the menu and then the page; the tabs are buttons and respond to Enter.
 - Costs are shown in US dollars on this page.
 - Not tested: Make it, See the slides first, Make variations (send), Approve and Reject (send), Post it (send), Edit in Canva, Save on Your brand, Stop.

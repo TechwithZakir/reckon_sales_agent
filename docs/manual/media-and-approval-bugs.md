@@ -43,3 +43,7 @@ The signed-in user's name and email in the sidebar footer are hidden in every sh
 
 **Records created for this chapter: none.** All lists are already filled (10 pictures, 11 picture requests, 4 video requests, 6 approvals, 11 versions, 7 scenes, 16 processing jobs, 6 Drive folders, usage rows), except two:
 - **Approval Inbox** (empty) and **Media Publication** (empty). Both are only filled by the app: an inbox item needs a new picture draft (this costs AI credit), and a publication is made by "Approve and post", which approves a real post. A hand-made Media Publication record could be picked up and sent, so none was made. The empty states are shown and described in the chapter on purpose.
+
+## Feature request
+
+**FR-MA-01: No way to upload a reference picture** (and the manual test needed a Drive-only upload screen). Media Studio, Video Studio and the Approval Inbox have no upload control; the only guide is an approved picture the studio made. For people using real brand photos or faces, an upload that saves straight to Google Drive (never to Frappe File) is needed. Not built; for the owner to decide.
