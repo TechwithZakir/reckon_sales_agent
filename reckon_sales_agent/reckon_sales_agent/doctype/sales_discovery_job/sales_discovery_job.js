@@ -1,6 +1,6 @@
 frappe.ui.form.on("Sales Discovery Job", {
 	refresh(frm) {
-		if (["Queued", "Running"].includes(frm.doc.status) && !frm.doc.cancel_requested) {
+		if (!frm.is_new() && ["Queued", "Running"].includes(frm.doc.status) && !frm.doc.cancel_requested) {
 			frm.add_custom_button(__("Cancel Job"), () =>
 				frappe.confirm(__("Stop this job after the current search?"), () =>
 					frappe
