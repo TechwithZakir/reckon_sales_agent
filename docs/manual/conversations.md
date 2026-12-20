@@ -476,11 +476,17 @@ Only me), **Only in this inbox**. The short word may use only **lowercase letter
 ### Macros
 ![Add a macro](images/conversations/34-settings-macros-add.png)
 
+![The macro list with the sample macro](images/conversations/48-settings-macros-list.png)
+
 Fields: **Name**, **Who can use it** (Everyone on the team / Only me) and **Steps** (**Add a step**). Example in the help
 text: "add the Billing label, assign to Billing, and snooze". *Form opened and cancelled; none saved.*
 
 ### Automatic rules
 ![Add a rule](images/conversations/33-settings-rules-add.png)
+
+![The rule list with the sample rule](images/conversations/49-settings-rules-list.png)
+
+![Editing a saved rule: conditions and steps](images/conversations/53-settings-rule-edit.png)
 
 Fields: **Name**, **This rule is on**, **When** (A new conversation starts / A conversation changes / A message arrives / A
 conversation is reopened / The answer is late / Nobody has written for a while), **Only in this inbox**, **The conditions**
@@ -491,11 +497,15 @@ saved.*
 ### Working hours
 ![Add working hours](images/conversations/30-settings-hours-add.png)
 
+![The working hours list with the sample hours](images/conversations/50-settings-hours-list.png)
+
 Fields: **Name**, **Time zone** (starts with this computer's time zone; for example `Asia/Dhaka`), **Days** (**Add a day**
 with times) and **Days off (one date per line, like 2026-12-16)**. *Not saved.*
 
 ### Answer time
 ![Add an answer time](images/conversations/31-settings-answer-time-add.png)
+
+![The answer time list with the sample promise](images/conversations/51-settings-answer-time-list.png)
 
 Fields: **Name**, **Answer within (minutes)**, **Finish within (minutes)**, **Count only working hours**, **Only for this
 priority** (Any, Low, Medium, High, Urgent), **Warn when this much time has gone (%)**. "The list shows a timer and turns red
@@ -511,6 +521,8 @@ the help they got** and **What to say when asking**.
 
 ### Details about people
 ![Add a detail](images/conversations/32-settings-details-add.png)
+
+![The details list with the sample detail](images/conversations/52-settings-details-list.png)
 
 Fields: **Belongs to** (A person / A conversation), **Short name** (small letters, numbers and `_`), **Name people see**,
 **Kind of detail** (Text, Number, Date, Choose from a list, Yes or no), **The choices (one per line)** and **Ask for it before

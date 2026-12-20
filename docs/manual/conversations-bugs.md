@@ -54,3 +54,12 @@ invalid-number tests because they create duplicate records. CV-016 (unknown sett
   the Add a source dialog (not named MAN- because the name is chosen by the app). It can be removed with **Remove** on
   Support assistant → What it knows.
 - A visitor chat session may have been created when I opened `/chat/<key>` signed out (no message was sent).
+- Added later for the screenshots (via the normal screens, nothing sent, all fake):
+  - Conversation detail `MAN-conversations customer number` (key `man_customer_no`, a person, text).
+  - Answer time `MAN-conversations answer promise` (first answer in 30 min, finish in 480 min).
+  - Working hours `MAN-conversations office hours` (Asia/Dhaka, Monday to Friday 09:00 to 17:00).
+  - Macro `MAN-conversations billing macro` (one step: add the `MAN-conversations label` label).
+  - Automatic rule `MAN-conversations refund rule` (kept **off**; when a message contains "refund", add the label).
+  - Help center topic `MAN-conversations Delivery` (fake description).
+- Not filled with sample data: Conversations, Held messages and Conversation reports need real or visitor messages, which I
+  was told not to send, so those pages still show no data.
