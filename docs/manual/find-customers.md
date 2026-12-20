@@ -1,5 +1,7 @@
 # Chapter: Find customers
 
+**In short.** Find customers is where new business starts. You describe the kind of company you want to sell to, and the agent searches the web and your own lists for matches. It then scores each match, so you spend your time on the best ones. You check the matches, keep the good ones as leads, and see on a map where you still have too few. Nothing is sent to anyone from these screens.
+
 This chapter covers the four screens in the **Find customers** group of the Sales Agent menu, and the record behind them:
 
 | Menu label | What it is |
@@ -17,7 +19,16 @@ Tested on the sandbox `erpdev.reckon.tech` on 20 December 2026, signed in as the
 
 ## 1. Find customers
 
-### What it is for
+### What this is for
+This is where you tell the agent who your best customers look like (for example, pharmacies in Chattogram) and where to look for them. It saves you from searching the web by hand and copying names into a sheet.
+
+### When you would use it
+- A sales manager starts the month and wants 50 new pharmacy leads in Chattogram.
+- A new owner sets up the agent for the first time and describes the business so the agent can suggest who to target.
+- A team wants the same search to run every week without anyone remembering to start it.
+- Someone has a list of businesses in a file and wants to bring it in.
+
+### Details
 A five-step page that takes you from "this is my business" to "the agent is searching". Use it once to set up, then again whenever you want a new search. **Who uses it:** a Sales Agent Admin or Manager can change and start things; a Sales Agent User can look but is told to ask an admin to set up a source.
 
 ### How to open it
@@ -141,7 +152,16 @@ A summary of source, targeting, campaign, leads per run, timing and research. If
 
 ## 2. Review new leads
 
-### What it is for
+### What this is for
+The agent finds many businesses, but not all are a good fit. This page is your checkpoint: you look at each one, with its score and where it came from, and decide what happens to it. Only leads you approve move on to the CRM.
+
+### When you would use it
+- A sales rep opens it each morning, approves the best leads and rejects the ones that are plainly wrong.
+- A manager spots two entries that look like the same business and compares them before anything is merged.
+- A rep is unsure about a lead and puts it aside to look at later.
+- A manager picks ten approved leads and adds them to a campaign in one go.
+
+### Details
 You check each lead the agent found and decide: approve, reject or put aside. An approved lead is copied to the CRM. **Who uses it:** sales managers and sales people; approving, rejecting, assigning and adding to a campaign or list need a manager or admin role (a plain User only sees *Put aside*, *Research again* and *Add tag*).
 
 ### How to open it
@@ -222,7 +242,15 @@ Approving copies the lead to the CRM (a *CRM Lead*); if the copy fails, it shows
 
 ## 3. All leads and contacts (the Sales Prospect record)
 
-### What it is for
+### What this is for
+This is the complete address book of everything the agent or your team has saved, including leads you have already handled. Each record is one business or person with its score, history and notes.
+
+### When you would use it
+- A rep wants to find one business they heard about and see everything known about it.
+- A manager checks why a lead got a low score, or what happened to it in a past campaign.
+- A rep meets a customer at an event and adds them by hand.
+
+### Details
 The full list of every business or person the agent (or you) saved, with fit scores. **Most people work from Review new leads instead.** Open this list to find one record, check its history or add a lead by hand.
 
 ### How to open it
@@ -311,7 +339,15 @@ Saved example (test record `MAN-find-customers Test Traders`):
 
 ## 4. Coverage map
 
-### What it is for
+### What this is for
+The map is a simple table of cities and business types. Each number says how many prospects you hold there, so you can see at a glance where you have plenty and where you have almost none.
+
+### When you would use it
+- A sales manager plans next month's searches and wants to target the cities with the fewest leads.
+- An owner asks "do we cover Gazipur?" and wants a quick answer.
+- A team lead clicks a number to open exactly those leads in Review new leads.
+
+### Details
 A grid that shows how many prospects you hold in each city and business type, so you can see where you are thin. **Who uses it:** sales managers.
 
 ### How to open it
