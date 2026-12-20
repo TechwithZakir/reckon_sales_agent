@@ -1,3 +1,14 @@
+// The CRM change menu shows plain words; the app still sends the technical action names.
+const CRM_CHANGES = {
+	set_stage: __("Move to another stage"),
+	set_deal_value: __("Set the deal value"),
+	set_probability: __("Set the chance of winning"),
+	set_close_date: __("Set the expected close date"),
+	reassign: __("Give it to another person"),
+	create_task: __("Add a task"),
+	add_note: __("Add a note"),
+};
+
 frappe.ui.form.on("Sales Prospect", {
 	refresh(frm) {
 		if (frm.is_new()) return;
@@ -33,12 +44,13 @@ frappe.ui.form.on("Sales Prospect", {
 		}), __("CRM"));
 		frm.add_custom_button(__("Propose CRM change"), () => frappe.prompt([
 			{ fieldname: "action", fieldtype: "Select", label: __("Change"), reqd: 1,
-			  options: "set_stage\nset_deal_value\nset_probability\nset_close_date\nreassign\ncreate_task\nadd_note" },
+			  options: Object.values(CRM_CHANGES).join("\n") },
 			{ fieldname: "value", fieldtype: "Data", label: __("Value: stage, number, date, user email, task title or note text"), reqd: 1 },
 		], (v) => {
+			const action = Object.keys(CRM_CHANGES).find((k) => CRM_CHANGES[k] === v.action) || v.action;
 			const key = { set_stage: "stage", set_deal_value: "value", set_probability: "probability", set_close_date: "date",
-				reassign: "user", create_task: "title", add_note: "text" }[v.action];
-			frame_call(v, key);
+				reassign: "user", create_task: "title", add_note: "text" }[action];
+			frame_call({ ...v, action }, key);
 		}, __("Propose a CRM change"), __("Propose")), __("CRM"));
 		frm.add_custom_button(__("Defer"), () => review("defer"), __("Review"));
 		frm.add_custom_button(__("Reject"), () => review("reject"), __("Review"));

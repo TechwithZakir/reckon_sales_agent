@@ -1,0 +1,29 @@
+# Find customers: bugs found while testing
+
+Site: `erpdev.reckon.tech`, 20 December 2026. "Fixed in main" means the change is pushed but the sandbox runs older code until it is next deployed, so the sandbox screenshots still show the old behaviour.
+
+| ID | Page | Steps | Expected | Actual | Severity | Status |
+|---|---|---|---|---|---|---|
+| FC-01 | Find customers, step 4 | Open **Campaign & schedule** | The "Leads to find per run" slider fills its column | The slider is about 125 px wide. The input had two `class` attributes, so the width class was ignored | Low | **Fixed in main** (`lead_finder.js`, test `test_lead_count_slider_has_one_class_attribute`) |
+| FC-02 | All leads and contacts (form) | Open a record, CRM, **Propose CRM change**, open the **Change** list | Plain words | Raw codes: `set_stage`, `set_deal_value`, `set_probability`, `set_close_date`, `reassign`, `create_task`, `add_note` | Medium (plain-language rule) | **Fixed in main** (`sales_prospect.js`; the server still gets the same action names; test `test_crm_change_menu_uses_plain_words`) |
+| FC-03 | Review new leads | Look at any row, the **Where it came from** filter, and the **Compare** window | Plain names | Technical codes: `brave_place_search`, `brave_llm_context`, `extension`, `web_chat`, `whatsapp` | Low | **Fixed in main** (`sales_review.js` label map, unknown values still shown as they are; test `test_review_page_shows_plain_source_names`). The same raw value still shows in the Sales Prospect form field *Source Type* (read only) and in the list filter of the Prospect record |
+| FC-04 | All pages | Open any page at 1440 px | Nothing covers page content | The blue **Conversations** pill (bottom left) sits over page content, for example the "Show all lead sources (advanced)" link and the bottom of the Prospect form | Low | Not fixed: shared component, not in this chapter |
+| FC-05 | All pages | Open any page, wait 3 seconds | The hint should not hide content for long | The toast "New here? Press Help on any page for a short guide." stays at the bottom right over the Continue button and table | Low | Not fixed: shared component |
+| FC-06 | Find customers → Review, map, filters | Open **Industry** filter, the map columns, or the market brief | Real industry names | Every industry is joined to every business type, singularised: "Garments hospitals and clinic", "Textile pharmaceutical makers and distributor", "Garments wholesalers and trader". Garments × hospitals makes no sense, the same business appears twice under two industries ("Aristopharma Ltd." ×2), and the map gets 9 odd columns | Medium (data quality) | Not fixed: comes from how the "Built from your profile" brief combines the profile lists (discovery code, outside this chapter's files). Suggest: use the business type alone as Industry |
+| FC-07 | Review new leads (1440 px) | Open the page | Whole page visible | The content area is about 11 px wider than the window: the **City** filter is cut at the right edge and the **Research** column needs sideways scrolling, with the scrollbar only at the bottom of a very long table. The Business column is very narrow so rows are tall | Low | Not fixed: the page width comes from the theme layout |
+| FC-08 | Review new leads | Type in **Search by name** | Results change as you type or after a short pause | Nothing happens until you press Enter or click outside the box | Low | Not fixed (small change, but needs a debounce decision) |
+| FC-09 | All leads and contacts (form) | New record, Business Name "x", Website `not a url`, press Ctrl+S | An error for a bad web address | The record is saved with the bad address | Low | Not fixed: the field is in shared DocType JSON (lead-owned) |
+| FC-10 | Find customers | Load the page when the AI key was refused | One consistent message | The sandbox showed the green pill "AI assist on", the **Suggest with AI** button and an enabled **Widen searches with AI** while the usage panel said "AI is paused. The AI key is not valid." The sandbox server does not send the `ai_badge` field that main already has; main's `api_studio._ai_badge` shows "AI key not accepted" in this case | Medium | Not a code bug in main; **needs deploy** of the current build to the sandbox, then re-test |
+| FC-11 | Review new leads → Where this came from | Open for any lead | A confidence level (High, Medium, Low) | Every row says "Not recorded" under **How sure** for Brave-sourced leads | Low | Not fixed: data is not saved by the discovery code. Needs a look by the discovery owner |
+| FC-12 | All leads and contacts (form) | Open a record | One style of button names | Mixed: "Research Website", "Score Again", "Create CRM Lead", "Merge Into…" use Title Case while the rest of the app uses sentence case ("CRM copilot", "Review new leads") | Low | Not fixed: changing the labels changes translations (lead-owned `bn.csv`) |
+| FC-13 | Find customers on a phone (390 px) | Open the page | Step names visible | Only the step numbers show; the done step shows a tick without a name | Low | Not fixed (by design to save space; noted in the manual) |
+
+No console errors were reported on any of the four pages, the list or the form during the test.
+
+## Records made while testing (not deleted: the owner cleans up)
+- Targeting profile **MAN-find-customers Test profile** (created by Save & continue on step 3; keywords "pharmacy", "ফার্মেসি" and a business type, place Chattogram).
+- Sales Prospect **PROS-001627 "MAN-find-customers Test Traders"** (Dhaka, website `https://example.com`). It was saved once with the website text `not a url` and then corrected.
+- No discovery job, campaign, approval, message or merge was started.
+
+## Screenshots
+39 images in `docs/manual/images/find-customers/`. Phone and email columns in the Review pictures were hidden at capture time; no tokens, keys or signed addresses appear.

@@ -55,6 +55,20 @@ const RSA_SORT_LABELS = {
 	name: __("Name A to Z"),
 	city: __("City A to Z"),
 };
+// Where a lead came from, in plain words. Unknown values are shown as they are.
+const RSA_SOURCE_LABELS = {
+	brave_place_search: "Brave Places",
+	brave_web_search: "Brave Web Search",
+	brave_llm_context: "Brave LLM Context",
+	manual_import: "CSV import",
+	extension: "Chrome extension",
+	web_chat: "Chat on your website",
+	whatsapp: "WhatsApp",
+	signup_form: "Signup form",
+};
+const sourceLabel = (v) => (RSA_SOURCE_LABELS[v] ? __(RSA_SOURCE_LABELS[v]) : v);
+const show = (key, v) => (key === "source_type" ? sourceLabel(v) : v ?? "");
+
 const RSA_MAX_SELECTED = 200;
 
 class ProspectReview {
@@ -245,12 +259,13 @@ class ProspectReview {
 		const yesno = (name, label) =>
 			select(name, [["yes", __("Yes")], ["no", __("No")]], label, f[name]);
 		const same = (list) => list.map((v) => [v, v]);
+		const sources = (list) => list.map((v) => [v, sourceLabel(v)]);
 		return `<div class="rsa-filters rsa-mb10">
 			<div class="row">
 				<div class="col-sm-3 col-6 rsa-mb6"><label class="small text-muted">${e(__("Search by name"))}</label>
 					<input class="form-control input-sm" data-filter="q" value="${e(f.q || "")}" maxlength="80"></div>
 				${select("qualification", [["Qualified", __("Qualified")], ["Needs Review", __("Needs review")], ["Not Qualified", __("Not qualified")], ["Not scored", __("Not scored")]], __("Result"), f.qualification)}
-				${select("source_type", same(o.source_types), __("Where it came from"), f.source_type)}
+				${select("source_type", sources(o.source_types), __("Where it came from"), f.source_type)}
 				${select("city", same(o.cities), __("City"), f.city)}
 				${select("industry", same(o.industries), __("Industry"), f.industry)}
 				${select("campaign", o.campaigns.map((c) => [c.name, c.campaign_name || c.name]), __("Campaign"), f.campaign)}
@@ -339,7 +354,7 @@ class ProspectReview {
 				<td><a href="/app/sales-prospect/${encodeURIComponent(p.name)}">${e(p.business_name)}</a>
 					${p.possible_duplicate_of ? `<div class="small text-warning">${e(__("Possible duplicate of"))} ${e(p.possible_duplicate_of)}
 						<a href="#" data-act="duplicate" data-name="${e(p.name)}">${e(__("Compare"))}</a></div>` : ""}
-					<div class="small text-muted">${e(p.industry || "")} · ${e(p.city || "")} ${p.source_type ? "· " + e(p.source_type) : ""}</div>
+					<div class="small text-muted">${e(p.industry || "")} · ${e(p.city || "")} ${p.source_type ? "· " + e(sourceLabel(p.source_type)) : ""}</div>
 					${p.tags ? `<div class="small text-muted">${e(p.tags)}</div>` : ""}
 					${p.identity_confidence ? `<div class="small ${p.identity_confidence >= 60 ? "text-success" : "text-muted"}" title="${e(p.identity_notes || "")}">
 						${e(((p.sources_seen || "").split("\n").filter(Boolean).length || 1) === 1 ? __("Identity {0}% · 1 source", [s(p.identity_confidence)]) : __("Identity {0}% · {1} sources", [s(p.identity_confidence), (p.sources_seen || "").split("\n").filter(Boolean).length]))}</div>` : ""}</td>
@@ -383,7 +398,7 @@ class ProspectReview {
 				(p) => `<tr>
 				<td><input type="checkbox" class="review-select" data-name="${e(p.name)}" aria-label="${e(__("Select {0}", [p.name]))}" ${this.selected.has(p.name) ? "checked" : ""}></td>
 				<td><a href="/app/sales-prospect/${encodeURIComponent(p.name)}">${e(p.business_name || p.name)}</a>
-					<div class="small text-muted">${e(p.city || "")} ${p.source_type ? "· " + e(p.source_type) : ""}</div></td>
+					<div class="small text-muted">${e(p.city || "")} ${p.source_type ? "· " + e(sourceLabel(p.source_type)) : ""}</div></td>
 				<td>${e(p.reason.text)}</td>
 				<td>${p.reason.action !== "none" ? `<button class="btn btn-default btn-xs" data-act="fix" data-name="${e(p.name)}" data-fix="${e(p.reason.action)}">${e(next[p.reason.action] || "")}</button>` : ""}</td>
 			</tr>`
@@ -622,7 +637,7 @@ class ProspectReview {
 				["review_status", __("Review status")], ["fit_score", __("Fit")], ["tags", __("Tags")],
 			];
 			const row = ([key, label]) =>
-				`<tr class="${pair.same.includes(key) ? "text-success" : ""}"><td class="text-muted">${e(label)}</td><td>${e(pair.a[key] ?? "")}</td><td>${e(pair.b[key] ?? "")}</td></tr>`;
+				`<tr class="${pair.same.includes(key) ? "text-success" : ""}"><td class="text-muted">${e(label)}</td><td>${e(show(key, pair.a[key]))}</td><td>${e(show(key, pair.b[key]))}</td></tr>`;
 			const dlg = new frappe.ui.Dialog({ title: __("Possible duplicate"), size: "extra-large" });
 			dlg.$body.html(`<table class="table table-sm"><thead><tr><th></th>
 				<th>${e(__("This one"))} (${e(pair.a.name)})</th><th>${e(__("Possible match"))} (${e(pair.b.name)})</th></tr></thead>

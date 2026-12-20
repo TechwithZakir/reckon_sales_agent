@@ -664,7 +664,7 @@
 				<div class="lfs-grid2">
 					<div class="lfs-field"><label>${__("Campaign name")}</label><input class="form-control lfs-cname" value="${e(s.campaign_name)}"></div>
 					<div class="lfs-field"><label>${__("Leads to find per run")}: <b class="lfs-count-v">${s.target_count}</b></label>
-						<input type="range" class="lfs-count" min="5" max="${this.data.max_results_per_job}" step="5" value="${s.target_count}" class="lfs-w100">
+						<input type="range" class="lfs-count lfs-w100" min="5" max="${this.data.max_results_per_job}" step="5" value="${s.target_count}">
 						<div class="hint">${__("Your plan allows up to {0} per run.", [this.data.max_results_per_job])}</div></div>
 					<div class="lfs-field"><label>${__("When")}</label><div class="lfs-seg lfs-mode">
 						${[["now", __("Run now")], ["both", __("Now + repeat")], ["schedule", __("Schedule only")]]
