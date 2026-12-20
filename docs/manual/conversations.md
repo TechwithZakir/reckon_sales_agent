@@ -34,6 +34,12 @@ manage the articles here. The Support assistant can use the same articles to ans
 
 **Who uses it:** a manager or administrator; a User can also open it.
 
+**When you would use it**
+
+- A shop owner wants customers to find delivery times without phoning, so they write a short article and publish it.
+- A manager sees customers ask the same question every week, adds an article and files it under a topic.
+- A team that sells in two languages writes the same article in each language so every customer reads their own.
+
 ### How to open it
 Left menu → **Conversations** → **Help Center**.
 
@@ -133,6 +139,15 @@ can be used as a source by the Support assistant. The article's text is kept as 
 
 ## 2. Help Article (record type)
 
+**What this is for:** each help article is stored as one record. You normally write articles in the Help Center page; this list is the plain table behind it.
+
+**When you would use it**
+
+- A manager wants to see every draft article at once and filter by language.
+- Someone needs to export all articles to check them in a spreadsheet.
+- A support lead wants to find one old article quickly by searching its title.
+
+
 **Purpose:** one article of a help center. Normally you never need this list: you write articles in the Help Center page
 above. The record type is useful to search, filter or export articles.
 
@@ -192,6 +207,12 @@ default nothing is sent to a customer unless you allow it.
 
 **Who uses it:** an administrator or manager.
 
+**When you would use it**
+
+- A small team cannot answer chat at night, so the assistant prepares answers from its own articles for a person to approve in the morning.
+- A manager wants to try the assistant on a question before any customer ever sees it.
+- An owner wants to see how many assistant answers were used this month so there are no surprises on the bill.
+
 ### How to open it
 Left menu → **Conversations** → **Support assistant**. (Also **Conversation settings** → **AI assistant**.)
 
@@ -204,6 +225,14 @@ Left menu → **Conversations** → **Support assistant**. (Also **Conversation 
    records**.
 
 ### Tab: What it knows
+
+**What this is for:** the material the assistant is allowed to use. It answers only from these sources.
+
+**When you would use it**
+
+- A manager adds the delivery article so the assistant can answer delivery questions.
+- Someone removes an out-of-date document so it is no longer used.
+
 Shows a summary (Sources, Passages, Last refreshed, Out of date, Failed), the **search method** in use ("Keyword search,
 with Claude's help" is the usual choice), the **Add a source** button and the table of sources: **Source**, **Kind**,
 **Status**, **Passages** and the links **Refresh · Pause · Remove**.
@@ -218,6 +247,14 @@ with Claude's help" is the usual choice), the **Add a source** button and the ta
 > I did not press Refresh, Pause or Remove.
 
 ### Tab: How it behaves
+
+**What this is for:** the assistant's name, tone and limits, and whether it may answer by itself.
+
+**When you would use it**
+
+- An owner keeps it in suggestion mode so a person approves every answer.
+- A manager sets a daily limit on AI answers to control cost.
+
 ![How it behaves](images/conversations/13-support-how-it-behaves.png)
 
 | Label | Meaning |
@@ -242,6 +279,13 @@ with Claude's help" is the usual choice), the **Add a source** button and the ta
 *I did not save anything on this tab: it changes a shared setting.*
 
 ### Tab: Where it answers
+
+**What this is for:** which inboxes the assistant may answer in.
+
+**When you would use it**
+
+- A manager lets it answer on the website chat but not on WhatsApp.
+
 ![Where it answers](images/conversations/14-support-where-it-answers.png)
 
 For each inbox you choose one level: **Off**, **Only helps my team**, **Writes replies for my team to approve**, or **Replies
@@ -251,6 +295,13 @@ For WhatsApp there are also **Test mode** (the assistant writes its replies but 
 automatic replies or turning off test mode asks you to confirm first. *Not changed in this test.*
 
 ### Tab: Try it
+
+**What this is for:** ask a question as a customer would and see the answer, without sending anything.
+
+**When you would use it**
+
+- A manager checks what it says about returns before switching it on.
+
 ![Try it, empty question](images/conversations/15-support-try-it-empty.png)
 
 Type a question as a customer would and click **Ask**. "Nothing is sent to anyone and nothing is saved." With an empty
@@ -258,6 +309,13 @@ box a message says **Type a question a customer might ask.** *I did not ask a re
 AI answers.*
 
 ### Tab: Its answers
+
+**What this is for:** a record of what it answered and why, so you can check its work.
+
+**When you would use it**
+
+- A manager marks answers good or not good to see where sources are missing.
+
 ![Its answers](images/conversations/16-support-its-answers.png)
 
 A log of what the assistant did: date and time, the outcome (for example **Handed off** or **Drafted**), the customer's
@@ -266,6 +324,13 @@ pressed: they save feedback.* The outcome line also shows internal codes (for ex
 see bug CV-020.
 
 ### Tab: Customer records
+
+**What this is for:** lets the assistant look up a customer's own orders, invoices or meetings. Every lookup is off until you switch it on.
+
+**When you would use it**
+
+- A customer asks where their order is and the assistant can read their delivery status, once a manager allows it.
+
 ![Customer records](images/conversations/17-support-customer-records.png)
 
 Lets the assistant look up a *verified* customer's own records (for example **Meetings and appointments**, **Your earlier
@@ -299,6 +364,12 @@ Where a manager adds a **channel** (website chat, email, WhatsApp, Facebook Mess
 sets how the website chat bubble looks, and copies the one-line code for the website.
 
 **Who uses it:** an administrator or manager.
+
+**When you would use it**
+
+- A company launches a new website and wants a chat bubble so visitors can ask questions while they browse.
+- A sales rep's customers prefer WhatsApp, so a manager connects that number and all messages arrive in one Inbox.
+- Before a campaign goes out, a manager presses **Send a test** to check the chat is ready.
 
 ### How to open it
 Left menu → **Conversations** → **Chat and channels**.
@@ -403,6 +474,12 @@ answer times, ratings, extra details, WhatsApp, personal alerts and data rules.
 
 **Who uses it:** an administrator or manager. Header buttons: **Conversations** (goes to the Inbox) and **Reports**.
 
+**When you would use it**
+
+- A manager hires two people for billing and creates a Billing team so billing questions go straight to them.
+- An owner promises customers an answer within 30 minutes and sets that as an answer time, so late conversations turn red.
+- A support lead sets the office hours so customers outside those hours get the right expectation.
+
 ### How to open it
 Left menu → **Conversations** → **Conversation settings**. Each section has its own address, for example
 `conversation-settings/labels`.
@@ -432,6 +509,14 @@ On a phone the list becomes a row you scroll sideways.
 | Data and privacy | How long things are kept. | Save |
 
 ### Inboxes
+
+**What this is for:** an inbox is one place where customers reach you (website chat, email, WhatsApp). Here you choose how its conversations are shared out and how it behaves.
+
+**When you would use it**
+
+- A manager wants new website chats shared out evenly between three reps.
+- A team wants to turn off an inbox for a week while they are away.
+
 Click **Edit** on an inbox. Seven tabs:
 
 ![Inbox edit](images/conversations/25-settings-inbox-edit.png)
@@ -450,6 +535,14 @@ Click **Edit** on an inbox. Seven tabs:
 *I opened the tabs and cancelled; nothing was saved.*
 
 ### Teams
+
+**What this is for:** groups of people who handle one kind of question, such as billing or sales.
+
+**When you would use it**
+
+- A company creates a Billing team so billing questions go to the right people.
+- A manager adds a new hire to the Support team.
+
 ![Teams](images/conversations/26-settings-teams.png)
 
 Click **Add**. Fields: **Team name** (required), **What the team does**, **Include this team when conversations are shared
@@ -457,6 +550,14 @@ out**, **People in this team** (tick boxes). **Save** with an empty name shows *
 *MAN-conversations team* (0 people).
 
 ### Labels
+
+**What this is for:** coloured tags you put on conversations so you can find and count them later.
+
+**When you would use it**
+
+- A rep tags every refund question with a Refund label to see how many there are.
+- A manager adds an Urgent label so those conversations stand out.
+
 ![Labels](images/conversations/27-settings-labels.png)
 
 Fields: **Label name** (required), **Colour** (Grey, Red, Orange, Amber, Green, Teal, Blue, Indigo, Purple, Pink),
@@ -465,6 +566,14 @@ Fields: **Label name** (required), **Colour** (Grey, Red, Orange, Amber, Green, 
 it handed over. *Delete was not pressed.*
 
 ### Quick replies
+
+**What this is for:** saved answers you can insert with a short word instead of typing the same text again.
+
+**When you would use it**
+
+- A rep types a short word to send the standard delivery times answer.
+- A manager writes one friendly greeting so everyone sounds the same.
+
 ![Quick replies](images/conversations/29-settings-quick-replies.png)
 
 Fields: **Short word** (required), **Name** (required), **The reply** (required; you can use `{{contact.name}}`,
@@ -474,6 +583,14 @@ Only me), **Only in this inbox**. The short word may use only **lowercase letter
 `man-conv`; in a conversation you type `/man-conv`.
 
 ### Macros
+
+**What this is for:** one click that does several steps at once, such as adding a label and assigning a team.
+
+**When you would use it**
+
+- A rep handles a billing question with one click that labels it and hands it to the Billing team.
+- A manager makes a macro that labels, assigns and snoozes a conversation waiting on a customer.
+
 ![Add a macro](images/conversations/34-settings-macros-add.png)
 
 ![The macro list with the sample macro](images/conversations/48-settings-macros-list.png)
@@ -482,6 +599,14 @@ Fields: **Name**, **Who can use it** (Everyone on the team / Only me) and **Step
 text: "add the Billing label, assign to Billing, and snooze". *Form opened and cancelled; none saved.*
 
 ### Automatic rules
+
+**What this is for:** rules that act by themselves when something happens, so nobody has to do the routine work.
+
+**When you would use it**
+
+- Whenever a message mentions "refund", the Billing label is added automatically.
+- A late conversation is given to a manager without anyone noticing it first.
+
 ![Add a rule](images/conversations/33-settings-rules-add.png)
 
 ![The rule list with the sample rule](images/conversations/49-settings-rules-list.png)
@@ -495,6 +620,14 @@ do** (**Add a step**: for example *Assign to a person*). Rules can only use the 
 saved.*
 
 ### Working hours
+
+**What this is for:** the days and times your team is available.
+
+**When you would use it**
+
+- A shop is open Monday to Friday, 9 to 5, and says so.
+- A manager adds a public holiday so the late-answer timer does not run.
+
 ![Add working hours](images/conversations/30-settings-hours-add.png)
 
 ![The working hours list with the sample hours](images/conversations/50-settings-hours-list.png)
@@ -503,6 +636,14 @@ Fields: **Name**, **Time zone** (starts with this computer's time zone; for exam
 with times) and **Days off (one date per line, like 2026-12-16)**. *Not saved.*
 
 ### Answer time
+
+**What this is for:** the time you promise to give a first answer and to finish.
+
+**When you would use it**
+
+- An owner promises a first answer within 30 minutes during office hours.
+- A manager wants conversations that are running late to turn red so they get attention.
+
 ![Add an answer time](images/conversations/31-settings-answer-time-add.png)
 
 ![The answer time list with the sample promise](images/conversations/51-settings-answer-time-list.png)
@@ -512,6 +653,14 @@ priority** (Any, Low, Medium, High, Urgent), **Warn when this much time has gone
 when you are late." *Not saved.*
 
 ### Customer rating
+
+**What this is for:** asking customers how happy they were after a conversation.
+
+**When you would use it**
+
+- A manager asks website chat customers to rate the chat once it is resolved.
+- A team lead compares ratings month to month to see if service is improving.
+
 ![Customer rating](images/conversations/35-settings-customer-rating.png)
 
 Each inbox shows **Does not ask** or the message, and **Change**. **Change** opens a small box with **Ask customers to rate
@@ -520,6 +669,14 @@ the help they got** and **What to say when asking**.
 ![Change rating setting](images/conversations/35b-settings-customer-rating-change.png)
 
 ### Details about people
+
+**What this is for:** extra facts you want to keep about a person or a conversation, such as a customer number.
+
+**When you would use it**
+
+- A rep wants every contact to carry the customer number from the accounting system.
+- A manager wants to ask visitors for an order number before the chat starts.
+
 ![Add a detail](images/conversations/32-settings-details-add.png)
 
 ![The details list with the sample detail](images/conversations/52-settings-details-list.png)
@@ -529,6 +686,14 @@ Fields: **Belongs to** (A person / A conversation), **Short name** (small letter
 a website chat starts**. *Not saved.*
 
 ### WhatsApp
+
+**What this is for:** connect your own WhatsApp number so customers can write to you there.
+
+**When you would use it**
+
+- A company whose customers prefer WhatsApp wants those messages in the same Inbox as everything else.
+- An owner checks whether the number is connected before a campaign.
+
 ![WhatsApp](images/conversations/36-settings-whatsapp.png)
 
 Says "Not connected. Connect your own WhatsApp number to chat with customers here." and a reminder that **Meta charges you
@@ -537,6 +702,14 @@ directly** (add your own payment method in WhatsApp Manager). **Connect WhatsApp
 CV-021.)
 
 ### My alerts
+
+**What this is for:** choose when you want to be told, only for you.
+
+**When you would use it**
+
+- A rep wants a ping when a conversation is given to them but not for every new one.
+- A manager wants a daily summary by email.
+
 ![My alerts](images/conversations/37-settings-my-alerts.png)
 
 Tick when you want to be told: **A conversation is given to me**, **A teammate mentions me in a note**, **A new
@@ -544,6 +717,14 @@ conversation arrives in my inbox**, **Answer time is running out**, **Send me a 
 to you. *Not saved (it is the owner's own setting).*
 
 ### Data and privacy
+
+**What this is for:** how long conversations are kept, and how to remove or download one person's data.
+
+**When you would use it**
+
+- A company decides to keep resolved conversations for 24 months and then remove them.
+- A customer asks to have their data deleted and the manager finds out how.
+
 ![Data and privacy](images/conversations/38-settings-data-and-privacy.png)
 
 **Keep resolved conversations for (months)**: after that time a resolved conversation is hidden and 14 days later removed for
@@ -570,6 +751,12 @@ scroll sideways (CV-022).
 Shows how quickly your team answers and how happy customers are, in plain numbers and simple bars.
 
 **Who uses it:** managers; users and viewers can read it.
+
+**When you would use it**
+
+- A manager checks at the end of the week how fast the team answered and whether customers were happy.
+- An owner compares this month with last month before deciding whether to hire another support person.
+- A team lead looks at the busiest hours to plan who is online when.
 
 ### How to open it
 Left menu → **Conversations** → **Conversation reports**. Or **Reports** on the Conversation settings page.
@@ -613,6 +800,15 @@ conversations are recent. The date boxes are stacked full width on a wide screen
 
 ## 7. The website chat as a visitor sees it
 
+**What this is for:** to show you what your customer sees, so you can check the chat before sharing it. The chat is also a plain page you can send as a link.
+
+**When you would use it**
+
+- A manager wants to see the chat as a visitor does before adding it to the company website.
+- A rep wants to send a customer a link that opens the chat directly.
+- Someone wants to check how the chat looks on a phone.
+
+
 Every website chat has a public page `/chat/<key>` (the same chat, full page, usable as a link to share) and a bubble that
 the embed code adds to your own website. I opened the page in a private browser window (no sign-in) and **did not send a
 message**.
@@ -631,6 +827,14 @@ bubble on an outside website (it needs a website that is in the allowed list).
 ---
 
 ## 8. Phone width (390 px)
+
+**What this is for:** many staff and customers use a phone, so this section records how the five pages behave on a small screen.
+
+**When you would use it**
+
+- A manager answering from a phone on the road wants to know what works there.
+- A tester wants to confirm nothing breaks on a narrow screen.
+
 
 I checked the five pages at 390 px width. They work: menus collapse, tables scroll inside their cards and nothing makes the
 whole page scroll sideways.
