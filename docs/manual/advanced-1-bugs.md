@@ -25,9 +25,11 @@ Light theme re-shoot (20 Dec 2026): all 35 screenshots retaken in the light them
 - Market brief and research report creation: they are made by the app; only existing records were opened.
 
 ## Records created for this test (please clean up)
-- Sales Capture Form `FORM-01619` "MAN-advanced-1 Signup form"
-- Sales Segment `SEG-01621` "MAN-advanced-1 Segment"
+- Sales Capture Form `FORM-01619` "MAN-advanced-1 Signup form"; `FORM-01635` "MAN-advanced-1 Website popup"
+- Sales Campaign `CAMP-01632` "MAN-advanced-1 Spring outreach" (Draft, two example steps, audience AUD-01622; never submitted)
+- Sales Campaign Insight `INS-01633` (sample typed by hand, no AI used)
+- Sales Segment `SEG-01621` "MAN-advanced-1 Segment"; `SEG-01634` "MAN-advanced-1 Dhaka textile contacts"
 - Sales Audience `AUD-01620` "MAN-advanced-1 Audience"; `AUD-01622` "MAN-advanced-1 Segment audience"
 - Sales Targeting Profile "MAN-advanced-1 Targeting"
 - Sales Discovery Campaign `DISC-01628` "MAN-advanced-1 Discovery" (status Planned, not started)
-- The Sales Campaign and Sales Campaign Insight test saves were refused, so none exist. If a second "MAN-advanced-1 Discovery" shows in the list, it came from a test run that was cut off; both are drafts.
+- If a second "MAN-advanced-1 Discovery" shows in the list, it came from a test run that was cut off; both are drafts.

@@ -35,7 +35,7 @@ These are the "Advanced" record types (DocTypes). Most people never need them: t
 
 ## 2. Sales Segment (Segments)
 ![List](images/advanced-1/03-segment-list.png)
-**Purpose.** Saved rules that pick people. They are re-checked every time the segment is used, so it is always current. **Created by** a person (Campaign Studio has the friendly builder). The list was empty before the test.
+**Purpose.** Saved rules that pick people. They are re-checked every time the segment is used, so it is always current. **Created by** a person (Campaign Studio has the friendly builder). The list shows the test segments `MAN-advanced-1 ...`.
 
 ![New form](images/advanced-1/04-segment-new.png)
 ![Saved](images/advanced-1/04b-segment-saved.png)
@@ -122,9 +122,9 @@ Fields: Company, Event Type, Campaign, Member, Message, Channel (for example Web
 
 ## 7. Sales Campaign Insight (AI campaign advice)
 ![List](images/advanced-1/13-insight-list.png)
-**Purpose.** A saved piece of advice about how a campaign is doing. **Created by** the app when you press **Analyze with AI** on a campaign (not pressed: needs the AI key; the list is empty on the test site). Fields: Company, Campaign (required: "Campaign is required."), Generated On, Model, Summary, Recommendations, Metrics (the numbers behind it). The campaign shows the latest one under "Latest Insight".
+**Purpose.** A saved piece of advice about how a campaign is doing. **Created by** the app when you press **Analyze with AI** on a campaign (not pressed: needs the AI key). The sample in the screenshots was typed in by hand as test data. Fields: Company, Campaign (required: "Campaign is required."), Generated On, Model, Summary, Recommendations, Metrics (the numbers behind it). The campaign shows the latest one under "Latest Insight".
 
-![New form](images/advanced-1/14-insight-new.png)
+![Sample insight](images/advanced-1/14-insight-new.png)
 
 ## 8. Sales Business Profile (Your business profile)
 ![List](images/advanced-1/15-profile-list.png)
