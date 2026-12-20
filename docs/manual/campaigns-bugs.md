@@ -46,3 +46,6 @@ was saved (see C-11).
 - Automation `AUTO-01629` "MAN-campaigns Welcome flow" (Draft, never switched on)
 - Message template `TPL-01630` "MAN-campaigns Welcome email" (Draft, not approved)
 - Do-not-contact entry `DNC-01631` (the address man-campaigns-test@example.com, test domain)
+- Added for the light-theme retake: do-not-contact entries `DNC-01639` (man-campaigns-optout@example.com), `DNC-01640` (fake phone +1 555 555 0101), `DNC-01641` (man-campaigns-bounce@example.com)
+- Added for the light-theme retake: message templates `TPL-01642` "MAN-campaigns Follow-up text" (SMS, Draft) and `TPL-01643` "MAN-campaigns Meeting reminder" (WhatsApp, Draft)
+- Still empty, and cannot be filled from the screen: Messages sent (new records are read-only, see C-04; real records appear only when sending is on) and Recipients (needs sent messages). The chapter text keeps those remarks.
