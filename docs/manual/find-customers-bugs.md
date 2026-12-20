@@ -24,7 +24,8 @@ No console errors were reported on any of the four pages, the list or the form d
 ## Records made while testing (not deleted: the owner cleans up)
 - Targeting profiles named **MAN-find-customers Test profile**: three in all (one from the first test, two more from the light-theme retake, because Save & continue on step 3 makes a new profile each time; keywords "pharmacy", "ফার্মেসি" and a business type, place Chattogram).
 - Sales Prospect **PROS-001627 "MAN-find-customers Test Traders"** (Dhaka, website `https://example.com`). It was saved once with the website text `not a url` and then corrected.
+- Sample Sales Prospects (made with the form, fake example.com websites, no contact details): **PROS-001636 MAN-find-customers Sample Pharmacy** (Chattogram), **PROS-001637 MAN-find-customers Sample Garments** (Gazipur; put aside from Review new leads, so its status is Deferred) and **PROS-001638 MAN-find-customers Sample Restaurant** (Dhaka).
 - No discovery job, campaign, approval, message or merge was started.
 
 ## Screenshots
-39 images in `docs/manual/images/find-customers/`, retaken in the light theme. The signed-in user's name and email in the sidebar footer, the "New here?" toast (FC-05) and the "Ask Aura AI" bar were hidden at capture time. Phone and email columns in the Review pictures were hidden at capture time; no tokens, keys or signed addresses appear.
+40 images in `docs/manual/images/find-customers/`, retaken in the light theme. The signed-in user's name and email in the sidebar footer, the "New here?" toast (FC-05) and the "Ask Aura AI" bar were hidden at capture time. Phone and email columns in the Review pictures were hidden at capture time; no tokens, keys or signed addresses appear.

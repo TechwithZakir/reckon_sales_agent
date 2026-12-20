@@ -9,7 +9,7 @@ This chapter covers the four screens in the **Find customers** group of the Sale
 | All leads and contacts | The full list of everything found (the *Sales Prospect* record) |
 | Coverage map | A grid that shows where you have prospects and where you are thin |
 
-Tested on the sandbox `erpdev.reckon.tech` on 20 December 2026, signed in as the System Admin. All records made during testing start with `MAN-find-customers`. Nothing was sent, published or approved.
+Tested on the sandbox `erpdev.reckon.tech` on 20 December 2026, signed in as the System Admin. All records made during testing start with `MAN-find-customers`, including sample leads so the lists are not empty. Nothing was sent, published or approved.
 
 > **About the sandbox.** At test time the Brave search sources showed **Ready** and the AI showed "AI assist on" with the Anthropic key set, but later the usage panel started saying "AI is paused. The AI key is not valid." Both states are described below. Where this chapter says "on the sandbox", it means what was on screen that day.
 
@@ -192,6 +192,10 @@ Menu **Find customers → Review new leads**, or the button on *Find customers*,
 **Look at approved leads that are not in the CRM yet.** Open the tab *Approved but not in the CRM*: a table with the reason ("Approved, but the CRM copy has not been made yet. Try again.") and a **Try the CRM sync again** button (not pressed). Web chat and WhatsApp contacts appear here until their CRM copy exists.
 
 ![Approved but not in the CRM](images/find-customers/20-review-tab-not-in-crm.png)
+
+**Put aside.** A lead you put aside leaves *To review* and waits in the *Put aside* tab, with a count. Here one sample lead was put aside for later.
+
+![Put aside tab](images/find-customers/24-review-tab-put-aside.png)
 
 **Skipped records.** Explains that records a search skipped (outside your market or matched an excluded word) are not kept unless the skipped-records log is turned on in settings.
 
