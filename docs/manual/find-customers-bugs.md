@@ -17,13 +17,14 @@ Site: `erpdev.reckon.tech`, 20 December 2026. "Fixed in main" means the change i
 | FC-11 | Review new leads → Where this came from | Open for any lead | A confidence level (High, Medium, Low) | Every row says "Not recorded" under **How sure** for Brave-sourced leads | Low | Not fixed: data is not saved by the discovery code. Needs a look by the discovery owner |
 | FC-12 | All leads and contacts (form) | Open a record | One style of button names | Mixed: "Research Website", "Score Again", "Create CRM Lead", "Merge Into…" use Title Case while the rest of the app uses sentence case ("CRM copilot", "Review new leads") | Low | Not fixed: changing the labels changes translations (lead-owned `bn.csv`) |
 | FC-13 | Find customers on a phone (390 px) | Open the page | Step names visible | Only the step numbers show; the done step shows a tick without a name | Low | Not fixed (by design to save space; noted in the manual) |
+| FC-14 | Coverage map (light theme) | Open the page | Counts easy to read at a glance | The pale lilac cells (counts 1 to 5) and the grey zeros have little contrast on the white grid; only the darkest cells stand out | Low | Not fixed: colour scale is in `prospect_map.js`; suggest a stronger low end and darker number text |
 
 No console errors were reported on any of the four pages, the list or the form during the test.
 
 ## Records made while testing (not deleted: the owner cleans up)
-- Targeting profile **MAN-find-customers Test profile** (created by Save & continue on step 3; keywords "pharmacy", "ফার্মেসি" and a business type, place Chattogram).
+- Targeting profiles named **MAN-find-customers Test profile**: three in all (one from the first test, two more from the light-theme retake, because Save & continue on step 3 makes a new profile each time; keywords "pharmacy", "ফার্মেসি" and a business type, place Chattogram).
 - Sales Prospect **PROS-001627 "MAN-find-customers Test Traders"** (Dhaka, website `https://example.com`). It was saved once with the website text `not a url` and then corrected.
 - No discovery job, campaign, approval, message or merge was started.
 
 ## Screenshots
-39 images in `docs/manual/images/find-customers/`. Phone and email columns in the Review pictures were hidden at capture time; no tokens, keys or signed addresses appear.
+39 images in `docs/manual/images/find-customers/`, retaken in the light theme. The signed-in user's name and email in the sidebar footer, the "New here?" toast (FC-05) and the "Ask Aura AI" bar were hidden at capture time. Phone and email columns in the Review pictures were hidden at capture time; no tokens, keys or signed addresses appear.
