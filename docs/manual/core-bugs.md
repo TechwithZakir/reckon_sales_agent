@@ -12,7 +12,7 @@ the five pages. Severity: low, medium, high.
 | C-4 | Home | Look at the agent cards at 1440 px wide | Titles and button labels stay whole | Card titles break in the middle of a word ("Conversa-tions", "Governan-ce") and the "Details" button breaks into "Detail-s" on narrow cards | low | Not fixed (shared stylesheet, layout change needs a visual check) |
 | C-5 | Home vs Sales Analytics | Compare the pipeline on Home with Pipeline on Sales Analytics (30 days) | Same numbers or a note why they differ | Home: Replied 20. Analytics: Replied 0, while Contacted is 14 and "Outreach" at the top is 0. Home counts all time and every lead that wrote in; Analytics counts the chosen period and replies to outreach. The screens do not say so. | low | Not fixed: wording only; suggest adding "all time" to Home's pipeline heading |
 | C-6 | Home, Needs you today | Open "Review leads" | Each business listed once | "Aristopharma Ltd." and "Army Pharma Limited" each appear twice (different lead numbers, same website). Every row also says "The AI could not review this lead. The AI service has no credit left", while the campaign below says "The AI service did not accept the key". | low | Not fixed: test data duplicates and the sandbox AI account state, not a page defect. The two different AI messages for one problem may confuse users. |
-| C-7 | Get started | Open the page when every step is done | "Done" tags readable | The "Done" tag on each step is dark green on a dark background and is hard to read | low | Not fixed (theme colour) |
+| C-7 | Get started | Open the page when every step is done | "Done" tags readable | In the dark theme the "Done" tag on each step is dark green on a dark background and is hard to read. In the light theme (used for the manual screenshots) it reads well | low | Not fixed (dark theme only) |
 | C-8 | Home, all pages | First visit | Help hint does not cover content | The grey "New here? Press Help on any page for a short guide." message covers the bottom right corner of the page until it is closed | low | Not fixed (it can be closed with the X) |
 
 ## Not tested, and why
@@ -33,3 +33,8 @@ the five pages. Severity: low, medium, high.
 
 ## Test records created
 None. No `MAN-core` record was created (the test only read data and opened forms).
+
+
+## Light theme retake
+
+All screenshots were retaken in the light theme. Nothing new looked wrong. The only difference found is C-7, which now affects the dark theme only. The help hint (C-8) is a dark box in the light theme, so it stands out more.
