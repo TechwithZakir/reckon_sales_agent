@@ -38,3 +38,8 @@ All 44 screenshots were retaken in the Light theme. Nothing was changed in the a
 - The pick-a-guide-picture checkboxes (Make something tab) are faint on a pale beige picture.
 - The grey placeholder text in the Description box is light but readable.
 The signed-in user's name and email in the sidebar footer are hidden in every shot.
+
+## Test data for the light theme retake
+
+**Records created for this chapter: none.** All lists are already filled (10 pictures, 11 picture requests, 4 video requests, 6 approvals, 11 versions, 7 scenes, 16 processing jobs, 6 Drive folders, usage rows), except two:
+- **Approval Inbox** (empty) and **Media Publication** (empty). Both are only filled by the app: an inbox item needs a new picture draft (this costs AI credit), and a publication is made by "Approve and post", which approves a real post. A hand-made Media Publication record could be picked up and sent, so none was made. The empty states are shown and described in the chapter on purpose.
