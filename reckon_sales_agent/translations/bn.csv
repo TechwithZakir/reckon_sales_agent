@@ -5974,3 +5974,22 @@ Switched on an automation,একটি অটোমেশন চালু কর
 Started a call,একটি কল শুরু হয়েছে
 A lead search failed,একটি লিড খোঁজা ব্যর্থ হয়েছে
 A lead search was tried again,একটি লিড খোঁজা আবার চেষ্টা করা হয়েছে
+Needs a search key,সার্চ কী দরকার
+Not checked yet,এখনও যাচাই হয়নি
+AI key not accepted,এআই কী গ্রহণ করা হয়নি
+AI needs a key,এআই-এর জন্য একটি কী দরকার
+Ask your administrator to check the AI key in Integrations.,ইন্টিগ্রেশনে এআই কী ঠিক আছে কি না তা আপনার অ্যাডমিনিস্ট্রেটরকে দেখতে বলুন।
+Discovery could not run,গ্রাহক খোঁজা চালানো যায়নি
+{0} background jobs have failed. Ask your administrator to look at the failed jobs.,{0}টি ব্যাকগ্রাউন্ড কাজ ব্যর্থ হয়েছে। অ্যাডমিনিস্ট্রেটরকে ব্যর্থ কাজগুলো দেখতে বলুন।
+The system wrote down {0} errors in the last hour.,গত এক ঘণ্টায় সিস্টেমে {0}টি ত্রুটি লেখা হয়েছে।
+"No search key is set up yet, so finding customers will not work. Ask your platform administrator to add one in Sales Agent Platform Settings.","এখনও কোনো সার্চ কী সেট করা নেই, তাই গ্রাহক খোঁজা কাজ করবে না। প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটরকে সেলস এজেন্ট প্ল্যাটফর্ম সেটিংসে একটি কী যোগ করতে বলুন।"
+This lead source is switched off. Ask your platform administrator to switch it on in Sales Agent Platform Settings.,এই লিড সোর্সটি বন্ধ আছে। প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটরকে সেলস এজেন্ট প্ল্যাটফর্ম সেটিংসে এটি চালু করতে বলুন।
+The search service did not accept its key. Ask your platform administrator to check it in Sales Agent Platform Settings.,সার্চ সার্ভিস তার কী গ্রহণ করেনি। প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটরকে সেলস এজেন্ট প্ল্যাটফর্ম সেটিংসে কীটি দেখতে বলুন।
+The monthly search allowance is used up. Ask your platform administrator to raise it.,এই মাসের সার্চের সীমা শেষ হয়ে গেছে। প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটরকে সীমা বাড়াতে বলুন।
+a web search (Brave),ওয়েব সার্চ (Brave)
+a web page found by search (Brave),সার্চে পাওয়া একটি ওয়েব পেজ (Brave)
+a business listing (Brave Places),ব্যবসার তালিকা (Brave Places)
+a business listing (Google Places),ব্যবসার তালিকা (Google Places)
+a business listing (Google Maps),ব্যবসার তালিকা (Google Maps)
+a list your team imported,আপনার টিমের ইমপোর্ট করা তালিকা
+sample data,নমুনা তথ্য
