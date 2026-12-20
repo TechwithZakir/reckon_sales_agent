@@ -9,6 +9,10 @@ This chapter covers the six places where you plan, write and watch outbound mess
 5. [Messages sent](#5-messages-sent-sales-outreach-message) (record type Sales Outreach Message)
 6. [Do-not-contact list](#6-do-not-contact-list-sales-suppression-entry) (record type Sales Suppression Entry)
 
+## What this chapter is about
+
+Campaigns are how you keep in touch with many people at once without losing the personal touch. You collect contacts and keep the list clean, write messages once as templates, send them as a campaign or as an automatic series, and watch who responds. A do-not-contact list keeps you from messaging anyone who asked you to stop, and every message is recorded so you can check it later. Each section below starts with what the screen is for and when you would use it.
+
 **Read this first: nothing here sends anything by itself.** A campaign is approved by a person before it starts. On the test
 site (erpdev) sending is switched off, so campaigns run as tests and reach nobody; the Campaigns overview says so in a banner.
 The screenshots come from that test site with test data, in the light theme. Bugs found while testing are listed in
@@ -22,6 +26,13 @@ Template, Automation, Autopilot, Pilot, Opt-out, Double opt-in, Bounce) and a li
 ---
 
 ## 1. Campaigns (Campaign Studio)
+
+**What this is for.** A campaign is how you reach a whole group of people with a planned message, instead of writing to each one by hand. This screen is where you plan it, get it approved and then see who opened, clicked or replied.
+
+**When you would use it.**
+- A sales rep wants to tell 200 past customers about a spring offer and see which of them answer.
+- A manager wants to approve a rep's draft before anything goes out, and check how earlier campaigns performed.
+- A marketer wants to send a short series of follow-up messages over two weeks to people who showed interest.
 
 **What it is for.** Send one message, or a series of messages, to a group of people and see what they do with it: opened,
 clicked, replied, bounced, opted out. **Who uses it.** Sales users make drafts; a manager approves and starts campaigns and
@@ -193,6 +204,13 @@ The new audience appears at the top of the list ("counted just now"):
 
 ## 2. Signup forms and lists (Capture Studio)
 
+**What this is for.** This is where new contacts come in and where your lists are kept tidy. You can build a signup form for your website, save groups of people for later, import a list you already have, and check that email addresses are real.
+
+**When you would use it.**
+- A marketer puts a "Get our newsletter" form on the company website so interested visitors join your list themselves.
+- A sales rep gets a spreadsheet of trade-show contacts and imports it so they can be included in a campaign.
+- An office manager cleans an old list before a mailing so that wrong addresses do not bounce and hurt your sender reputation.
+
 **What it is for.** Collect people from your website or a page of their own, build saved groups ("segments"), import lists, check
 email addresses and connect your own systems. **Who uses it.** Marketing users; managers for saving and publishing.
 
@@ -201,6 +219,12 @@ email addresses and connect your own systems. **Who uses it.** Marketing users; 
 Five tabs: **Forms**, **Segments**, **Import**, **Clean list**, **Developers**. Top buttons: **Campaign Studio**, **Automation Studio**, **Help**.
 
 ### Forms
+
+**What this is for.** A form is a signup page or box people fill in themselves. It turns website visitors into contacts without anyone typing them in.
+
+**When you would use it.**
+- A marketer wants a newsletter signup on the website.
+- A sales rep wants a "request a callback" form to share on social media.
 
 ![Forms](images/campaigns/30-capture-forms.png)
 
@@ -235,6 +259,12 @@ last signups ("None yet.").
 
 ### Segments
 
+**What this is for.** A segment is a saved group of people who match rules you choose, such as "customers in Dhaka who opened an email". It updates as people change.
+
+**When you would use it.**
+- A rep wants to message only people who clicked last month.
+- A manager wants a group of inactive contacts for a win-back campaign.
+
 ![Segments](images/campaigns/31-capture-segments.png)
 
 A segment is a saved set of rules, checked every time it is used, so it is always up to date. Use it as a campaign audience or to
@@ -254,6 +284,12 @@ shows "Saved: 0 people".
 An opened segment also has **Tag everyone in it** and **Delete** (not pressed).
 
 ### Import
+
+**What this is for.** Import brings a list you already have (a spreadsheet file) into the app so those people can be messaged.
+
+**When you would use it.**
+- A rep returns from a trade show with a list of 80 business cards typed into a spreadsheet.
+- An office adds an older customer list from a previous system.
 
 ![Import](images/campaigns/32-capture-import.png)
 
@@ -275,6 +311,12 @@ An empty link gives "Paste the link of your Google Sheet first."
 
 ### Clean list
 
+**What this is for.** Clean list checks email addresses and shows which ones are wrong or risky, so you do not send to addresses that will bounce.
+
+**When you would use it.**
+- A marketer checks a list before a big mailing.
+- A rep tests a single address someone gave over the phone.
+
 ![Clean list (top part)](images/campaigns/33-capture-clean.png)
 
 Every address is checked before it is emailed: its form, a rule list (disposable, shared mailbox, typo) and whether its domain has a
@@ -288,6 +330,12 @@ not checked yet) and lists of **Invalid: never emailed** and **Risky: emailed, b
 **Check new addresses** and **Check everyone again** look up every lead's domain (not pressed).
 
 ### Developers
+
+**What this is for.** This tab is for the technical person who connects your website or another system so signups arrive automatically. Most business users can skip it.
+
+**When you would use it.**
+- A web developer links your own website form to the list.
+- An IT person sends signups from another tool into the app.
 
 ![Developers](images/campaigns/34-capture-developers.png)
 
@@ -312,6 +360,13 @@ Each call is signed so you can check it came from us. Addresses must be public h
 ---
 
 ## 3. Automations (Automation Studio)
+
+**What this is for.** An automation is a set of steps that runs by itself for every person who qualifies: send a message, wait a few days, then act on what they did. It saves you from remembering to follow up with each person.
+
+**When you would use it.**
+- A new subscriber should get a welcome email today and a helpful tip three days later, without anyone sending them.
+- A rep wants people who have not opened anything for a month to get one gentle "still interested?" message.
+- A manager wants a warm lead who clicked a price link to be handed to a sales rep as a task.
 
 **What it is for.** An automation follows people through steps on its own: send a message, wait, branch on what they did, tag them or
 hand them to your team. **Who uses it.** Managers build and switch on; others can view.
@@ -373,6 +428,13 @@ sending hours and the sending switch.
 ---
 
 ## 4. Message templates (Sales Templates)
+
+**What this is for.** A template is a message you write and approve once, then reuse. It keeps wording consistent, lets you add each person's name automatically and makes sure every email carries your address and an unsubscribe link.
+
+**When you would use it.**
+- A rep needs one polite introduction email that many people can receive, each with their own name filled in.
+- A manager wants only approved wording used in customer messages, so every template waits for approval first.
+- A team wants to try two subject lines and see which one gets more opens.
 
 **What it is for.** Write email, SMS, WhatsApp and LinkedIn messages once, approve them, and use them in any campaign or automation.
 **Who uses it.** Sales users write; a manager approves.
@@ -451,6 +513,13 @@ Top bar: **Preview**, **Send test**, **Save template** and **Approve**, plus **L
 
 ## 5. Messages sent (Sales Outreach Message)
 
+**What this is for.** This list is the record of every single message prepared for one person: written, approved, sent or stopped. It lets you see exactly what a particular person was or will be sent.
+
+**When you would use it.**
+- A manager checks the drafts a campaign wrote and approves the good ones.
+- A rep wants to see what was sent to one customer before calling them.
+- Someone investigates why a message failed and reads the reason shown on it.
+
 **What it is.** The record of each single message a campaign or automation prepared for one person: a draft, then approved, then sent
 (or a dry run, failed, cancelled). **How records appear.** The app creates them when a campaign writes its drafts; people do not add them
 by hand. **Who sees it.** Sales Agent users and managers (read, write, create); admins and System Manager can also delete.
@@ -501,6 +570,13 @@ The **Add Sales Outreach Message** button opens an almost empty form that cannot
 ---
 
 ## 6. Do-not-contact list (Sales Suppression Entry)
+
+**What this is for.** This is your protection list. Anyone, any address or any whole company domain listed here is skipped by every campaign and automation, so you never message someone who asked you to stop.
+
+**When you would use it.**
+- A customer replies "please stop emailing me", and a rep adds them so nobody contacts them again.
+- A company asks you not to contact anyone at their domain, so you block the whole domain at once.
+- A manager checks the list before a large mailing to confirm that opt-outs and bounced addresses are covered.
 
 **What it is.** People, addresses or domains that must never be contacted. Campaigns, automations and imports skip them.
 **How records appear.** A person adds one here, or the app adds one when someone unsubscribes, complains or an address bounces (the
