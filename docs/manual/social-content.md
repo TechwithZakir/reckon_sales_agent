@@ -230,7 +230,7 @@ A grey card means the preview could not be loaded (see bug SC-2).
    ![Own idea window](images/social-content/22-ideas-own-dialog.png)
 4. The message "Idea saved. You will find it under Saved." appears and the Saved tab opens.
 
-   ![Saved tab](images/social-content/23-ideas-saved-tab.png)
+   ![The ideas list with the new idea (shown on the New tab, because it was moved back there after the test)](images/social-content/23-ideas-saved-tab.png)
 
 **Set aside and bring back.** Press **Not now** on an idea ("Okay. You can bring it back from “Not now”."), open the **Not now** tab and press **Bring it back** ("Moved back to new ideas.").
 
