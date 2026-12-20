@@ -8,7 +8,7 @@ DOCTYPES = Path(__file__).resolve().parents[1] / "reckon_sales_agent" / "reckon_
 class ManualAdvanced2Fixes(unittest.TestCase):
     def test_cancel_job_button_is_not_offered_on_an_unsaved_task(self):
         js = (DOCTYPES / "sales_discovery_job" / "sales_discovery_job.js").read_text(encoding="utf-8")
-        line = next(l for l in js.splitlines() if '"Queued", "Running"' in l and "includes" in l)
+        line = next(row for row in js.splitlines() if "\"Queued\", \"Running\"" in row and "includes" in row)
         self.assertIn("!frm.is_new()", line)
 
 
