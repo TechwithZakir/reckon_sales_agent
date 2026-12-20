@@ -31,3 +31,10 @@ script errors; the only red lines were the 417 answers described in MA-01.
 
 ## Records created by this test
 None. No records were created, changed or deleted. Browser storage for the video list was set to one existing job id for a screenshot and then removed.
+
+## Light theme retake (screenshots)
+
+All 44 screenshots were retaken in the Light theme. Nothing was changed in the app. No new contrast bugs: text, buttons and status badges are readable. Two small notes (not bugs):
+- The pick-a-guide-picture checkboxes (Make something tab) are faint on a pale beige picture.
+- The grey placeholder text in the Description box is light but readable.
+The signed-in user's name and email in the sidebar footer are hidden in every shot.
