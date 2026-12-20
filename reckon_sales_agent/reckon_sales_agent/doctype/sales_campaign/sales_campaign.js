@@ -1,6 +1,9 @@
 frappe.ui.form.on("Sales Campaign", {
 	onload(frm) {
-		if (frm.is_new() && !(frm.doc.steps || []).length) {
+		// Frappe adds one blank row to a required table, so "no rows" must also mean "only blank rows".
+		const blank = (frm.doc.steps || []).every((r) => !r.subject_template && !r.body_template);
+		if (frm.is_new() && blank) {
+			frm.clear_table("steps");
 			frm.add_child("steps", {
 				step_no: 1,
 				delay_days: 0,
