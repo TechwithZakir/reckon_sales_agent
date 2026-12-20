@@ -1,5 +1,10 @@
 # Social Content
 
+**Overview.** Social Content helps a small team keep its social media active without it taking over the week. You plan topics, write one post for
+several channels (Facebook, Instagram, LinkedIn and others), have a manager approve it, choose a time, and later see which posts did well.
+The agent can suggest ideas and write drafts, but a person always has the last word. Typical flow: pick an idea, write the post, get it
+approved, schedule it, then check the results and learn what works.
+
 This chapter covers the Social Content Agent: the six pages that plan, write, check and measure your posts, and the records
 behind them. The agent writes drafts only. **Nothing goes out until a person approves it.**
 
@@ -21,8 +26,14 @@ Pages in this chapter
 
 ## 1. Content Hub
 
-**What it is for.** Today at a glance: what is waiting for approval, what goes out this week, what failed, and which ideas are
-waiting. It also has one button that makes a week of draft posts. **Who uses it:** the marketing person or manager who runs the
+**What this is for.** The Content Hub is your morning check. It shows in one place what is waiting for approval, what goes out this week, what did not go out, and which ideas are waiting. It also has one button that makes a week of draft posts for you.
+
+**When you would use it.**
+- A marketing manager opens it first thing to see whether any posts need approving today.
+- A social media owner checks whether something failed over the weekend and needs fixing.
+- Someone with an empty week asks for a week of drafts instead of starting from a blank page.
+
+**Who uses it:** the marketing person or manager who runs the
 social channels.
 
 **How to open it.** Sales Agent app, the Content Hub entry in the left menu (or the **Content Hub** shortcut button on any content page).
@@ -74,7 +85,14 @@ Nothing is published from this page. Phone width (390 px) works: the tiles stack
 
 ## 2. Content Calendar
 
-**What it is for.** See and move your posts by day, week or in a list. **Who uses it:** the person who plans when posts go out.
+**What this is for.** The Content Calendar shows every post on a calendar, by month, week or list, so you can see what is planned and where there are gaps.
+
+**When you would use it.**
+- A planner checks that two posts do not go out at the same hour, or that a quiet week has something planned.
+- A manager moves a post to another day because an offer date changed.
+- Someone adds a new post straight onto an empty day.
+
+**Who uses it:** the person who plans when posts go out.
 
 **How to open it.** Social Content, **Content Calendar**, or the shortcut on any content page.
 
@@ -119,7 +137,13 @@ In the screenshots three test drafts (22, 23 and 28 December) show on the grid a
 
 ## 3. Post Composer
 
-**What it is for.** Write one post for several channels at once, see how each will look, check it, send it for approval and set a time.
+**What this is for.** The Post Composer is where a post is written. You write it once, it makes a version for each channel, shows how each will look, checks it, and sends it for approval. You also choose when it goes out.
+
+**When you would use it.**
+- A sales rep wants to announce a winter offer on Facebook and Instagram, with a shorter text on LinkedIn.
+- A marketer reuses a saved caption and hashtags and only changes the product name.
+- A writer starts a draft today, saves it, and finishes it tomorrow before sending it to the manager.
+
 **Who uses it:** the person who writes posts; a manager approves. **How to open it:** the **Post Composer** entry in the left menu; **Write a post** on the Hub; **+** on the Calendar; **Make a post** on an idea; **Use in a post** on a library item.
 
 ### Screen tour
@@ -178,7 +202,14 @@ Words are kept per channel, so each channel can say it differently. Pictures and
 
 ## 4. Content Library
 
-**What it is for.** Reuse approved pictures and videos, saved captions, templates and hashtag sets. **Who uses it:** anyone who writes posts.
+**What this is for.** The Content Library keeps the things you reuse: approved pictures and videos, saved captions, templates and hashtag sets. It saves you from searching for the same files and rewriting the same words.
+
+**When you would use it.**
+- A writer needs a product picture that was already approved and picks it instead of asking for a new one.
+- A rep wants the standard offer caption and fills in only the details.
+- A marketer keeps one hashtag set per channel so every post uses the same tags.
+
+**Who uses it:** anyone who writes posts.
 **How to open it:** the **Content Library** entry in the left menu.
 
 ### Screen tour
@@ -210,7 +241,13 @@ A grey card means the preview could not be loaded (see bug SC-2).
 
 ## 5. Content Ideas
 
-**What it is for.** A board of post ideas: ask the AI for ideas, add your own, keep the good ones, set aside the rest and turn one into a post.
+**What this is for.** Content Ideas is a board of post ideas. You can ask the AI for ideas, add your own, keep the good ones, set aside the rest, and turn an idea into a post when you are ready.
+
+**When you would use it.**
+- A marketer has no topic for next week and asks for ideas based on the season.
+- A rep notes a customer story as an idea so it is not forgotten.
+- A manager reviews the board and sets aside ideas that do not fit the brand.
+
 **Who uses it:** the marketing person. **How to open it:** the **Content Ideas** entry in the left menu.
 
 ### Screen tour
@@ -251,7 +288,14 @@ Text that looks like web code is shown as plain text, never run. Only one button
 
 ## 6. Performance
 
-**What it is for.** See how posts did, which channel works best, and the best time to post; add results from a spreadsheet for channels the app cannot read. **Who uses it:** the marketing person and manager.
+**What this is for.** Performance shows how your posts did: how many people saw them, which channel works best, and the best time to post. For channels the app cannot read by itself, you can add the numbers from a spreadsheet.
+
+**When you would use it.**
+- A manager checks the last 30 days to decide where to spend more effort.
+- A marketer finds the best day and hour and plans the next posts for then.
+- Someone adds LinkedIn numbers from an exported file so all channels sit in one report.
+
+**Who uses it:** the marketing person and manager.
 **How to open it:** the **Performance** entry in the left menu.
 
 ### Screen tour
@@ -281,9 +325,24 @@ Pressing **Add the results** with no file shows "Choose a file first."
 
 ## 7. Record types
 
+**What this is for.** Record types are the stored records behind the pages: posts, channel versions, ideas, templates, hashtag sets and results. You normally work through the pages, but the lists are useful for searching and checking.
+
+**When you would use it.**
+- A manager searches the Content Item list for every post still in Draft.
+- An administrator checks why a channel version shows a problem in Last Problem.
+- Someone exports the list of results to share with a colleague.
+
 These records are made by the pages above. In the Desk list/form they can be viewed by Sales Agent users; only System Manager and Reckon Vendor Superuser can change them there. Everything is separated by **Company**.
 
 ### Content Item
+
+**What this is for.** A Content Item is one post idea of work, the thing that goes through approval. It holds the topic, status and approval details, and has one channel version for each channel.
+
+**When you would use it.**
+- A manager looks at all items waiting for approval.
+- A writer finds an older post to copy its idea.
+- Someone checks who approved a post and when.
+
 **Purpose.** One post idea of work. **Created by** the Post Composer or the weekly plan. One Content Item has one Content Variant per channel.
 ![List](images/social-content/71-doctype-content-item-list.png) ![Form](images/social-content/81-doctype-content-item-form.png)
 
@@ -304,24 +363,64 @@ These records are made by the pages above. In the Desk list/form they can be vie
 **Statuses:** Draft (being written), Pending Approval (waiting for a manager), Approved (locked, ready), Scheduled (has a time), Publishing (going out now), Published, Partly Published (some channels failed), Failed, Cancelled.
 
 ### Content Variant
+
+**What this is for.** A Content Variant is one channel's version of a post, with its own text, hashtags, pictures and time. It also records the reason a post did not go out.
+
+**When you would use it.**
+- A writer wants the Facebook text to differ from the LinkedIn text.
+- A manager reads Last Problem to see why a post failed.
+- A planner checks the time set for one channel.
+
 One channel's version of a Content Item. Fields: Company, Content Item, **Channel**, Status (same list without Partly Published), Account, Scheduled For, Title, Summary, **Text**, Hashtags, Link, Picture Description, Pictures and Videos, Posted By Hand, Publication, Platform Post ID, Post Link, **Last Problem** (the reason a post did not go out), Checks.
 ![List](images/social-content/75-doctype-content-variant-list.png)
 
 ### Content Idea
+
+**What this is for.** A Content Idea is one card on the Ideas board, with why it is useful now and which channels suit it. It remembers whether you kept it, used it or set it aside.
+
+**When you would use it.**
+- A marketer lists all ideas still marked New.
+- A rep checks which idea became a post.
+- A manager looks for ideas that came from the AI.
+
 One idea on the Ideas board. Fields: Company, **Title** (required), **Status** (New, Saved, Used, Dismissed; Dismissed is shown as "Not now"), **Source** (ai, manual, seasonal, plan), Angle, Why Now, Theme, Suggested Channels, Suggested Format, Effort, Campaign, Planned Date, Content Item (the post it became).
 ![List](images/social-content/72-doctype-content-idea-list.png) ![Form](images/social-content/82-doctype-content-idea-form.png)
 
 ### Content Template
+
+**What this is for.** A Content Template is a saved caption, post or week plan with gaps you fill in later. It keeps your wording consistent and saves time.
+
+**When you would use it.**
+- A rep keeps a weekly offer caption with a gap for the product name.
+- A marketer saves a standard welcome post for new customers.
+- A manager checks which template is used most.
+
 A saved caption, post or week plan for reuse. Fields: Company, **Name**, **Kind** (caption, post, week), Language, **Text**, Channels, Tags, Times Used.
 ![List](images/social-content/73-doctype-content-template-list.png) ![Form](images/social-content/84-doctype-content-template-form.png)
 In the Text box, words in curly brackets such as {product} are filled in later (the form says so under the box).
 
 ### Content Hashtag Set
+
+**What this is for.** A Content Hashtag Set is a named group of hashtags for one channel and language, ready to add to a post in one step.
+
+**When you would use it.**
+- A writer adds the packaging tags to every packaging post.
+- A marketer keeps separate sets for Facebook and Instagram.
+- Someone checks how often a set has been used.
+
 A named set of hashtags. Fields: Company, **Name**, Channel, Language, **Hashtags**, Times Used.
 ![List](images/social-content/74-doctype-hashtag-set-list.png) ![Form](images/social-content/83-doctype-hashtag-set-form.png)
 Hashtags is a list written in square brackets, for example `["#packaging","#winter"]`.
 
 ### Content Metric
+
+**What this is for.** A Content Metric is one day's numbers for one channel version: views, reach, likes, comments, shares and more. The Performance page is built from these.
+
+**When you would use it.**
+- A manager checks the raw numbers behind a chart.
+- A marketer confirms that an uploaded results file was saved.
+- Someone checks where the numbers came from: the app or a file.
+
 One day's numbers for one post version. Created by the app or the results file, all fields read only: Post version (variant code), Channel, Numbers taken at, Posted at, Where the numbers came from (api, csv, manual), Post summary, Hashtags, Impressions, Reach, Likes, Comments, Shares, Clicks, Saves, Video views.
 ![List](images/social-content/76-doctype-content-metric-list.png) ![Form](images/social-content/85-doctype-content-metric-form.png)
 
