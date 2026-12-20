@@ -17,3 +17,11 @@
 .rsa-ops-lines { font-size: 12px; color: var(--ro-muted); display: flex; flex-direction: column; gap: 2px; }
 .rsa-ops-muted, .rsa-ops-empty { color: var(--ro-muted); font-size: 12px; margin-top: 14px; }
 @media (max-width: 480px) { .rsa-ops-grid { grid-template-columns: 1fr; } }
+
+/* Shown while the first data loads, so the panel is never blank. Aura variables only. */
+.rsa-loading { padding: 24px 12px; color: var(--aura-muted, var(--text-muted)); }
+.rsa-loading .rsa-loading-bar { height: 14px; margin: 12px 0; border-radius: 6px; background: var(--aura-hover, var(--control-bg)); animation: rsa-loading-pulse 1.3s ease-in-out infinite; }
+.rsa-loading .rsa-loading-bar.short { width: 45%; }
+.rsa-loading .rsa-loading-bar.mid { width: 70%; }
+@keyframes rsa-loading-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rsa-loading .rsa-loading-bar { animation: none; } }

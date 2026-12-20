@@ -27,6 +27,7 @@
 		constructor(page) {
 			this.page = page;
 			this.$root = $('<div class="rsa-ops"></div>').appendTo(page.main);
+			this.$root.html(`<div class="rsa-loading" role="status" aria-live="polite"><div>${__("Loading…")}</div><div class="rsa-loading-bar short"></div><div class="rsa-loading-bar"></div><div class="rsa-loading-bar mid"></div></div>`);
 		}
 
 		load() {
@@ -109,12 +110,21 @@
 						e(__("Last check")) + ": " + e(rel.smoke_status || "unknown")].filter(Boolean),
 					__("Which release is running.")));
 			}
+			// "Everything looks fine" only when nothing failed: failed background jobs or recent errors are problems too.
+			const failed_jobs = Number((queue && queue.failed_jobs) || 0);
+			const recent_errors = Number((db && db.errors_last_hour) || 0);
+			const has_problems = (d.alerts || []).length > 0 || failed_jobs > 0 || recent_errors > 0;
+			const problem_note = [
+				failed_jobs ? __("{0} background jobs have failed. Ask your administrator to look at the failed jobs.", [failed_jobs]) : "",
+				recent_errors ? __("The system wrote down {0} errors in the last hour.", [recent_errors]) : "",
+			].filter(Boolean);
 			const alerts = (d.alerts || []).map((a) => `
 				<div class="rsa-ops-alert ${a.severity === "critical" ? "bad" : "warn"}">
 					<b>${e(a.message)}</b><div>${e(a.action)}</div></div>`).join("");
 			this.$root.html(`
 				<div class="rsa-ops-head">${e(platform ? __("Whole site") : __("Your company"))}${d.company ? ": " + e(d.company) : ""}</div>
 				${alerts ? `<div class="rsa-ops-alerts"><h4>${e(__("Needs attention"))}</h4>${alerts}</div>`
+					: has_problems ? `<div class="rsa-ops-alerts"><h4>${e(__("Needs attention"))}</h4>${problem_note.map((m) => `<div class="rsa-ops-alert warn"><b>${e(m)}</b></div>`).join("")}</div>`
 					: `<div class="rsa-ops-fine">${e(__("Everything looks fine."))}</div>`}
 				<div class="rsa-ops-grid">${cards.join("") || `<div class="rsa-ops-empty">${e(__("Nothing to show yet."))}</div>`}</div>
 				<div class="rsa-ops-muted">${e(__("Updated"))}: ${e(frappe.datetime.str_to_user(frappe.datetime.now_datetime()))}.

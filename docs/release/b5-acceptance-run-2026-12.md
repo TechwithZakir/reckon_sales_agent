@@ -49,4 +49,15 @@ The audience points at an existing test record; no real customer data was added 
 - **B5-BUG-6 (page load, low).** Several pages (Message templates, Campaigns after navigation) show a blank panel for 2 to 4 seconds before content appears.
 - **Note on typing.** While typing into a modal that had not taken focus, the keystrokes opened a "System Console" popup. I closed it; nothing was run.
 
-No code was changed. Nothing deployed, migrated or restarted.
+## Fix status (2026-12-20, pushed to main; not yet deployed to erpdev)
+
+| Bug | Status | What changed |
+|-----|--------|--------------|
+| B5-BUG-1 | **Fixed in code** | Smart Sources shows "Needs a search key" (not "Ready") when every switched-on source lacks a key, with the plain reason on the card. A failed job says "No search key is set up yet ... Ask your platform administrator ..." instead of the raw text. Keys are never shown or logged. The owner still has to enter the Brave key. |
+| B5-BUG-2 | **Fixed in code** | The badge says "AI assist on" only when a key is set and the provider has not refused it; otherwise "AI key not accepted" or "AI needs a key". A call the AI account rejects (bad key, no credit) removes its "AI Call" ledger row. The badge cannot know a key is valid before a call, so a wrong key shows "on" until the first refusal, then flips for an hour. |
+| B5-BUG-3 | **Fixed in code; cause of the 19 failed jobs not found** | The alert limit for failed background jobs was 20, so 19 stayed silent; it is now 0, and the page no longer says "Everything looks fine" when jobs failed or errors were logged. erpdev did not answer from this machine (timeout, likely VPN or IP limits), so the Error Log could not be read. Open `/app/error-log` and the RQ Failed Job list on erpdev to read the cause. |
+| B5-BUG-4 | **Fixed in code** | Cause: Analytics counted every waiting version, the Approval Inbox hides versions with no Drive file and no draft file left (expired drafts cannot be previewed). Analytics now uses the inbox's own test, so both agree. The 5 stuck assets still need an owner decision (reject or regenerate). |
+| B5-BUG-5 | **Explained, wording fixed** | Discovery never saves a confidence value for fields found by a lead source (only enrichment does), so "Not recorded" was true, not a display bug. The label is now "Not checked yet" and source names read plainly (for example "a web page found by search (Brave)"). Research or enrich a prospect to get percentages. |
+| B5-BUG-6 | **Fixed in code** | Message templates, Sales Analytics, Channels, Setup, Health check and Review show a "Loading…" message with a pulsing placeholder (Aura variables, no hex, respects reduced motion). |
+
+No migration needed. Bangla rows: `translations/b5_bn.csv` (staging; the lead merges into `bn.csv`).

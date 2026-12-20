@@ -14,6 +14,7 @@ from reckon_sales_agent.constants import (
     DEFAULT_LIMITS,
     MODULE_KEY,
     PLATFORM_SETTINGS,
+    USAGE_AI,
     USAGE_LIMIT_FIELDS,
 )
 
@@ -111,7 +112,7 @@ def reserve(company: str, usage_type: str, quantity: int = 1, reference=None) ->
         frappe.throw(
             _("Monthly {0} limit reached for {1}.").format(_(usage_type), company), QuotaExceeded
         )
-    frappe.get_doc(
+    row = frappe.get_doc(
         {
             "doctype": "Sales Usage Ledger",
             "company": company,
@@ -122,6 +123,31 @@ def reserve(company: str, usage_type: str, quantity: int = 1, reference=None) ->
             "reference_name": reference.name if reference else None,
         }
     ).insert(ignore_permissions=True)
+    _remember_ai_reserve(usage_type, row.name)
+
+
+_LAST_AI_RESERVE = "rsa_last_ai_reserve"
+
+
+def _remember_ai_reserve(usage_type: str, ledger_row: str) -> None:
+    """Remember the newest AI Call row of this request, so a call the provider refuses can be taken back."""
+    if usage_type == USAGE_AI:
+        setattr(frappe.local, _LAST_AI_RESERVE, ledger_row)
+
+
+def refund_rejected_ai_call() -> bool:
+    """Remove the AI Call row reserved for a call the AI account rejected (bad key, no credit).
+
+    A refused call did no work and cost nothing, so it must not use up the Company's monthly AI calls. Returns True
+    when a row was removed. Committed at once: the caller usually raises next, which would roll the removal back.
+    """
+    row = getattr(frappe.local, _LAST_AI_RESERVE, None)
+    if not row:
+        return False
+    setattr(frappe.local, _LAST_AI_RESERVE, None)
+    frappe.db.delete("Sales Usage Ledger", {"name": row, "usage_type": USAGE_AI})
+    frappe.db.commit()
+    return True
 
 
 def grantable(requested: int, available: int) -> int:
@@ -149,6 +175,7 @@ def reserve_up_to(company: str, usage_type: str, quantity: int, reference=None) 
             "reference_name": reference.name if reference else None,
         }
     ).insert(ignore_permissions=True)
+    _remember_ai_reserve(usage_type, row.name)
     return row.name, granted
 
 

@@ -30,6 +30,7 @@
 		constructor(page) {
 			this.page = page;
 			this.$root = $('<div class="sus"></div>').appendTo(page.main);
+			this.$root.html(`<div class="rsa-loading" role="status" aria-live="polite"><div>${__("Loading…")}</div><div class="rsa-loading-bar short"></div><div class="rsa-loading-bar"></div><div class="rsa-loading-bar mid"></div></div>`);
 			this.open = null;
 		}
 

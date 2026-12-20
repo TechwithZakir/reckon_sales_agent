@@ -25,7 +25,7 @@ CRITICAL, WARNING = "critical", "warning"
 class Thresholds:
     queue_age_seconds: int = 900               # oldest waiting background job
     queue_depth: int = 200
-    failed_jobs: int = 20                      # RQ failed registry
+    failed_jobs: int = 0                       # RQ failed registry: any failed job needs a look (19 once read as fine)
     database_errors_per_hour: int = 5
     worker_failures_per_hour: int = 10
     stale_running_runs: int = 1                # agent runs with no heartbeat for 5 minutes (stuck)

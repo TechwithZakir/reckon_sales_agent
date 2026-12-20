@@ -228,6 +228,13 @@ def _pause_ai(reason: str, scope: str = "platform") -> None:
         frappe.cache.set_value(blocked_key(scope), reason[:240], expires_in_sec=3600)
     except Exception:
         pass  # outside a site (tests): nothing to pause
+    try:
+        # A call the account refused did no work: it must not count against the Company's monthly AI calls.
+        from reckon_sales_agent.usage import refund_rejected_ai_call
+
+        refund_rejected_ai_call()
+    except Exception:
+        pass
 
 
 def provider_reason(exc) -> str:

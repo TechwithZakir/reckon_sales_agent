@@ -7,6 +7,12 @@ SOURCE_TEXT = {
     "onsite_contact_link": "a call or email link on the business's own website", "onsite_text": "text on the business's own website",
     "paid_provider": "a paid data provider", "directory": "a business directory", "search_snippet": "a web search result",
     "manual": "typed in by a person", "company_website": "the business's own website",
+    # lead sources (the key a discovery search stored): plain names, not code names
+    "brave_web_search": "a web search (Brave)", "brave_llm_context": "a web page found by search (Brave)",
+    "brave_place_search": "a business listing (Brave Places)", "google_places_api": "a business listing (Google Places)",
+    "serpapi_google_maps": "a business listing (Google Maps)", "scrapingdog_google_maps": "a business listing (Google Maps)",
+    "scrapingbee_google_maps": "a business listing (Google Maps)", "apify_google_maps": "a business listing (Google Maps)",
+    "permitted_directory": "a business directory", "manual_import": "a list your team imported", "fixture": "sample data",
 }
 FIELD_TEXT = {"website": "Website", "phone": "Phone", "email": "Email", "address": "Address", "category": "Business type",
               "social_links": "Social pages", "decision_maker_name": "Contact person", "decision_maker_title": "Contact's job title",

@@ -68,6 +68,7 @@ class ProspectReview {
 		this.options = null;
 		this.rows = [];
 		this.$body = $('<div class="rsa-review"></div>').appendTo(page.main);
+			this.$body.html(`<div class="rsa-loading" role="status" aria-live="polite"><div>${__("Loading…")}</div><div class="rsa-loading-bar short"></div><div class="rsa-loading-bar"></div><div class="rsa-loading-bar mid"></div></div>`);
 		this.$body.on("click", "[data-act]", (ev) => this.onAction(ev));
 		this.$body.on("change", "input.review-select", (ev) => this.onSelect(ev));
 		this.loadOptions().then(() => {
@@ -599,7 +600,7 @@ class ProspectReview {
 		frappe.call({ method: "reckon_sales_agent.api_v1_provenance.get_field_origins", type: "GET", args: { prospect: name } }).then((r) => {
 			const e = frappe.utils.escape_html;
 			const rows = (r.message && r.message.rows) || [];
-			const level = { high: __("High"), medium: __("Medium"), low: __("Low"), unknown: __("Not recorded") };
+			const level = { high: __("High"), medium: __("Medium"), low: __("Low"), unknown: __("Not checked yet") };
 			const line = (x) => `<tr><td class="text-muted">${e(__(x.label))}</td><td>${e(x.value || "–")}</td>
 				<td>${e(__("From {0}", [x.source]))}${x.restricted ? ` <span class="text-muted">(${e(__("limited keeping time"))})</span>` : ""}</td>
 				<td>${e(level[x.confidence])}${x.percent != null ? ` ${e(x.percent)}%` : ""}</td>

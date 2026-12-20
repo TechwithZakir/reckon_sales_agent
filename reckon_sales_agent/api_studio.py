@@ -136,6 +136,41 @@ def _smart_includes() -> list[dict]:
     return out
 
 
+def _smart_problem() -> str:
+    """Plain reason Smart Sources cannot run now (no search key, source switched off), or ''. Never includes a key."""
+    from reckon_sales_agent.connectors.base import ConnectorError
+    from reckon_sales_agent.discovery.plain_failure import smart_sources_problem
+    from reckon_sales_agent.providers.router import active, build_provider
+
+    errors: list[str | None] = []
+    for kind in dict.fromkeys([*active("places"), *active("page_context")]):
+        try:
+            build_provider(kind).validate_configuration()
+            errors.append(None)
+        except ConnectorError as exc:
+            errors.append(str(exc))
+        except Exception:  # noqa: BLE001 - a check must never break the page
+            errors.append("")
+    problem = smart_sources_problem(errors)
+    return _(problem) if problem else ""
+
+
+def _ai_badge(company: str, platform, settings) -> dict:
+    """Whether AI is switched on AND usable (a key is set and the provider has not refused it)."""
+    from reckon_sales_agent.discovery.plain_failure import ai_badge
+    from reckon_sales_agent.providers.factory import ai_blocked, get_llm
+
+    enabled = bool(platform.get("ai_enabled") and settings.ai_enabled)
+    if not enabled:
+        return ai_badge(enabled=False, usable=False, blocked_reason=None)
+    try:
+        blocked = ai_blocked(company)
+        usable = get_llm(company) is not None
+    except Exception:  # noqa: BLE001
+        blocked, usable = None, False
+    return ai_badge(enabled=True, usable=usable, blocked_reason=blocked)
+
+
 def _can_manage() -> bool:
     return frappe.session.user == "Administrator" or bool(set(frappe.get_roles()) & APPROVER_ROLES)
 
@@ -157,16 +192,20 @@ def bootstrap() -> dict:
             continue
         available, reason = _availability(item, platform)
         row = existing.get(item["type"])
+        problem = _smart_problem() if item["type"] == "multi_source" and available else ""
         catalog.append({
             "type": item["type"], "title": _(item["title"]), "subtitle": _(item["subtitle"]), "group": _(item["group"]),
             "icon": item["icon"], "experimental": item.get("experimental", False),
             "needs_urls": item.get("needs_urls", False), "available": available, "reason": reason,
             "includes": _smart_includes() if item["type"] == "multi_source" else [],
             "connector": row.name if row else None,
-            "ready": bool(row and row.enabled and (row.policy_reviewed or item["type"] in ("fixture", "manual_import"))),
+            "ready": bool(not problem and row and row.enabled
+                          and (row.policy_reviewed or item["type"] in ("fixture", "manual_import"))),
+            "setup_problem": problem,
         })
     from reckon_sales_agent.jobs import worker_status
 
+    ai_badge = _ai_badge(company, platform, settings)
     return {
         "company": company,
         "can_manage": _can_manage(),
@@ -180,7 +219,8 @@ def bootstrap() -> dict:
                                              "run_at_time", "last_job", "prospects_found", "targeting_profile",
                                              "source_connector"],
                                      order_by="modified desc", limit_page_length=20),
-        "ai_available": bool(platform.get("ai_enabled") and settings.ai_enabled),
+        "ai_available": ai_badge["state"] == "on",
+        "ai_badge": ai_badge,
         "business": _business_summary(company),
         "max_results_per_job": settings.max_results_per_job or 100,
         "usage": usage_summary(company),

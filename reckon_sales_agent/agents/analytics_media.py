@@ -118,6 +118,25 @@ def summarise_usage(rows: list[dict]) -> tuple[MediaUsage, ...]:
     return tuple(out)
 
 
+def only_reviewable(revisions: list[dict], reviewable) -> list[dict]:
+    """Drop waiting versions the Approval Inbox would not offer, so Analytics and the inbox count the same things.
+
+    ``reviewable(asset, revision) -> bool`` is the inbox's own test (saved to Drive, or its draft file still exists).
+    A version that fails it (an expired draft) can be neither previewed nor approved, so it is not "waiting for you".
+    When the test itself fails the version is kept: when in doubt, show it, like the inbox does.
+    """
+    out = []
+    for row in revisions:
+        if row.get("approval_status") == "pending_approval":
+            try:
+                if not reviewable(row.get("asset"), row.get("revision")):
+                    continue
+            except Exception:  # noqa: BLE001
+                pass
+        out.append(row)
+    return out
+
+
 def summarise_waits(revisions: list[dict], now: datetime) -> ApprovalWaits:
     """``revisions``: Media Asset Revision rows (``creation``, ``approval_status``, ``approved_on``). Rejected ones carry
     their decision time in ``decided_on`` when the caller joined the Media Approval row."""
@@ -160,6 +179,13 @@ def read_media_analytics(company: str, days: int = 30) -> MediaAnalytics:
         fields=["asset", "revision", "decided_on"], limit=20000)}
     for row in revisions:
         row["decided_on"] = rejected.get((row["asset"], row["revision"]))
+    if any(r.get("approval_status") == "pending_approval" for r in revisions):
+        from reckon_sales_agent.api_v1_media import default_media_service
+
+        service = default_media_service()
+        check = getattr(service, "draft_available", None)
+        if check:
+            revisions = only_reviewable(revisions, lambda asset, revision: check(company, asset, revision))
     jobs = frappe.get_all("Media Generation Job", filters={"company": company, "creation": [">=", since],
                                                            "parent_job": ["is", "not set"]},
                           fields=["status"], limit=20000)

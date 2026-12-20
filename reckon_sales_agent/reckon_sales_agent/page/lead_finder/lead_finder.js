@@ -96,7 +96,8 @@
 					<div class="lfs-pills">
 						${worker}
 						<span class="lfs-pill"><span class="dot"></span>${__("{0} of {1} leads this month", [disc.used, disc.limit])}</span>
-						${this.data.ai_available ? `<span class="lfs-pill ok"><span class="dot"></span>${__("AI assist on")}</span>` : ""}
+						${this.data.ai_available ? `<span class="lfs-pill ok"><span class="dot"></span>${__("AI assist on")}</span>`
+							: (this.data.ai_badge && this.data.ai_badge.label ? `<span class="lfs-pill" title="${e(__("Ask your administrator to check the AI key in Integrations."))}"><span class="dot"></span>${__(this.data.ai_badge.label)}</span>` : "")}
 					</div>
 				</div>
 				<div class="lfs-steps">${[__("Your business"), __("Source"), __("Who to find"), __("Campaign & schedule"), __("Launch")]
@@ -332,12 +333,13 @@
 				const grid = $('<div class="lfs-cards"></div>').appendTo($group);
 				items.forEach((c) => {
 					const badge = !c.available ? `<span class="lfs-badge off">${__("Not enabled")}</span>`
+						: c.setup_problem ? `<span class="lfs-badge exp">${__("Needs a search key")}</span>`
 						: c.ready ? `<span class="lfs-badge ready">${__("Ready")}</span>`
 							: c.experimental ? `<span class="lfs-badge exp">${__("Experimental")}</span>` : "";
 					const card = $(`<button type="button" class="lfs-card ${c.available ? "" : "disabled"} ${this.state.connectorType === c.type ? "selected" : ""}"
 						title="${e(c.available ? __(c.subtitle) : c.reason)}">
 						${badge}<div class="icon">${lfs_icon(c.icon)}</div>
-						<div class="title">${e(__(c.title))}</div><div class="sub">${e(c.available ? __(c.subtitle) : c.reason)}</div></button>`).appendTo(grid);
+						<div class="title">${e(__(c.title))}</div><div class="sub">${e(c.available ? (c.setup_problem || __(c.subtitle)) : c.reason)}</div></button>`).appendTo(grid);
 					card.on("click", () => c.available && this.pick_source(c));
 				});
 			});
@@ -795,7 +797,7 @@
 				if (j.status === "Queued" && r.workers && r.workers.known && !r.workers.long) {
 					alert = `<div class="lfs-note bad">${__("No background worker is processing jobs, so this job is waiting. Ask your administrator to start the bench workers (bench doctor / supervisorctl).")}</div>`;
 				} else if (j.status === "Failed") {
-					alert = `<div class="lfs-note bad"><b>${e(j.error_code || __("Failed"))}</b>: ${e(j.error_detail || "")}</div>`;
+					alert = `<div class="lfs-note bad"><b>${__("Discovery could not run")}</b>: ${e(j.error_detail || "")}</div>`;
 				} else if (j.status === "Completed") {
 					alert = j.error_detail ? `<div class="lfs-note warn">${e(j.error_detail)}</div>` : "";
 					alert += `<div class="lfs-note">${lfs_icon("check", 14)} ${__("Done. Research and scoring continue in the background; leads appear under Review new leads.")}</div>`;

@@ -289,6 +289,7 @@ function social(d, platforms, onText) {
 			this.cat = "all";
 			this.q = "";
 			this.$root = $('<div class="sch"></div>').appendTo(page.main);
+			this.$root.html(`<div class="rsa-loading" role="status" aria-live="polite"><div>${__("Loading…")}</div><div class="rsa-loading-bar short"></div><div class="rsa-loading-bar"></div><div class="rsa-loading-bar mid"></div></div>`);
 			// An extension that registers after the page is shown appears at once.
 			registry.on_change = () => { if (this.data) this.render(this.data); };
 			$(document).off("keydown.schhub").on("keydown.schhub", (ev) => { if (ev.key === "Escape") this.close(); });

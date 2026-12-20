@@ -332,8 +332,11 @@ def _start(job, campaign) -> None:
 
 
 def _finish(job, campaign, status: str, code: str | None = None, detail: str | None = None) -> None:
+    from reckon_sales_agent.discovery.plain_failure import plain_discovery_failure
+
+    plain = plain_discovery_failure(code, detail)  # a missing key etc. reads as a sentence, not a raw error
     job.db_set({"status": status, "finished_at": now_datetime(), "error_code": code,
-                "error_detail": (detail or "")[:500] or None})
+                "error_detail": (_(plain) if plain else (detail or ""))[:500] or None})
     in_campaign = {"company": job.company, "discovery_campaign": campaign.name}
     campaign.db_set({
         "status": {"Completed": "Completed", "Cancelled": "Cancelled"}.get(status, "Planned"),

@@ -34,6 +34,7 @@
 			this.tab = "overview";
 			this.by = "source";
 			this.$root = $('<div class="sad"></div>').appendTo(page.main);
+			this.$root.html(`<div class="rsa-loading" role="status" aria-live="polite"><div>${__("Loading…")}</div><div class="rsa-loading-bar short"></div><div class="rsa-loading-bar"></div><div class="rsa-loading-bar mid"></div></div>`);
 			this.$tip = $('<div class="sad-tip"></div>').appendTo(document.body);
 			$(window).on("resize.sad", frappe.utils.debounce(() => this.data && this.render(), 200));
 		}
