@@ -322,7 +322,7 @@
 			this.$body.html(rows.length
 				? `<div class="rsa-media-sec">${rows.map((j) => `<div class="rsa-media-job">
 						<div class="grow"><b>${e(j.brief ? j.brief.slice(0, 80) : __("Your request"))}</b>
-							<div class="rsa-media-muted">${e(M().JOB[j.status] || j.status)}${j.message ? " · " + e(j.message) : ""}${j.estimated_cost ? " · " + e(money(j.actual_cost || j.estimated_cost)) : ""}</div></div>
+							<div class="rsa-media-muted">${e(M().JOB[j.status] || j.status)}${j.message && j.message !== (M().JOB[j.status] || j.status) ? " · " + e(j.message) : ""}${j.estimated_cost ? " · " + e(money(j.actual_cost || j.estimated_cost)) : ""}</div></div>
 						${!M().FINISHED.includes(j.status) ? `<button class="btn btn-xs btn-default" data-stop="${e(j.job_id || j.name)}">${e(__("Stop"))}</button>` : ""}
 						${j.status === "needs_review" ? `<button class="btn btn-xs btn-primary" data-tab="pictures">${e(__("Look at it"))}</button>` : ""}
 					</div>`).join("")}</div>`

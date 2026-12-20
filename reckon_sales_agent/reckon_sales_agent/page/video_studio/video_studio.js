@@ -244,7 +244,7 @@
 			this.$body.html(rows.length
 				? `<div class="rsa-media-sec">${rows.map((j) => `<div class="rsa-media-job">
 						<div class="grow"><b>${e(j.brief ? j.brief.slice(0, 80) : __("Your video"))}</b>
-							<div class="rsa-media-muted">${e(V().JOB[j.status] || j.status)}${j.message ? " · " + e(j.message) : ""}</div></div>
+							<div class="rsa-media-muted">${e(V().JOB[j.status] || j.status)}${j.message && j.message !== (V().JOB[j.status] || j.status) ? " · " + e(j.message) : ""}</div></div>
 						<button class="btn btn-xs btn-default" data-open="${e(j.job_id || j.name)}">${e(__("Open"))}</button>
 					</div>`).join("")}</div>`
 				: `<div class="rsa-media-empty">${e(__("No videos are being made right now. Use “Make a video” to start."))}</div>`);
@@ -266,7 +266,7 @@
 			this.$body.html(`<div class="rsa-media-sec rsa-video-one">
 				<div class="rsa-media-actions">${this.back()}</div>
 				<h3>${e(job.brief ? job.brief.slice(0, 100) : __("Your video"))}</h3>
-				<div class="rsa-media-muted">${e(V().JOB[job.status] || job.status)}${job.message ? " · " + e(job.message) : ""}</div>
+				<div class="rsa-media-muted">${e(V().JOB[job.status] || job.status)}${job.message && job.message !== (V().JOB[job.status] || job.status) ? " · " + e(job.message) : ""}</div>
 				<div class="rsa-video-detail"></div></div>`);
 			this.$body.find("[data-back]").on("click", () => this.show("jobs"));
 			const $d = this.$body.find(".rsa-video-detail");
