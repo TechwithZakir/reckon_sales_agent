@@ -28,6 +28,9 @@ The spec's route `app/<doctype>` returns "Page app not found" on this site; the 
 - Sales Knowledge Item `8ak1nqaqar`: "MAN-advanced-2 test fact" (Draft)
 - Sales Social Post `8cv2lqlc4t`: "MAN-advanced-2 test post" (Draft)
 - Sales Source Connector `8fd2m4amge`: "MAN-advanced-2 test connector" (disabled, fixture)
+- Added for the light-theme retake (all Draft, nothing sent or published):
+  - Sales Knowledge Item `3bdttl5bme` "MAN-advanced-2 opening hours", `3do0ebscgm` "MAN-advanced-2 delivery promise", `3g3b0dqkuu` "MAN-advanced-2 support contact"
+  - Sales Social Post `3ifp2rm7bp` "MAN-advanced-2 test post two", `3ksjfifn4j` "MAN-advanced-2 test post three"
 
 Nothing else was saved. Refused saves (empty facts, empty social account, empty background task, bad thresholds) created nothing.
 
