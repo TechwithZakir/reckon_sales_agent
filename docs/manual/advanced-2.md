@@ -5,7 +5,7 @@ because the normal pages (Find customers, Campaigns, Social Content Agent, Setti
 way. Use these lists when you need to look at the raw records, check why something happened, or fix one record by hand.
 
 How to open any of them: in the left menu, scroll to **Advanced** at the bottom and click the name shown in the table below.
-All screenshots were taken on the test site (dark theme, English).
+All screenshots were taken on the test site (light theme, English).
 
 | Menu name | Record type | Who sees it | Created by |
 |---|---|---|---|

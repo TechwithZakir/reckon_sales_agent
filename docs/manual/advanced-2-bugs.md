@@ -30,3 +30,6 @@ The spec's route `app/<doctype>` returns "Page app not found" on this site; the 
 - Sales Source Connector `8fd2m4amge`: "MAN-advanced-2 test connector" (disabled, fixture)
 
 Nothing else was saved. Refused saves (empty facts, empty social account, empty background task, bad thresholds) created nothing.
+
+## Light theme retake
+All 33 screenshots were retaken in the light theme. No new contrast problems found (the greyed-out "Enabled" tick boxes for disabled sources and accounts are faint but readable). The signed-in user and the floating Conversations and Ask AI buttons are hidden in every image.
