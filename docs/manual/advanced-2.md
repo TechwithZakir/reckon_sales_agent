@@ -1,5 +1,10 @@
 # Advanced (part 2): scores, tasks, facts, social, rules, sources, usage and logs
 
+A short overview of this chapter: the **Advanced** group holds the raw records behind the normal Sales Agent pages.
+You rarely need it day to day, but it is where you go to see why a lead was scored a certain way, whether a background
+search finished, which facts and posts exist, what the rules and sources are, and how much of your plan has been used.
+Managers can fix some of these by hand; the system-written ones (scores, tasks, usage, activity) are read only.
+
 These are the "record types" (DocTypes) in the **Advanced** group of the left menu. Most business users never need them,
 because the normal pages (Find customers, Campaigns, Social Content Agent, Settings) show the same information in a friendlier
 way. Use these lists when you need to look at the raw records, check why something happened, or fix one record by hand.
@@ -34,7 +39,14 @@ top right. Each row ends with how long ago it changed and a comment count.
 
 ## 1. Lead scores (Sales Qualification)
 
-**What it is for.** One record is the score the agent gave one lead ("Prospect") and the reasons. Use it to see why a lead
+**What this is for.** Every lead the agent finds gets a score out of 100 so you can tell the promising ones from the weak ones. This screen keeps each score and the reasons behind it, so a result is never a mystery.
+
+**When you would use it.**
+- A sales rep asks why a good-looking company was marked Not Qualified and opens its score to see which part was low.
+- A manager disagrees with a score and uses Override Result to correct it, with a reason.
+- Someone checks that old scores were made with the rules they expect.
+
+**In detail.** One record is the score the agent gave one lead ("Prospect") and the reasons. Use it to see why a lead
 was marked Qualified, Needs Review or Not Qualified. **Created by** the scoring engine, never by hand.
 
 ![Lead scores list](images/advanced-2/01-list-lead-scores.png)
@@ -82,7 +94,14 @@ Sales Qualification Profile (the rules).
 
 ## 2. Background tasks (Sales Discovery Job)
 
-**What it is for.** A task that the app runs in the background (a lead search, research, scoring or a campaign step). Look
+**What this is for.** Searching for leads, researching them and scoring them takes time, so the app does it in the background. Each task here is one of those jobs, with its progress and its result.
+
+**When you would use it.**
+- A sales rep started a lead search an hour ago and wants to know if it is still running or has failed.
+- A manager sees that no new leads arrived and checks which task stopped and why.
+- Support asks for a task ID to find out what went wrong.
+
+**In detail.** A task that the app runs in the background (a lead search, research, scoring or a campaign step). Look
 here when a search seems stuck. **Created by** the app, never by hand.
 
 ![Background tasks list](images/advanced-2/04-list-background-tasks.png)
@@ -121,7 +140,14 @@ Note: before the fix recorded as ADV2-03, this blank New form also showed a **Ca
 
 ## 3. Facts the AI may use (Sales Knowledge Item)
 
-**What it is for.** The approved facts about your business (products, prices, offers, FAQ and so on). The AI writes messages
+**What this is for.** The AI may only state facts about your business that a person has approved. This list is that approved wording: products, prices, offers and answers to common questions.
+
+**When you would use it.**
+- A manager adds the new price list so messages quote the right figures.
+- A marketer fixes a delivery promise that changed; the fact goes back for approval.
+- Someone removes an old offer so the AI stops mentioning it.
+
+**In detail.** The approved facts about your business (products, prices, offers, FAQ and so on). The AI writes messages
 and posts only from approved facts. Pricing and Offer items are the only source of prices, discounts and offers. **Created
 by** a person (or copied from the business profile).
 
@@ -161,7 +187,14 @@ changes what the AI says for the whole company. Related: Sales Business Profile,
 
 ## 4. Social posts (Sales Social Post)
 
-**What it is for.** One post for one or more social accounts, with its approval history. The Social Content Agent pages
+**What this is for.** Every post written by you or the Social Content Agent is kept here with its status, from Draft to Published. It shows what waits for approval and what has already gone out.
+
+**When you would use it.**
+- A marketer writes a draft and sends it for approval.
+- A manager checks which posts are still waiting for a decision.
+- Someone looks up why a post did not go out and reads the error.
+
+**In detail.** One post for one or more social accounts, with its approval history. The Social Content Agent pages
 (Post Composer, Content Calendar) are the easier way to work with posts. Nothing is published without a person's approval.
 
 ![Social posts list](images/advanced-2/11-list-social-posts.png)
@@ -202,7 +235,14 @@ Write with AI and Submit for Approval.
 
 ## 5. Social accounts (Sales Social Account)
 
-**What it is for.** A Facebook Page, Instagram, LinkedIn or other account that posts can go to. The easy way to add one is
+**What this is for.** This is the list of Facebook, Instagram and LinkedIn accounts the tool may post to. It shows whether each connection is on and working.
+
+**When you would use it.**
+- A marketer sees that posts fail and finds the account says it could not be reached.
+- A manager turns off an account that should not post for now.
+- Someone confirms which accounts are connected before a campaign starts.
+
+**In detail.** A Facebook Page, Instagram, LinkedIn or other account that posts can go to. The easy way to add one is
 the **Connect** button on the Integrations page; this list is for checking or fixing a connection.
 
 ![Social accounts list](images/advanced-2/14-list-social-accounts.png)
@@ -237,7 +277,14 @@ Never type or paste a real access token into a test record.
 
 ## 6. Scoring rules (Sales Qualification Profile)
 
-**What it is for.** The rules the scoring engine uses: thresholds, keywords and weights. Change them only if scores feel
+**What this is for.** The scoring rules decide what a good lead looks like for your business: which kinds of company fit, which words show interest and how much each part counts.
+
+**When you would use it.**
+- A manager of a distribution company adds the words that show a good fit, so scores match the real market.
+- Someone sees too many leads marked Needs Review and raises or lowers the thresholds.
+- A new owner reads the rules to understand why leads are scored as they are.
+
+**In detail.** The rules the scoring engine uses: thresholds, keywords and weights. Change them only if scores feel
 wrong. Each company uses its oldest rule set.
 
 ![Scoring rules list](images/advanced-2/17-list-scoring-rules.png)
@@ -269,7 +316,14 @@ test company's scoring. Changing a rule changes future scores only; old Lead sco
 
 ## 7. Lead source settings (Sales Source Connector)
 
-**What it is for.** Where leads are searched for (Brave, Google Places, Scrapingdog, a CSV file, demo data and so on). Your
+**What this is for.** A lead source is a place the app searches for companies, such as a maps service, a web search or a CSV file. This list switches sources on or off and sets their limits.
+
+**When you would use it.**
+- A manager turns on the maps source before a new city campaign.
+- Someone presses Check Connector to see whether a source is ready after a settings change.
+- A manager lowers the searches per minute to stay inside a plan.
+
+**In detail.** Where leads are searched for (Brave, Google Places, Scrapingdog, a CSV file, demo data and so on). Your
 system provider switches the real sources on and holds the keys; here you set the policy for each source.
 
 ![Lead sources list](images/advanced-2/20-list-lead-sources.png)
@@ -303,7 +357,14 @@ Never put keys in Configuration: keys are set by the platform vendor.
 
 ## 8. Usage and limits (Sales Usage Ledger)
 
-**What it is for.** The meter. Each row records that your company used something this month, and the plan limits are compared
+**What this is for.** The app counts what your company uses each month, such as AI calls and discovered leads, and compares it with your plan. This list is that counter.
+
+**When you would use it.**
+- A manager sees the month's AI use is high and asks which campaign caused it.
+- Someone checks how much of the monthly limit is left before a big search.
+- Support compares the counter with an invoice question.
+
+**In detail.** The meter. Each row records that your company used something this month, and the plan limits are compared
 against these rows. **Created by** the app.
 
 ![Usage list](images/advanced-2/23-list-usage.png)
@@ -327,7 +388,14 @@ Do not edit rows: changing them changes billing and limit checks.
 
 ## 9. Activity log (Sales Agent Activity)
 
-**What it is for.** A record of what every agent did and who approved it, useful for audits. **Created by** the app.
+**What this is for.** A diary of what every AI agent and every person did, and who approved it. It exists so you can always answer "who did this and when".
+
+**When you would use it.**
+- A manager is asked who approved a campaign and finds the entry.
+- Someone investigates a strange message and traces the steps that led to it.
+- An auditor reads the log for a given week.
+
+**In detail.** A record of what every agent did and who approved it, useful for audits. **Created by** the app.
 
 ![Activity log list](images/advanced-2/25-list-activity-log.png)
 
@@ -356,7 +424,14 @@ If a search finds nothing the list says "No Sales Agent Activity found. Clear th
 
 ## 10. Provider usage (vendor) (Sales Provider Usage)
 
-**What it is for.** For platform staff only: how many requests the platform made to each outside search service per
+**What this is for.** For platform staff: how many requests the platform sent to each outside search service each month. It helps keep the platform's own costs in check.
+
+**When you would use it.**
+- Platform staff see that one search service is near its monthly limit.
+- Someone compares this month with last month to explain a cost rise.
+- Staff decide whether to change which service the platform prefers.
+
+**In detail.** For platform staff only: how many requests the platform made to each outside search service per
 month, used to enforce the monthly provider budgets. **Created by** the app; row names look like `brave-2026-12`.
 
 ![Provider usage list](images/advanced-2/28-list-provider-usage.png)
@@ -369,7 +444,14 @@ Fields (all read only): Key (the ID), Provider, Month, Requests. List filters: P
 
 ## 11. Platform settings (vendor) (Sales Agent Platform Settings)
 
-**What it is for.** The one settings page for the whole platform, for platform staff only. It holds the AI provider, the
+**What this is for.** The one settings page for the whole platform, used by platform staff only. It holds the AI provider and keys, search service keys and the list of in-house companies.
+
+**When you would use it.**
+- Platform staff change the AI model for every company.
+- Staff add a new in-house company so it needs no subscription.
+- Someone checks which services are switched on before a release.
+
+**In detail.** The one settings page for the whole platform, for platform staff only. It holds the AI provider, the
 keys for search and social services, crawler limits, and the default monthly plan limits per company. It is a single page,
 not a list, so there is no list view. Business users should not open it; this chapter describes it and was **read only**:
 nothing was changed or saved.
@@ -391,6 +473,10 @@ company, so only make a change with the owner's agreement. Save with the **Save*
 ---
 
 ## Phone screen (390 px)
+
+**What this is for.** Showing that the same lists work on a phone, so a manager can check a score or usage on the go.
+
+**When you would use it.** A manager away from the desk checks one lead's score before a call, or looks at this month's usage in a meeting.
 
 The Lead scores list switches to a card layout with Result and Fit Score under each ID; the form is one column with the
 buttons inside the "..." menu. No sideways scrolling was seen on any tested page. See bug ADV2-04 for the missing prospect
