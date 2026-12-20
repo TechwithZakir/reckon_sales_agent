@@ -1,6 +1,6 @@
 # Advanced 1: record types for campaigns, audiences and research
 
-These are the "Advanced" record types (DocTypes). Most people never need them: the friendly pages (Campaigns, Campaign Studio, Capture Studio, Find customers) change the same records. Open them directly when you want a plain list, a filter, or to fix one field. All screenshots are from the test site; dark theme is the site's setting.
+These are the "Advanced" record types (DocTypes). Most people never need them: the friendly pages (Campaigns, Campaign Studio, Capture Studio, Find customers) change the same records. Open them directly when you want a plain list, a filter, or to fix one field. All screenshots are from the test site, in the light theme.
 
 **How to open any of them:** type the name in the search box at the top left of the Sales Agent app (for example "Sales Segment") and pick the list, or use the sidebar section **Advanced**. Every list has the same tools: ID / Company / name filter boxes, **Filter**, a sort menu (default "Last Updated On"), page sizes 20 / 100 / 500 / 2500 at the bottom, and a purple **Add …** button at the top right. Your company is filled in for you and you only see your own company's records.
 

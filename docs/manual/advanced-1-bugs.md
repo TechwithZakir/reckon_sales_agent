@@ -17,6 +17,8 @@ Site: sandbox `https://erpdev.reckon.tech`, signed in as System Admin, 20 Dec 20
 
 No JavaScript errors appeared in the console during normal use. The 417 responses seen came only from deliberate invalid saves (they show the message box, as designed).
 
+Light theme re-shoot (20 Dec 2026): all 35 screenshots retaken in the light theme (body background rgb 244,243,251). No new contrast problems seen; the signed-in name and email in the sidebar footer were hidden, and the technical keys stay hidden.
+
 ## Not tested
 - Start Discovery, Suggest with AI, Write with AI, Check Content, Analyze with AI, Approve and Start, Submit for Approval, Stop Sequence, Send Approved Now, Draft Due Messages: not pressed (spend provider money, use AI keys, or lead to sending). Described from their labels and the form script.
 - Publishing a capture form: not done (it would make a public page).
