@@ -15,7 +15,7 @@ It also covers the **Help Article** record type, and the **website chat** as a v
 (Admin, Manager, User and Viewer are the "Reckon Sales Agent" roles. System Manager and Reckon Vendor Superuser can open
 everything.)
 
-Tested on the sandbox `erpdev.reckon.tech`, signed in as the owner, in English, with the dark theme. Test records I made
+Tested on the sandbox `erpdev.reckon.tech`, signed in as the owner, in English, with the light theme. Test records I made
 are named `MAN-conversations ...`. Things I did not press, and why, are listed at the end of each page.
 
 **In one minute:** customers reach you through *channels* (website chat, WhatsApp, email and others). Each channel is an

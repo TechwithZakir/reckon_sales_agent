@@ -25,6 +25,7 @@ exists). The ones I still saw keep their old id. New ones start at CV-019.
 | CV-027 | Chat and channels | Look at the website chat settings | Plain choice names | The **Colour** list shows lower-case English names ("blue") and the topic dialog's **Language** shows raw codes ("en"). | low | Not fixed. |
 | CV-028 | Conversation settings, Quick replies | Enter `bad word!` as the short word | Message uses the field's label | The field is called "Short word", the message says "The short code can use lowercase letters…". | low | Not fixed. |
 | CV-029 | Help Article list (Desk) | Open `/desk/help-article` and look at the left menu | The page you are on | Opening the Help Article list (`/help-article`) highlights **Home** in the left menu, not Help Center. | low | Not fixed. |
+| CV-030 | Support assistant, Customer records (light theme) | Open the tab while every lookup is off | Readable text | The dimmed parts of each lookup card ("Details the customer may be shown", the tick boxes, "Send answers without approval" and its note) are very pale grey on white and hard to read in the light theme. They are switched off on purpose, but the text should stay readable. | low | Not fixed (CSS change needs the `?v=` bump and hash map). |
 
 ## Still true from the earlier list (not re-tested)
 CV-003, CV-004, CV-005, CV-006, CV-012, CV-013, CV-016, CV-017, CV-018: I did not repeat the double-click and
