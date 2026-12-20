@@ -1,5 +1,10 @@
 # Chapter: Core pages
 
+**What this chapter is about.** These five pages are where a sales team spends the day. **Home** shows what your AI
+sales team is doing and what needs your decision. **Get started** sets the team up once. **Sales Analytics** shows
+whether it is working. **Inbox** is where customers' messages are answered. **Meetings** keeps the calls and visits you
+have booked. Read this chapter first: every other chapter builds on these pages.
+
 Five pages you use every day: **Home** (the Agent Studio), **Get started**, **Sales Analytics**, **Inbox** and
 **Meetings**. They sit at the top of the Sales Agent menu on the left. Screenshots were taken on the sandbox, with test
 data, as a System Admin. Bugs found while testing are in [core-bugs.md](core-bugs.md).
@@ -8,6 +13,14 @@ data, as a System Admin. Bugs found while testing are in [core-bugs.md](core-bug
 > delivered. On your live site the pill says "Sending live".
 
 ## The welcome tour (first visit)
+
+**What this is for.** A one-minute walk through the main parts of the product, shown once, so a new person knows where
+things are before they click anything.
+
+**When you would use it.**
+- A new salesperson opens the app on their first morning and wants to know what each button is for.
+- A manager wants to show a new colleague around without booking a training session (press **Help**, then **Replay the
+  welcome tour**).
 
 The first time you open Home, Get started or Inbox in a browser, a short tour opens: six steps ("Welcome to your AI sales
 team", "Get started", "Find customers", "Campaign", "Inbox and Meetings", "Need help?"). Press **Next** to move on, or
@@ -22,9 +35,14 @@ team", "Get started", "Find customers", "Campaign", "Inbox and Meetings", "Need 
 
 **Route:** `sales-agent`. **Who uses it:** everyone on the sales team. Managers also see the buttons that start work.
 
-## What it is for
+## What this is for
 Home is your day at a glance: what needs a decision from you, how many leads you have found and contacted, and what the
 13 AI agents are doing right now. It is the first page to open each morning.
+
+## When you would use it
+- A sales rep opens Home at 9am to see which leads are waiting for approval and which calls to make today.
+- A sales manager checks that the agents are working, that nothing is stuck, and how much of this month's limit is used.
+- The owner wants a quick answer to "how many leads did we find, and how many replied?" without opening a report.
 
 ## How to open it
 Left menu, **Sales Agent**, **Home**. You also arrive here from the **Open the Agent Studio** button on Get started.
@@ -83,7 +101,7 @@ conversations are waiting.
 ![Research agent details](images/core/07-home-agent-details.png)
 
 ### Find what needs you
-1. Press the **Needs you** chip to show only agents that are waiting for you (4 on the sandbox), or press the amber **Needs
+1. Press the **Needs you** chip to show only agents that are waiting for you (the count changes during the day), or press the amber **Needs
    you** tag on a card to jump to that agent's request in **Needs you today**.
 2. Do the request in its card: for example **Open Conversations**, **Open Integrations**, review leads with **Approve** or
    **Reject**, or **Approve and launch the pilot** for a campaign.
@@ -144,9 +162,15 @@ side of the screen.
 **Route:** `sales-setup`. **Who uses it:** a manager or admin setting up the company once; a new salesperson sees a shorter
 version.
 
-## What it is for
+## What this is for
 A guided checklist of six steps that sets up your AI sales team. AI fills in most of it; you check it and correct anything
-wrong. Every step can be changed later.
+wrong. Every step can be changed later. It exists so that a business can start without learning every setting first.
+
+## When you would use it
+- A business owner starts using the product for the first time and wants the AI to learn what the company sells.
+- A manager changes the business address, the people who make calls, or the customer segments after the company
+  changes direction.
+- A new salesperson joins and sees a short version that only asks for their name and phone number.
 
 ## How to open it
 Left menu, **Sales Agent**, **Get started**. Home also shows **Finish setup (n%)** until you are done.
@@ -211,8 +235,14 @@ researches your market. When the last step is done, the round badge shows 100%.
 
 **Route:** `sales-analytics`. **Who uses it:** managers and owners.
 
-## What it is for
-Shows how leads move from discovery to revenue, which channels, segments and sources work, and what the agents did.
+## What this is for
+Shows how leads move from discovery to revenue, which channels, segments and sources work, and what the agents did. It
+turns the day-to-day activity into numbers a manager can compare week by week.
+
+## When you would use it
+- A sales manager prepares the weekly meeting and wants to know how many leads were found, contacted and replied.
+- The owner is deciding whether to keep paying for a lead source and checks which one produces qualified leads.
+- A marketer compares two campaigns to see which message got more positive replies.
 
 ## How to open it
 Left menu, **Sales Agent**, **Sales Analytics** (also **Analytics** on Home).
@@ -243,6 +273,12 @@ Left menu, **Sales Agent**, **Sales Analytics** (also **Analytics** on Home).
 ![Table view](images/core/17-analytics-table.png)
 
 ## Source Analytics tab
+
+**What this is for.** It shows where your leads come from and what each source costs, so you can keep the sources that
+work and drop the ones that do not.
+
+**When you would use it.** A manager sees many duplicate leads from one source and wants to know if it is worth keeping.
+Or the owner asks "what does one qualified lead cost us?"
 
 ![Source Analytics](images/core/18-analytics-source.png)
 
@@ -276,9 +312,15 @@ Read only: nothing on this page sends or changes anything. It works at phone wid
 
 **Route:** `sales-inbox`. **Who uses it:** whoever answers customers. Managers also see **Settings** and **Chat and channels**.
 
-## What it is for
+## What this is for
 One desk for customer conversations from website chat, WhatsApp and other channels, with a suggested answer ready for you to
-approve. The page title is **Conversations**.
+approve. The page title is **Conversations**. Nobody has to check several apps: every customer message arrives here.
+
+## When you would use it
+- A customer writes on the website chat at night. In the morning a sales rep opens the Inbox, reads the suggested answer
+  and sends it.
+- A manager looks at **Waiting for a reply** to make sure no customer has been left without an answer.
+- A rep hands a conversation to a colleague who knows the product better, or marks it resolved when the deal is settled.
 
 ## How to open it
 Left menu, **Sales Agent**, **Inbox**. Also **Open Conversations** on Home.
@@ -329,9 +371,14 @@ Left menu, **Sales Agent**, **Inbox**. Also **Open Conversations** on Home.
 
 **Route:** `sales-meetings`. **Who uses it:** salespeople and managers.
 
-## What it is for
+## What this is for
 Shows meetings that are coming, interested leads that still need a time, and meetings that ended and need an outcome. You
-can also book one by hand.
+can also book one by hand. It makes sure an interested lead is never forgotten and every meeting ends with a note.
+
+## When you would use it
+- A lead says "yes, let's talk" and a sales rep books a video call in two clicks.
+- A rep opens **Agenda** in the morning to see today's meetings and the links to join.
+- After a meeting a rep records whether it happened (Held, No-show or Cancelled), so the manager can see the real result.
 
 ## How to open it
 Left menu, **Sales Agent**, **Meetings**.
