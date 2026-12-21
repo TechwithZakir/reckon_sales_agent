@@ -302,7 +302,7 @@ def draft_message(campaign, member, step, key: str) -> str:
 
 
 def _personal_line(campaign, prospect) -> str:
-    llm = get_llm(campaign.company)
+    llm = get_llm(campaign.company, "outreach")
     if not llm or not prospect.latest_research or remaining(campaign.company, USAGE_AI) <= 0:
         return ""
     report = frappe.get_doc("Sales Research Report", prospect.latest_research)
@@ -749,7 +749,7 @@ def classify_and_follow_up(message_name: str, text: str, source_key: str, rule_c
     member = frappe.get_doc("Sales Campaign Member", message.member)
     settings = get_settings(message.company)
     summary, next_step, ai_class = "", "", None
-    llm = get_llm(message.company) if settings.classify_replies_with_ai else None
+    llm = get_llm(message.company, "classify") if settings.classify_replies_with_ai else None
     if llm and remaining(message.company, USAGE_AI) > 0:
         try:
             reserve(message.company, USAGE_AI, 1, message)

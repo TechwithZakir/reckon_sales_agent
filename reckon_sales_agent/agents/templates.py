@@ -129,7 +129,7 @@ def write_template(company: str, channel: str, purpose: str, language: str = "En
 
     if channel not in ("Email", "WhatsApp", "SMS"):
         frappe.throw(_("Unknown channel."))
-    llm = get_llm(company)
+    llm = get_llm(company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI to write templates."))
     if remaining(company, USAGE_AI) <= 0:

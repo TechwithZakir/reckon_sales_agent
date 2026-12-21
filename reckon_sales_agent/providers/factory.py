@@ -84,11 +84,14 @@ def ai_blocked(company: str | None = None) -> str | None:
     return frappe.cache.get_value(blocked_key(ai_setup(company)["scope"]))
 
 
-def get_llm(company: str):
+def get_llm(company: str, feature: str | None = None):
     """The AI provider for this Company when the vendor and the Company enabled AI, else None.
 
     Live: the account ran out of credits and every agent kept calling and failing each hour. While the provider
     reports a billing or key problem, that account is paused for an hour and the agents fall back to rules.
+
+    ``feature`` (a key of ``providers.ai_features.FEATURES``) picks that feature's model and effort for Claude; with none, or
+    with no row set for it, the platform default model and effort are used (the behaviour before per-feature models).
     """
     import frappe
 
@@ -106,8 +109,13 @@ def get_llm(company: str):
     if setup["kind"] == "anthropic":
         if not key:
             return None
-        return ClaudeProvider(key, model=setup["model"], effort=platform.ai_effort or "medium", scope=setup["scope"],
-                              base_url=setup["base_url"])
+        from reckon_sales_agent.providers.ai_features import resolve
+
+        model, effort = resolve(feature, platform_dict.get("ai_feature_models"), company_dict.get("ai_feature_models"),
+                                setup["model"], platform.ai_effort or "medium",
+                                bool(platform_dict.get("allow_company_ai_override")),
+                                company_override_active=bool(setup["source"] == "company" and company_dict.get("ai_model_override")))
+        return ClaudeProvider(key, model=model, effort=effort, scope=setup["scope"], base_url=setup["base_url"])
     if setup["kind"] == "openai" and not key:
         return None
     if setup["custom_endpoint"]:

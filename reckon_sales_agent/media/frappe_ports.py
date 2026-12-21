@@ -300,7 +300,7 @@ def _llm_for(allow_fake: bool):
     def pick(company: str):
         from reckon_sales_agent.providers.factory import get_llm
 
-        llm = get_llm(company)
+        llm = get_llm(company, "media")
         if llm is None and allow_fake:
             from reckon_sales_agent.media.fake_llm import FakeLLM
 

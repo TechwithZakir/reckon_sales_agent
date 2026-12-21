@@ -54,7 +54,7 @@ def analyze_campaign(campaign) -> str:
 
     metrics = campaign_metrics(campaign.name)
     summary, recommendations, model = _rule_insight(metrics), metrics_tips(metrics), None
-    llm = get_llm(campaign.company)
+    llm = get_llm(campaign.company, "summarize")
     if llm and remaining(campaign.company, USAGE_AI) > 0:
         try:
             reserve(campaign.company, USAGE_AI, 1, campaign)

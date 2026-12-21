@@ -42,6 +42,36 @@ class LLMProvider(Protocol):
     def complete_json(self, system: str, user: str, schema: dict[str, Any], max_tokens: int = 4000) -> dict: ...
 
 
+_UNSUPPORTED_KEYS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength",
+                     "maxItems", "uniqueItems", "minProperties", "maxProperties")
+
+
+def strict_schema(schema):
+    """A copy of ``schema`` that Anthropic structured output accepts: every object has ``additionalProperties: false``,
+    ``oneOf`` becomes ``anyOf`` and the constraints it rejects (number and string limits, ``minItems`` above 1) are dropped.
+    Live (erpdev, Dec 2026): every skill whose schema lacked ``additionalProperties: false`` got a 400 and the assistant
+    handed over. The caller still validates the reply against the original schema, so no check is lost."""
+    if isinstance(schema, list):
+        return [strict_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {}
+    for key, value in schema.items():
+        if key in _UNSUPPORTED_KEYS and not isinstance(value, dict):
+            continue
+        if key == "minItems" and isinstance(value, int) and value > 1:
+            continue
+        if key == "oneOf":
+            key = "anyOf"
+        if key in ("properties", "$defs", "definitions") and isinstance(value, dict):
+            out[key] = {name: strict_schema(sub) for name, sub in value.items()}
+        else:
+            out[key] = strict_schema(value) if key not in ("enum", "const", "default", "required", "examples") else value
+    if out.get("type") == "object" or "properties" in out:
+        out["additionalProperties"] = False
+    return out
+
+
 class ClaudeProvider:
     """Claude via the official Anthropic SDK, with JSON-schema structured output."""
 
@@ -104,7 +134,7 @@ class ClaudeProvider:
                 max_tokens=max_tokens,
                 system=system,
                 messages=[{"role": "user", "content": user}],
-                output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
+                output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": strict_schema(schema)}},
                 # Server-side refusal fallback: a declined request is re-run on a fallback model.
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",

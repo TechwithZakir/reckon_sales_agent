@@ -90,7 +90,7 @@ def build_ai(company: str):
     from reckon_sales_agent.content_studio.ai.service import ContentAI
     from reckon_sales_agent.providers.factory import get_llm
 
-    llm = get_llm(company)
+    llm = get_llm(company, "outreach")
     if llm is None and frappe.conf.get("rsa_content_allow_fake"):
         llm = ContentFakeLLM()
     return ContentAI(llm, FrappeMeter(company))

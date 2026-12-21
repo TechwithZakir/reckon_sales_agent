@@ -128,7 +128,7 @@ def triage_prospect(name: str, apply: bool = False) -> str | None:
     from reckon_sales_agent.usage import get_settings, log_activity, reserve
 
     prospect = frappe.get_doc("Sales Prospect", name)
-    llm = get_llm(prospect.company)
+    llm = get_llm(prospect.company, "classify")
     if not llm:
         return None
     settings = get_settings(prospect.company)

@@ -135,7 +135,7 @@ def _research(doc) -> None:
             + brief["unknowns"]
         _save(doc, brief, method="rules", sources=[], providers=sorted(providers), requests=requests)
         return
-    llm = get_llm(doc.company)
+    llm = get_llm(doc.company, "research")
     if not llm or remaining(doc.company, USAGE_AI) <= 0:
         _save(doc, rule_brief(profile), method="rules", sources=sources, providers=sorted(providers),
               requests=requests)

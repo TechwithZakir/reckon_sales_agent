@@ -242,7 +242,7 @@ def voice_answer(company: str, caller: str, call_sid: str, speech: str) -> tuple
             return say("Let me connect you to a colleague.", language) + dial(forward, settings.get("twilio_phone_number")), "connected"
         return say("A colleague will call you back soon. Thank you for calling.", language), "callback"
 
-    llm = get_llm(company)
+    llm = get_llm(company, "summarize")
     if not llm or remaining(company, USAGE_AI) <= 0 or turns + 1 > MAX_TURNS:
         return connect("the assistant could not continue")
     history = "\n".join(f"{'CALLER' if r.direction == 'In' else 'ASSISTANT'}: {r.text}" for r in frappe.get_all(

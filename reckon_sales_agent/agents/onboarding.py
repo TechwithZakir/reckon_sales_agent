@@ -178,7 +178,7 @@ def _describe(company: str, pages: list) -> tuple[dict, str]:
     from reckon_sales_agent.providers.llm import LLMError, untrusted
     from reckon_sales_agent.usage import remaining, reserve
 
-    llm = get_llm(company)
+    llm = get_llm(company, "research")
     if not llm or remaining(company, USAGE_AI) <= 0:
         return rule_profile(pages), "rules"
     reserve(company, USAGE_AI, 1, None)

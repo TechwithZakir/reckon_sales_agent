@@ -12,6 +12,7 @@ from reckon_sales_agent.providers.llm import (  # noqa: E402
     OpenAICompatibleProvider,
     blocks_account,
     parse_json,
+    strict_schema,
 )
 
 SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
@@ -181,3 +182,29 @@ class SettingsFieldTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrictSchema(unittest.TestCase):
+    def test_every_object_is_closed_and_unsupported_limits_are_dropped(self):
+        schema = {"type": "object", "properties": {
+            "score": {"type": "integer", "minimum": 0, "maximum": 100},
+            "name": {"type": "string", "maxLength": 20},
+            "items": {"type": "array", "minItems": 3, "maxItems": 5,
+                      "items": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            "kind": {"type": "string", "enum": ["a", "b"]},
+            "either": {"oneOf": [{"type": "string"}, {"type": "null"}]}}, "required": ["score"]}
+        out = strict_schema(schema)
+        self.assertIs(out["additionalProperties"], False)
+        self.assertIs(out["properties"]["items"]["items"]["additionalProperties"], False)
+        self.assertEqual(out["properties"]["score"], {"type": "integer"})
+        self.assertEqual(out["properties"]["name"], {"type": "string"})
+        self.assertEqual(out["properties"]["items"].keys(), {"type", "items"})
+        self.assertEqual(out["properties"]["kind"]["enum"], ["a", "b"])
+        self.assertIn("anyOf", out["properties"]["either"])
+        self.assertEqual(out["required"], ["score"])
+        self.assertNotIn("additionalProperties", schema)      # the original is untouched
+
+    def test_a_property_called_minimum_is_kept(self):
+        out = strict_schema({"type": "object", "properties": {"minimum": {"type": "string"}}})
+        self.assertIn("minimum", out["properties"])
+

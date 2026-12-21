@@ -190,7 +190,7 @@ def _ai_extractor(connector_doc):
     from reckon_sales_agent.providers.llm import UNTRUSTED_RULES, LLMError, untrusted
     from reckon_sales_agent.usage import remaining, reserve
 
-    llm = get_llm(connector_doc.company)
+    llm = get_llm(connector_doc.company, "classify")
     if not llm:
         return None
 

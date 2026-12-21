@@ -77,7 +77,7 @@ def write_post(post) -> int:
 
     if post.status not in ("Draft", "Pending Approval"):
         frappe.throw(_("Only drafts can be rewritten."))
-    llm = get_llm(post.company)
+    llm = get_llm(post.company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI in Sales Agent Settings to write with AI."))
     if remaining(post.company, USAGE_AI) <= 0:

@@ -143,7 +143,7 @@ def _ask(company: str, system: str, user: str, schema: dict, max_tokens: int = 2
     from reckon_sales_agent.providers.llm import LLMError
     from reckon_sales_agent.usage import remaining, reserve
 
-    llm = get_llm(company)
+    llm = get_llm(company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI in Sales Agent Settings to draft with AI."))
     if remaining(company, USAGE_AI) <= 0:

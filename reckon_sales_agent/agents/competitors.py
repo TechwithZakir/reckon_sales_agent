@@ -73,7 +73,7 @@ def watch(company: str) -> str:
         reserve,
     )
 
-    llm = get_llm(company)
+    llm = get_llm(company, "research")
     if not llm:
         return "AI is off: competitors not checked"
     platform = platform_settings()

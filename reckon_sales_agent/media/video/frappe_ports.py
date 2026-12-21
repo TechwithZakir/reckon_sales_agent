@@ -117,7 +117,7 @@ def _llm_factory(settings):
     from reckon_sales_agent.usage import remaining, reserve
 
     def factory(company):
-        return llm_for_company(company, get_llm=get_llm, remaining=lambda c: remaining(c, USAGE_AI),
+        return llm_for_company(company, get_llm=lambda c: get_llm(c, "video"), remaining=lambda c: remaining(c, USAGE_AI),
                                reserve=lambda c: (reserve(c, USAGE_AI, 1), frappe.db.commit()),
                                fake=FakeStoryboardLLM() if settings.allow_fake else None)
 

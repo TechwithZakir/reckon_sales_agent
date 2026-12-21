@@ -285,7 +285,7 @@ def draft_reply(prospect_name: str, reason: str = "", instruction: str = "", all
         frappe.throw(_("No written channel for this lead: {0}").format(why_channel))
     if prospect.do_not_contact:
         frappe.throw(_("This lead asked not to be contacted."))
-    llm = get_llm(company)
+    llm = get_llm(company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI to draft replies."))
     if remaining(company, USAGE_AI) <= 0:

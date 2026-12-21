@@ -121,7 +121,7 @@ def summarize_call(call_log: str) -> str | None:
         return None
     lead = f"{log.reference_doctype or ''} {log.reference_docname or ''}"
     data = {"summary": "", "outcome": "unclear", "next_step": "", "coaching": ""}
-    llm = get_llm(company)
+    llm = get_llm(company, "summarize")
     if llm:
         reserve(company, USAGE_AI, 1, log)
         try:

@@ -68,7 +68,7 @@ def write_sequence(campaign, steps: int = 3, channels: list[str] | None = None) 
     """Claude writes the campaign's steps; returns how many were written."""
     if campaign.status not in EDITABLE:
         frappe.throw(_("Pause the campaign before rewriting its messages."))
-    llm = get_llm(campaign.company)
+    llm = get_llm(campaign.company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI in Sales Agent Settings to write with AI."))
     if remaining(campaign.company, USAGE_AI) <= 0:
@@ -126,7 +126,7 @@ def apply_rule_check(campaign) -> None:
 def check_campaign(campaign) -> dict:
     """Rule checks plus, when AI is on, Claude's check for claims the approved knowledge does not support."""
     result = rule_check(campaign)
-    llm = get_llm(campaign.company)
+    llm = get_llm(campaign.company, "outreach")
     if llm and remaining(campaign.company, USAGE_AI) > 0 and campaign.steps:
         knowledge = approved_knowledge(campaign.company, campaign.get("language"))
         messages = "\n\n".join(f"Step {s.step_no} ({s.channel}): {s.subject_template or ''}\n{s.body_template or ''}"

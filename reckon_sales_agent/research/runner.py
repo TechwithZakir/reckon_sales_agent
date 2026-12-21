@@ -99,7 +99,7 @@ def research_prospect(prospect_name: str) -> str | None:
     profile = _profile_for(prospect)
     facts = rule_facts(pages, profile or {})
     ai_data, method, model = {}, "rules", None
-    llm = get_llm(company)
+    llm = get_llm(company, "research")
     if llm and remaining(company, USAGE_AI) > 0:
         try:
             reserve(company, USAGE_AI, 1, prospect)

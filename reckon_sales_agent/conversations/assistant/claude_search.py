@@ -118,7 +118,7 @@ def needs_ordering(ranked: list[tuple[dict, float]]) -> bool:
 def _llm(company: str):
     from reckon_sales_agent.conversations.assistant.frappe_ports import get_support_llm
 
-    return get_support_llm(company)
+    return get_support_llm(company, "support_search")
 
 
 def _reserver(company: str):

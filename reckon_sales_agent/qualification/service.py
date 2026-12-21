@@ -110,7 +110,7 @@ def qualify_prospect(prospect_name: str) -> str:
 def _ai_assessment(prospect, settings, facts: list[dict]) -> dict:
     if not facts:
         return {}
-    llm = get_llm(prospect.company)
+    llm = get_llm(prospect.company, "qualify")
     if not llm or remaining(prospect.company, USAGE_AI) <= 0:
         return {}
     try:

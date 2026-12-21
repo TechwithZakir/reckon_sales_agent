@@ -132,7 +132,7 @@ def summarize(prospect_name: str, company: str) -> dict:
     snap = snapshot(prospect_name)
     meeting = suggest_meeting(snap)
     task = not snap["open_tasks"] and bool(snap.get("lead") or snap.get("deal"))  # nothing open: a task helps
-    llm = get_llm(company) if get_settings(company).get("crm_copilot_enabled") else None
+    llm = get_llm(company, "summarize") if get_settings(company).get("crm_copilot_enabled") else None
     if llm and remaining(company, USAGE_AI) > 0:
         try:
             reserve(company, USAGE_AI, 1, None)

@@ -53,14 +53,14 @@ def settings_dict(company: str) -> dict:
     return out
 
 
-def get_support_llm(company: str):
+def get_support_llm(company: str, feature: str = "support_answer"):
     """The Company's AI provider, or the deterministic fake when the site is set to use it (``rsa_support_fake_llm`` in the
     site config, for the sandbox without a key). None when neither exists: the assistant hands over."""
     import frappe
 
     from reckon_sales_agent.providers.factory import get_llm
 
-    llm = get_llm(company)
+    llm = get_llm(company, feature)
     if llm is None and frappe.conf.get("rsa_support_fake_llm"):
         return FakeSupportLLM()
     return llm

@@ -36,7 +36,7 @@ def answer_question(message, text: str, source_key: str) -> tuple[str, str]:
 
     settings = get_settings(message.company)
     knowledge = approved_knowledge(message.company)
-    llm = get_llm(message.company)
+    llm = get_llm(message.company, "outreach")
     if not knowledge or not llm or remaining(message.company, USAGE_AI) <= 0:
         return ESCALATE, "No approved knowledge or AI available to answer; reply personally."
     try:

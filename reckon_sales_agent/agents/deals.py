@@ -194,7 +194,7 @@ def draft_proposal(company: str, deal_name: str) -> str:
     deal = frappe.get_doc("CRM Deal", deal_name)
     if deal.get("rsa_company") != company:
         frappe.throw(_("Not your Company's deal."), frappe.PermissionError)
-    llm = get_llm(company)
+    llm = get_llm(company, "outreach")
     if not llm:
         frappe.throw(_("Turn on AI to draft proposals."))
     knowledge = approved_knowledge(company, include_competitors=True)

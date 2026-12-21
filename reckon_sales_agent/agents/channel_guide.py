@@ -465,7 +465,7 @@ def build_guide(company: str, key: str, refresh: bool = False) -> dict:
             return cached
     result = None
     if checks and not all(ok for _, ok in checks):
-        llm = get_llm(company)
+        llm = get_llm(company, "research")
         if llm and remaining(company, USAGE_AI) > 0:
             facts = {"integration": key.replace("_", " "),
                      "done": [label for label, ok in checks if ok],

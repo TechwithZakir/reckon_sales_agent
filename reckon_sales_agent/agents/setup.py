@@ -118,7 +118,7 @@ def draft_facts(company: str) -> int:
             pages = _fetch(profile.website)
         except Exception:
             pages = []
-    llm = get_llm(company)
+    llm = get_llm(company, "research")
     facts = []
     if llm and remaining(company, USAGE_AI) > 0:
         reserve(company, USAGE_AI, 1, profile)

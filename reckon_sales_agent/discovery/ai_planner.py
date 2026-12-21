@@ -42,7 +42,7 @@ def known_keywords(profile_doc) -> str:
 
 def suggest(profile_doc, *, raise_errors: bool = True) -> dict | None:
     """Ask Claude for suggestions; store them on the profile and return them."""
-    llm = get_llm(profile_doc.company)
+    llm = get_llm(profile_doc.company, "research")
     if not llm:
         if raise_errors:
             frappe.throw(_("Enable AI in Sales Agent Settings (and ask your provider to enable it) first."))

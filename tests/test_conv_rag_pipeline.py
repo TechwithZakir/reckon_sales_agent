@@ -235,7 +235,7 @@ class Pipeline(unittest.TestCase):
                 return {"terms": ["refund"]} if "terms" in schema["properties"] else {"order": [1]}
 
         self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
-        frappe_ports.get_support_llm = lambda company: Claude()
+        frappe_ports.get_support_llm = lambda company, feature="support_answer": Claude()
         found = self.R.search("Acme Ltd", "ferot koto din", "en", 5)
         self.assertTrue(found)
         self.assertEqual(self.reserved, ["Acme Ltd"])
@@ -263,7 +263,7 @@ class Pipeline(unittest.TestCase):
         self.addCleanup(setattr, self.U, "reserve_ai", self.U.reserve_ai)
         self.U.reserve_ai = refuse
         self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
-        frappe_ports.get_support_llm = lambda company: Claude()
+        frappe_ports.get_support_llm = lambda company, feature="support_answer": Claude()
         self.assertEqual(self.R.search("Acme Ltd", "ferot koto din", "en", 5), [])
         self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))
 
@@ -281,7 +281,7 @@ class Pipeline(unittest.TestCase):
                 return {"matches": [{"n": 1, "fit": "full"}]}
 
         self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
-        frappe_ports.get_support_llm = lambda company: Claude()
+        frappe_ports.get_support_llm = lambda company, feature="support_answer": Claude()
         found = self.R.search("Acme Ltd", "ferot koto din lage", "en", 5)        # no shared word: only Claude can choose
         self.assertEqual(len(found), 1)
         self.assertIn("7 days", found[0].text)
@@ -295,7 +295,7 @@ class Pipeline(unittest.TestCase):
         self.mode("All articles to Claude")
         self.K.index_source("Acme Ltd", self.source(faq_answer="Q: Refund time?\nA: A refund takes 7 days after we receive the parcel."))
         self.addCleanup(setattr, frappe_ports, "get_support_llm", frappe_ports.get_support_llm)
-        frappe_ports.get_support_llm = lambda company: None
+        frappe_ports.get_support_llm = lambda company, feature="support_answer": None
         self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))          # no AI: keywords answer
         self.assertEqual(self.reserved, [])
         calls = []
@@ -305,7 +305,7 @@ class Pipeline(unittest.TestCase):
                 calls.append(1)
                 return {"matches": []}
 
-        frappe_ports.get_support_llm = lambda company: Claude()
+        frappe_ports.get_support_llm = lambda company, feature="support_answer": Claude()
         self.addCleanup(setattr, claude_search, "ALL_TOKEN_CAP", claude_search.ALL_TOKEN_CAP)
         claude_search.ALL_TOKEN_CAP = 5
         self.assertTrue(self.R.search("Acme Ltd", "refund days", "en", 5))          # too big: keywords, no AI call
