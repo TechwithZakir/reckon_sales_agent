@@ -1,0 +1,46 @@
+{
+ "doctype": "DocType",
+ "name": "Sales Agent AI Feature Model",
+ "module": "Reckon Sales Agent",
+ "istable": 1,
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "feature",
+  "model",
+  "effort"
+ ],
+ "fields": [
+  {
+   "fieldname": "feature",
+   "fieldtype": "Select",
+   "label": "Feature",
+   "in_list_view": 1,
+   "reqd": 1,
+   "options": "classify\nsummarize\nqualify\noutreach\nresearch\nsupport_answer\nsupport_search\nmedia\nvideo"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "in_list_view": 1,
+   "description": "For example claude-haiku-5-5. Leave empty to use the default model."
+  },
+  {
+   "fieldname": "effort",
+   "fieldtype": "Select",
+   "label": "Effort",
+   "in_list_view": 1,
+   "options": "\nlow\nmedium\nhigh",
+   "description": "Empty uses the default effort."
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "modified": "2026-12-21 12:00:00.000000",
+ "modified_by": "Administrator",
+ "creation": "2026-12-21 12:00:00.000000",
+ "owner": "Administrator"
+}

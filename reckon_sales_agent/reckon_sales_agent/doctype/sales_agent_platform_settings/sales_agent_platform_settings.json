@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-10-28 14:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -25,6 +25,7 @@
   "anthropic_base_url",
   "ai_model",
   "ai_effort",
+  "ai_feature_models",
   "openai_section",
   "openai_api_key",
   "openai_model",
@@ -176,6 +177,13 @@
    "label": "AI Effort",
    "options": "low\nmedium\nhigh",
    "default": "medium"
+  },
+  {
+   "fieldname": "ai_feature_models",
+   "fieldtype": "Table",
+   "label": "Model per feature",
+   "options": "Sales Agent AI Feature Model",
+   "description": "Pick a cheaper or stronger Claude model for one kind of work. A feature with no row uses AI Model and AI Effort above."
   },
   {
    "fieldname": "openai_section",

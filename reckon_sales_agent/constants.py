@@ -127,7 +127,7 @@ COMPANY_DOCTYPES = (
 ) + CONV_DOCTYPES
 CHILD_DOCTYPES = ("Sales Planned Query", "Sales Research Fact", "Sales Campaign Step", "Sales Target Location",
                   "Sales Market Segment", "Sales Provider Budget", "Sales Social Post Target",
-                  "Sales Audience Member") + CONV_CHILD_DOCTYPES
+                  "Sales Audience Member", "Sales Agent AI Feature Model") + CONV_CHILD_DOCTYPES
 # Vendor-only records (no company): provider request counts for budgets.
 VENDOR_DOCTYPES = ("Sales Provider Usage", "Model Registry")
 CHANNELS = ("Email", "SMS", "WhatsApp", "Messenger", "Instagram", "Web Chat", "Call Task", "LinkedIn Task")
