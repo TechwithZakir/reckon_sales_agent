@@ -1,0 +1,115 @@
+# AI live test on erpdev: every AI feature with the real Anthropic API (21 Dec 2026)
+
+Site `erpdev.reckon.tech`, Company **Reckon Technologies Ltd.** (the sandbox Company that already had AI on), test data only,
+the key read only through the app's own `get_llm` (never printed). Platform setting left as the owner saved it: Anthropic,
+`claude-sonnet-5-5`, effort `low`. Models were switched **in the test process only** (`force_model`); no setting was changed.
+Prices used (USD per million tokens, input/output, from the Anthropic pricing page): fable-5-2 8/40, opus-5-5 4/20, sonnet-5-5 2/10,
+haiku-5-5 0.10/0.50. Cost is computed from the real `usage` of each response.
+
+**Totals: about 400 real API calls, 286,000 input and 75,000 output tokens, about USD 0.88.** 217 of 223 feature runs passed first
+time; the 6 failures were one bug that is fixed (section 2); nothing failed after the fix.
+
+## 1. Where the app calls an LLM, and what model each used before
+
+Every call goes through `providers.factory.get_llm(company)` and used the one model of the platform setting (`ai_model`, effort
+`ai_effort`), or the Company's `ai_model_override`. There was **no per-feature model**. Now `get_llm(company, feature)` exists
+(`providers/ai_features.py`); the fields that feed it are proposed in `proposed-model-fields.md` (lead-owned DocType JSON).
+
+| Feature key | Call sites | Recommended model, effort |
+|---|---|---|
+| `classify` | `campaigns/engine.classify_and_follow_up`, `agents/triage`, `connectors/registry._ai_extractor` | haiku-5-5, low |
+| `summarize` | `agents/crm_copilot`, `agents/voice`, `campaigns/analytics`, `providers/twilio` voice | haiku-5-5, low |
+| `qualify` | `qualification/service._ai_assessment` | sonnet-5-5, medium |
+| `outreach` | `agents/content_agent` (sequence, check), `campaigns/engine._personal_line`, `agents/templates`, `template_ai`, `social_agent`, `omni.draft_reply`, `engagement_agent`, `deals.draft_proposal`, `content_studio/ai` | sonnet-5-5, medium |
+| `research` | `research/market`, `research/runner`, `agents/competitors`, `discovery/ai_planner`, `agents/onboarding`, `agents/setup`, `agents/channel_guide` | sonnet-5-5, medium |
+| `support_answer` | Support assistant answer, suggest-reply, summaries, data skills (`conversations/assistant/*`, 8 skills) | sonnet-5-5, low |
+| `support_search` | `claude_search` widen / rerank / read-all | haiku-5-5, low |
+| `media` | `media/llm_skills` (12 skills) | sonnet-5-5, medium |
+| `video` | `media/video/storyboard`, voice-over, subtitles, video checks | sonnet-5-5, medium |
+
+Not Claude: `providers/embeddings` (OpenAI-compatible only; Anthropic has no embeddings, so keyword mode).
+
+## 2. Bug found and fixed (the main finding)
+
+**Claude rejects any output schema whose objects lack `"additionalProperties": false` (HTTP 400).** On erpdev every Support
+assistant answer handed over ("The AI service could not be used just now") with no useful error. Sending all 66 schemas the app
+uses (`sweep.py`): **30 failed, 36 passed**. Fix in `providers/llm.py`: `strict_schema()` closes every object, turns `oneOf` into
+`anyOf` and drops the limits Claude does not accept; the dropped limits are written into the field description so the model still
+sees them (without that, 6 skill runs overshot a `maxLength` and failed the app's own check; with it they pass). The reply is still
+validated against the original schema. After the fix: **66 of 66 schemas accepted**. Tests: `tests/test_ai_providers.py::StrictSchema`.
+(erpdev still runs the old code: the fix was applied inside the test process only; it needs a deploy.)
+
+## 3. Support assistant (CA7 evaluation)
+
+Seeded: 9 published test articles (the Acme fixtures from `tests/data`, slug prefix `ait-`) in portal `qa-help`, Conv Assistant Settings
+row for the Company (enabled, auto reply off), 9 indexed chunks. Retrieval mode "Keyword and Claude". Questions went through the real
+`playground` path (retrieve, optional Claude search, answer, verification, policy).
+
+| Run | Model | Questions | Result | Calls | Tokens in/out | Avg latency | Cost |
+|---|---|---|---|---|---|---|---|
+| English | sonnet-5-5 | 40 | **40 correct**: 25 answers citing the right article (pricing ones wait for approval), 15 correct hand-overs, 0 wrong source, 0 missed hand-over | 32 | 28,623 / 2,530 | 1.3 s | $0.083 |
+| Bangla | sonnet-5-5 | 39 | **39 correct**: 22 answers, 17 correct hand-overs | 32 | 28,304 / 3,772 | 1.5 s | $0.094 |
+| English | haiku-5-5 | 40 | identical to sonnet (25 + 15) | 32 | 28,633 / 2,279 | 1.0 s | **$0.004** |
+| Bangla | haiku-5-5 | 39 | identical to sonnet (22 + 17) | 32 | 28,229 / 3,189 | 1.0 s | **$0.004** |
+| English first 10 | opus-5-5 | 10 | 10 of 10 hits | 11 | 10,854 / 900 | 1.7 s | $0.061 |
+| Bangla first 10 | fable-5-2 | 10 | 10 of 10 hits | 11 | 11,395 / 1,042 | 1.8 s | $0.133 |
+
+Banglish (12, scored at retrieval level, sonnet for the Claude search step): 9 of 12 handled correctly. The 3 off-topic questions
+(bitcoin, weather, office address) were handed over as required. 3 on-topic questions were handed over because the score was just under
+the 0.35 floor (`dokan kokhon khola thake` 0.34, `starter package er dam koto`, `taka ferot pete koto din lage` 0.21): safe, but a
+missed answer; consider lowering the floor for Banglish or adding synonyms (`ferot`, `package`).
+Fallback: a wrong model name gives a plain hand-over ("The AI service could not be used just now"), zero text, no crash.
+Answers were extractive and correct (e.g. "Delivery inside Dhaka takes 2 days. ..."); the Bangla answers were in Bangla.
+Not run: the 10 cross-Company leak questions (need a second Company with its own articles; covered by the offline test).
+**Recommendation: `support_answer` sonnet (low effort) for customer-facing wording, `support_search` haiku. Haiku gave the same
+accuracy on 79 questions at 5 percent of the price; use it for answers too if the owner accepts a less polished tone (re-run with a
+real tone and longer articles before deciding).**
+
+## 4. Other features (feature battery, `batt.py`, `skills_run.py`)
+
+Each row: the app's real SYSTEM prompt and output schema, realistic fictional input (Dhaka FMCG distributor "AIT Demo Foods"),
+output validated against the schema. These call the model through `ClaudeProvider.complete_json` like the app does; they do **not**
+run the surrounding DB workflow (records, approvals), which the offline tests cover. Pass = valid JSON for the schema.
+
+| Feature | Test input | Models (pass/runs) | Tokens in/out (per run) | Cost per run | Quality notes |
+|---|---|---|---|---|---|
+| classify: reply classification | 5 replies (English and Bangla: interested, not now, meeting, objection, wrong person) | haiku 5/5, sonnet 5/5 | ~540 / ~105 | haiku $0.0001, sonnet $0.0022 | identical class on all 5; summaries equal |
+| classify: lead triage | approve, reject (bank), unsure | haiku 3/3, sonnet 3/3 | ~870 / ~105 | $0.00014 / $0.0028 | identical verdicts; haiku confidence slightly lower |
+| summarize: CRM summary | deal snapshot | haiku 1/1, sonnet 1/1 | small | $0.0001 / $0.002 | both named the passed close date |
+| summarize: call summary | Banglish transcript | haiku 1/1, sonnet 1/1 | 647 / ~210 | $0.00017 / $0.0036 | both correct; sonnet read "chal/tel" as rice/oil, haiku missed that |
+| summarize: campaign insight | metrics JSON | haiku 1/1, sonnet 1/1 | ~500 / ~400 | $0.0003 / $0.0075 | both said sample is small |
+| qualify: AI assessment | supermarket with 3 facts | haiku, sonnet, opus, fable 4/4 | 805 / 330 to 424 | $0.0003 / $0.0049 / $0.0117 / $0.0211 | fit 80, 78, 82, 85; same reasoning; no gain beyond sonnet |
+| outreach: 3-step email sequence | seller + approved knowledge | sonnet 1/1, haiku 1/1 | ~1000 / 700 to 1000 | $0.015 / $0.0009 | both grounded |
+| outreach: personal line, WhatsApp template (Bangla), social post, lead reply, prospect Q&A | | sonnet 5/5, haiku 5/5 | ~800 / 150 to 980 | sonnet $0.003 to $0.007; haiku $0.0002 to $0.0006 | haiku Bangla template inserted a `{{personal_line}}` placeholder not in the allowed list and, for a WhatsApp chat, wrote "can't offer a discount over the phone": sonnet is cleaner for customer-facing text |
+| research: onboarding profile, knowledge facts, discovery plan, channel guide, competitor facts | | sonnet 5/5, haiku 5/5 | ~600 to 1300 / 500 to 1900 | sonnet $0.005 to $0.012 | both valid; keep sonnet (facts accuracy) |
+| research: market plan (hardest) | | sonnet, opus, fable 3/3 | 1272 / 1435 to 1860 | $0.011 / $0.034 / $0.085 | longer plans from opus/fable; not needed for a first plan |
+| support skills (8) | support-answer, copilot-reply, data-answer, data-pick, labels, rewrite, summary, translate | sonnet 8/8, haiku 8/8 | ~1100 / ~120 | $0.0035 / $0.0002 | correct, grounded |
+| media skills (14) and video skills (storyboard, voiceover, subtitles, video check) | generic sample values | sonnet 22/22, haiku 22/22 after the fix (6 failed before it: length limits) | 600 to 900 / 100 to 450 | $0.002 to $0.006 / $0.0002 to $0.0003 | inputs were generic, so some answers were "no data given" |
+| content skills (7) | | sonnet 7/7, haiku 7/7 | | | |
+
+Not live-run (schema checked only, section 2): `connectors` listing extraction, `providers/twilio` phone assistant, `content_studio/ai`
+text, `deals.draft_proposal`, `agents/content_agent.check_campaign`, `template_ai` edits.
+
+## 5. Recommended model per feature (also `ai_features.RECOMMENDED`)
+
+| Feature | Model | Effort | Why |
+|---|---|---|---|
+| classify, summarize, support_search | haiku-5-5 | low | same answers as sonnet in every test at about 1/20 the cost; short and structured |
+| qualify, research, outreach, media, video | sonnet-5-5 | medium | writing and judgement; opus and fable did not change the result enough to pay 2 to 10 times more |
+| support_answer | sonnet-5-5 | low | customer-facing wording; haiku equal on accuracy |
+| Hardest reasoning | opus-5-5 only if the owner sees a gap | high | no test needed it; fable cost 10 times sonnet for no visible gain |
+
+Also advise changing `DEFAULT_AI_MODEL` (constants.py, lead-owned) from `claude-opus-5-5` to `claude-sonnet-5-5` for new sites.
+
+## 6. Issues and follow-ups
+1. **Deploy needed** for the `strict_schema` fix; until then every Support answer on erpdev hands over and 30 skills/agents fail with a 400 (the rule-based fallbacks keep the app working).
+2. Lead-owned: the two Table fields and child DocType in `proposed-model-fields.md`.
+3. Banglish floor and synonyms (section 3).
+4. `ClaudeProvider` does not record token usage; the harness measured it by wrapping the SDK. Recording `response.usage` in the usage ledger would give real cost per feature (suggested for the usage module).
+5. Not covered: cross-Company leak questions, content_studio text, twilio voice, connector extraction (section 4).
+
+## 7. Test records created on erpdev (for owner clean-up; nothing deleted)
+* Conv Assistant Settings `sjqob2nft6` (Reckon Technologies Ltd., enabled, auto reply off).
+* Help Articles (portal `qa-help`, slug prefix `ait-`, published): `sjrd1uupij sjsr9jf7hp sjsfrk2994 sjspbpsbnl sjs3kaj39s sjt4jlin02 sjt1cmqc62 sjtroedtpr sjt21r4jra`.
+* Conv Knowledge Source `9n0aoj6q9m` ("Help center articles") with 9 chunks (removed with the source).
+Deleting the articles unpublishes and removes their chunks. No messages, emails, posts or settings changes were made; the key was never shown.

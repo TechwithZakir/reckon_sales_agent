@@ -46,6 +46,10 @@ _UNSUPPORTED_KEYS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum
                      "maxItems", "uniqueItems", "minProperties", "maxProperties")
 
 
+_HINTS = {"maxLength": "At most {} characters", "minLength": "At least {} characters", "maxItems": "At most {} items",
+          "minItems": "At least {} items", "minimum": "Not below {}", "maximum": "Not above {}"}
+
+
 def strict_schema(schema):
     """A copy of ``schema`` that Anthropic structured output accepts: every object has ``additionalProperties: false``,
     ``oneOf`` becomes ``anyOf`` and the constraints it rejects (number and string limits, ``minItems`` above 1) are dropped.
@@ -56,10 +60,14 @@ def strict_schema(schema):
     if not isinstance(schema, dict):
         return schema
     out = {}
+    hints = []
     for key, value in schema.items():
         if key in _UNSUPPORTED_KEYS and not isinstance(value, dict):
+            if key in _HINTS:
+                hints.append(_HINTS[key].format(value))
             continue
         if key == "minItems" and isinstance(value, int) and value > 1:
+            hints.append(_HINTS["minItems"].format(value))
             continue
         if key == "oneOf":
             key = "anyOf"
@@ -67,6 +75,10 @@ def strict_schema(schema):
             out[key] = {name: strict_schema(sub) for name, sub in value.items()}
         else:
             out[key] = strict_schema(value) if key not in ("enum", "const", "default", "required", "examples") else value
+    if hints and out.get("type") != "object":
+        # The limit is no longer enforced by the API, so tell the model in words (live: without this, replies went over
+        # the length limit and failed the app's own check).
+        out["description"] = (str(out.get("description") or "").strip() + " " + "; ".join(hints) + ".").strip()
     if out.get("type") == "object" or "properties" in out:
         out["additionalProperties"] = False
     return out
