@@ -6,8 +6,8 @@ the key read only through the app's own `get_llm` (never printed). Platform sett
 Prices used (USD per million tokens, input/output, from the Anthropic pricing page): fable-5-2 8/40, opus-5-5 4/20, sonnet-5-5 2/10,
 haiku-5-5 0.10/0.50. Cost is computed from the real `usage` of each response.
 
-**Totals: about 400 real API calls, 286,000 input and 75,000 output tokens, about USD 0.88.** 217 of 223 feature runs passed first
-time; the 6 failures were one bug that is fixed (section 2); nothing failed after the fix.
+**Totals: about 400 real API calls, 286,000 input and 75,000 output tokens, about USD 0.88.** All 51 battery runs passed; of 60 skill runs 54 passed first time and the 6 failures were one bug that is fixed (section 2), after which all
+re-runs passed.
 
 ## 1. Where the app calls an LLM, and what model each used before
 
@@ -75,17 +75,17 @@ run the surrounding DB workflow (records, approvals), which the offline tests co
 |---|---|---|---|---|---|
 | classify: reply classification | 5 replies (English and Bangla: interested, not now, meeting, objection, wrong person) | haiku 5/5, sonnet 5/5 | ~540 / ~105 | haiku $0.0001, sonnet $0.0022 | identical class on all 5; summaries equal |
 | classify: lead triage | approve, reject (bank), unsure | haiku 3/3, sonnet 3/3 | ~870 / ~105 | $0.00014 / $0.0028 | identical verdicts; haiku confidence slightly lower |
-| summarize: CRM summary | deal snapshot | haiku 1/1, sonnet 1/1 | small | $0.0001 / $0.002 | both named the passed close date |
+| summarize: CRM summary | deal snapshot | haiku 1/1, sonnet 1/1 | 507 / 240 to 269 | $0.0002 / $0.0037 | both named the passed close date |
 | summarize: call summary | Banglish transcript | haiku 1/1, sonnet 1/1 | 647 / ~210 | $0.00017 / $0.0036 | both correct; sonnet read "chal/tel" as rice/oil, haiku missed that |
-| summarize: campaign insight | metrics JSON | haiku 1/1, sonnet 1/1 | ~500 / ~400 | $0.0003 / $0.0075 | both said sample is small |
+| summarize: campaign insight | metrics JSON | haiku 1/1, sonnet 1/1 | 491 / 743 to 1093 | $0.0004 / $0.0119 | both said sample is small |
 | qualify: AI assessment | supermarket with 3 facts | haiku, sonnet, opus, fable 4/4 | 805 / 330 to 424 | $0.0003 / $0.0049 / $0.0117 / $0.0211 | fit 80, 78, 82, 85; same reasoning; no gain beyond sonnet |
-| outreach: 3-step email sequence | seller + approved knowledge | sonnet 1/1, haiku 1/1 | ~1000 / 700 to 1000 | $0.015 / $0.0009 | both grounded |
-| outreach: personal line, WhatsApp template (Bangla), social post, lead reply, prospect Q&A | | sonnet 5/5, haiku 5/5 | ~800 / 150 to 980 | sonnet $0.003 to $0.007; haiku $0.0002 to $0.0006 | haiku Bangla template inserted a `{{personal_line}}` placeholder not in the allowed list and, for a WhatsApp chat, wrote "can't offer a discount over the phone": sonnet is cleaner for customer-facing text |
-| research: onboarding profile, knowledge facts, discovery plan, channel guide, competitor facts | | sonnet 5/5, haiku 5/5 | ~600 to 1300 / 500 to 1900 | sonnet $0.005 to $0.012 | both valid; keep sonnet (facts accuracy) |
-| research: market plan (hardest) | | sonnet, opus, fable 3/3 | 1272 / 1435 to 1860 | $0.011 / $0.034 / $0.085 | longer plans from opus/fable; not needed for a first plan |
-| support skills (8) | support-answer, copilot-reply, data-answer, data-pick, labels, rewrite, summary, translate | sonnet 8/8, haiku 8/8 | ~1100 / ~120 | $0.0035 / $0.0002 | correct, grounded |
-| media skills (14) and video skills (storyboard, voiceover, subtitles, video check) | generic sample values | sonnet 22/22, haiku 22/22 after the fix (6 failed before it: length limits) | 600 to 900 / 100 to 450 | $0.002 to $0.006 / $0.0002 to $0.0003 | inputs were generic, so some answers were "no data given" |
-| content skills (7) | | sonnet 7/7, haiku 7/7 | | | |
+| outreach: 3-step email sequence | seller + approved knowledge | sonnet 1/1, haiku 1/1 | 1230 / ~780 | $0.0100 / $0.0005 | both grounded |
+| outreach: personal line, WhatsApp template (Bangla), social post, lead reply, prospect Q&A | | sonnet 5/5, haiku 5/5 | 400 to 990 / 43 to 1030 | sonnet $0.001 to $0.009; haiku $0.00007 to $0.0006 | haiku Bangla template inserted a `{{personal_line}}` placeholder not in the allowed list and, for a WhatsApp chat, wrote "can't offer a discount over the phone": sonnet is cleaner for customer-facing text |
+| research: onboarding profile, knowledge facts, discovery plan, channel guide, competitor facts | | sonnet 5/5, haiku 5/5 | 570 to 900 / 210 to 600 | sonnet $0.003 to $0.007; haiku $0.0002 to $0.0004 | both valid; keep sonnet (facts accuracy) |
+| research: market plan (hardest) | | sonnet, opus, fable 3/3 | 1272 / 1435 to 1860 | $0.020 / $0.034 / $0.085 | longer plans from opus/fable; not needed for a first plan |
+| support skills (8, with generic sample values) | support-answer, copilot-reply, data-answer, data-pick, labels, rewrite, summary, translate | sonnet 8/8, haiku 8/8 | ~1100 / ~120 | $0.0035 / $0.0002 | correct, grounded |
+| media skills (11) and video skills (storyboard, voiceover, subtitles, video check) | generic sample values | sonnet 15/15, haiku 15/15 after the fix (6 runs of 4 skills failed before it: length limits) | 600 to 900 / 100 to 450 | $0.002 to $0.006 / $0.0002 to $0.0003 | inputs were generic, so some answers were "no data given" |
+| content skills (7) | generic sample values | sonnet 7/7, haiku 7/7 | not itemised | | all valid |
 
 Not live-run (schema checked only, section 2): `connectors` listing extraction, `providers/twilio` phone assistant, `content_studio/ai`
 text, `deals.draft_proposal`, `agents/content_agent.check_campaign`, `template_ai` edits.
