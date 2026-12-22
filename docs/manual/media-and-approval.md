@@ -93,6 +93,12 @@ The usage page (**Costs and usage**) also shows what the AI itself cost this mon
 
 **Alert when a job finishes.** When a picture, carousel or video is ready, did not work, or is blocked (for example the AI account is paused at its usage limit), the person who asked gets a note in the bell and one email: what was made, the AI model, tokens in and out, cost, and a link to the record. A failure says why in plain words. A carousel sends one alert, not one per slide. Admins set this per company in **Sales Agent Settings → Alerts when a picture or video is finished**: switch it on or off (on by default), send it to the person who asked, and add other users or email addresses.
 
+### Task 3b: Watch or play what was made
+
+Open the job or the saved picture and the player is at the top of the page. Pictures show as a preview; a carousel has **Previous** and **Next** to move through its slides. Videos and audio have a normal player (play, pause, move along the bar, full screen). A document shows an **Open** link. **Download** appears only if you may read the item. In Media Studio and Video Studio, press **Play** on a job.
+
+If there is nothing to play yet you will see a plain sentence instead, such as "This video is still being made", "This picture could not be made. The log below says why." or "Google Drive is not connected, so the file cannot be shown." Files are shown through Reckon after it checks it is your business's own; nothing is copied anywhere except your Google Drive.
+
 ### Task 4: Look at, approve or reject pictures
 Open **Your pictures**. Each card shows the picture (or a video player), its approval label (*Waiting for approval*, *Approved*, *Rejected*), the version, the file name and these buttons:
 

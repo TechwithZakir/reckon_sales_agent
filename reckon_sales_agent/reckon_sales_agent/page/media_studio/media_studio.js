@@ -8,7 +8,7 @@
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
 		page.add_inner_button(__("Approval Inbox"), () => frappe.set_route("approval-inbox"));
 		// RSA-805 (Canva): the Canva helper and its styles load with the rest.
-		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_run_log.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_run_log.css" + V + ".css", "/assets/reckon_sales_agent/js/rsa_canva.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_publish.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_brand.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + V + ".css"], () => {
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_run_log.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_player.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_player.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_run_log.css" + V + ".css", "/assets/reckon_sales_agent/js/rsa_canva.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_publish.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_brand.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + V + ".css"], () => {
 			if (window.rsa_canva) window.rsa_canva.handleReturn(); // RSA-805: ?canva=connected / ?canva_error=...
 			wrapper.studio = new MediaStudio(page);
 			wrapper.studio.load();
@@ -324,12 +324,14 @@
 						<div class="grow"><b>${e(j.brief ? j.brief.slice(0, 80) : __("Your request"))}</b>
 							<div class="rsa-media-muted">${e(M().JOB[j.status] || j.status)}${j.message && j.message !== (M().JOB[j.status] || j.status) ? " · " + e(j.message) : ""}${j.estimated_cost ? " · " + e(money(j.actual_cost || j.estimated_cost)) : ""}</div>
 							${window.rsa_run_log && window.rsa_run_log.summaryLine(j.usage) ? `<div class="rsa-media-usage-line">${e(window.rsa_run_log.summaryLine(j.usage))}</div>` : ""}</div>
+						${window.rsa_player ? `<button class="btn btn-xs btn-default" data-play="${e(j.job_id || j.name)}">${e(__("Play"))}</button>` : ""}
 						${window.rsa_run_log ? `<button class="btn btn-xs btn-default" data-log="${e(j.job_id || j.name)}">${e(__("What it used and cost"))}</button>` : ""}
 						${!M().FINISHED.includes(j.status) ? `<button class="btn btn-xs btn-default" data-stop="${e(j.job_id || j.name)}">${e(__("Stop"))}</button>` : ""}
 						${j.status === "needs_review" ? `<button class="btn btn-xs btn-primary" data-tab="pictures">${e(__("Look at it"))}</button>` : ""}
 					</div>`).join("")}</div>`
 				: `<div class="rsa-media-empty">${e(__("Nothing is being made right now. Use “Make something” to start."))}</div>`);
 			this.$body.find("[data-log]").on("click", (ev) => window.rsa_run_log.show(ev.currentTarget.dataset.log, "media"));
+			this.$body.find("[data-play]").on("click", (ev) => window.rsa_player.show({ job_id: ev.currentTarget.dataset.play, job_type: "media" }));
 			this.$body.find("[data-stop]").on("click", (ev) =>
 				M().call("cancel_job", { job_id: ev.currentTarget.dataset.stop }, "POST").then(() => this.refreshJobs())
 			);

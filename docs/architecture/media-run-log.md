@@ -53,6 +53,29 @@ platform staff read any Company as on the desk). Media Studio and Video Studio j
 the three desk forms show the log under **Step by step** (`public/js/rsa_run_log.js`, loaded with `doctype_js`). All text is escaped in the browser.
 `get_usage_overview` adds `ai` (calls, tokens, cost per model for the month).
 
+## Playing what was made
+
+Everything a job made can be seen or played on its own page, with no copy kept anywhere but the customer's Drive.
+
+- `media/playback.py` (pure): kind of item (image, video, audio, document), the inline **content-type allowlist**
+  (png, jpeg, webp, gif, mp4, webm, mp3/mp4/wav/ogg audio, pdf; anything else is sent as a download only), Range parsing
+  and slicing, and the plain-word empty states.
+- `api_v1_media.asset_file` is the one server endpoint that streams bytes. It resolves the Company on the server, checks
+  the person can read the record (a foreign Company's file answers like a missing one), proxies the Drive bytes and sets
+  the type, `nosniff`, `Cache-Control: private, no-store` and a CSP (a PDF gets no sandbox so the browser viewer works;
+  everything else stays sandboxed). **Range** is honoured for video and audio (206, 416, `Accept-Ranges`), never for a
+  download. The browser is never given a Drive link, token or signed URL.
+- `api_v1_media.get_playback(job_id, job_type | asset)` lists the items for a job (a carousel's slides in order) or one
+  saved item, with a plain message when there is nothing to play yet ("This video is still being made", "Google Drive is not
+  connected"). `can_download` follows the person's read permission on the record.
+- `public/js/rsa_player.js` renders it: picture preview, carousel Previous/Next, native video and audio players (play,
+  pause, seek, full screen), document Open link, Download button. It sits at the top of the Media Generation Job, Video
+  Generation Job and Media Asset forms and opens from **Play** in Media Studio and Video Studio.
+- Trade-off: proxying video through the web worker uses a worker for the length of the stream. It keeps the "no Drive link
+  in the browser" rule and the per-request permission check; a short-lived per-user link would offload bandwidth but hands
+  the browser a Drive address. Not chosen; revisit only if very large videos strain the workers.
+- Tests: `tests/test_media_playback.py` (allowlist, ranges, 206/416, foreign Company, role, no internals in the answer).
+
 ## Security
 
 No prompt, answer, key, token or signed URL is stored: `runlog.redact` removes key shapes and signed addresses and cuts text; log text is

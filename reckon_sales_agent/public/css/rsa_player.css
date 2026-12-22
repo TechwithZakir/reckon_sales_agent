@@ -1,0 +1,19 @@
+/* The player (Media Studio, job forms). Reckon Aura variables when present, Frappe's otherwise (light and dark). */
+.rsa-player-host, .rsa-player-wrap { margin-bottom: 12px; }
+.rsa-player {
+	--pl-card: var(--aura-surface, var(--card-bg, #fff));
+	--pl-line: var(--aura-line, var(--border-color, #e3e5ea));
+	--pl-muted: var(--aura-muted, var(--text-muted, #6b7280));
+	background: var(--pl-card); border: 1px solid var(--pl-line); border-radius: 12px; padding: 10px; max-width: 760px;
+}
+.rsa-player-stage { display: flex; justify-content: center; background: rgba(0, 0, 0, .04); border-radius: 8px; min-height: 120px; }
+.rsa-player-item { width: 100%; display: flex; justify-content: center; align-items: center; }
+.rsa-player-item[hidden], .rsa-player-dl[hidden] { display: none; }
+.rsa-player-img, .rsa-player-video { max-width: 100%; max-height: 460px; border-radius: 8px; }
+.rsa-player-audio { width: 100%; margin: 24px 12px; }
+.rsa-player-doc { padding: 24px; text-align: center; overflow-wrap: anywhere; }
+.rsa-player-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.rsa-player-grow { flex: 1; }
+.rsa-player-pos { color: var(--pl-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.rsa-player-note { color: var(--aura-muted, var(--text-muted, #6b7280)); font-size: 13px; padding: 16px; text-align: center;
+	border: 1px dashed var(--aura-line, var(--border-color, #e3e5ea)); border-radius: 12px; }

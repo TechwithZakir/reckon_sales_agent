@@ -6,7 +6,7 @@
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
 		// The ?v= number changes with every release so a browser never keeps an old copy of a script.
 		const v = "?v=20261217a";
-		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_video.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_run_log.js" + v + ".js", "/assets/reckon_sales_agent/css/rsa_run_log.css" + v + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + v + ".css"], () => {
+		frappe.require(["/assets/reckon_sales_agent/js/rsa_media.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_video.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_run_log.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_player.js" + v + ".js", "/assets/reckon_sales_agent/css/rsa_player.css" + v + ".css", "/assets/reckon_sales_agent/css/rsa_run_log.css" + v + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + v + ".css"], () => {
 			wrapper.studio = new VideoStudio(page);
 			wrapper.studio.load();
 		});
@@ -245,12 +245,14 @@
 				? `<div class="rsa-media-sec">${rows.map((j) => `<div class="rsa-media-job">
 						<div class="grow"><b>${e(j.brief ? j.brief.slice(0, 80) : __("Your video"))}</b>
 							<div class="rsa-media-muted">${e(V().JOB[j.status] || j.status)}${j.message && j.message !== (V().JOB[j.status] || j.status) ? " · " + e(j.message) : ""}</div></div>
+						${window.rsa_player ? `<button class="btn btn-xs btn-default" data-play="${e(j.job_id || j.name)}">${e(__("Play"))}</button>` : ""}
 						${window.rsa_run_log ? `<button class="btn btn-xs btn-default" data-log="${e(j.job_id || j.name)}">${e(__("What it used and cost"))}</button>` : ""}
 						<button class="btn btn-xs btn-default" data-open="${e(j.job_id || j.name)}">${e(__("Open"))}</button>
 					</div>`).join("")}</div>`
 				: `<div class="rsa-media-empty">${e(__("No videos are being made right now. Use “Make a video” to start."))}</div>`);
 			this.$body.find("[data-open]").on("click", (ev) => this.show("jobs", ev.currentTarget.dataset.open));
 			this.$body.find("[data-log]").on("click", (ev) => window.rsa_run_log.show(ev.currentTarget.dataset.log, "video"));
+			this.$body.find("[data-play]").on("click", (ev) => window.rsa_player.show({ job_id: ev.currentTarget.dataset.play, job_type: "video" }));
 		}
 
 		back() {

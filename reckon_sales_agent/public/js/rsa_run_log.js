@@ -7,7 +7,10 @@
 (function () {
 	"use strict";
 	if (!window.frappe || window.rsa_run_log) return;     // loaded once, however many forms ask for it
-	if (frappe.require) frappe.require("/assets/reckon_sales_agent/css/rsa_run_log.css");
+	if (frappe.require) {
+		frappe.require("/assets/reckon_sales_agent/css/rsa_run_log.css");
+		frappe.require("/assets/reckon_sales_agent/js/rsa_player.js");   // the same forms also play what was made
+	}
 
 	const API = "reckon_sales_agent.api_v1_media.";
 	const METHOD = API + "get_run_log";

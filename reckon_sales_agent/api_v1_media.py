@@ -23,6 +23,7 @@ from pydantic import ValidationError
 
 from reckon_sales_agent.contracts import MediaGenerationRequest, PermissionDenied, SalesAgentError
 from reckon_sales_agent.contracts.media import ApprovalStatus
+from reckon_sales_agent.media import playback
 from reckon_sales_agent.media.carousel import MAX_SLIDES, MIN_SLIDES
 
 USER_ROLES = frozenset({"Reckon Sales Agent Admin", "Reckon Sales Agent Manager", "Reckon Sales Agent User",
@@ -35,7 +36,7 @@ MAX_COMMENT = 1000
 APPROVAL_STATUSES = ("draft", "pending_approval", "approved", "rejected")
 _NAME = re.compile(r"^(?!.*\.\.)[\w\-. :]{1,140}$")
 # Only these may be shown by the browser; anything else is sent as a plain download, never as a page.
-_SAFE_INLINE = frozenset({"image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "audio/mpeg"})
+_SAFE_INLINE = playback.INLINE_TYPES
 _FIELD_LABELS = {
     "brief": "the description", "asset_type": "the kind of media", "language": "the language",
     "aspect_ratio": "the shape", "reference_asset_ids": "the reference pictures", "budget_limit": "the budget",
@@ -368,14 +369,31 @@ def asset_file(asset: str, download: int = 0, revision: int | None = None):
     view = _call(service.get_asset, company, user, asset)  # permission and Company checked first
     opened = _call(service.open_asset, company, user, asset, number) if number else \
         _call(service.open_asset, company, user, asset)
-    mime = view.mime_type if view.mime_type in _SAFE_INLINE else "application/octet-stream"
-    disposition = "attachment" if str(download) in ("1", "true", "True") or mime == "application/octet-stream" \
-        else "inline"
-    response = Response(_chunks(opened), status=200, mimetype=mime, direct_passthrough=True)
-    response.headers["Content-Disposition"] = f'{disposition}; filename="{_safe_filename(view.filename)}"'
+    mime, inline = playback.serve_type(view.mime_type)
+    attach = str(download) in ("1", "true", "True") or not inline
+    size = getattr(opened, "size", None)
+    size = size if isinstance(size, int) else None
+    kind = playback.kind_for(getattr(view, "asset_type", None), view.mime_type, view.filename)
+    request = getattr(frappe, "request", None)
+    header = request.headers.get("Range") if request is not None else None
+    plan = playback.plan_range(header, size, allow=(not attach) and kind in playback.RANGE_KINDS)
+    if plan.status == 416:
+        response = Response(b"", status=416)
+        response.headers["Content-Range"] = plan.headers["Content-Range"]
+        return response
+    chunks = _chunks(opened)
+    if plan.status == 206:
+        chunks = playback.slice_chunks(chunks, plan.start or 0, plan.end)
+    response = Response(chunks, status=plan.status, mimetype=mime, direct_passthrough=True)
+    response.headers["Content-Disposition"] = f'{"attachment" if attach else "inline"}; filename="{_safe_filename(view.filename)}"'
+    response.headers["Accept-Ranges"] = "bytes" if kind in playback.RANGE_KINDS else "none"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "private, no-store"
-    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    # A PDF needs the browser's own viewer, which a sandboxed page would block; every other type is fully sandboxed.
+    response.headers["Content-Security-Policy"] = "default-src 'none'" if mime == "application/pdf" and not attach \
+        else "default-src 'none'; sandbox"
+    for key, value in plan.headers.items():
+        response.headers[key] = value
     return response
 
 
@@ -453,6 +471,76 @@ def _run_log(company: str, run_doctype: str, run_name: str) -> dict:
 def _job_company(run_doctype: str, run_name: str) -> str | None:
     """Seam: the Company that owns a job, read from the database."""
     return frappe.db.get_value(run_doctype, run_name, "company")
+
+
+@frappe.whitelist(methods=["GET"])
+def get_playback(job_id: str = "", job_type: str = "media", asset: str = "") -> dict:
+    """What can be played or opened for one job or one saved item: ``{items: [...], message, status}``.
+
+    The browser gets asset names only, never a Drive link: it plays each item through ``asset_file``. The Company is the
+    person's own (resolved here); a job or item of another Company answers like one that does not exist. An empty list
+    carries a plain sentence saying why, such as "This video is still being made".
+    """
+    _require_user()
+    company, user = _company(), _user()
+    service = default_media_service()
+    status, names, kind, slides = "", [], "image", {}
+    if job_id:
+        job_id = _clean_name(job_id, "a job")
+        is_video = str(job_type) == "video"
+        owner = _job_company("Video Generation Job" if is_video else "Media Generation Job", job_id)
+        if not owner or owner != company:
+            frappe.throw(_("That job cannot be found."), frappe.PermissionError)
+        kind = "video" if is_video else "image"
+        if is_video:
+            from reckon_sales_agent import api_v1_video
+
+            service = api_v1_video.media_api.default_media_service()
+            job = _call(api_v1_video.default_video_service().get_job, company, user, job_id)
+        else:
+            job = _call(service.get_job, company, user, job_id)
+        status = str(job.get("status") or "")
+        slides = {s["asset"]: s.get("slide") for s in (job.get("slides") or []) if s.get("asset")}
+        names = list(slides) or \
+            [n for n in (job.get("assets") or []) if n] or ([job["asset"]] if job.get("asset") else [])
+    elif asset:
+        names = [_clean_name(asset, "a picture")]
+    else:
+        frappe.throw(_("Choose a job or a picture."), frappe.ValidationError)
+    drive_ok = _drive_connected(service, company)
+    items = []
+    for name in names[:MAX_SLIDES + 5]:
+        view = _call(service.get_asset, company, user, name)  # permission and Company checked per item
+        data = view.model_dump(mode="json") if hasattr(view, "model_dump") else dict(view)
+        extra = data.get("extra") or {}
+        data["slide"] = slides.get(name) or data.get("slide") or extra.get("slide")
+        item = playback.build_item(data, _can_download(name), drive_ok).as_dict()
+        item["message"] = _(item["message"]) if item["message"] else ""
+        items.append(item)
+    items.sort(key=lambda i: (i["slide"] is None, i["slide"] or 0))
+    message = ""
+    if not items:
+        blocked = playback.drive_message(drive_ok)
+        sentence, what = playback.empty_parts(kind, status)
+        message = _(blocked) if blocked else _(sentence).format(_(what))
+    return {"items": items, "message": message, "status": status}
+
+
+def _drive_connected(service, company: str) -> bool | None:
+    """Seam: True or False when the storage service can say; None when it cannot (then nothing is claimed)."""
+    storage = getattr(service, "storage", None)
+    try:
+        return storage.connection_status(company) == "connected" if storage is not None else None
+    except Exception:  # noqa: BLE001 - a status check must never break the page
+        return None
+
+
+def _can_download(asset: str) -> bool:
+    """Seam: whether this person may download the file (they can read the record)."""
+    try:
+        return bool(frappe.has_permission("Media Asset", "read", asset))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 @frappe.whitelist(methods=["GET"])

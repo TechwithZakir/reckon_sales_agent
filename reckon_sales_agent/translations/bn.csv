@@ -6013,3 +6013,21 @@ out,আউট
 "{0} AI call(s) used a model with no price set, so the cost shown is at least this much.","{0}টি এআই কলে এমন মডেল ব্যবহার হয়েছে যার দাম ঠিক করা নেই, তাই দেখানো খরচ কমপক্ষে এতটুকু।"
 {0} effort,{0} প্রচেষ্টা
 That job cannot be found.,কাজটি খুঁজে পাওয়া যায়নি।
+This file cannot be shown here. Use Download.,এই ফাইলটি এখানে দেখানো যাবে না। ডাউনলোড ব্যবহার করুন।
+Generated file,তৈরি করা ফাইল
+Play,চালান
+The file could not be loaded.,ফাইলটি লোড করা যায়নি।
+There is nothing to show yet.,এখনো দেখানোর কিছু নেই।
+Your audio,আপনার অডিও
+Choose a job or a picture.,তালিকা থেকে একটি কাজ বা ছবি বেছে নিন।
+This {0} is still being made.,এই {0} এখনো তৈরি হচ্ছে।
+This {0} is on hold. Check the log below to see why.,এই {0} স্থগিত আছে। কারণ জানতে নিচের লগ দেখুন।
+This {0} is ready and waiting for a look.,এই {0} তৈরি এবং দেখার অপেক্ষায় আছে।
+This {0} could not be made. The log below says why.,এই {0} তৈরি করা যায়নি। কারণ নিচের লগে আছে।
+This {0} was cancelled.,এই {0} বাতিল করা হয়েছে।
+There is no {0} to show yet.,এখনো দেখানোর মতো কোনো {0} নেই।
+video,ভিডিও
+audio,অডিও
+document,ডকুমেন্ট
+picture,ছবি
+"Google Drive is not connected, so the file cannot be shown. Connect it in Settings.","গুগল ড্রাইভ সংযুক্ত নেই, তাই ফাইলটি দেখানো যাচ্ছে না। সেটিংসে এটি সংযুক্ত করুন।"

@@ -34,12 +34,12 @@ from reckon_sales_agent.contracts.video import (
     Storyboard,
     VideoRequest,
 )
+from reckon_sales_agent.media import playback
 
 USER_ROLES = media_api.USER_ROLES
 MANAGER_ROLES = media_api.MANAGER_ROLES
 MAX_REFERENCES = 6
 MAX_LIST = 100
-_RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 _FIELD_LABELS = {
     "brief": "the description", "language": "the language", "aspect_ratio": "the shape",
     "target_seconds": "the length", "with_voiceover": "the voiceover choice", "with_subtitles": "the subtitles choice",
@@ -341,36 +341,12 @@ def _asset_type(asset) -> str:
     return str(getattr(asset, "asset_type", None) or (asset.get("asset_type") if isinstance(asset, dict) else ""))
 
 
-def _parse_range(header: str | None, size: int | None) -> tuple[int, int | None] | None:
-    """A single 'bytes=a-b' range as (start, end or None). Anything else is ignored (the whole file is sent)."""
-    match = _RANGE.match((header or "").strip())
-    if not match or (not match.group(1) and not match.group(2)):
-        return None
-    if not match.group(1):  # suffix range needs the size
-        if size is None:
-            return None
-        count = int(match.group(2))
-        return (max(0, size - count), size - 1) if count else None
-    start = int(match.group(1))
-    end = int(match.group(2)) if match.group(2) else None
-    if end is not None and end < start:
-        return None
-    return start, end
+def _parse_range(header, size):
+    return playback.parse_range(header, size)
 
 
-def _slice(chunks, start: int, end: int | None):
-    """Yield bytes start..end (inclusive) from an iterator of byte chunks."""
-    pos = 0
-    for chunk in chunks:
-        nxt = pos + len(chunk)
-        if nxt > start:
-            lo = max(0, start - pos)
-            hi = len(chunk) if end is None else min(len(chunk), end + 1 - pos)
-            if hi > lo:
-                yield chunk[lo:hi]
-        pos = nxt
-        if end is not None and pos > end:
-            return
+def _slice(chunks, start, end):
+    return playback.slice_chunks(chunks, start, end)
 
 
 @frappe.whitelist(methods=["GET"])
