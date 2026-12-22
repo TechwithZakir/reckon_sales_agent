@@ -5993,3 +5993,4 @@ a business listing (Google Places),ব্যবসার তালিকা (Goo
 a business listing (Google Maps),ব্যবসার তালিকা (Google Maps)
 a list your team imported,আপনার টিমের ইমপোর্ট করা তালিকা
 sample data,নমুনা তথ্য
+"The Review Threshold cannot be higher than the Qualify Threshold, and both must be between 0 and 100.","রিভিউয়ের সীমা যোগ্যতার সীমার চেয়ে বেশি হতে পারবে না। দুটোই 0 থেকে 100-এর মধ্যে হতে হবে।"

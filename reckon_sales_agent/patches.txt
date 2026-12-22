@@ -8,3 +8,4 @@ reckon_sales_agent.patches.rename_sales_analytics_page
 reckon_sales_agent.patches.refresh_sales_analytics_page_cache
 reckon_sales_agent.patches.backfill_conversations
 reckon_sales_agent.patches.add_help_unique_indexes
+reckon_sales_agent.patches.place_leads_without_conversation

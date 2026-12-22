@@ -9,7 +9,7 @@ For every Company that has chat history:
    last activity time and preview, and the waiting time when the lead wrote last;
 3. each Sales Chat Message gets its conversation, type, sender and delivery state.
 
-Idempotent: every step only fills what is still empty, so a second run changes nothing. Safe to rehearse on a copy of
+A lead with chat messages but no conversation gets one (step 0). Idempotent: every step only fills what is still empty, so a second run changes nothing. Safe to rehearse on a copy of
 production data. Nothing is deleted. Messages without a lead cannot be placed in a conversation and are only counted.
 """
 
@@ -27,6 +27,11 @@ def inbox_type_for(message_channel: str | None) -> str:
     return CHANNEL_INBOX.get(message_channel or "", "Website")
 
 
+def missing_prospects(with_messages, with_conversation) -> list[str]:
+    """Pure: the leads that have chat messages but no conversation yet, in a stable order."""
+    return sorted(set(with_messages) - set(with_conversation))
+
+
 def message_fields(direction: str | None) -> dict:
     """Pure: the new fields an old message gets from its direction."""
     if direction == "Out":
@@ -39,12 +44,13 @@ def execute() -> dict:
 
     if not frappe.db.exists("DocType", "Conv Inbox"):
         return {}
-    summary = {"companies": 0, "inboxes": 0, "conversations": 0, "messages": 0, "orphan_messages": 0, "labels": 0}
+    summary = {"companies": 0, "inboxes": 0, "created": 0, "conversations": 0, "messages": 0, "orphan_messages": 0, "labels": 0}
     companies = set(frappe.get_all("Sales Conversation", pluck="company", distinct=True, limit=100000))
     companies |= set(frappe.get_all("Sales Chat Message", pluck="company", distinct=True, limit=100000))
     for company in sorted(c for c in companies if c):
         summary["companies"] += 1
         inboxes = _inboxes(company, summary)
+        _create_missing_conversations(company, summary)
         _conversations(company, inboxes, summary)
         _tags_to_labels(company, summary)
         _messages(company, summary)
@@ -85,6 +91,26 @@ def _inboxes(company: str, summary: dict) -> dict[str, str]:
         found[channel_type] = frappe.get_doc(doc).insert(ignore_permissions=True).name
         summary["inboxes"] += 1
     return found
+
+
+def _create_missing_conversations(company: str, summary: dict) -> None:
+    """The old desk made a conversation only when a person or a rule touched a lead, so leads that wrote in before that
+    have chat messages and no conversation. Home counted them (it reads the messages); the Inbox lists conversations, so
+    it showed none. One conversation is made per such lead of this Company; the steps after this fill its inbox, number,
+    activity time, preview and waiting time, and ``_messages`` links its messages. Leads of another Company are skipped."""
+    import frappe
+
+    wanted = frappe.get_all("Sales Chat Message", filters={"company": company, "prospect": ["is", "set"]},
+                            pluck="prospect", distinct=True, limit=1000000)
+    have = frappe.get_all("Sales Conversation", filters={"company": company, "prospect": ["is", "set"]},
+                          pluck="prospect", limit=1000000)
+    for prospect in missing_prospects(wanted, have):
+        title = frappe.db.get_value("Sales Prospect", {"name": prospect, "company": company}, "business_name")
+        if title is None:
+            continue
+        frappe.get_doc({"doctype": "Sales Conversation", "company": company, "prospect": prospect,
+                        "title": (title or prospect)[:140], "status": "Open"}).insert(ignore_permissions=True)
+        summary["created"] += 1
 
 
 def _conversations(company: str, inboxes: dict[str, str], summary: dict) -> None:

@@ -22,6 +22,7 @@ class Pure(unittest.TestCase):
         self.assertEqual(B.inbox_type_for("SMS"), "API")
         self.assertEqual(B.inbox_type_for(None), "Website")
         self.assertEqual(B.inbox_type_for("Something new"), "Website")
+        self.assertEqual(B.missing_prospects(["P2", "P1", "P2", "P3"], ["P1"]), ["P2", "P3"])
         self.assertEqual(B.message_fields("In"), {"message_type": "Incoming", "sender_type": "Contact"})
         self.assertEqual(B.message_fields("Out")["delivery_status"], "Sent")
 
@@ -88,6 +89,27 @@ class Seeded(unittest.TestCase):
         self.assertEqual(c("Sales Chat Message", "M2")["delivery_status"], "Sent")
         self.assertEqual(c("Sales Chat Message", "M4")["conversation"], "OLD-2")
         self.assertIsNone(c("Sales Chat Message", "M5")["conversation"])
+
+    def test_lead_with_messages_but_no_conversation_gets_one(self):
+        """C-2: Home counted leads from their chat messages; the Inbox lists conversations, so it showed none."""
+        w = self.w
+        w.add("Sales Prospect", "P5", company="Acme Ltd", business_name="Rose Textiles")
+        w.add("Sales Prospect", "P6", company="Other Ltd", business_name="Not Acme's lead")
+        w.add("Sales Chat Message", "M6", company="Acme Ltd", prospect="P5", direction="In", channel="Web Chat",
+              text="Hello there", sent_at=T0, contact_id="visitor-5", conversation=None)
+        w.add("Sales Chat Message", "M7", company="Acme Ltd", prospect="P6", direction="In", channel="Web Chat",
+              text="Wrong company", sent_at=T0, contact_id="visitor-6", conversation=None)
+        s = self.B.execute()
+        mine = [r for r in w.rows("Sales Conversation") if r["company"] == "Acme Ltd" and r["prospect"] == "P5"]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual((mine[0]["title"], mine[0]["status"]), ("Rose Textiles", "Open"))
+        self.assertTrue(mine[0]["display_id"] and mine[0]["inbox"])
+        self.assertEqual(w.row("Sales Chat Message", "M6")["conversation"], mine[0]["name"])
+        self.assertEqual(mine[0]["waiting_since"], T0)
+        self.assertFalse([r for r in w.rows("Sales Conversation") if r["prospect"] == "P6"])  # never across Companies
+        self.assertEqual(s["created"], 1)
+        again = self.B.execute()
+        self.assertEqual(again["created"], 0)
 
     def test_old_tags_become_labels_once(self):
         s = self.B.execute()

@@ -1,5 +1,10 @@
 frappe.ui.form.on("Sales Outreach Message", {
 	refresh(frm) {
+		if (frm.is_new()) {
+			// Campaigns and automations write messages; a hand-made one could not be saved (manual bug C-04).
+			frappe.set_route("List", "Sales Outreach Message");
+			return;
+		}
 		frm.set_read_only(frm.doc.status !== "Draft");
 		if (frm.doc.status === "Draft" && !frm.is_dirty()) {
 			frm.add_custom_button(__("Approve"), () =>
