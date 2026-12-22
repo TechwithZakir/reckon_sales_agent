@@ -69,7 +69,7 @@ class WhitelistMatchTests(unittest.TestCase):
         api = whitelisted(API)
         src = text(CANVA_JS)
         calls = []
-        for m in re.finditer(r'\bcall\("(\w+)"', src):
+        for m in re.finditer(r'\b(?:call|quiet)\("(\w+)"', src):
             depth, i = 1, m.end()
             while depth and i < len(src):
                 depth += {"(": 1, ")": -1}.get(src[i], 0)

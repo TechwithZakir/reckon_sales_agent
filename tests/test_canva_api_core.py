@@ -178,7 +178,7 @@ class NothingLeaksTests(unittest.TestCase):
         with canva_api(roles=USER) as (mod, svc, _):
             svc.connected["Acme"] = "needs_reconnect"
             out = mod.connection_status()
-            self.assertEqual(set(out), {"state", "account_label", "plan_hint", "needs_reconnect"})
+            self.assertEqual(set(out), {"state", "account_label", "plan_hint", "needs_reconnect", "configured", "connected"})
             self.assertTrue(out["needs_reconnect"])
 
     def test_a_non_canva_sign_in_address_is_refused(self):

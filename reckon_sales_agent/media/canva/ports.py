@@ -7,9 +7,19 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Protocol
 
+from reckon_sales_agent.contracts.errors import SalesAgentError
 from reckon_sales_agent.storage.schema import TokenSet
 
 CONNECTED, NEEDS_RECONNECT, NOT_CONNECTED = "connected", "needs_reconnect", "not_connected"
+
+
+class CanvaNotConfigured(SalesAgentError):
+    """The site has no Canva app keys. Canva is optional: read-only calls report this as a normal answer, real actions
+    show the plain message as a clean validation error."""
+    code = "canva_not_configured"
+
+    def __init__(self):
+        super().__init__("Canva is not set up on this site yet. Ask the system administrator.", "no canva client keys")
 
 
 @dataclass

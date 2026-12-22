@@ -298,7 +298,7 @@ Sales Agent > Social Content Agent > Google Drive, or the **Google Drive** butto
 3. **Reconnect Google Drive**: sign in with Google again (use when access expired).
 4. **Disconnect and remove access**: asks *Disconnect Google Drive? Your files stay in Drive, but no new pictures can be saved until you connect again.* It deletes our saved sign-in and removes our access at Google.
 5. When not connected: a red dot, *Google Drive is not connected yet.* and **Connect Google Drive** (or *Reconnect Google Drive* when the sign-in expired). People who cannot manage it see *Ask a Sales Agent admin or manager to connect it.*
-6. **Canva (optional)**: connect Canva to edit an approved picture and bring it back as a new version for approval. **Disconnect Canva** removes the link. The original is never replaced and nothing is posted without approval.
+6. **Canva (optional)**: connect Canva to edit an approved picture and bring it back as a new version for approval. **Disconnect Canva** removes the link. The original is never replaced and nothing is posted without approval. If the site administrator has not set Canva up, the card says **Not set up** and Media Studio shows no Canva buttons; nothing else is affected and no message pops up.
 
 ### Tasks
 - **Connect**: Connect Google Drive, sign in with Google, allow access to the files the app creates. You return to this page with *Google Drive is connected.* If Google refuses, a red box shows *Google Drive was not connected* and a short reason.

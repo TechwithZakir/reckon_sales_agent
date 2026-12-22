@@ -17,7 +17,12 @@ from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.media.canva.credentials import CanvaCredentials
 from reckon_sales_agent.media.canva.deps import CanvaDeps
 from reckon_sales_agent.media.canva.oauth import CanvaOAuth
-from reckon_sales_agent.media.canva.ports import CanvaConnectionRepo, CanvaRecord, DesignRepo
+from reckon_sales_agent.media.canva.ports import (
+    CanvaConnectionRepo,
+    CanvaNotConfigured,
+    CanvaRecord,
+    DesignRepo,
+)
 from reckon_sales_agent.media.canva.service import CanvaServiceImpl
 from reckon_sales_agent.media.frappe_ports import FrappeMediaChecks, FrappeMediaRepo, LazyStorage
 from reckon_sales_agent.storage.frappe_adapters import FrappeNonceStore, workspace_manager
@@ -148,7 +153,7 @@ def canva_client_credentials() -> tuple[str, str]:
     settings = CanvaSettings()
     client_id, secret = conf_value(settings.client_id_key), conf_value(settings.client_secret_key)
     if not client_id or not secret:
-        frappe.throw(frappe._("Canva is not set up on this site yet. Ask the system administrator."))
+        raise CanvaNotConfigured()
     return client_id, secret
 
 

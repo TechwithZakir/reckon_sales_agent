@@ -21,6 +21,10 @@
 	const call = (method, args, type) =>
 		frappe.call({ method: API + method, args: args || {}, type: type || "GET", freeze: false }).then((r) => r.message);
 
+	// Calls made while a page loads must never pop a message: Canva is optional, so a failure means "show nothing".
+	const quiet = (method, args) =>
+		frappe.call({ method: API + method, args: args || {}, type: "GET", freeze: false, silent: true }).then((r) => r.message);
+
 	const DESIGN = {
 		open: __("Open in Canva"),
 		exporting: __("Coming back from Canva"),
@@ -202,7 +206,7 @@
 	}
 
 	function mountDesigns($host, onChange, names) {
-		const load = () => call("list_designs").then((rows) => {
+		const load = () => quiet("list_designs").then((rows) => {
 			rows = rows || [];
 			$host.html(`<div class="rsa-canva-sec"><h3>${e(__("Your Canva designs"))}</h3>
 				${rows.length ? rows.map((d) => designRow(d, names)).join("") : `<div class="rsa-canva-muted">${e(__("No designs yet. Choose Edit in Canva on an approved picture."))}</div>`}
@@ -215,14 +219,18 @@
 	}
 
 	// Called by the Your pictures tab after it draws the grid: adds the buttons and the designs list.
+	// When Canva is not set up on the site, nothing is added: no buttons, no designs block, no message.
 	function mountPictures($body, assets, onChange) {
-		decorate($body, assets);
-		$body.off("click.rsacanvaedit").on("click.rsacanvaedit", "[data-canva-edit]", (ev) =>
-			edit(ev.currentTarget.dataset.canvaEdit, Number(ev.currentTarget.dataset.revision) || 1));
-		const $host = $('<div class="rsa-canva-designs"></div>').appendTo($body);
-		const names = {};
-		(assets || []).forEach((a) => { names[a.name] = a.filename || ''; });
-		return mountDesigns($host, onChange, names);
+		return quiet("connection_status").then((s) => {
+			if (!s || s.configured === false) return;
+			decorate($body, assets);
+			$body.off("click.rsacanvaedit").on("click.rsacanvaedit", "[data-canva-edit]", (ev) =>
+				edit(ev.currentTarget.dataset.canvaEdit, Number(ev.currentTarget.dataset.revision) || 1));
+			const $host = $('<div class="rsa-canva-designs"></div>').appendTo($body);
+			const names = {};
+			(assets || []).forEach((a) => { names[a.name] = a.filename || ''; });
+			return mountDesigns($host, onChange, names);
+		}).catch(() => {});
 	}
 
 	// ---------------------------------------------------------------- Canva card on the Google Drive page
@@ -233,7 +241,10 @@
 			s = s || {};
 			const connected = s.state === "connected";
 			let body;
-			if (connected) {
+			if (s.configured === false) {
+				body = `<div class="rsa-canva-row"><span class="rsa-canva-dot bad"></span><b>${e(__("Not set up"))}</b></div>
+					<p class="rsa-canva-muted">${e(__("Canva is optional and is not set up on this site. Ask the system administrator if you want to use it."))}</p>`;
+			} else if (connected) {
 				body = `<div class="rsa-canva-row"><span class="rsa-canva-dot ok"></span><b>${e(__("Connected"))}</b></div>
 					${s.account_label ? `<div class="rsa-canva-muted">${e(__("Canva account"))}: ${e(s.account_label)}</div>` : ""}
 					${s.plan_hint ? `<div class="rsa-canva-muted">${e(s.plan_hint)}</div>` : ""}
@@ -247,7 +258,7 @@
 			$el.html(`<div class="rsa-canva-sec" role="region" aria-label="${e(__("Canva"))}"><h3>${e(__("Canva (optional)"))}</h3>
 				<p class="rsa-canva-muted">${e(__("Make changes to an approved picture in Canva, then bring it back."))}</p>${body}${explainer()}</div>`);
 		};
-		const load = () => call("connection_status").then(draw).catch(() => $el.empty());
+		const load = () => quiet("connection_status").then(draw).catch(() => $el.empty());
 		$el.off("click.rsacanvacard").on("click.rsacanvacard", "[data-canva-act]", (ev) => {
 			const act = ev.currentTarget.dataset.canvaAct;
 			if (act === "connect") {

@@ -50,6 +50,24 @@ def default_canva_service():
     return build_canva_service()
 
 
+def _service():
+    """The service for a real action. Not set up on this site: the plain message as a clean validation error."""
+    try:
+        return default_canva_service()
+    except SalesAgentError as exc:
+        frappe.throw(_(exc.message_for_user), frappe.ValidationError)
+
+
+def _service_or_none():
+    """The service for a read-only page-load call, or None when Canva is not set up. Never throws for that reason."""
+    from reckon_sales_agent.media.canva.ports import CanvaNotConfigured
+
+    try:
+        return default_canva_service()
+    except CanvaNotConfigured:
+        return None
+
+
 def _company() -> str:
     from reckon_sales_agent.tenant import current_company
 
@@ -121,6 +139,8 @@ def _connection_view(view: Any) -> dict:
     keep = ("state", "account_label", "plan_hint")
     out = {k: str(data.get(k) or "")[:120] for k in keep}
     out["needs_reconnect"] = out["state"] == "needs_reconnect"
+    out["configured"] = True
+    out["connected"] = out["state"] == "connected"
     return out
 
 
@@ -150,7 +170,11 @@ def _redirect(location: str) -> Response:
 def connection_status() -> dict:
     """The Company's Canva connection in plain words. Never includes tokens."""
     _require_user()
-    return _connection_view(_call(default_canva_service().connection_status, _company(), _user()))
+    service = _service_or_none()
+    if service is None:       # Canva is optional: a normal answer, never an error or a popup
+        return {"configured": False, "connected": False, "state": "not_connected", "account_label": "", "plan_hint": "",
+                "needs_reconnect": False, "message": _("Canva is not set up on this site yet.")}
+    return _connection_view(_call(service.connection_status, _company(), _user()))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -158,7 +182,7 @@ def connection_status() -> dict:
 def start_oauth() -> dict:
     """The Canva sign-in address for this Company. The browser follows it."""
     _require_manager()
-    url = _call(default_canva_service().start_oauth, _company(), _user())
+    url = _call(_service().start_oauth, _company(), _user())
     safe = _safe_edit_url(url)
     if not safe:
         frappe.throw(_("Canva could not be reached right now. Try again in a minute."), frappe.ValidationError)
@@ -190,7 +214,7 @@ def oauth_callback(code: str | None = None, state: str | None = None, error: str
 def disconnect() -> dict:
     """Disconnect Canva. Designs stay in the person's Canva account; nothing is deleted there."""
     _require_manager()
-    view = _call(default_canva_service().disconnect, _company(), _user())
+    view = _call(_service().disconnect, _company(), _user())
     frappe.db.commit()
     return _connection_view(view)
 
@@ -202,7 +226,7 @@ def edit_in_canva(asset: str, revision: int) -> dict:
     _require_user()
     asset = _clean_name(asset, "a picture")
     number = _revision(revision)
-    view = _call(default_canva_service().edit_in_canva, _company(), _user(), asset, number)
+    view = _call(_service().edit_in_canva, _company(), _user(), asset, number)
     frappe.db.commit()
     return _design_view(view)
 
@@ -213,7 +237,7 @@ def get_edit_link(design: str) -> dict:
     """A fresh link to open one design in Canva. Shown only now, never stored by the page."""
     _require_user()
     design = _clean_name(design, "a design")
-    view = _call(default_canva_service().get_edit_link, _company(), _user(), design)
+    view = _call(_service().get_edit_link, _company(), _user(), design)
     out = _design_view(view)
     url = _safe_edit_url(_dump(view).get("edit_url", ""))
     if not url:
@@ -233,7 +257,7 @@ def bring_back(design: str, format: str = "png") -> dict:  # noqa: A002 - the br
         fmt = "jpg"
     if fmt not in FORMATS:
         frappe.throw(_("Choose the picture type: PNG, JPG or MP4."), frappe.ValidationError)
-    result = _call(default_canva_service().bring_back, _company(), _user(), design, fmt)
+    result = _call(_service().bring_back, _company(), _user(), design, fmt)
     frappe.db.commit()
     if not isinstance(result, dict):
         result = _dump(result)
@@ -245,5 +269,8 @@ def list_designs(asset: str | None = None) -> list[dict]:
     """The Company's Canva designs, newest first, optionally for one picture. No addresses."""
     _require_user()
     asset = _clean_name(asset, "a picture") if asset else None
-    rows = _call(default_canva_service().list_designs, _company(), _user(), asset) or []
+    service = _service_or_none()
+    if service is None:
+        return []
+    rows = _call(service.list_designs, _company(), _user(), asset) or []
     return [_design_view(d) for d in rows][:100]
