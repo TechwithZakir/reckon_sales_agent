@@ -487,7 +487,8 @@ load_context -> guard(blocked topics, sensitive intent, kill switch, hours, budg
 retrieve -> (no passages / score under floor) -> handoff("not in our knowledge")
 answer (LLM, JSON: answer, used_passage_ids, self_check, needs_human, language)
 verify (pure: ids valid and from retrieval, at least min_citations, no new numbers/prices/dates/URLs not in cited
-        passages (reuse content_agent.check_step), length cap, language match, no promise words from blocked list)
+        passages (reuse content_agent.check_step; the same value in another form is accepted: 18:00 = 6 PM, 1,200 = 1200 = ৳1,200,
+        Bangla = English digits; a different time or number is refused), length cap, language match, no promise words from blocked list)
    fails -> handoff or draft (never send)
 decide_send (policy.decide + Company settings, 10.6) -> send | draft | handoff
 act (store Conv AI Answer, create message, notify, usage)

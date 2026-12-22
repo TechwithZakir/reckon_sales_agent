@@ -132,6 +132,8 @@ the article's "18:00", and `answer.verify_answer` rejects a number that is not i
 false alarm for 12-hour versions of 24-hour times. Not fixed here (a loosened figure check is a safety decision): suggest allowing the
 12-hour form of a 24-hour time that is in the cited text, or telling the answer skill to copy times as written.
 
+**Fixed afterwards (no model call needed to verify).** `answer._numbers` now reads the same value written two ways as one figure (18:00 = 6 PM = 6:00 pm = 6pm; 09:30 = 9:30 AM; Bangla and English digits; 1,200 = 1200 = ৳1,200; 50.0% = 50%), and `support-answer` 1.1.0 tells the model to copy times and numbers exactly as written. A different time (7 PM vs 18:00, 6 AM vs 18:00) or a number not in the article is still refused. Re-run the opening-hours question on erpdev after the next deploy to confirm.
+
 **What I changed on erpdev and restored.** Added two child rows to Sales Agent Platform Settings > Model per feature
 (`7aj60aqtgr` = support_answer, `7aj0hdudoo` = support_search; both `claude-haiku-5-5`, effort low), checked that `get_llm` resolved
 them (support_answer and support_search to haiku, outreach still sonnet), ran the haiku evals, then removed both rows (the table is empty

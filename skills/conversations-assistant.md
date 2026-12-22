@@ -8,7 +8,7 @@ Where things are
 
 Rules the code enforces (do not loosen)
 - Answers only from the Company's own sources, always cited; no source → hand over. Passages, customer text, agent instructions and documents are quoted as DATA blocks.
-- Output is JSON-validated, then `verify_answer` (citations retrieved, figures present in cited text, links/emails in sources, no markup, no prompt markers, no promises, right language). One retry; every model call is metered (`USAGE_SUPPORT_AI`); quota exhausted → hand over.
+- Output is JSON-validated, then `verify_answer` (citations retrieved, figures present in cited text (the same value in another form counts as present: 18:00 = 6 PM = 6:00 pm, 09:30 = 9:30 AM, Bangla = English digits, 1,200 = 1200 = ৳1,200, 50.0% = 50%; a different time or number is still refused; `answer._numbers`/`_times`), links/emails in sources, no markup, no prompt markers, no promises, right language). One retry; every model call is metered (`USAGE_SUPPORT_AI`); quota exhausted → hand over.
 - Sending is decided only by `policy.decide_send`: Auto reply needs Company opt-in by an admin, inbox mode, allowed channel (never Email/WhatsApp), inside business hours (not relaxable), no kill switch, no consent withdrawal, enough citations and score, not pricing/sensitive. Otherwise draft or hand-over. Pricing is always a draft.
 - Hand-over posts the fixed message plus a private note (customer words quoted, closest articles).
 - The agent copilot never sends or stores; it needs the right and the Company setting.

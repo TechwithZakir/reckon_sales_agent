@@ -43,6 +43,67 @@ class Verify(unittest.TestCase):
         self.assertEqual(issues("The fee is 1,200 taka."), [])
         self.assertTrue(issues("The fee is 900 taka."))
 
+    def _same(self, source, answer, **kw):
+        """Issues for an answer checked against a one-sentence source."""
+        passage = Passage("c9", "Help Article", "A9", "Info", None, source, "/help/acme/en/a/info", 0.8, "en")
+        cite = [CitationRef("c9", "Help Article", "A9", "Info", None, 0.8)]
+        return issues(answer, cite, [passage], question="", **kw)
+
+    def test_the_same_value_written_another_way_is_accepted(self):
+        accepted = [
+            ("We close at 18:00.", "We close at 6 PM."), ("We close at 18:00.", "We close at 6:00 pm."),
+            ("We close at 18:00.", "We close at 6pm."), ("We close at 18:00.", "We close at 6 p.m."),
+            ("Open 09:30 daily.", "Open from 9:30 AM."), ("Open 9:30 AM daily.", "Open from 09:30."),
+            ("Open 9 AM to 6 PM.", "Open 09:00 to 18:00."), ("Open 09:00 to 18:00.", "Open 9 AM to 6 PM."),
+            ("Closes at 12:00.", "Closes at 12 PM."), ("Opens 00:00.", "Opens at 12 AM."),
+            ("Closes at 6 PM.", "Closes at 6:00 PM."), ("Closes 6:00 pm.", "Closes at 18:00."),
+            ("The fee is 1,200 taka.", "The fee is 1200 taka."), ("The fee is 1200 taka.", "The fee is 1,200 taka."),
+            ("The fee is 1,200 taka.", "The fee is ৳1,200."), ("The fee is ৳1,200.", "The fee is Tk 1200."),
+            ("The fee is 1,20,000 taka.", "The fee is 120000 taka."), ("The fee is 1,200.00 taka.", "The fee is 1,200 taka."),
+            ("Discount 50%.", "You get 50 percent off."), ("Discount 50.0%.", "Discount is 50%."),
+            ("Rate is 2.50 taka.", "Rate is 2.5 taka."), ("The fee is $1,200.", "The fee is 1200 dollars."),
+        ]
+        for source, answer in accepted:
+            self.assertEqual(self._same(source, answer), [], (source, answer))
+
+    def test_a_different_value_is_still_rejected(self):
+        rejected = [
+            ("We close at 18:00.", "We close at 7 PM."), ("We close at 18:00.", "We close at 6 AM."),
+            ("We close at 18:00.", "We close at 6:30 PM."), ("We close at 18:00.", "We close at 19:00."),
+            ("Open 09:30 daily.", "Open from 9:30 PM."), ("Open 9 AM to 6 PM.", "Open 9 AM to 7 PM."),
+            ("Closes at 12:00.", "Closes at 12 AM."), ("We close at 18:00.", "We close at 5 PM."),
+            ("The fee is 1,200 taka.", "The fee is 1,300 taka."), ("The fee is 1,200 taka.", "The fee is 120 taka."),
+            ("The fee is 1,200 taka.", "The fee is 12,000 taka."), ("The fee is 1,200 taka.", "The fee is 1.2 taka."),
+            ("The fee is 1,200 taka.", "The fee is ৳1,500."), ("Discount 50%.", "You get 15 percent off."),
+            ("Rate is 2.5 taka.", "Rate is 2.6 taka."), ("The fee is 1,2 taka.", "The fee is 12 taka."),
+            ("Open 1, 2 and 3 days.", "Open 123 days."),
+        ]
+        for source, answer in rejected:
+            self.assertTrue(self._same(source, answer), (source, answer))
+
+    def test_a_time_or_figure_that_is_not_in_the_source_is_rejected(self):
+        self.assertEqual(self._same("Delivery is free.", "We close at 6 PM."), ["figure:18:00"])
+        self.assertEqual(self._same("We are open every day.", "Open 9:30 AM to 6 PM."), ["figure:09:30", "figure:18:00"])
+        self.assertTrue(self._same("Delivery is free.", "The fee is ৳500."))
+        self.assertTrue(self._same("Delivery is free.", "Takes 3 days."))
+
+    def test_a_bare_number_is_not_a_time(self):
+        self.assertTrue(self._same("We close at 18:00.", "We close at 6."))
+        self.assertTrue(self._same("We close at 6 PM.", "We close after 6 days."))
+
+    def test_bangla_digits_match_english_digits_in_times_and_money(self):
+        bn = {"language": "bn"}
+        self.assertEqual(self._same("আমরা ১৮:০০ টায় বন্ধ করি।", "আমরা সন্ধ্যা 6 PM এ বন্ধ করি।", **bn), [])
+        self.assertEqual(self._same("আমরা 18:00 টায় বন্ধ করি।", "আমরা ১৮:০০ টায় বন্ধ করি।", **bn), [])
+        self.assertEqual(self._same("ফি ১,২০০ টাকা।", "ফি 1200 টাকা।", **bn), [])
+        self.assertEqual(self._same("ফি 1,200 টাকা।", "ফি ৳১২০০ টাকা।", **bn), [])
+        self.assertTrue(self._same("ফি ১,২০০ টাকা।", "ফি ১,৩০০ টাকা।", **bn))
+        self.assertTrue(self._same("আমরা ১৮:০০ টায় বন্ধ করি।", "আমরা ৭ PM এ বন্ধ করি।", **bn))
+
+    def test_the_customers_own_time_is_allowed_back_in_another_form(self):
+        self.assertEqual(issues("Yes, we are open at 6 PM.", question="Are you open at 18:00?"), [])
+        self.assertTrue(issues("Yes, we are open at 7 PM.", question="Are you open at 18:00?"))
+
     def test_bengali_digits_are_read_as_numbers(self):
         self.assertEqual(issues("ঢাকার ভেতরে ডেলিভারি হয় ২ দিনে।", [CitationRef("c2", "Help Article", "A2", "ডেলিভারি", None, 0.7)],
                                 language="bn"), [])

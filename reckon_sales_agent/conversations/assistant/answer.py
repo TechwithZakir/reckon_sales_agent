@@ -4,7 +4,8 @@
 module also holds the pure checks every answer must pass before a person or a customer sees it:
 
 * ``verify_answer``: valid citations from what was retrieved, enough of them, no figure, price, date, address, e-mail or
-  phone number that the cited text does not contain, no markup, within the length cap, in the right language, no promise
+  phone number that the cited text does not contain (the same value in another form, such as
+  "6 PM" for "18:00" or "1200" for "1,200", counts as contained), no markup, within the length cap, in the right language, no promise
   words, no blocked topic;
 * ``filter_links``: any link outside the Company's own hosts is removed;
 * ``AnswerOut``: the exact shape the model must return (anything else is rejected).
@@ -27,7 +28,12 @@ BENGALI_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 URL = re.compile(r"(?:https?://|www\.)[^\s<>()\[\]\"']+", re.I)
 MD_LINK = re.compile(r"\[([^\]\n]{1,200})\]\(\s*([^)\s]{1,2000})[^)]*\)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# A figure: a number with thousands separators ("1,200", "1,20,000") or a plain one ("1200", "3.5"). A comma that is not a
+# thousands separator ("1,2,3") splits the figures, so a list of small numbers never merges into one big number.
+NUMBER = re.compile(r"\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+# A 12-hour time ("6 PM", "6pm", "6:00 pm", "9:30 a.m.") and a 24-hour time ("18:00", "09:30"). Both become one value.
+TIME_12H = re.compile(r"(?<![\d:.,])(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([ap])\.?m(?![A-Za-z])\.?", re.I)
+TIME_24H = re.compile(r"(?<![\d:.,])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])")
 LIST_MARKER = re.compile(r"(?m)^\s*(?:\d{1,2}[.)]|[-*•])\s+")
 TAG = re.compile(r"</?[A-Za-z][^>]{0,200}>")
 SECRET_LIKE = re.compile(r"(sk-[A-Za-z0-9_\-]{12,}|AIza[0-9A-Za-z_\-]{20,}|-----BEGIN|DATA>>>|<<<DATA|<untrusted_data|"
@@ -87,11 +93,34 @@ class AnswerOut(BaseModel):
         return value
 
 
+def _times(text: str) -> tuple[set[str], str]:
+    """The clock times in a text as 24-hour ``HH:MM`` values ("6 PM", "6:00 pm" and "18:00" all give ``18:00``), and the text
+    with those times cut out so their digits are not read again as separate figures. Pure.
+
+    Only the same moment is treated as the same: "7 PM" is ``19:00``, never ``18:00``. A bare "6" is not a time."""
+    found: set[str] = set()
+
+    def twelve(m: re.Match) -> str:
+        hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+        found.add(f"{hour:02d}:{m.group(2) or '00'}")
+        return " "
+
+    def twenty_four(m: re.Match) -> str:
+        found.add(f"{int(m.group(1)):02d}:{m.group(2)}")
+        return " "
+
+    text = TIME_12H.sub(twelve, text)
+    return found, TIME_24H.sub(twenty_four, text)
+
+
 def _numbers(text: str) -> set[str]:
+    """The figures in a text, each in one canonical form so that the same value written two ways compares equal: Bangla and
+    English digits, thousands separators ("1,200" = "1200"), trailing zeros ("50.0" = "50", "1200.00" = "1200"), currency signs and
+    percent signs (ignored, only the number counts) and times (see ``_times``). A different value is a different figure. Pure."""
     cleaned = LIST_MARKER.sub("", str(text or "").translate(BENGALI_DIGITS))
-    out = set()
+    out, cleaned = _times(cleaned)
     for match in NUMBER.findall(cleaned):
-        norm = match.replace(",", "").rstrip(".")
+        norm = match.replace(",", "")
         norm = norm.rstrip("0").rstrip(".") if "." in norm else norm
         if norm:
             out.add(norm)
