@@ -102,3 +102,46 @@ class Meter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnswerCost(unittest.TestCase):
+    """Real answers get an estimated cost from the price table; test console runs are told apart from real answers."""
+
+    def test_cost_uses_the_price_table(self):
+        # sonnet 5.5: $2 in, $10 out per million tokens
+        self.assertAlmostEqual(U.estimate_cost("claude-sonnet-5-5", 1_000_000, 100_000), 3.0, places=6)
+
+    def test_unknown_model_or_no_tokens_costs_zero_not_an_error(self):
+        self.assertEqual(U.estimate_cost("fake", 500, 500), 0.0)
+        self.assertEqual(U.estimate_cost("", 0, 0), 0.0)
+        self.assertEqual(U.estimate_cost("claude-sonnet-5-5", None, -4), 0.0)
+
+    def test_a_small_real_answer_is_not_rounded_to_zero(self):
+        self.assertGreater(U.estimate_cost("claude-haiku-5-5", 1200, 300), 0)
+
+    def test_meter_remembers_the_model(self):
+        meter = U.SupportMeter("Acme", None)
+        meter.record("answer", "claude-sonnet-5-5", True, 400, 100, 5)
+        meter.record("check", "", True, 40, 10, 5)
+        self.assertEqual((meter.model, meter.chars_in, meter.chars_out), ("claude-sonnet-5-5", 440, 110))
+
+    def test_labels(self):
+        self.assertEqual(U.usage_label("support_answer", None), "Support test")
+        self.assertEqual(U.usage_label("support_answer", "CONV-1"), "Support answer")
+        self.assertEqual(U.usage_label("media", None), "")
+
+    def test_spend_splits_answers_and_tests(self):
+        rows = [{"feature": "support_answer", "reference_name": "C1", "quantity": 1, "cost_usd": 0.01, "input_tokens": 100, "output_tokens": 20},
+                {"feature": "support_answer", "reference_name": None, "quantity": 1, "cost_usd": 0.02, "input_tokens": 200, "output_tokens": 30},
+                {"feature": "", "reference_name": None, "quantity": 1, "cost_usd": None, "input_tokens": None, "output_tokens": None}]
+        out = U.split_support_usage(rows)
+        self.assertEqual(out["answers"]["calls"], 1)
+        self.assertAlmostEqual(out["tests"]["cost"], 0.02 + 0.0, places=6)
+        self.assertEqual(out["tests"]["calls"], 2)       # a row not yet filled in counts as a test (no conversation)
+
+    def test_ledger_sink_routes_support_calls_to_the_support_row(self):
+        from pathlib import Path
+
+        src = (Path(__file__).resolve().parents[1] / "reckon_sales_agent" / "usage.py").read_text(encoding="utf-8")
+        self.assertIn('support = (record.feature or "") == "support_answer"', src)
+        self.assertIn("elif usage_type == USAGE_SUPPORT_AI:", src)

@@ -16,6 +16,7 @@ from reckon_sales_agent.constants import (
     PLATFORM_SETTINGS,
     USAGE_AI,
     USAGE_LIMIT_FIELDS,
+    USAGE_SUPPORT_AI,
 )
 
 
@@ -129,10 +130,18 @@ def reserve(company: str, usage_type: str, quantity: int = 1, reference=None) ->
 _LAST_AI_RESERVE = "rsa_last_ai_reserve"
 
 
+_LAST_SUPPORT_RESERVE = "rsa_last_support_reserve"
+
+
 def _remember_ai_reserve(usage_type: str, ledger_row: str) -> None:
-    """Remember the newest AI Call row of this request, so a call the provider refuses can be taken back."""
+    """Remember the newest AI Call row of this request, so a call the provider refuses can be taken back.
+
+    The Support AI Call row is remembered apart, so what a support answer (or a test in the test console) really used
+    lands on its own row and never on an AI Call row."""
     if usage_type == USAGE_AI:
         setattr(frappe.local, _LAST_AI_RESERVE, ledger_row)
+    elif usage_type == USAGE_SUPPORT_AI:
+        setattr(frappe.local, _LAST_SUPPORT_RESERVE, ledger_row)
 
 
 def record_ai_usage(record) -> None:
@@ -143,11 +152,13 @@ def record_ai_usage(record) -> None:
     no reserved row (the reservation was taken back, or none was made) changes nothing. Never raises.
     """
     try:
-        row = getattr(frappe.local, _LAST_AI_RESERVE, None)
+        support = (record.feature or "") == "support_answer"
+        row = getattr(frappe.local, _LAST_SUPPORT_RESERVE if support else _LAST_AI_RESERVE, None)
         if not row:
             return
         owner = frappe.db.get_value("Sales Usage Ledger", row, ["company", "usage_type"], as_dict=True)
-        if not owner or owner.usage_type != USAGE_AI or (record.company and owner.company != record.company):
+        if not owner or owner.usage_type != (USAGE_SUPPORT_AI if support else USAGE_AI) \
+                or (record.company and owner.company != record.company):
             return
         frappe.db.sql(
             "update `tabSales Usage Ledger` set model = %s, feature = %s, input_tokens = coalesce(input_tokens, 0) + %s, "

@@ -91,7 +91,7 @@
 					aria-label="${e(__("Preview of your video"))}" src="${e(fileUrl(a.name, false, null, true))}#t=0.1"></video><span class="rsa-media-tag">${e(__("Video"))}</span></div>`
 				: `<a class="rsa-media-thumb" href="${e(fileUrl(a.name))}" target="_blank" rel="noopener noreferrer"
 				title="${e(__("Open the full picture"))}">
-				<img loading="lazy" alt="${e(a.filename || __("Generated picture"))}" src="${e(fileUrl(a.name))}">
+				<img data-rsa-img loading="lazy" alt="${e(a.filename || __("Generated picture"))}" src="${e(fileUrl(a.name))}">
 			</a>`}
 			<div class="rsa-media-meta">
 				<div>${badge(a.approval_status)} <span class="rsa-media-muted">${e(__("Version {0}", [a.revision || 1]))}</span></div>
@@ -170,6 +170,21 @@
 		$f.after(`<div class="rsa-media-fielderr" role="alert">${e(message)}</div>`);
 		$f.trigger("focus");
 		return true;
+	}
+
+	// A picture that cannot be loaded (a test file, a file removed from Drive) shows a plain note with its name, not a
+	// broken-image icon. Error events do not bubble, so one listener on the page catches them while still on the way down.
+	if (!window.__rsaImgGuard) {
+		window.__rsaImgGuard = true;
+		document.addEventListener("error", (ev) => {
+			const img = ev.target;
+			if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-rsa-img")) return;
+			const note = document.createElement("div");
+			note.className = "rsa-media-missing";
+			const name = img.getAttribute("alt") || "";
+			note.textContent = __("Picture cannot be shown") + (name ? ": " + name : "");
+			img.replaceWith(note);
+		}, true);
 	}
 
 	window.rsa_media = { money, fieldError, API, e, JOB, FINISHED, APPROVAL, PRESETS, SHAPES, badge, card, decide, call, canApprove, fileUrl, isVideo, isImage, showVersions, mountApprovals };

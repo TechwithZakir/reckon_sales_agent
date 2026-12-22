@@ -14,9 +14,14 @@ from reckon_sales_agent.conversations.assistant import retrieve
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 from reckon_sales_agent.conversations.assistant.graph import Context
 from reckon_sales_agent.conversations.assistant.skill_runner import SupportSkillRunner
-from reckon_sales_agent.conversations.assistant.usage import SupportMeter, record_answer
+from reckon_sales_agent.conversations.assistant.usage import (
+    SupportMeter,
+    estimate_cost,
+    record_answer,
+)
 from reckon_sales_agent.conversations.assistant.whatsapp import WhatsAppFacts, parse_config
 from reckon_sales_agent.media.skills import SkillRegistry
+from reckon_sales_agent.providers.ai_pricing import load_table
 
 AUTO_CHANNELS = ("Website", "Messenger", "Instagram")        # email never answers on its own (decision D5); WhatsApp only through its own switch (WA4)
 HISTORY_ROWS = 8
@@ -202,6 +207,9 @@ class FrappePorts:
         return SupportSkillRunner(skills(), get_support_llm(self.company), self.meter)
 
     def record(self, **fields) -> str:
+        if "cost_estimate" not in fields:
+            fields["cost_estimate"] = estimate_cost(self.meter.model, fields.get("tokens_in") or 0,
+                                                    fields.get("tokens_out") or 0, load_table())
         return record_answer(self.company, conversation=self.conversation, message=self._message, **fields)
 
     def data(self):

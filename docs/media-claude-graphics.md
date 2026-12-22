@@ -35,3 +35,14 @@ richer banners, sonnet is enough for slides.
 
 ## Not built yet
 A review loop (render, look, fix, max 2 rounds) needs image input in the AI provider layer; it was not tested.
+
+## Preview on the Media Asset form (22 Dec 2026)
+
+The player on the Media Generation Job, Video Generation Job and Media Asset forms used to be loaded a moment after the
+form's first refresh, so on a freshly opened form it never appeared. `rsa_run_log.js` (the script Frappe loads for those forms)
+now waits for the player and mounts it at the top of the form on every refresh. An asset with no Drive file and no waiting
+draft shows "This file is not stored in Drive yet."; Drive off shows "Google Drive is not connected, so the file cannot be
+shown." File size: video assets now record it when made, and the form reads it from the current version when the field is 0.
+A picture that cannot be loaded (Your pictures, the form) shows "Picture cannot be shown" with its file name instead of a broken
+image icon; no Drive link ever reaches the browser. Manual check on erpdev: open a Media Asset with a Drive file, an asset
+with no Drive id, and a tiny test picture in Media Studio > Your pictures.

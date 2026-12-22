@@ -157,11 +157,16 @@ class Item:
                 "message": self.message, "can_download": self.can_download}
 
 
-def build_item(view: dict, can_download: bool, drive_ok: bool | None = True) -> Item:
-    """One playable item from an asset's view. A file that is not on the allowlist is offered as a download only."""
+NOT_STORED = "This file is not stored in Drive yet."
+
+
+def build_item(view: dict, can_download: bool, drive_ok: bool | None = True, has_file: bool | None = True) -> Item:
+    """One playable item from an asset's view. A file that is not on the allowlist is offered as a download only.
+
+    ``has_file`` is False when the asset has no Drive file and no waiting draft: there is nothing to stream."""
     mime, inline = serve_type(view.get("mime_type"))
     kind = kind_for(view.get("asset_type"), view.get("mime_type"), view.get("filename"))
-    blocked = drive_message(drive_ok)
+    blocked = (NOT_STORED if has_file is False else None) or drive_message(drive_ok)
     state = "ready" if not blocked else "missing"
     return Item(asset=str(view.get("name") or ""), kind=kind, filename=str(view.get("filename") or ""),
                 mime_type=mime, slide=view.get("slide") or None, revision=int(view.get("revision") or 1),

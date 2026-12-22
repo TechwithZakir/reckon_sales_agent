@@ -514,7 +514,7 @@ def get_playback(job_id: str = "", job_type: str = "media", asset: str = "") -> 
         data = view.model_dump(mode="json") if hasattr(view, "model_dump") else dict(view)
         extra = data.get("extra") or {}
         data["slide"] = slides.get(name) or data.get("slide") or extra.get("slide")
-        item = playback.build_item(data, _can_download(name), drive_ok).as_dict()
+        item = playback.build_item(data, _can_download(name), drive_ok, _has_file(service, company, name, data)).as_dict()
         item["message"] = _(item["message"]) if item["message"] else ""
         items.append(item)
     items.sort(key=lambda i: (i["slide"] is None, i["slide"] or 0))
@@ -532,6 +532,19 @@ def _drive_connected(service, company: str) -> bool | None:
     try:
         return storage.connection_status(company) == "connected" if storage is not None else None
     except Exception:  # noqa: BLE001 - a status check must never break the page
+        return None
+
+
+def _has_file(service, company: str, asset: str, data: dict) -> bool | None:
+    """Seam: False when the item has no Drive file and no waiting draft; None when that cannot be told."""
+    if data.get("drive_file_id"):
+        return True
+    check = getattr(service, "draft_available", None)
+    if check is None:
+        return None
+    try:
+        return bool(check(company, asset))
+    except Exception:  # noqa: BLE001 - never break the page for this check
         return None
 
 

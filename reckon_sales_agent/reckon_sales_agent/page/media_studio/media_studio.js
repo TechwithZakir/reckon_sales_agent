@@ -165,7 +165,7 @@
 				this.$body.find(".rsa-media-refs").html(rows.length
 					? `<div class="rsa-media-muted">${e(__("Use an approved picture as a guide (optional, up to 6)"))}</div>
 						<div class="rsa-media-refgrid">${rows.map((a) => `<label class="rsa-media-ref" title="${e(a.filename)}">
-							<input type="checkbox" data-ref="${e(a.name)}" ${this.refs.includes(a.name) ? "checked" : ""}><img alt="${e(a.filename)}" loading="lazy" src="${e(M().fileUrl(a.name))}"></label>`).join("")}</div>`
+							<input type="checkbox" data-ref="${e(a.name)}" ${this.refs.includes(a.name) ? "checked" : ""}><img data-rsa-img alt="${e(a.filename)}" loading="lazy" src="${e(M().fileUrl(a.name))}"></label>`).join("")}</div>`
 					: `<div class="rsa-media-muted">${e(__("Once you approve a picture, you can use it here as a guide for new ones."))}</div>`);
 			});
 		}
@@ -279,7 +279,7 @@
 			const d = new frappe.ui.Dialog({
 				title: __("Make a new version"),
 				fields: [
-					{ fieldtype: "HTML", fieldname: "preview", options: `<img alt="" class="rsa-media-vary-preview" src="${M().e(M().fileUrl(asset))}">` },
+					{ fieldtype: "HTML", fieldname: "preview", options: `<img data-rsa-img alt="${M().e(__("The picture"))}" class="rsa-media-vary-preview" src="${M().e(M().fileUrl(asset))}">` },
 					{ fieldtype: "Small Text", fieldname: "change", label: __("What should be different?"), reqd: 1, description: __("The picture you have now stays as it is. The new version waits for your approval.") },
 				],
 				primary_action_label: __("Make it"),

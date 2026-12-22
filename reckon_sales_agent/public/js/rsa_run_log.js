@@ -11,6 +11,11 @@
 		frappe.require("/assets/reckon_sales_agent/css/rsa_run_log.css");
 		frappe.require("/assets/reckon_sales_agent/js/rsa_player.js");   // the same forms also play what was made
 	}
+	// The player loads a moment after this file, so a form's first refresh may come before it: wait for it, then mount.
+	function withPlayer(fn, tries) {
+		if (window.rsa_player) return fn(window.rsa_player);
+		if ((tries || 0) < 50) setTimeout(() => withPlayer(fn, (tries || 0) + 1), 100);
+	}
 
 	const API = "reckon_sales_agent.api_v1_media.";
 	const METHOD = API + "get_run_log";
@@ -89,6 +94,7 @@
 	function form(doctype, type, jobField) {
 		frappe.ui.form.on(doctype, {
 			refresh(frm) {
+				withPlayer((player) => player.onForm(frm, type, !jobField));
 				const id = jobField ? frm.doc[jobField] : frm.doc.name;
 				if (frm.is_new() || !id) return;
 				const field = frm.fields_dict.run_log_html;

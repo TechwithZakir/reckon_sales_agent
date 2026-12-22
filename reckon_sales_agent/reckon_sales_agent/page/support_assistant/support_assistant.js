@@ -53,6 +53,14 @@
 			return call("get_assistant_settings").then((s) => { this.settings = s; return this.render(); });
 		}
 
+		// What the assistant cost this month: real answers and the test console apart, so testing is never a surprise.
+		spendLine(u) {
+			const sp = u.spend || {}, a = sp.answers || {}, t = sp.tests || {};
+			if (!a.calls && !t.calls) return "";
+			const money = (n) => "$" + Number(n || 0).toFixed(4);
+			return `<span class="text-muted small">${e(__("Cost so far this month: answers {0} · Support test {1} ({2} tests)", [money(a.cost), money(t.cost), t.calls || 0]))}</span>`;
+		}
+
 		render() {
 			const s = this.settings, u = s.usage || {};
 			const limit = u.limit || 0, used = u.used || 0;
@@ -62,6 +70,7 @@
 					<div class="rsa-u3">
 						<span class="indicator-pill ${s.enabled ? "green" : "gray"}">${s.enabled ? __("The assistant is on") : __("The assistant is off")}</span>
 						<span class="text-muted">${__("This month: {0} of {1} AI answers used", [used, limit || __("your plan's limit")])}</span>
+						${this.spendLine(u)}
 						${limit ? `<div class="sa-bar${pct > 90 ? " hot" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span data-pct="${pct}"></span></div>` : ""}
 					</div>
 					<p class="text-muted small rsa-u5">${__("The assistant answers only from the sources you add here and always names them. When it is not sure, it hands the conversation to a person. Nothing is sent to a customer unless you allow it.")}</p>

@@ -88,3 +88,18 @@ the same page, with nothing about the portal. Sitemap and robots for a missing p
 under the asset-version guard): `www/chat/frame.py`, `www/chat/index.py`, `www/rate/index.py` for a bad key or token. Use the same `plain404.apply` plus the
 `{% if not_found %}{{ plain_404 | safe }}{% else %}…{% endif %}` wrapper in their html (and bump the asset version).
 Tests: `tests/test_conv_plain404.py`. A new Help Center starts private (`published = 0`) and can go public only with a published article.
+
+## Cost of answers and the Support test line (22 Dec 2026)
+
+- **What was wrong.** The answer rows (`Conv AI Answer`) held token counts (a quarter of the characters, an estimate) but the
+  estimated cost was never worked out, so it stayed 0. And the usage ledger sink (`usage.record_ai_usage`) only filled rows
+  of type "AI Call", so "Support AI Call" rows, which the assistant and the test console reserve, never got a model,
+  tokens or cost.
+- **Now.** `FrappePorts.record` sets `cost_estimate` from the model the answer used and the price table in
+  `providers/ai_pricing.py` (`usage.estimate_cost`; 0.0 when the model has no price, for example the fake test model). The
+  sink writes the real tokens and cost onto the Support AI Call row with feature `support_answer`.
+- **Support test.** A ledger row of type Support AI Call with feature `support_answer` and no conversation is a run of the
+  test console; the Support assistant page shows "Cost so far this month: answers $ · Support test $ (n tests)". Nothing is
+  stored with the test question; only counts, model and cost.
+- Not a design choice: the 0 cost was a gap, not an ADR decision. Answer-row cost stays an estimate; the ledger holds the
+  provider's real figures.

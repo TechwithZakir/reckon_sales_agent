@@ -1003,7 +1003,8 @@ class VideoStudioService:
         asset = self.media.create_asset({
             "company": company, "asset_type": "video", "campaign": job.get("campaign") or "", "filename": output,
             "mime_type": "video/mp4", "drive_file_id": "", "checksum_sha256": sha, "current_revision": 1,
-            "approval_status": approval, "created_by_user": job["requested_by"], "group_job": "", "slide_no": 0})
+            "approval_status": approval, "created_by_user": job["requested_by"], "group_job": "", "slide_no": 0,
+            "file_size": size})
         self.media.create_revision({
             "company": company, "asset": asset, "revision": 1, "approval_status": approval, "checksum_sha256": sha,
             "mime_type": "video/mp4", "size_bytes": size, "width": probe.width, "height": probe.height,

@@ -27,7 +27,7 @@
 		if (item.kind === "video") return `<video class="rsa-player-video" controls playsinline preload="metadata" aria-label="${e(__("Your video"))}" src="${src}"></video>`;
 		if (item.kind === "audio") return `<audio class="rsa-player-audio" controls preload="metadata" aria-label="${e(__("Your audio"))}" src="${src}"></audio>`;
 		if (item.kind === "document") return `<div class="rsa-player-doc"><b>${name}</b><div><a class="btn btn-sm btn-default" target="_blank" rel="noopener noreferrer" href="${src}">${e(__("Open"))}</a></div></div>`;
-		return `<img class="rsa-player-img" alt="${name}" src="${src}">`;
+		return `<img class="rsa-player-img" alt="${name}" src="${src}" data-name="${name}">`;
 	}
 
 	// One item at a time with next and previous when there is more than one (a carousel).
@@ -48,6 +48,7 @@
 
 	function wire($root, data) {
 		const items = (data && data.items) || [];
+		$root.find("img.rsa-player-img").on("error", (ev) => brokenNote(ev.currentTarget, ev.currentTarget.dataset.name));
 		$root.find("[data-step]").on("click", (ev) => {
 			const box = $root.find(".rsa-player");
 			const at = (Number(box.attr("data-index")) + Number(ev.currentTarget.dataset.step) + items.length) % items.length;
@@ -71,22 +72,24 @@
 		return mount(d.fields_dict.box.$wrapper, args);
 	}
 
-	// On a form the player sits at the top, above the fields, and is read again on every refresh.
-	function form(doctype, type, jobField) {
-		frappe.ui.form.on(doctype, {
-			refresh(frm) {
-				const $wrap = $(frm.layout.wrapper);
-				$wrap.find(".rsa-player-host").remove();
-				if (frm.is_new()) return;
-				const args = jobField === "name" ? { job_id: frm.doc.name, job_type: type } : { asset: frm.doc.name };
-				const $host = $('<div class="rsa-player-host"></div>').prependTo($wrap);
-				mount($host, args);
-			},
-		});
+	// On a form the player sits at the top, above the fields, and is read again on every refresh. The form scripts call
+	// this (rsa_run_log.js is the one Frappe loads for these forms), so it works on the very first refresh too.
+	function onForm(frm, type, byJob) {
+		const $wrap = $(frm.layout.wrapper);
+		$wrap.find(".rsa-player-host").remove();
+		if (frm.is_new()) return;
+		const args = byJob ? { job_id: frm.doc.name, job_type: type } : { asset: frm.doc.name };
+		const $host = $('<div class="rsa-player-host"></div>').prependTo($wrap);
+		return mount($host, args);
 	}
-	form("Media Generation Job", "media", "name");
-	form("Video Generation Job", "video", "name");
-	form("Media Asset", "media", "");
 
-	window.rsa_player = { render, load, mount, show, url };
+	// A picture that cannot be loaded shows a plain note instead of a broken-image icon (never a Drive address).
+	function brokenNote(img, name) {
+		const note = document.createElement("div");
+		note.className = "rsa-player-note rsa-picture-missing";
+		note.textContent = __("Picture cannot be shown") + (name ? ": " + name : "");
+		if (img.parentNode) img.parentNode.replaceChild(note, img);
+	}
+
+	window.rsa_player = { render, load, mount, show, url, onForm, brokenNote };
 })();

@@ -244,3 +244,48 @@ class PlayerPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NotStoredAndFormTests(unittest.TestCase):
+    """A file with no Drive copy and no waiting draft says so; the form scripts mount the player on the first refresh."""
+
+    VIEW = {"name": "A1", "asset_type": "image", "mime_type": "image/png", "filename": "a.png", "revision": 1}
+
+    def test_no_file_anywhere_gives_the_plain_sentence(self):
+        item = pb.build_item(self.VIEW, True, True, has_file=False)
+        self.assertEqual(item.message, "This file is not stored in Drive yet.")
+        self.assertFalse(item.inline)
+        self.assertEqual(item.state, "missing")
+
+    def test_a_file_that_exists_is_ready_and_drive_off_still_explained(self):
+        self.assertEqual(pb.build_item(self.VIEW, True, True, has_file=True).state, "ready")
+        self.assertEqual(pb.build_item(self.VIEW, True, True, has_file=None).state, "ready")
+        self.assertIn("Google Drive is not connected", pb.build_item(self.VIEW, True, False, has_file=True).message)
+
+    def test_the_endpoint_flags_an_asset_with_no_file(self):
+        svc = FakeMediaService()
+        svc.add_asset("Acme", "S1", filename="s1.png")
+        with api(service=svc, roles=USER) as (mod, _, _):
+            with patch.object(mod, "_can_download", lambda a: True), patch.object(mod, "_drive_connected", lambda s, c: True), \
+                    patch.object(mod, "_has_file", lambda *a: False):
+                out = mod.get_playback(asset="S1")
+        self.assertEqual(out["items"][0]["message"], "This file is not stored in Drive yet.")
+
+    def test_has_file_uses_drive_id_then_draft_check(self):
+        with api(service=FakeMediaService(), roles=USER) as (mod, _, _):
+            self.assertTrue(mod._has_file(object(), "Acme", "A", {"drive_file_id": "d1"}))
+            self.assertIsNone(mod._has_file(object(), "Acme", "A", {}))
+            svc = SimpleNamespace(draft_available=lambda c, a: False)
+            self.assertFalse(mod._has_file(svc, "Acme", "A", {"drive_file_id": ""}))
+
+    def test_form_scripts_mount_the_player_and_pictures_fall_back_to_a_note(self):
+        root = Path(__file__).resolve().parents[1] / "reckon_sales_agent"
+        log = (root / "public/js/rsa_run_log.js").read_text(encoding="utf-8")
+        player = (root / "public/js/rsa_player.js").read_text(encoding="utf-8")
+        media = (root / "public/js/rsa_media.js").read_text(encoding="utf-8")
+        self.assertIn("player.onForm(frm, type", log)           # the loaded script mounts it, even on the first refresh
+        self.assertNotIn("frappe.ui.form.on(", player)            # no late registration that misses the first refresh
+        self.assertIn("Picture cannot be shown", player)
+        self.assertIn("Picture cannot be shown", media)
+        self.assertIn("data-rsa-img", media)
+        self.assertIn("data-rsa-img", (root / "reckon_sales_agent/page/media_studio/media_studio.js").read_text(encoding="utf-8"))

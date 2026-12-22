@@ -91,6 +91,45 @@ def handoff_note(reason_text: str, question: str, passage_titles: list[str]) -> 
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------- cost and the "Support test" label
+
+SUPPORT_FEATURE = "support_answer"
+TEST_LABEL = "Support test"
+ANSWER_LABEL = "Support answer"
+
+
+def estimate_cost(model: str, tokens_in: int, tokens_out: int, table: dict | None = None) -> float:
+    """Estimated dollars for one answer from its token counts and the price table (0.0 when the model has no price).
+
+    The counts on an answer row are estimates (a quarter of the characters), so the cost is an estimate too. The real
+    figures from the provider are added to the usage ledger row by ``usage.record_ai_usage``."""
+    from reckon_sales_agent.providers import ai_pricing
+
+    cost = ai_pricing.cost_usd(str(model or ""), ai_pricing.Tokens(input=max(int(tokens_in or 0), 0),
+                                                                  output=max(int(tokens_out or 0), 0)), table)
+    return float(cost or 0.0)
+
+
+def usage_label(feature: str | None, reference_name: str | None) -> str:
+    """What a Support AI ledger row was for: a test in the test console has no conversation to point at."""
+    if (feature or "") not in ("", SUPPORT_FEATURE):
+        return ""
+    return ANSWER_LABEL if reference_name else TEST_LABEL
+
+
+def split_support_usage(rows: list[dict]) -> dict:
+    """Sum ledger rows (feature, reference_name, quantity, cost_usd, input_tokens, output_tokens) into answers and tests."""
+    out = {"answers": {"calls": 0, "cost": 0.0, "tokens_in": 0, "tokens_out": 0},
+           "tests": {"calls": 0, "cost": 0.0, "tokens_in": 0, "tokens_out": 0}}
+    for row in rows:
+        bucket = out["tests" if usage_label(row.get("feature"), row.get("reference_name")) == TEST_LABEL else "answers"]
+        bucket["calls"] += int(row.get("quantity") or 0)
+        bucket["cost"] = round(bucket["cost"] + float(row.get("cost_usd") or 0), 6)
+        bucket["tokens_in"] += int(row.get("input_tokens") or 0)
+        bucket["tokens_out"] += int(row.get("output_tokens") or 0)
+    return out
+
+
 # --------------------------------------------------------------------------- meter and audit rows
 
 def _frappe():
@@ -130,6 +169,7 @@ class SupportMeter:
     def __init__(self, company: str, conversation: str | None):
         self.company, self.conversation = company, conversation
         self.calls = self.chars_in = self.chars_out = 0
+        self.model = ""
 
     def reserve(self) -> bool:
         try:
@@ -143,6 +183,8 @@ class SupportMeter:
                note: str = "") -> None:
         self.chars_in += input_chars
         self.chars_out += output_chars
+        if model:
+            self.model = model
 
 
 def record_answer(company: str, **fields) -> str:
@@ -178,8 +220,12 @@ def usage_summary(company: str) -> dict:
     for decision in ("Sent", "Drafted", "Handed off", "Blocked"):
         counts[decision] = frappe.db.count("Conv AI Answer", {"company": company, "decision": decision,
                                                               "creation": [">=", first]})
+    rows = frappe.get_all("Sales Usage Ledger", filters={"company": company, "usage_type": USAGE_SUPPORT_AI,
+                                                         "period": usage.current_period()},
+                          fields=["feature", "reference_name", "quantity", "cost_usd", "input_tokens", "output_tokens"],
+                          limit=5000)
     return {"used": usage.get_used(company, USAGE_SUPPORT_AI), "limit": usage.get_limit(company, USAGE_SUPPORT_AI),
-            "answers": counts, "period": usage.current_period()}
+            "answers": counts, "period": usage.current_period(), "spend": split_support_usage(rows)}
 
 
 # --------------------------------------------------------------------------- hand-over and sending
