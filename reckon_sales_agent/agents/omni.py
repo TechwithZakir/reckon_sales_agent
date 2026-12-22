@@ -235,7 +235,12 @@ def threads(company: str, limit: int = 40) -> list[dict]:
         by.setdefault(meta_lead.name, {"prospect": meta_lead.name, "last_in": meta_lead.creation, "last_out": None,
                                        "last": meta_lead.creation})
     from reckon_sales_agent.agents.conversations import by_prospect
+    from reckon_sales_agent.conversations.service import not_erased_clause
 
+    if not_erased_clause():  # the same definition as the Inbox: an erased contact is not waiting for anything
+        for gone in frappe.get_all("Sales Conversation", filters={"company": company, "erased": 1}, pluck="prospect",
+                                   limit=100000):
+            by.pop(gone, None)
     convos = by_prospect(company)
     info = {p.name: p for p in frappe.get_all("Sales Prospect", filters={"name": ["in", list(by) or [""]]},
                                               fields=["name", "business_name", "email", "phone", "source_type"])}

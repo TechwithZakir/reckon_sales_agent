@@ -56,6 +56,61 @@ class ErasedConversations(unittest.TestCase):
         self.assertEqual(titles, {self.service.ERASED_TITLE})
 
 
+    def test_erase_sets_the_explicit_mark_resolves_the_stub_and_clears_waiting(self):
+        for r in self.w.rows("Sales Conversation"):
+            if r["company"] == W.A and r["prospect"] == self.pa:
+                r["waiting_since"] = "2026-12-01 10:00:00"
+        self.service.erase_contact(W.A, self.pa, self.admin)
+        for r in self.w.rows("Sales Conversation"):
+            if r["company"] == W.A and r["prospect"] == self.pa:
+                self.assertEqual((r["erased"], r["status"], r["waiting_since"]), (1, "Resolved", None))
+
+    def test_only_the_mark_hides_a_row_a_live_conversation_titled_erased_contact_is_listed(self):
+        mine = next(r for r in self.w.rows("Sales Conversation") if r["company"] == W.A and r["prospect"] == self.pa)
+        mine["title"] = self.service.ERASED_TITLE  # a script named a live lead like this; no erase happened
+        shown, _counts = self.listing()
+        self.assertIn(mine["name"], shown)
+        rows, _c, _n = self.service.list_rows(W.A, self.world.ctx(self.admin), self.F(), "all", None, 100)
+        self.assertNotEqual(next(r for r in rows if r.name == mine["name"]).contact_name, "")
+        mine["erased"] = 1
+        shown, _counts = self.listing()
+        self.assertNotIn(mine["name"], shown)
+
+    def test_another_company_sees_none_of_this_companys_conversations(self):
+        self.service.erase_contact(W.A, self.pa, self.admin)
+        rows, _c, _n = self.service.list_rows(W.B, self.world.ctx(W.user_of("admin", W.B)), self.F(), "all", None, 100)
+        self.assertTrue(all(self.w.row("Sales Conversation", r.name)["company"] == W.B for r in rows))
+        self.assertTrue(rows)
+
+
+class DisplayTitle(unittest.TestCase):
+    def test_never_blank(self):
+        from datetime import datetime
+
+        from reckon_sales_agent.conversations.service import display_title
+
+        self.assertEqual(display_title("Acme", "x"), "Acme")
+        self.assertEqual(display_title(None, " Chat "), "Chat")
+        self.assertEqual(display_title("", "", "WhatsApp", datetime(2026, 12, 1, 9, 5)), "WhatsApp 01 Dec 09:05")
+        self.assertEqual(display_title(None, None), "Unnamed contact")
+        self.assertEqual(display_title(None, "Erased contact", "Email"), "Email")
+
+
+class MarkErasedPatch(unittest.TestCase):
+    def test_decision(self):
+        from reckon_sales_agent.patches.mark_erased_conversations import decide
+
+        self.assertEqual(decide("Erased contact", 0, 0), "mark")
+        self.assertEqual(decide("Erased contact", None, 3), "retitle")
+        self.assertEqual(decide("Erased contact", 1, 0), "skip")
+        self.assertEqual(decide("Acme", 0, 0), "skip")
+        self.assertEqual(decide(None, 0, 0), "skip")
+
+    def test_registered_once(self):
+        lines = (Path(__file__).parents[1] / "reckon_sales_agent" / "patches.txt").read_text(encoding="utf-8").split()
+        self.assertEqual(lines.count("reckon_sales_agent.patches.mark_erased_conversations"), 1)
+
+
 class AnswerTime(unittest.TestCase):
     def test_finish_time_cannot_be_shorter_than_answer_time(self):
         source = text(APP / "conversations" / "sla.py")

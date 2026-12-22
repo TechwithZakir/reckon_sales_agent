@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-28 18:00:00.000000",
- "modified": "2026-10-28 18:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -281,6 +281,17 @@
    "read_only": 1,
    "search_index": 1,
    "description": "Set when someone deletes the conversation; it is removed for good after the retention time."
+  },
+  {
+   "fieldname": "erased",
+   "fieldtype": "Check",
+   "label": "Erased",
+   "default": "0",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Set when the contact was erased: the conversation stays as an empty numbered stub and is not listed."
   }
  ],
  "field_order": [
@@ -314,6 +325,7 @@
   "csat_state",
   "resolved_by",
   "visitor_session",
-  "deleted_on"
+  "deleted_on",
+  "erased"
  ]
 }

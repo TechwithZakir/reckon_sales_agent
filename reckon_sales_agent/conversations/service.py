@@ -281,14 +281,40 @@ def _like(text: str) -> str:
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
-ERASED_TITLE = "Erased contact"  # an erased person's conversation is kept as an empty number only and never listed
+ERASED_TITLE = "Erased contact"  # the title an erased person's conversation keeps; it is NOT what hides it (see ``erased``)
+
+
+def not_erased_clause() -> list[list]:
+    """The one filter that hides erased conversations, used by the Inbox list, its counts and Home alike.
+
+    Only the explicit ``erased`` mark hides a row: a real conversation with a blank or odd title is still listed."""
+    import frappe
+
+    try:
+        if not frappe.get_meta("Sales Conversation").has_field("erased"):
+            return []
+    except Exception:  # noqa: BLE001
+        return []
+    return [["erased", "!=", 1]]
+
+
+def display_title(business_name: str | None, title: str | None, channel: str | None = None,
+                  at: datetime | None = None) -> str:
+    """Pure: what the list shows for a conversation: the lead's business name, else the stored title, else the channel
+    with the time, else a plain fallback. Never blank."""
+    for text in (business_name, title):
+        if text and text.strip() and text.strip() != ERASED_TITLE:
+            return text.strip()[:140]
+    if channel and at:
+        return f"{channel} {at.strftime('%d %b %H:%M')}"
+    return channel or "Unnamed contact"
 
 
 def _filter_clauses(company: str, ctx: UserCtx, filters: ConversationFilters, tab: str) -> list[list] | None:
     """AND filters for the chosen tab and filter set; None when the filters can match nothing."""
     import frappe
 
-    clauses: list[list] = [["status", "in", list(filters.status or ACTIVE_STATUSES)], ["title", "!=", ERASED_TITLE]]
+    clauses: list[list] = [["status", "in", list(filters.status or ACTIVE_STATUSES)], *not_erased_clause()]
     if _supports_soft_delete():
         clauses.append(["deleted_on", "is", "not set"])
     if tab == "mine":
@@ -421,10 +447,12 @@ def _rows(company: str, ctx: UserCtx, page: list) -> list[ConversationRow]:
     for r in page:
         read_at, inbound = as_utc(states.get(r.name)), as_utc(r.last_inbound_at)
         unread = int(r.unread_for_agent or 0) if (r.name not in states or (inbound and read_at and read_at < inbound)) else 0
+        channel = inboxes.get(r.inbox) or "Website"
         out.append(ConversationRow(
             name=r.name, display_id=int(r.display_id or 0), inbox=r.inbox or "",
-            channel=inboxes.get(r.inbox) or "Website", contact=r.prospect or "",
-            contact_name=names.get(r.prospect) or r.title or "", status=r.status or "Open", priority=r.priority or "None",
+            channel=channel, contact=r.prospect or "",
+            contact_name=display_title(names.get(r.prospect), r.title, channel,
+                                       as_utc(r.last_activity_at) or as_utc(r.creation)), status=r.status or "Open", priority=r.priority or "None",
             assigned_to=r.assigned_to or None, team=r.team or None,
             labels=tuple(x.strip() for x in (r.labels_text or "").split(",") if x.strip()),
             last_activity_at=as_utc(r.last_activity_at) or as_utc(r.creation), preview=r.last_message_preview or "",
@@ -441,7 +469,7 @@ def counts(company: str, ctx: UserCtx) -> dict[str, int]:
 
     if ctx.company != company:
         raise PermissionDenied(permissions.DENIED)
-    base: list[list] = [["status", "in", list(ACTIVE_STATUSES)], ["title", "!=", ERASED_TITLE]]
+    base: list[list] = [["status", "in", list(ACTIVE_STATUSES)], *not_erased_clause()]
     if _supports_soft_delete():
         base.append(["deleted_on", "is", "not set"])
     out = {"mine": 0, "unassigned": 0, "all": 0}
@@ -899,7 +927,9 @@ def erase_contact(company: str, prospect: str, actor: str) -> dict:
     for conv in conversations:
         frappe.db.set_value("Sales Conversation", conv, {
             "title": ERASED_TITLE, "last_message_preview": "", "source_channel_ref": None, "visitor_session": None,
-            "handoff_reason": None, "labels_text": None, "unread_for_agent": 0})
+            "handoff_reason": None, "labels_text": None, "unread_for_agent": 0,
+            # the explicit mark that hides the stub; resolved and not waiting, so nothing counts it as work
+            "erased": 1, "status": "Resolved", "waiting_since": None})
     profile = frappe.db.get_value("Conv Contact Profile", {"company": company, "prospect": prospect})
     if profile:
         frappe.db.set_value("Conv Contact Profile", profile, {"attributes_json": "{}", "preferred_language": None,
