@@ -236,3 +236,43 @@ Honest overall verdict: Claude-made SVG graphics are **good enough for first dra
 - Drive: file ID `1WIbfMNxTpNRizRY3AILzVN0PDdJXXgeP` (verified by the app's read-back), folder `12y9O7Y8d4DukY_fIWaVPDt5-pmje29TY` (same as the banners), sha256 `5f4e0584...e404`. Uploaded through `DriveStorageService.upload` (`harness/upload_video.py.txt`); temp dir removed, no Frappe File. The app's image quality check does not apply to video and the video quality checker needs an AI call, so none was run.
 - Honest verdict: **usable as a first draft / simple explainer**: clean and readable, but it is slides with small motion (fade, slide-in, bars growing), no transitions between scenes beyond a cross-fade, no sound, no real product footage. Not a finished ad; a designer would add music, voice and richer motion.
 - Could the app's video pipeline use this approach? Yes, and it fits better than a video provider for explainers. Today `media/video/` plans a storyboard and builds scenes with FFmpeg from stills. The same storyboard JSON (scene text, points, duration) could drive an HTML scene template like this one, rendered per frame by headless Chrome and encoded by the FFmpeg step that already exists, with no provider key, no per-second video cost and exact brand control. Needs: headless Chromium on the bench (check what the isolated FFmpeg process allows), the template as a skill/asset, Bangla fonts, and frame rendering in the existing isolated worker (240 frames per 10 s, about 2 minutes). It cannot make photo-real or people footage; that still needs a video provider. Claude (sonnet-5-5) could write the scene HTML from the storyboard cheaply (about USD 0.03 for one page, from the banner runs); that API-made version is not tested here.
+
+## 11. Live test of the deployed Claude-drawn graphics (22 Dec 2026, erpdev only)
+Code under test: main `638a9af` as deployed on erpdev. The owner had removed the Anthropic Console limit and said yes to a spend of
+up to USD 1 in this chat. Model: `claude-sonnet-5-5` only (forced in my process), no opus, no code execution, nothing on production.
+
+**Probe.** One tiny call worked (USD 0.0005): the usage limit is gone.
+
+**How it was run.** A script on the bench, signed in as the Company admin `zakir@reckon.tech`, called the real API functions
+(`api_v1_media.create_generation`, `get_job`, `decide_approval`, `asset_file`) and the real worker function (`run_media_job`) for
+Reckon Technologies Ltd.; `frappe.enqueue` was captured so the worker ran in my process with the sonnet model. No cookies or keys
+were printed. Two things were set **in my process only** (nothing saved): the site's `rsa_media_allow_fake` switched off, and the
+Brand Profile's "allowed providers" read as `anthropic` (see bug 1).
+
+| | English banner | Bangla banner (2nd try) |
+|---|---|---|
+| Job / asset | `p8ee1t9u19` / `phlhhco2r8` | `q9acquvpq7` / `qghp3rie9g` |
+| Result | needs review, then approved, Drive save OK, job `completed` | same |
+| Run log | 3 AI calls, 2757 in / 3041 out tokens, 43.1 s, model `claude-sonnet-5-5 (low)`, AI cost USD 0.0539 + flat picture price 0.05 = 0.1039 | 3 AI calls, 3123 in / 2804 out, 32.1 s, AI cost 0.0514 + 0.05 = 0.1014 |
+| Quality check | ran: "needs attention" (rule-only note: read every word before approving) | same |
+| Finish alert | Notification Log entry (bell) created for the requester; Email Queue row created (status "Not Sent": queued for the mail queue, delivery not confirmed by me) | same |
+| Preview | `asset_file` served the PNG from Drive: HTTP 200, `image/png`, inline, 308,410 bytes | 231,114 bytes |
+| Look | Excellent: clear title, four points, a small dashboard drawing, footer `app.reckon.tech`, all words exact | Good: Bangla lines exact and readable, English product words kept, nothing cut off |
+
+A first Bangla attempt (job `pps3irjvkd`) **failed**: "The AI drawing could not be used. Try again." The SVG cleaner (or its checks) refused the model's drawing; the run log keeps no reason. The failed run still cost USD 0.0306 and sent a "did not work" alert (correct). The second attempt passed.
+
+**Cost against Anthropic's usage.** I could not read the Anthropic Console (only the owner can). Instead I compared the run log with the SDK's own counters in the same process: tokens match exactly (e.g. 2757 / 3041). Money differs because erpdev's deployed price table has sonnet-5-5 at USD 3 / 15 per million tokens, while Anthropic's pricing page and main's `providers/ai_pricing.py` (fixed in `83f3b4c`, newer than the deployed code) say USD 2 / 10. At 2 / 10 the whole test cost about **USD 0.14** (probe 0.0005, two wasted fake-route jobs 0.036, English 0.036, failed Bangla 0.031, good Bangla 0.034); the run log (3 / 15) would show about USD 0.21. Please compare with the Console usage page for 22 Dec.
+
+**Bugs and findings**
+1. *Not a code bug, but a trap:* erpdev's Brand Profile has "allowed providers = fake" and the site has `rsa_media_allow_fake`. Even asking for the economy tier, the app drew the **fake 64x36 test picture** (and even with fakes off, the allow list left no service: "No image service is available"). Clear that field on the Company's Brand Profile to use Claude-drawn graphics.
+2. **The `image-prompt-engineer` step wastes two paid AI calls on every picture** (about USD 0.023, both fail with `ValueError`, run log: "its answer could not be used") and the standard rules are used instead. The Claude-drawn service writes its own drawing brief, so the step is useless for it. Proposed fix: skip it when the routed service is `anthropic/claude-svg-designer`.
+3. A rejected SVG is not retried and its reason is not in the run log (only "could not be used"). Proposed: one automatic retry of the design call and the reason (class and short text, no content) in the step detail.
+4. The run log shows the AI call of the drawing as "Asking the AI for help" (the `svg-designer` skill has no title in `runlog.SKILL_TITLES`).
+5. The flat registry price (USD 0.05) is added on top of the real AI cost, so the shown total is about double the real one for these graphics. Proposed: price 0 for the Claude-drawn service, since the AI call is already counted.
+6. The quality check cannot read pictures (known); every picture still needs a person.
+7. Alert email delivery not verified (row created in the Email Queue only).
+
+**Test records created on erpdev (nothing deleted):**
+- Media Generation Jobs: `o3cavj88gp` and `o82k6ejr9h` (fake picture, assets `o7tt3bsr3h` and `oc5crmojba`, left **pending approval**, not approved), `p8ee1t9u19` (English, approved), `pps3irjvkd` (failed, no asset), `q9acquvpq7` (Bangla, approved).
+- Approved assets saved to the Company's Drive: `phlhhco2r8-R001`, `qghp3rie9g-R001` (PNG, `media-p8ee1t9u19-r1.png`, `media-q9acquvpq7-r1.png`).
+- Five Media Run Log sets, five Notification Log entries and five Email Queue rows for those jobs.
