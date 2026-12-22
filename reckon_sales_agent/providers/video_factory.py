@@ -16,7 +16,7 @@ OPENAI_KEY = "rsa_openai_api_key"
 
 
 def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str], clip_maker=None,
-                         real_media: bool = False):
+                         real_media: bool = False, html_clip_maker=None):
     """``clip_maker`` and ``real_media`` (sandbox only, set by the caller) make the fakes produce genuine media."""
     cap, provider, price = entry.capability, entry.spec.provider, entry.unit_price()
     if provider == "fake":
@@ -25,6 +25,11 @@ def build_video_provider(entry: VideoModelEntry, conf_get: Callable[[str], str],
         if cap == ProviderCapability.TTS:
             return FakeTTSProvider(entry.spec.model, price, entry.languages, real_media=real_media)
         return FakeSTTProvider(entry.spec.model, price, entry.languages)
+    if provider == "reckon" and cap == ProviderCapability.VIDEO and entry.spec.model == "html-scenes":
+        from reckon_sales_agent.providers.video_html import HtmlSceneVideoProvider
+        if html_clip_maker is None:
+            return UnconfiguredVideoProvider()
+        return HtmlSceneVideoProvider(html_clip_maker, entry.spec.model, price)
     if provider == "openai" and cap == ProviderCapability.TTS:
         from reckon_sales_agent.providers.tts_openai import OpenAITTSProvider
         return OpenAITTSProvider(conf_get(OPENAI_KEY), entry.spec.model, price, tuple(entry.languages))

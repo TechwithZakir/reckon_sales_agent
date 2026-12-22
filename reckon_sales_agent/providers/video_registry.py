@@ -65,6 +65,10 @@ SEED_VIDEO_MODELS: tuple[VideoModelEntry, ...] = (
     # replacement). $12 per 1M video tokens = about $0.07 a second at 720p (read 2026-12-16). Off until the key is set.
     _entry("google", "gemini-omni-1.2-flash", "Google video (Gemini Omni Flash)", ProviderCapability.VIDEO, 0.07,
            "google-ai-default", "standard", ["English", "Bangla"], 20, ["text", "image"], ["video"]),
+    # Animated slides drawn by the server itself from fixed templates (Chromium + FFmpeg). Free per second; only routed
+    # when the bench can draw (see ``VideoSettings.html_video_ready``). Needs no outside key.
+    _entry("reckon", "html-scenes", "Animated slides (made by Reckon, no extra cost)", ProviderCapability.VIDEO, 0.0,
+           "none", "economy", BOTH, 5, ["text"], ["video"]),
     _entry("fake", "fake-tts-1", "Test voice", ProviderCapability.TTS, 0.0, "none", "economy", BOTH, 900,
            ["text"], ["audio"]),
     _entry("fake", "fake-stt-1", "Test transcription", ProviderCapability.STT, 0.0, "none", "economy", BOTH, 900,
@@ -133,6 +137,7 @@ class VideoRouteRequest:
     allowed_providers: frozenset[str] | None = None
     allow_fake: bool = False
     allow_cross_retention: bool = False
+    allow_html: bool = False          # the server can draw animated slides (browser, FFmpeg, and a Bangla font for Bangla)
     exclude: frozenset[str] = field(default_factory=frozenset)
 
 
@@ -148,6 +153,8 @@ def _eligible(e: VideoModelEntry, req: VideoRouteRequest) -> bool:
     if not e.enabled or spec.availability != "available" or e.capability != req.capability:
         return False
     if e.key in req.exclude or (spec.provider == "fake" and not req.allow_fake):
+        return False
+    if spec.provider == "reckon" and not req.allow_html:
         return False
     if e.key in RETIRES_ON and date.today() >= RETIRES_ON[e.key]:
         return False

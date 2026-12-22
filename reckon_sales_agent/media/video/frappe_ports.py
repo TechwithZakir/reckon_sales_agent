@@ -6,10 +6,13 @@ filters by Company. Nothing here carries media bytes: rows hold metadata and wor
 
 from __future__ import annotations
 
+import os
+import time
 from datetime import datetime
 
 import frappe
 
+from reckon_sales_agent.contracts.errors import Timeout
 from reckon_sales_agent.media import budget as bud
 from reckon_sales_agent.media.frappe_ports import (
     FrappeBudgetStore,
@@ -56,6 +59,11 @@ class FrappeVideoRepo:
         return [dict(r) for r in frappe.get_all(
             JOB, filters={"status": ["in", list(statuses)], "modified": ["<", cutoff]}, fields=["*"],
             limit_page_length=100)]
+
+    def active_jobs(self, company, statuses):
+        return [dict(r) for r in frappe.get_all(
+            JOB, filters={"company": company, "status": ["in", list(statuses)]}, fields=["name", "video_model", "status"],
+            limit_page_length=50)]
 
     def create_scene(self, fields):
         doc = frappe.get_doc({"doctype": SCENE, **fields})
@@ -136,6 +144,59 @@ def _notify_finished(run_doctype: str, run_name: str) -> None:
     run_alerts.queue_alert(run_doctype, run_name)
 
 
+def _html_ready(settings: VideoSettings) -> tuple[bool, bool]:
+    """(can draw animated slides, can draw Bangla). Needs the browser extra, a Chromium and FFmpeg; tests switch it on
+    through ``rsa_video_html_fake`` (sandbox only, fake drawer)."""
+    from reckon_sales_agent.providers.media.render_html_video import bangla_ready, renderer_ready
+
+    if settings.allow_fake and frappe.conf.get("rsa_video_html_fake"):
+        return True, True
+    if frappe.conf.get("rsa_video_html_off"):
+        return False, False
+    try:
+        _ffmpeg_config()
+    except Exception:  # noqa: BLE001 - no FFmpeg: no animated slides
+        return False, False
+    ready = renderer_ready()
+    return ready, ready and bangla_ready()
+
+
+def _html_clip_maker(workspaces):
+    """The animated-slide scene maker: waits for the bench's draw lock, draws the frames in Chromium, encodes with the
+    isolated FFmpeg step, and always removes the frames."""
+    from reckon_sales_agent.media.video.ffmpeg import encode_frames
+    from reckon_sales_agent.media.video.html_clip import make_html_clip
+    from reckon_sales_agent.providers.media.render_html_video import render_frames
+
+    lock = FrappeCacheRenderLock()
+    fake = bool(frappe.conf.get("rsa_media_allow_fake") and frappe.conf.get("rsa_video_html_fake"))
+
+    def maker(prompt: str, seconds: float, aspect_ratio: str) -> bytes:
+        if fake:
+            from reckon_sales_agent.providers.video_fake import FAKE_SIZES, make_fake_clip
+
+            width, height = FAKE_SIZES[aspect_ratio]
+            return make_fake_clip(seconds, width, height, "html")
+        cfg = _ffmpeg_config()
+        runner = SubprocessRunner(cfg.nice)
+        owner = f"html-{os.urandom(6).hex()}"
+        waited = 0.0
+        while not lock.acquire(owner, cfg.lock_ttl_seconds):
+            if waited >= 600:
+                raise Timeout("The server is busy drawing other videos. Please try again in a few minutes.",
+                              "html draw lock wait")
+            time.sleep(5)
+            waited += 5
+        try:
+            return make_html_clip(prompt, seconds, aspect_ratio, render=render_frames,
+                                  encode=lambda folder, fps, secs: encode_frames(cfg, runner, folder, fps, secs),
+                                  workspaces=workspaces)
+        finally:
+            lock.release(owner)
+
+    return maker
+
+
 def build() -> VideoStudioService:
     from reckon_sales_agent.providers.media.keys import frappe_conf_get
     from reckon_sales_agent.providers.video_factory import build_video_provider
@@ -144,6 +205,8 @@ def build() -> VideoStudioService:
     settings = VideoSettings(default_monthly_budget=float(conf.get("rsa_media_monthly_budget") or bud.DEFAULT_MONTHLY_BUDGET),
                              allow_fake=bool(conf.get("rsa_media_allow_fake")),
                              google_video_ready=bool(conf.get("rsa_google_ai_api_key")))
+    html_ready, bangla_ok = _html_ready(settings)
+    settings.html_video_ready, settings.html_bangla_ready = html_ready, bangla_ok
     real_media = settings.allow_fake and bool(conf.get("rsa_video_fake_real_media"))    # sandbox only
     use_fake_runner = settings.allow_fake and bool(conf.get("rsa_video_fake_ffmpeg")) and not real_media
     lock = FrappeCacheRenderLock()
@@ -168,9 +231,11 @@ def build() -> VideoStudioService:
             cfg = _ffmpeg_config()
             return make_test_clip(cfg, SubprocessRunner(cfg.nice), workspaces, width, height, seconds)
 
+    html_clip_maker = _html_clip_maker(workspaces) if html_ready else None
+
     return VideoStudioService(
         FrappeVideoRepo(), FrappeMediaRepo(), FrappeMediaChecks(), FrappeVideoBudgetStore(), LazyStorage(),
         workspaces, lambda entry: build_video_provider(
-            entry, frappe_conf_get(), clip_maker=clip_maker, real_media=real_media),
+            entry, frappe_conf_get(), clip_maker=clip_maker, real_media=real_media, html_clip_maker=html_clip_maker),
         SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error,
         llm_factory=_llm_factory(settings), runlog_for=_runlog_for, notify_finished=_notify_finished)

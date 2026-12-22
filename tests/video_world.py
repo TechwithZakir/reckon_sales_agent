@@ -55,6 +55,10 @@ class MemVideoRepo:
         self._use("stale_jobs")
         return [dict(r) for r in self.jobs.values() if r["status"] in statuses and r["modified"] < older_than_epoch]
 
+    def active_jobs(self, company, statuses):
+        self._use("active_jobs")
+        return [dict(r) for r in self.jobs.values() if r["company"] == company and r["status"] in statuses]
+
     def create_scene(self, fields):
         self._use("create_scene")
         if any(r["video_job"] == fields["video_job"] and r["scene_no"] == fields["scene_no"] for r in self.scene_rows.values()):

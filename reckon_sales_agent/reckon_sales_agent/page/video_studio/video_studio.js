@@ -22,7 +22,7 @@
 	const TEXT_PLACES = [["bottom", __("Bottom")], ["center", __("Middle")], ["top", __("Top")]];
 	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")]];
 	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
-	const TIERS = [["economy", __("Lowest cost")], ["standard", __("Balanced")], ["premium", __("Best quality")]];
+	const TIERS = [["economy", __("Lowest cost (animated slides)")], ["standard", __("Balanced")], ["premium", __("Best quality")]];
 
 	const M = () => window.rsa_media;
 	const V = () => window.rsa_video;

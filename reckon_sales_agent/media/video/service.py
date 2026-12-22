@@ -44,6 +44,7 @@ from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
 from reckon_sales_agent.media.prompting import JsonLLM, clean
 from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.media.video import cost as vcost
+from reckon_sales_agent.media.video import html_storyboard as html_sb
 from reckon_sales_agent.media.video import options as vopt
 from reckon_sales_agent.media.video import presets
 from reckon_sales_agent.media.video import storyboard as sb
@@ -87,11 +88,15 @@ class VideoSettings:
     default_monthly_budget: float = bud.DEFAULT_MONTHLY_BUDGET
     allow_fake: bool = False
     google_video_ready: bool = False        # a Google key is set: only then is the Google video model routed
+    html_video_ready: bool = False          # the bench can draw animated slides (Chromium + FFmpeg): that service is routed
+    html_bangla_ready: bool = False         # ... and has a font for Bangla letters
     stale_running_seconds: int = 3600
     stale_queued_seconds: int = 300
 
 
 GOOGLE_VIDEO_KEY = "google/gemini-omni-1.2-flash"
+HTML_VIDEO_KEY = "reckon/html-scenes"
+BUSY_STATUSES = ("queued", "generating_scenes", "voice", "assembling", "quality_check")
 
 
 def _lines(text: str | None) -> list[str]:
@@ -157,8 +162,22 @@ class VideoStudioService:
         return route_video(merge_video_registry(self.media.registry_rows()), VideoRouteRequest(
             company=company, capability=capability, tier=tier, language=language, max_unit_price=max_unit_price,
             allowed_providers=frozenset(listed) if listed else None, allow_fake=self.settings.allow_fake,
+            allow_html=self.settings.html_video_ready and (language != "Bangla" or self.settings.html_bangla_ready),
             exclude=frozenset() if self.settings.google_video_ready else frozenset({GOOGLE_VIDEO_KEY}),
             allow_cross_retention=bool(brand.get("allow_cross_retention"))))
+
+    def _uses_html_scenes(self, company: str, request: VideoRequest, brand: dict) -> bool:
+        """True when this request will be made by the animated-slide service (so the plan is written as slides)."""
+        try:
+            return self._route(company, ProviderCapability.VIDEO, request.provider_tier, request.language,
+                               brand).primary.key == HTML_VIDEO_KEY
+        except SalesAgentError:
+            return False
+
+    def _html_busy(self, company: str, job_id: str) -> bool:
+        """One animated video is drawn at a time per Company (drawing uses the server's CPU)."""
+        return any(row["name"] != job_id and row.get("video_model") == HTML_VIDEO_KEY
+                   for row in self.repo.active_jobs(company, BUSY_STATUSES))
 
     @staticmethod
     def _spoken(board: Storyboard, options: vopt.VideoOptions) -> Storyboard:
@@ -231,7 +250,9 @@ class VideoStudioService:
             writer = self.llm_factory(company) if self.llm_factory else self.llm
             held = rl.RunRecorder(rl.BufferStore(), company, "", "")      # the storyboard is written before the job exists
             with rl.run_scope(held), rl.step_label("Planning the video scenes", 1, "Sent the brief and your brand rules to the AI."):
-                result = sb.create_storyboard(self.skills, request, rules, writer)
+                make_plan = (html_sb.create_html_storyboard if self._uses_html_scenes(company, request, brand)
+                             else sb.create_storyboard)
+                result = make_plan(self.skills, request, rules, writer)
             vopt.check_against(opts, result.storyboard)
             self._brand_check_overlays(opts, rules)
             plan, models = self._plan(company, result.storyboard, request.provider_tier, request.with_voiceover,
@@ -324,6 +345,9 @@ class VideoStudioService:
         limit = float(job.get("budget_limit") or 0) or None
         plan, models = self._plan(company, board, job["provider_tier"], bool(job["with_voiceover"]),
                                   bool(job["with_subtitles"]), brand, limit, opts)
+        if models.get("video_model") == HTML_VIDEO_KEY and self._html_busy(company, job_id):
+            raise ValidationFailed("Another animated video of your company is being made. Wait until it is finished, "
+                                   "then approve this one.", "html scenes busy for company")
         monthly = float(brand.get("monthly_media_budget") or 0) or self.settings.default_monthly_budget
         period = self._period()
         keys = vcost.reserve_plan(self.budget_store, company, job_id, period, plan, monthly, limit)

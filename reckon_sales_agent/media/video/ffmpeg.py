@@ -175,6 +175,17 @@ def build_test_clip_args(cfg: FFmpegConfig, dst: str, width: int, height: int, s
             "-movflags", "+faststart", *_tail(cfg, dst)]
 
 
+FRAME_PATTERN = "frame-%05d.jpg"
+MAX_FRAME_FPS = 30
+
+
+def build_frames_args(cfg: FFmpegConfig, fps: int, dst: str, seconds: float) -> list[str]:
+    """Pictures ``frame-00001.jpg``... in the working folder (drawn by the server's own page renderer) to a silent MP4."""
+    return [*_head(cfg), "-framerate", _int(fps, 1, MAX_FRAME_FPS, "fps"), "-protocol_whitelist", "file", "-i",
+            FRAME_PATTERN, "-t", _num(seconds, 0.1, 60, "seconds"), "-vf", "format=yuv420p", "-an", "-c:v", "libx264",
+            "-preset", "veryfast", "-crf", "23", "-movflags", "+faststart", *_tail(cfg, dst)]
+
+
 def build_filters_args(cfg: FFmpegConfig) -> list[str]:
     return [cfg.ffmpeg, "-hide_banner", "-nostdin", "-filters"]
 
@@ -520,6 +531,21 @@ def make_test_clip(cfg: FFmpegConfig, runner: Runner, workspaces, width: int, he
             return handle.read(cfg.max_output_bytes)
     finally:
         workspaces.release(job)
+
+
+def encode_frames(cfg: FFmpegConfig, runner: Runner, folder: Path, fps: int, seconds: float) -> bytes:
+    """Encode the frame pictures in ``folder`` (a job workspace the caller removes afterwards) into MP4 bytes."""
+    args = build_frames_args(cfg, fps, "clip.mp4", seconds)
+    result = runner.run(args, str(folder), cfg.timeout_seconds)
+    path = Path(folder) / "clip.mp4"
+    if result.timed_out or result.returncode != 0 or not path.is_file() or path.stat().st_size <= 0:
+        exc = ProviderUnavailable("The animated scene could not be turned into a video.", "frame encode failed",
+                                  code="render_failed")
+        exc.technical_detail = "step frames: " + scrub_detail(result.stderr, workdir=folder,
+                                                             binaries=(cfg.ffmpeg, cfg.ffprobe))
+        raise exc
+    with open(path, "rb") as handle:
+        return handle.read(cfg.max_output_bytes)
 
 
 # --------------------------------------------------------------------------- the assembler

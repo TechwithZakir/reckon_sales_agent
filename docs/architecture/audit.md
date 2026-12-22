@@ -249,3 +249,7 @@ Reuse as is: `policy.py`, `approvals.py`, `providers/llm.py` + `factory.py` (ext
 `research/url_safety.py`, `crm_tenancy` / `tenant.py` / `desk_guard.py`, the enqueue contract test, `ci_smoke`.
 Wrap, do not rewrite: `orchestrator.plan` and the DOERS, each specialist agent module. New: execution record,
 typed contracts, graph package, Drive service, media DocTypes, model registry, provider adapters for media.
+
+## 14. Animated-slide video (22 Dec 2026)
+`reckon/html-scenes` video service: fixed safe page templates filled by Claude (typed JSON), Chromium frames, FFmpeg encode
+through the existing isolated runner, Drive-only save. Details and limits: `docs/media-claude-video.md`.

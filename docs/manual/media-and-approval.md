@@ -176,7 +176,7 @@ Sales Agent > Social Content Agent > Video Studio. The top right button opens **
 ![Video Studio, Make a video](images/media-and-approval/20-video-studio-make.png)
 
 1. **What is the video about?**: description (3 to 4,000 characters).
-2. **Language**: English or Bangla. **Shape**: Story or reel (tall, full screen), Square (feed post), Wide (website, YouTube). **Length**: 10, 15, 20 or 30 seconds. **Quality**: Lowest cost, Balanced, Best quality.
+2. **Language**: English or Bangla. **Shape**: Story or reel (tall, full screen), Square (feed post), Wide (website, YouTube). **Length**: 10, 15, 20 or 30 seconds. **Quality**: Lowest cost (animated slides), Balanced, Best quality.
 3. **Add a spoken voiceover** and **Add subtitles**: ticked by default.
 4. **Where will it be shown?**: Instagram Reels, TikTok, YouTube Shorts, Square post, Wide video. Choosing one sets the shape.
 5. **Voice**: *Standard voice* or voices offered for the chosen language. **Logo**: No logo, Top right (default), Top left, Bottom right, Bottom left.
@@ -200,6 +200,9 @@ Open **In progress** > **Open**. **Step 3 of 3: making your video** lists each s
 
 ![Video in progress list](images/media-and-approval/24-video-in-progress-list.png)
 ![A finished video](images/media-and-approval/25-video-one-job.png)
+
+### Animated slides (lowest cost, made by Reckon)
+Choose **Quality: Lowest cost (animated slides)** and Claude plans the video as short slides instead of asking a video service for film. Each scene is written as plain lines you can edit, for example `Layout: title`, `Headline: Spring sale starts Friday`, `Text: Every shoe, one weekend`, `Items: a | b | c`, `Number: 24/7`, `Site: example.com`. Layouts: **title**, **bullets**, **stat**, **offer**, **cta**. The slides use your brand colours (first colour is the background, second the accent) and move in with a gentle animation. The server draws them itself, so there is no film cost; only the AI that writes the plan is counted, and it shows in the run log. Only one animated video of your company is made at a time; a second one waits until the first is finished. If the server cannot draw slides (no browser or, for Bangla, no Bangla font), this choice is not offered and you are told so in plain words. A person still approves the video before it is saved to Google Drive.
 
 ### Task 4: Approve a video or make another size
 Open **Your videos**. Each card has the player, the approval label and: **Download**, **Approve**, **Reject** (waiting videos; admin or manager) and, on approved videos, **Make another size**. That window asks **Where will it be shown?** and **How should it fit?** (*pad* keeps the whole picture, *crop* fills the frame) and starts a new version that waits for approval.

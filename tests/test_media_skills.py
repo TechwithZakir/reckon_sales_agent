@@ -14,7 +14,7 @@ from reckon_sales_agent.media.skills import (
 )
 
 EXPECTED = {"image-prompt-engineer", "brand-analyzer", "creative-quality-checker", "brand-compliance-checker",
-            "social-resizer", "carousel-planner", "image-variation", "svg-designer"}
+            "social-resizer", "carousel-planner", "image-variation", "svg-designer", "video-scene-designer"}
 
 
 def write_skill(root: Path, name="demo-skill", **over):

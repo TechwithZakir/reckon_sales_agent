@@ -38,11 +38,20 @@ class FakeStoryboardLLM:
             words = (_data(user, "Narration") or "Visit us today.").split()
             return {"narration": " ".join(words[:8]).rstrip(".,") + "."}
         count = int(_value(user, "Use at most", "3"))
+        designer = "layout" in ((schema.get("properties") or {}).get("scenes", {}).get("items", {}).get("properties") or {})
         target = float(_value(user, "Target length in seconds", "15"))
         talk = _value(user, "Voiceover wanted", "yes") == "yes"
         brief = _data(user, "Brief")[:200] or "our offer"
         each = round(target / count, 2)
         scenes = []
+        if designer:
+            for i in range(count):
+                last = i == count - 1
+                line = f"{brief[:60].rstrip('.')}." if i == 0 else BEATS[i % len(BEATS)]
+                scenes.append({"layout": "cta" if last else "title", "headline": line[:60], "text": brief[:100],
+                               "site": "example.com" if last else "", "seconds": each,
+                               "narration": line if talk else ""})
+            return {"title": brief[:60] or "Video", "scenes": scenes}
         for i in range(count):
             line = f"{brief[:60].rstrip('.')}." if i == 0 else BEATS[i % len(BEATS)]
             scenes.append({"visual_prompt": f"{BEATS[i % len(BEATS)]} Context: {brief[:120]}", "seconds": each,
