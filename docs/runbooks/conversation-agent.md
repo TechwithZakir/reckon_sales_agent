@@ -162,3 +162,6 @@ afterwards (find them by the first message "Load test message, please ignore" an
 
 Message text, visitor names and emails, tokens, keys, signed URLs and IP addresses. Use conversation ids and counts. The
 alerts and logs are written the same way (tested: `PRV-5`).
+
+### Conversations titled "Erased contact" that are not erased
+Erase keeps the lead and only anonymises its contact profile, so the title alone proves nothing. The migration patches `mark_erased_conversations` / `restore_wrongly_titled_conversations` mark a conversation erased only when the lead is gone, or erased in full ("Erased record"), or its contact profile has an anonymised time, and no message is left. Every other conversation with that title keeps its status, gets a proper title (lead name, else channel and date, else "Unnamed contact"), and an empty one has its waiting time cleared. Nothing is deleted.

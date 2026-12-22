@@ -97,18 +97,33 @@ class DisplayTitle(unittest.TestCase):
 
 
 class MarkErasedPatch(unittest.TestCase):
-    def test_decision(self):
-        from reckon_sales_agent.patches.mark_erased_conversations import decide
+    def setUp(self):
+        from reckon_sales_agent.patches import mark_erased_conversations as m
 
-        self.assertEqual(decide("Erased contact", 0, 0), "mark")
-        self.assertEqual(decide("Erased contact", None, 3), "retitle")
-        self.assertEqual(decide("Erased contact", 1, 0), "skip")
-        self.assertEqual(decide("Acme", 0, 0), "skip")
-        self.assertEqual(decide(None, 0, 0), "skip")
+        self.m = m
 
-    def test_registered_once(self):
+    def test_a_live_lead_titled_erased_contact_is_retitled_not_hidden(self):
+        proof = self.m.evidence({"business_name": "Acme Ltd"}, None)  # the lead exists, profile not anonymised
+        self.assertFalse(proof)
+        self.assertEqual(self.m.decide("Erased contact", 0, 0, really_erased=proof), "retitle")
+        self.assertEqual(self.m.decide("Erased contact", None, 1, really_erased=proof), "retitle")
+
+    def test_only_real_evidence_and_no_messages_marks_a_stub(self):
+        self.assertTrue(self.m.evidence(None, None))  # the lead is gone
+        self.assertTrue(self.m.evidence({"business_name": "Erased record"}, None))
+        self.assertTrue(self.m.evidence({"business_name": "Acme"}, "2026-12-01 10:00:00"))
+        self.assertEqual(self.m.decide("Erased contact", 0, 0, really_erased=True), "mark")
+        self.assertEqual(self.m.decide("Erased contact", 0, 2, really_erased=True), "retitle")  # messages left: live
+
+    def test_marked_rows_with_messages_are_unmarked_and_others_skipped(self):
+        self.assertEqual(self.m.decide("Acme", 1, 3, really_erased=False), "unmark")
+        self.assertEqual(self.m.decide("Erased contact", 1, 0, really_erased=True), "skip")
+        self.assertEqual(self.m.decide("Acme", 0, 0, really_erased=False), "skip")
+
+    def test_both_patches_registered_once(self):
         lines = (Path(__file__).parents[1] / "reckon_sales_agent" / "patches.txt").read_text(encoding="utf-8").split()
-        self.assertEqual(lines.count("reckon_sales_agent.patches.mark_erased_conversations"), 1)
+        for name in ("mark_erased_conversations", "restore_wrongly_titled_conversations"):
+            self.assertEqual(lines.count(f"reckon_sales_agent.patches.{name}"), 1)
 
 
 class AnswerTime(unittest.TestCase):
