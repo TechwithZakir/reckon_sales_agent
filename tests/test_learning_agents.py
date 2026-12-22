@@ -150,7 +150,7 @@ class WiringTests(unittest.TestCase):
 
     def test_contacts_respect_robots_and_quota(self):
         contacts = self.read("agents", "contacts.py").split("def find_contact(")[1]
-        self.assertIn("_robots_allow(", contacts)
+        self.assertIn("politeness.check(", contacts)
         self.assertIn("remaining(prospect.company, USAGE_RESEARCH)", contacts)
         self.assertIn("fill_empty_lead_fields(", contacts)  # never overwrites the CRM
 

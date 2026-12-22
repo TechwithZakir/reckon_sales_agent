@@ -142,14 +142,14 @@ def read_website(profile: str, note: str = "") -> None:
 
 def _fetch(website: str) -> list:
     from reckon_sales_agent.research.parser import parse_html
-    from reckon_sales_agent.research.runner import _robots_allow
+    from reckon_sales_agent.research.politeness import robots_allow
     from reckon_sales_agent.research.url_safety import FetchError, UnsafeURL, fetch
     from reckon_sales_agent.usage import platform_settings
 
     platform = platform_settings()
     limits = dict(user_agent=platform.user_agent or "ReckonSalesAgent/1.0", timeout=platform.fetch_timeout or 10,
                   max_bytes=(platform.max_page_kb or 1024) * 1024)
-    if not _robots_allow(website, limits["user_agent"], limits):
+    if not robots_allow(website, limits["user_agent"], limits):
         raise ValueError("The website's robots.txt does not allow our agent to read it.")
     pages, queue, seen = [], [website], set()
     while queue and len(pages) < MAX_PAGES:

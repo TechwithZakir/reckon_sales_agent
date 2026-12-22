@@ -88,6 +88,12 @@ class Politeness:
         self._last[host] = self.clock()
 
 
+def robots_allow(url: str, user_agent: str, limits: dict | None = None, *, fetcher=fetch) -> bool:
+    """One-off robots.txt check for a single URL. Fails closed: a robots.txt that cannot be read right now means no."""
+    timeout = float((limits or {}).get("timeout") or 10)
+    return Politeness(user_agent, fetcher=fetcher, timeout=timeout).check(url) == "ok"
+
+
 class ResponseCache:
     """Short-lived page cache. ``store`` is any object with ``get(key)`` and ``set(key, value, ttl)``
     (a Frappe cache adapter in production, a dict wrapper in tests). Keys are hashes of the URL."""

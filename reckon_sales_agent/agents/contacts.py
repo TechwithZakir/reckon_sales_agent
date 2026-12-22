@@ -79,7 +79,7 @@ def find_contact(name: str) -> str | None:
 
     from reckon_sales_agent.constants import USAGE_RESEARCH
     from reckon_sales_agent.research.parser import parse_html
-    from reckon_sales_agent.research.runner import _robots_allow
+    from reckon_sales_agent.research.politeness import Politeness
     from reckon_sales_agent.research.url_safety import (
         FetchError,
         UnsafeURL,
@@ -97,12 +97,20 @@ def find_contact(name: str) -> str | None:
     limits = dict(user_agent=platform.user_agent or "ReckonSalesAgent/1.0", timeout=platform.fetch_timeout or 10,
                   max_bytes=(platform.max_page_kb or 1024) * 1024)
     urls = contact_urls(prospect.website)
-    if not _robots_allow(urls[0], limits["user_agent"], limits):
+    politeness = Politeness(limits["user_agent"], fetcher=fetch, timeout=limits["timeout"])
+    state = politeness.check(urls[0])  # robots.txt, per page; fail closed when it cannot be read
+    if state != "ok":
+        reason = "robots.txt disallows it" if state == "disallowed" else "robots.txt could not be read right now"
+        log_activity(prospect.company, "contact_skipped", prospect, f"Website not read: {reason}",
+                     actor_type="agent", agent="Research")
         return None
     emails, phones = [], []
     for url in urls:
         if remaining(prospect.company, USAGE_RESEARCH) <= 0:
             break
+        if politeness.check(url) != "ok":
+            continue
+        politeness.wait(url)
         try:
             result = fetch(url, **limits)
         except (UnsafeURL, FetchError):
