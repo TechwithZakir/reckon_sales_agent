@@ -192,7 +192,7 @@ DEFAULT_LIMITS = {
     "monthly_support_ai_limit": 300,  # placeholder until the owner sets plan limits (D11)
 }
 
-DEFAULT_AI_MODEL = "claude-opus-5-5"
+DEFAULT_AI_MODEL = "claude-sonnet-5-5"
 
 # Site-wide CRM configuration: tenants read it, only vendor staff change it.
 CRM_CONFIG_DOCTYPES = (

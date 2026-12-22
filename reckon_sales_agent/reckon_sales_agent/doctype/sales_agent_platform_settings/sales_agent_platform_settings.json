@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-12-21 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -169,7 +169,7 @@
    "fieldname": "ai_model",
    "fieldtype": "Data",
    "label": "AI Model",
-   "default": "claude-opus-5-5"
+   "default": "claude-sonnet-5-5"
   },
   {
    "fieldname": "ai_effort",

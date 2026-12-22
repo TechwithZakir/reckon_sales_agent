@@ -89,7 +89,7 @@ class ClaudeProvider:
 
     kind = "anthropic"
 
-    def __init__(self, api_key: str, model: str = "claude-opus-5-5", effort: str = "medium", client=None,
+    def __init__(self, api_key: str, model: str = "claude-sonnet-5-5", effort: str = "medium", client=None,
                  scope: str = "platform:anthropic", base_url: str | None = None):
         self.base_url = (base_url or "").rstrip("/") or None
         if client is None:

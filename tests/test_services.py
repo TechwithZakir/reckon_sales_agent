@@ -404,7 +404,7 @@ class LLMProviderTests(unittest.TestCase):
         provider = ClaudeProvider("k", client=client)
         self.assertEqual(provider.complete_json("sys", "user", {"type": "object"}), {"ok": True})
         request = calls[0]
-        self.assertEqual(request["model"], "claude-opus-5-5")
+        self.assertEqual(request["model"], "claude-sonnet-5-5")
         self.assertEqual(request["output_config"]["format"]["type"], "json_schema")
         self.assertEqual(request["fallbacks"], "default")
         self.assertNotIn("tools", request)
