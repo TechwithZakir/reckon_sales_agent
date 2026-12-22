@@ -533,7 +533,7 @@ The list has the usual filter row (ID, Company), **Filter** and sorting. Once re
 Status with colour dots (Draft orange, Approved blue, Sent green, Dry Run grey, Failed red, Cancelled dark grey). Ticking rows adds an
 **Approve** action to the Actions menu.
 
-There is no Add button here: messages are written by campaigns and automations, not by hand (bug C-04, fixed in `4ce2cb7`, shows after the next deploy). Before the fix the button opened an almost empty form that could not be saved:
+There is no Add button here: messages are written by campaigns and automations, not by hand (bug C-04, fixed in `1ef4a87`, shows after the next deploy). Before the fix the button opened an almost empty form that could not be saved:
 
 ![New message form](images/campaigns/67-message-new.png)
 
