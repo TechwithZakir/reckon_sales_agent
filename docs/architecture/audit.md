@@ -74,6 +74,8 @@ the LLM through `providers/` and write Frappe records.
   output, base-URL override), `OpenAICompatibleProvider` (OpenAI and local Ollama/LM Studio/vLLM), error
   translation to plain messages, provider-side billing, key and usage-limit failures ("You have reached your specified API usage limits ... regain access on <date>") pause the account for an hour
   (`_pause_ai`, `blocks_account`), and `untrusted()` to wrap website text.
+- `providers/media/image_claude_svg.py`: Claude-drawn graphics (SVG from the Company's AI, cleaned by `media/svg_safety.py`, drawn by
+  `render_svg.py`); see `docs/media-claude-graphics.md`.
 - `providers/factory.py`: `choose_ai` (pure) picks provider/model/endpoint per Company with a vendor-controlled
   override switch (`allow_company_ai_override`, `allow_company_ai_endpoints`); `get_llm(company)` builds the
   provider, reads keys from Password fields (company key or platform key), refuses non-HTTPS tenant endpoints and

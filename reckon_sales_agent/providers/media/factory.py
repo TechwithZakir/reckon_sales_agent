@@ -18,6 +18,9 @@ def build_image_provider(entry: ImageModelEntry, conf_get: Callable[[str], str])
     if provider == "gemini":
         from reckon_sales_agent.providers.media.image_gemini import CONFIG_KEY, GeminiImageProvider
         return GeminiImageProvider(conf_get(CONFIG_KEY), entry.spec.model, price)
+    if provider == "anthropic":
+        from reckon_sales_agent.providers.media.image_claude_svg import ClaudeSvgImageProvider
+        return ClaudeSvgImageProvider(entry.spec.model, price)     # no key here: the Company's own AI draws it (see media service)
     if provider == "fake":
         return FakeImageProvider(entry.spec.model, price)
     raise ValidationFailed("That image service is not supported.", f"provider {provider!r}")

@@ -85,6 +85,11 @@ SEED_MODELS: tuple[ImageModelEntry, ...] = (
     ImageModelEntry(spec=_spec("gemini", "gemini-2.5-flash-image", "Gemini image (fast)", 0.04, "gemini-api-default",
                                ["text", "image"]),
                     tier="economy", languages=["English", "Bangla"], supports_reference=True, priority=20),
+    # Claude draws flat graphics as SVG and the server renders them (providers/media/image_claude_svg.py). No image key is
+    # needed: it uses the Company's own AI. Planning price from the live test (sonnet-5-5: about USD 0.03 a graphic).
+    ImageModelEntry(spec=_spec("anthropic", "claude-svg-designer", "Claude-drawn graphic (banners, slides)", 0.05,
+                               "anthropic-api-default", ["text"]),
+                    tier="economy", languages=["English", "Bangla"], supports_reference=False, priority=30),
     ImageModelEntry(spec=_spec("openai", "gpt-image-2.6-flare", "OpenAI image (fast)", 0.05, "openai-api-default",
                                ["text", "image"]),
                     tier="standard", languages=["English", "Bangla"], supports_reference=True, priority=10),

@@ -55,6 +55,8 @@ class FakeLLM:
         blocks = _blocks(user)
         if "slides" in required:
             return self._slides(user, blocks)
+        if "svg" in required:
+            return self._svg(user, blocks)
         if "prompt" in required:
             brief = (blocks[-1] if blocks else "a clean marketing picture")[:600]
             brand = blocks[0] if len(blocks) > 1 else ""
@@ -73,6 +75,19 @@ class FakeLLM:
             targets = [t.strip() for t in re.findall(r"Targets:\s*(.*)", user)[0].split(",")] if "Targets:" in user else []
             return {"plans": [{"target": t, "method": "crop_centre", "note": ""} for t in targets[:5]]}
         return {}
+
+    def _svg(self, user: str, blocks: list[str]) -> dict:
+        """A plain card with the brief's first words: enough for the sandbox to show the whole Claude-drawn path."""
+        from xml.sax.saxutils import escape
+
+        size = re.search(r"Canvas:\s*(\d+) x (\d+)", user)
+        width, height = (int(size.group(1)), int(size.group(2))) if size else (1080, 1080)
+        brief = escape((blocks[-1] if blocks else "Your picture")[:60])
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
+               f'<rect width="{width}" height="{height}" fill="#f4f8fc"/>'
+               f'<rect x="{width * 0.08:.0f}" y="{height * 0.3:.0f}" width="{width * 0.84:.0f}" height="{height * 0.4:.0f}" rx="32" fill="#0b78ab"/>'
+               f'<text x="{width * 0.12:.0f}" y="{height * 0.5:.0f}" font-size="{max(28, width // 20)}" fill="#ffffff">{brief}</text></svg>')
+        return {"svg": svg, "alt_text": "A simple branded card."}
 
     def _slides(self, user: str, blocks: list[str]) -> dict:
         count = int(COUNT.search(user).group(1)) if COUNT.search(user) else 5

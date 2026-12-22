@@ -1,0 +1,37 @@
+# Claude-drawn graphics in Media Studio
+
+Claude has no image model, but it draws good flat graphics (banners, carousel slides, explainer cards) as SVG. Media Studio
+now has an image service for that: **`anthropic/claude-svg-designer`** ("Claude-drawn graphic").
+
+## How a job runs
+1. The job is routed like any other (`providers/media/routing.py`). A service is only a candidate when it can work here
+   (`media/frappe_ports._provider_ready`): OpenAI and Gemini need their key, the Claude-drawn one needs the Company's AI to be on
+   (and, for Bangla, a Bangla-capable font on the server). So with no image key, Claude-drawn graphics are chosen; with a key,
+   the real image model keeps its place (the Claude-drawn one is an economy-tier fallback, priority 30).
+2. The media service runs the **`svg-designer`** skill through the Company's own AI (`get_llm(company, "media")`): the Company's
+   AI quota, model setting, pause-on-billing/usage-limit and `llm` usage rows all apply. The brief and brand summary are quoted
+   data, never instructions.
+3. `media/svg_safety.sanitize_svg` keeps only shapes, paths, text and gradients. An `<image>`, link, script, event handler,
+   style import, entity or oversized drawing is refused (`SvgRejected`) and never rendered.
+4. `providers/media/render_svg.render_svg` draws the clean SVG to a PNG with the server's headless Chromium (Playwright,
+   JavaScript off, every request refused). Sizes: 1:1 1080x1080, 4:5 1080x1350, 9:16 1080x1920, 16:9 1280x720, 1.91:1 1200x628.
+5. The normal quality check, approval and Google Drive save run unchanged. Nothing is kept on the server and no picture is sent
+   to Claude.
+
+## What it is good for, and not
+Flat, on-brand graphics with exact words (banners, slides, process cards) in English and Bangla. Not photographs, not people, no
+reference pictures (`supports_reference` is false). The AI quality check still reads rules only: text that is cut off or
+overlapping is not detected by the app, so a person approves every picture (the approval gate stays).
+
+## Server needs (checked on erpdev, 22 Dec 2026)
+Playwright with Chromium for the bench user (present on erpdev: `chromium-1248`), and a font that covers Bangla for Bangla
+graphics (GNU FreeSans is enough; the renderer looks for font file names, it does not start a process). Without Chromium a job
+fails with "Drawing pictures is not set up on the server yet".
+
+## Cost (live test, `docs/media-live-test/results.md` section 9)
+About USD 0.03 per graphic on sonnet-5-5, USD 0.12 on opus-5-5. The registry holds a flat planning price of USD 0.05; the real
+cost is the AI text cost, counted in the Company's AI usage. Set the `media` model per feature in Platform Settings; opus gives
+richer banners, sonnet is enough for slides.
+
+## Not built yet
+A review loop (render, look, fix, max 2 rounds) needs image input in the AI provider layer; it was not tested.

@@ -42,6 +42,7 @@ from reckon_sales_agent.media.llm_skills import (
     BrandOut,
     ComplianceOut,
     SkillRunner,
+    SvgOut,
     deterministic_brand,
     plan_resizes,
 )
@@ -150,9 +151,11 @@ class MediaStudioService:
                  llm_for: Callable[[str], JsonLLM | None] | None = None,
                  ai_quota: Callable[[str], bool] | None = None,
                  runlog_for: Callable[[str, str, str, str], rl.RunRecorder | None] | None = None,
-                 notify_finished: Callable[[str, str], None] | None = None):
+                 notify_finished: Callable[[str, str], None] | None = None,
+                 provider_ready: Callable[[ImageModelEntry, str, str], bool] | None = None):
         self.runlog_for, self.notify_finished = runlog_for, notify_finished
         self.monotonic = monotonic
+        self.provider_ready = provider_ready
         self.llm_for, self.ai_quota = llm_for, ai_quota
         self.repo, self.checks, self.budget_store = repo, checks, budget_store
         self.storage, self.workspaces, self.provider_factory = storage, workspaces, provider_factory
@@ -242,7 +245,13 @@ class MediaStudioService:
 
     def _route(self, company: str, tier: str, language: str, brand: dict, references: bool, max_cost: float | None):
         listed = [p.lower() for p in _lines(brand.get("allowed_providers"))]
-        return route(merge_registry(self.repo.registry_rows()), RouteRequest(
+        registry = merge_registry(self.repo.registry_rows())
+        if self.provider_ready is not None:
+            # Only services that can work here (a key is set, the AI is on, the server can draw): a model nobody can call
+            # must not be the first choice just because it is listed first.
+            ready = [e for e in registry if e.spec.provider == "fake" or self.provider_ready(e, company, language)]
+            registry = ready or registry
+        return route(registry, RouteRequest(
             company=company, tier=tier, language=language, max_cost_per_image=max_cost, needs_reference=references,
             allowed_providers=frozenset(listed) if listed else None, allow_fake=self.settings.allow_fake,
             allow_cross_retention=bool(brand.get("allow_cross_retention"))))
@@ -691,6 +700,24 @@ class MediaStudioService:
         self._refresh_parent(job)
         return "needs_review"
 
+    def _svg_designer(self, company: str, job_id: str, job: dict, rules: BrandRules | None, brand: dict):
+        """The function the Claude-drawn provider calls: runs the ``svg-designer`` skill through the Company's AI (quota,
+        model, pause on a billing problem and usage rows all apply) and returns the SVG text. The brief is quoted data."""
+        runner = self._runner(company, job_id)
+        colours = ", ".join(rules.colours) if rules and rules.colours else "a calm blue palette with white"
+
+        def design(prompt: str, aspect_ratio: str, width: int, height: int) -> str:
+            values = {"brief": clean(job["brief"]), "brand_summary": brand_summary(rules), "language": job["language"],
+                      "aspect_ratio": aspect_ratio, "width": str(width), "height": str(height), "colours": colours}
+            run = runner.run("svg-designer", values, frozenset({"brief", "brand_summary"}), SvgOut, job["language"], 14000)
+            if run.data is None:
+                raise ProviderUnavailable(run.note or "The AI could not draw this picture. Try again.", "svg designer")
+            self.repo.update_job(job_id, skill_pins="\n".join(p for p in ((self.repo.get_job(job_id) or {}).get("skill_pins"),
+                                                                          run.skill_pin) if p))
+            return run.data.svg
+
+        return design
+
     def _billed(self, job_id: str) -> bool:
         job = self.repo.get_job(job_id) or {}
         row = self.budget_store.get(job.get("usage") or "")
@@ -727,6 +754,9 @@ class MediaStudioService:
         entry, tried, log = decision.primary, [], []
         while True:
             provider = self.provider_factory(entry)
+            bind = getattr(provider, "bind_designer", None)
+            if bind is not None:                       # Claude-drawn graphics: the Company's own AI draws the SVG
+                bind(self._svg_designer(company, job_id, job, rules, brand))
             started = self.monotonic()
             self._metric(company, job_id, entry, "provider_call")
             try:

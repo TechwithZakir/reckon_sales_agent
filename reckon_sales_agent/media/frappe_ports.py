@@ -325,6 +325,27 @@ def _notify_finished(run_doctype: str, run_name: str) -> None:
     run_alerts.queue_alert(run_doctype, run_name)
 
 
+def _provider_ready(entry, company: str, language: str) -> bool:
+    """Can this image service work for this Company right now? Keys are only checked for presence, never read out."""
+    provider = entry.spec.provider
+    if provider == "anthropic":
+        from reckon_sales_agent.providers.factory import get_llm
+        from reckon_sales_agent.providers.media.render_svg import bangla_font_available
+
+        if get_llm(company, "media") is None:
+            return False
+        return language != "Bangla" or bangla_font_available()
+    if provider == "openai":
+        from reckon_sales_agent.providers.media.image_openai import CONFIG_KEY
+    elif provider == "gemini":
+        from reckon_sales_agent.providers.media.image_gemini import CONFIG_KEY
+    else:
+        return True
+    from reckon_sales_agent.providers.media.keys import frappe_conf_get
+
+    return bool(frappe_conf_get()(CONFIG_KEY))
+
+
 def build() -> MediaStudioService:
     from reckon_sales_agent.providers.media.factory import build_image_provider
     from reckon_sales_agent.providers.media.keys import frappe_conf_get
@@ -338,4 +359,5 @@ def build() -> MediaStudioService:
         FrappeMediaRepo(), FrappeMediaChecks(), FrappeBudgetStore(), LazyStorage(), workspace_manager(),
         lambda entry: build_image_provider(entry, frappe_conf_get()), SkillRegistry(),
         enqueue, settings=settings, log_error=_log_error, llm_for=_llm_for(settings.allow_fake),
-        ai_quota=_reserve_ai, runlog_for=_runlog_for, notify_finished=_notify_finished)
+        ai_quota=_reserve_ai, runlog_for=_runlog_for, notify_finished=_notify_finished,
+        provider_ready=_provider_ready)

@@ -69,6 +69,12 @@ class PromptOut(BaseModel):
         return value
 
 
+class SvgOut(BaseModel):
+    model_config = {"extra": "ignore"}
+    svg: str = Field(min_length=50, max_length=300000)
+    alt_text: str = Field(default="", max_length=300)
+
+
 class SlideOut(BaseModel):
     model_config = {"extra": "ignore"}
     title: str = Field(min_length=1, max_length=80)
