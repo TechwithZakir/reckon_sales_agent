@@ -90,6 +90,29 @@ class StoryboardTests(unittest.TestCase):
             self.assertFalse(fallback.used_llm)
             self.assertEqual(fallback.storyboard, sb.deterministic_storyboard(request()))
 
+    def test_voiceover_rewrite_is_told_the_character_limit(self):
+        """Live (erpdev): without the limit every rewrite was too long, was rejected, and the plain cut ended mid-sentence."""
+        class Spy:
+            def complete_json(self, system, user, schema, max_tokens=0):
+                self.user = user
+                return {"narration": "Short and clear."}
+        spy = Spy()
+        long_text = "Our app puts orders, stock, credit limits and invoices in one place for the whole team. " * 4
+        out = sb.shorten_narration(SK, spy, long_text, "English", 6.0)
+        limit = int(6.0 * sb.CHARS_PER_SECOND * sb.SPEECH_SLACK)
+        self.assertEqual(out, "Short and clear.")
+        self.assertIn(f"Longest allowed: {limit - 10} characters", spy.user)
+
+        class TooLongThenOk:
+            def __init__(self): self.users = []
+            def complete_json(self, system, user, schema, max_tokens=0):
+                self.users.append(user)
+                return {"narration": "x" * 400} if len(self.users) == 1 else {"narration": "Fits now."}
+        retry = TooLongThenOk()
+        self.assertEqual(sb.shorten_narration(SK, retry, long_text, "English", 6.0), "Fits now.")
+        self.assertIn("too long", retry.users[1])
+        self.assertNotIn("too long", retry.users[0])
+
     def test_llm_over_length_rejected(self):
         class Long:
             def complete_json(self, *a, **k):

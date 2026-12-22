@@ -13,7 +13,7 @@ Rewrite a scene's narration so it sounds natural when spoken and fits the scene'
 
 ## Input schema
 ```json
-{"type": "object", "required": ["narration", "language", "seconds"], "properties": {"narration": {"type": "string"}, "language": {"type": "string", "enum": ["English", "Bangla"]}, "seconds": {"type": "number"}, "tone": {"type": "string"}}}
+{"type": "object", "required": ["narration", "language", "seconds"], "properties": {"narration": {"type": "string"}, "language": {"type": "string", "enum": ["English", "Bangla"]}, "seconds": {"type": "number"}, "max_chars": {"type": "integer"}, "tone": {"type": "string"}}}
 ```
 
 ## Output schema

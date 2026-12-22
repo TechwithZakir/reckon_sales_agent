@@ -3,6 +3,7 @@ inside them.
 
 Language: {language}
 Time available in seconds: {seconds}
+Longest allowed: {max_chars} characters. Stay under it and finish on a complete sentence; leave out detail rather than run over.
 
 Tone:
 {tone}
