@@ -223,4 +223,7 @@ scheduler_events = {
 fixtures = [{"dt": "Role", "filters": [["name", "in", list(_c.SAAS_ROLES)]]}]
 
 # The Conversation dock: a chat that stays open while the Desk changes pages.
+# The run log (what a media job used and cost, step by step) on the job and asset forms.
+doctype_js = {"Media Generation Job": "public/js/rsa_run_log.js", "Video Generation Job": "public/js/rsa_run_log.js",
+              "Media Asset": "public/js/rsa_run_log.js"}
 app_include_js = [f"/assets/reckon_sales_agent/js/{name}?v={_asset_version(name)}" for name in ("sales_dock.js", "rsa_help.js", "rsa_lists.js", "rsa_tables.js", "rsa_limits.js")]  # the dock, and a Help guide on every page

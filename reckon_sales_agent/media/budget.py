@@ -40,6 +40,9 @@ class UsageRow:
     output_tokens: int = 0
     latency_ms: int = 0
     response_meta: str = ""
+    effort: str = ""                 # AI rows: how hard the model was asked to think
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
     @property
     def counted(self) -> float:
@@ -95,7 +98,8 @@ def reconcile(store: BudgetStore, usage: str, actual: float, provider: str | Non
         return row
     fields = {"status": RECONCILED, "actual_cost": round(actual, 6)}
     fields.update({k: v for k, v in details.items()
-                   if k in ("resolution", "input_tokens", "output_tokens", "latency_ms", "response_meta")})
+                   if k in ("resolution", "input_tokens", "output_tokens", "latency_ms", "response_meta",
+                                            "effort", "cache_read_tokens", "cache_write_tokens")})
     if provider:
         fields.update(provider=provider, model=model or row.model)
     store.update(usage, **fields)

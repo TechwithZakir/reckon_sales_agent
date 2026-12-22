@@ -80,6 +80,19 @@ Open **In progress**. Each request shows the first words of its description, a s
 
 ![In progress](images/media-and-approval/11-media-in-progress.png)
 
+### Task 3a: See what a job used and what it cost (run log)
+
+Every picture, carousel and video keeps a step-by-step log. It shows which AI model was used and how hard it was asked to think (effort), how many tokens went in and out (and how many came from the cache), what it cost in US dollars, how long it took, how many retries and changes there were, and one plain sentence for every step: what was asked, what came back, each retry and each quality check.
+
+1. In **Media Studio** open **In progress** and press **What it used and cost** under a job. In **Video Studio** press the same button on the video list.
+2. Or open the job itself (**Media Generation Job** or **Video Generation Job**) or the **Media Asset**: the log is under **Step by step**; the totals are in the section above it.
+3. Read the top boxes first: total cost, AI cost, tokens in and out, time, retries. A carousel adds up its slides.
+4. If a box says **price not set**, the AI model has no price in the price table, so the cost shown is at least that much (never zero).
+
+The usage page (**Costs and usage**) also shows what the AI itself cost this month, by model.
+
+**Alert when a job finishes.** When a picture, carousel or video is ready, did not work, or is blocked (for example the AI account is paused at its usage limit), the person who asked gets a note in the bell and one email: what was made, the AI model, tokens in and out, cost, and a link to the record. A failure says why in plain words. A carousel sends one alert, not one per slide. Admins set this per company in **Sales Agent Settings → Alerts when a picture or video is finished**: switch it on or off (on by default), send it to the person who asked, and add other users or email addresses.
+
 ### Task 4: Look at, approve or reject pictures
 Open **Your pictures**. Each card shows the picture (or a video player), its approval label (*Waiting for approval*, *Approved*, *Rejected*), the version, the file name and these buttons:
 

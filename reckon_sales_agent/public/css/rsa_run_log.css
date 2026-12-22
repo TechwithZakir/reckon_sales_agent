@@ -1,0 +1,27 @@
+/* The run log (Media Studio, job forms). Reckon Aura variables when present, Frappe's otherwise (light and dark). */
+.rsa-runlog {
+	--rl-card: var(--aura-surface, var(--card-bg, #fff));
+	--rl-line: var(--aura-line, var(--border-color, #e3e5ea));
+	--rl-muted: var(--aura-muted, var(--text-muted, #6b7280));
+	--rl-accent: var(--aura-accent, var(--primary, #2a78d6));
+	display: flex; flex-direction: column; gap: 10px; font-size: 13px;
+}
+.rsa-runlog-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.rsa-runlog-stat { background: var(--rl-card); border: 1px solid var(--rl-line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.rsa-runlog-stat span { color: var(--rl-muted); font-size: 11px; }
+.rsa-runlog-stat b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.rsa-runlog-models, .rsa-runlog-muted, .rsa-runlog-detail, .rsa-runlog-empty { color: var(--rl-muted); font-size: 12px; }
+.rsa-runlog-detail { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
+.rsa-runlog-empty { padding: 16px 4px; text-align: center; }
+.rsa-runlog-warn { border: 1px solid var(--aura-warn-fg, #e0a800); border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+.rsa-runlog-scroll { overflow-x: auto; }
+.rsa-runlog-table { width: 100%; border-collapse: collapse; }
+.rsa-runlog-table th { text-align: left; font-size: 11px; color: var(--rl-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--rl-line); }
+.rsa-runlog-table td { padding: 8px; border-bottom: 1px solid var(--rl-line); vertical-align: top; }
+.rsa-runlog-n, .rsa-runlog-cost { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rsa-runlog-kind { border: 1px solid var(--rl-line); border-radius: 999px; padding: 1px 8px; font-size: 11px; white-space: nowrap; }
+.rsa-runlog-badge { border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 600; border: 1px solid var(--rl-line); white-space: nowrap; }
+.rsa-runlog-badge.ok { color: var(--aura-ok-fg, #1b7f4b); border-color: var(--aura-ok-fg, #1b7f4b); }
+.rsa-runlog-badge.bad { color: var(--aura-bad-fg, #b42318); border-color: var(--aura-bad-fg, #b42318); }
+.rsa-media-usage-line { color: var(--aura-muted, var(--text-muted, #6b7280)); font-size: 12px; }
+@media (max-width: 600px) { .rsa-runlog-stats { grid-template-columns: repeat(2, 1fr); } }

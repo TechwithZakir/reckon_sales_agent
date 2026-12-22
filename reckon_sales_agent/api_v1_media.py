@@ -168,7 +168,7 @@ def _view(asset) -> dict:
 def _job_view(job: dict) -> dict:
     """A job as the page shows it. Only known, plain fields pass through."""
     keep = ("name", "job_id", "status", "campaign", "asset_type", "brief", "estimated_cost", "actual_cost", "progress",
-            "message", "approval_required", "assets", "created_at", "modified_at", "language", "aspect_ratio", "asset")
+            "message", "approval_required", "assets", "created_at", "modified_at", "language", "aspect_ratio", "asset", "usage")
     out = {k: job[k] for k in keep if k in job}
     if isinstance(out.get("message"), str):
         out["message"] = out["message"][:300]
@@ -440,6 +440,42 @@ def _draft_still_there(service, company: str, asset) -> bool:
         return True
 
 
+# --------------------------------------------------------------------------- run log (what a job did, used and cost)
+
+
+def _run_log(company: str, run_doctype: str, run_name: str) -> dict:
+    """Seam: steps and totals from the Frappe store (replaced in tests)."""
+    from reckon_sales_agent.media import runlog_frappe
+
+    return runlog_frappe.run_log(company, run_doctype, run_name)
+
+
+def _job_company(run_doctype: str, run_name: str) -> str | None:
+    """Seam: the Company that owns a job, read from the database."""
+    return frappe.db.get_value(run_doctype, run_name, "company")
+
+
+@frappe.whitelist(methods=["GET"])
+def get_run_log(job_id: str, job_type: str = "media") -> dict:
+    """The step-by-step log of one picture, carousel or video job: provider, model, effort, tokens, cost, time, retries and
+    a plain sentence for every step, with the totals. Only the person's own Company; a job of another Company answers
+    exactly like a job that does not exist."""
+    _require_user()
+    job_id = _clean_name(job_id, "a job")
+    doctype = "Video Generation Job" if str(job_type) == "video" else "Media Generation Job"
+    owner = _job_company(doctype, job_id)
+    if not owner or (owner != _company() and not _is_platform_staff()):
+        frappe.throw(_("That job cannot be found."), frappe.PermissionError)
+    return _run_log(owner, doctype, job_id)
+
+
+def _is_platform_staff() -> bool:
+    """Platform staff (vendor roles) may read any Company's log; everyone else only their own."""
+    from reckon_sales_agent.tenant import is_system_actor
+
+    return bool(is_system_actor())
+
+
 # --------------------------------------------------------------------------- job list (RSA-5xx: survives a refresh)
 
 
@@ -644,4 +680,14 @@ def get_usage_overview(period: str | None = None) -> dict:
     return {"period": str(period), "currency": "USD", "monthly_limit": round(limit, 2),
             "spent": round(float(data.get("total_counted") or 0), 4), "remaining": round(float(data.get("remaining") or 0), 4),
             "actual": round(float(data.get("actual") or 0), 4), "waiting": round(float(data.get("reserved_estimate") or 0), 4),
-            "pictures_and_videos": int(data.get("images") or 0), "by_kind": kinds}
+            "pictures_and_videos": int(data.get("images") or 0), "by_kind": kinds, "ai": _ai_summary(company, str(period))}
+
+
+def _ai_summary(company: str, period: str) -> dict:
+    """What the AI itself cost this month (tokens and dollars per model), from the run log. Not part of the picture budget."""
+    try:
+        from reckon_sales_agent.media import runlog_frappe
+
+        return runlog_frappe.company_summary(company, period)
+    except Exception:  # noqa: BLE001 - the page still shows the picture costs
+        return {"available": False}

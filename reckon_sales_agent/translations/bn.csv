@@ -5994,3 +5994,22 @@ a business listing (Google Maps),ব্যবসার তালিকা (Googl
 a list your team imported,আপনার টিমের ইমপোর্ট করা তালিকা
 sample data,নমুনা তথ্য
 "The Review Threshold cannot be higher than the Qualify Threshold, and both must be between 0 and 100.","রিভিউয়ের সীমা যোগ্যতার সীমার চেয়ে বেশি হতে পারবে না। দুটোই 0 থেকে 100-এর মধ্যে হতে হবে।"
+AI calls,এআই কল
+AI cost,এআই খরচ
+Changes,পরিবর্তন
+From cache,ক্যাশ থেকে
+Nothing has been recorded for this job yet.,এই কাজের জন্য এখনো কিছু লেখা হয়নি।
+Retries,পুনরায় চেষ্টা
+Retry,আবার চেষ্টা
+The log could not be loaded.,লগ লোড করা যায়নি।
+Tokens in,টোকেন ইন
+Tokens out,টোকেন আউট
+Total cost,মোট খরচ
+What happened,কী ঘটেছে
+What happened and what it cost,কী ঘটেছে এবং কত খরচ হয়েছে
+What it used and cost,কী ব্যবহার হয়েছে ও কত খরচ
+in,ইন
+out,আউট
+"{0} AI call(s) used a model with no price set, so the cost shown is at least this much.","{0}টি এআই কলে এমন মডেল ব্যবহার হয়েছে যার দাম ঠিক করা নেই, তাই দেখানো খরচ কমপক্ষে এতটুকু।"
+{0} effort,{0} প্রচেষ্টা
+That job cannot be found.,কাজটি খুঁজে পাওয়া যায়নি।

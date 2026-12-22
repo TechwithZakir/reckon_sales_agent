@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-12-21 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -163,7 +163,11 @@
   "warmup_growth",
   "first_send_on",
   "conversation_retention_months",
-  "data_protection_json"
+  "data_protection_json",
+  "media_alerts_section",
+  "media_alert_enabled",
+  "media_alert_to_requester",
+  "media_alert_recipients"
  ],
  "fields": [
   {
@@ -1095,6 +1099,30 @@
    "options": "JSON",
    "hidden": 1,
    "description": "Set on the Data protection page."
+  },
+  {
+   "fieldname": "media_alerts_section",
+   "fieldtype": "Section Break",
+   "label": "Alerts when a picture or video is finished"
+  },
+  {
+   "fieldname": "media_alert_enabled",
+   "fieldtype": "Check",
+   "label": "Tell me when a picture or video is finished",
+   "default": "1",
+   "description": "A short note in the bell and an email: what was made, the AI model, tokens, cost, or why it did not work."
+  },
+  {
+   "fieldname": "media_alert_to_requester",
+   "fieldtype": "Check",
+   "label": "Send it to the person who asked for it",
+   "default": "1"
+  },
+  {
+   "fieldname": "media_alert_recipients",
+   "fieldtype": "Small Text",
+   "label": "Also send it to",
+   "description": "Users or email addresses, one per line."
   }
  ],
  "permissions": [

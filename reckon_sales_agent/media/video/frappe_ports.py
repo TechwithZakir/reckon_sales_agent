@@ -124,6 +124,18 @@ def _llm_factory(settings):
     return factory
 
 
+def _runlog_for(company: str, run_doctype: str, run_name: str, user: str):
+    from reckon_sales_agent.media import runlog_frappe
+
+    return runlog_frappe.recorder_for(company, run_doctype, run_name, user)
+
+
+def _notify_finished(run_doctype: str, run_name: str) -> None:
+    from reckon_sales_agent.media import run_alerts
+
+    run_alerts.queue_alert(run_doctype, run_name)
+
+
 def build() -> VideoStudioService:
     from reckon_sales_agent.providers.media.keys import frappe_conf_get
     from reckon_sales_agent.providers.video_factory import build_video_provider
@@ -161,4 +173,4 @@ def build() -> VideoStudioService:
         workspaces, lambda entry: build_video_provider(
             entry, frappe_conf_get(), clip_maker=clip_maker, real_media=real_media),
         SkillRegistry(), enqueue, assembler, preflight=preflight, settings=settings, log_error=_log_error,
-        llm_factory=_llm_factory(settings))
+        llm_factory=_llm_factory(settings), runlog_for=_runlog_for, notify_finished=_notify_finished)

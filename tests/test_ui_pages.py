@@ -17,7 +17,7 @@ PAGE_JS = {
     "drive_connection": PAGES / "drive_connection" / "drive_connection.js",
     "approval_inbox": PAGES / "approval_inbox" / "approval_inbox.js",
 }
-HELPERS = {n: JSDIR / f"{n}.js" for n in ("rsa_media", "rsa_video", "rsa_publish", "rsa_brand", "rsa_picker", "rsa_canva")}
+HELPERS = {n: JSDIR / f"{n}.js" for n in ("rsa_media", "rsa_video", "rsa_publish", "rsa_brand", "rsa_picker", "rsa_canva", "rsa_run_log")}
 ALL_JS = {**PAGE_JS, **HELPERS}
 # Every API module a screen may call, by the dotted name the JS uses.
 API_FILES = {f"reckon_sales_agent.{p.stem}.": p for p in APP.glob("api_v1_*.py")}

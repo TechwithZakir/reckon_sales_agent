@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-09 12:00:00.000000",
- "modified": "2026-12-13 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -35,7 +35,10 @@
   "output_tokens",
   "latency_ms",
   "response_meta",
-  "recorded_at"
+  "recorded_at",
+  "effort",
+  "cache_read_tokens",
+  "cache_write_tokens"
  ],
  "fields": [
   {
@@ -180,6 +183,24 @@
    "fieldname": "recorded_at",
    "fieldtype": "Datetime",
    "label": "Recorded at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "effort",
+   "fieldtype": "Data",
+   "label": "Effort",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cache_read_tokens",
+   "fieldtype": "Int",
+   "label": "Tokens read from cache",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cache_write_tokens",
+   "fieldtype": "Int",
+   "label": "Tokens written to cache",
    "read_only": 1
   }
  ],

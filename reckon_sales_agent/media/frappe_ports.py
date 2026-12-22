@@ -187,7 +187,9 @@ class FrappeBudgetStore:
                             currency=r.get("currency") or "USD", category=r.get("category") or "image",
                             row_type=r.get("row_type") or "Usage", resolution=r.get("resolution") or "",
                             input_tokens=int(r.get("input_tokens") or 0), output_tokens=int(r.get("output_tokens") or 0),
-                            latency_ms=int(r.get("latency_ms") or 0), response_meta=r.get("response_meta") or "")
+                            latency_ms=int(r.get("latency_ms") or 0), response_meta=r.get("response_meta") or "",
+                            effort=r.get("effort") or "", cache_read_tokens=int(r.get("cache_read_tokens") or 0),
+                            cache_write_tokens=int(r.get("cache_write_tokens") or 0))
 
     def rows(self, company, period):
         """Spend rows only. Metric rows (latency, fallbacks, errors) are read through ``metric_rows``."""
@@ -207,6 +209,8 @@ class FrappeBudgetStore:
                               "currency": row.currency, "resolution": row.resolution,
                               "input_tokens": row.input_tokens, "output_tokens": row.output_tokens,
                               "latency_ms": row.latency_ms, "response_meta": row.response_meta,
+                              "effort": row.effort, "cache_read_tokens": row.cache_read_tokens,
+                              "cache_write_tokens": row.cache_write_tokens,
                               "recorded_at": frappe.utils.now_datetime()})
         doc.insert(ignore_permissions=True)
         return doc.name
@@ -309,6 +313,18 @@ def _llm_for(allow_fake: bool):
     return pick
 
 
+def _runlog_for(company: str, run_doctype: str, run_name: str, user: str):
+    from reckon_sales_agent.media import runlog_frappe
+
+    return runlog_frappe.recorder_for(company, run_doctype, run_name, user)
+
+
+def _notify_finished(run_doctype: str, run_name: str) -> None:
+    from reckon_sales_agent.media import run_alerts
+
+    run_alerts.queue_alert(run_doctype, run_name)
+
+
 def build() -> MediaStudioService:
     from reckon_sales_agent.providers.media.factory import build_image_provider
     from reckon_sales_agent.providers.media.keys import frappe_conf_get
@@ -322,4 +338,4 @@ def build() -> MediaStudioService:
         FrappeMediaRepo(), FrappeMediaChecks(), FrappeBudgetStore(), LazyStorage(), workspace_manager(),
         lambda entry: build_image_provider(entry, frappe_conf_get()), SkillRegistry(),
         enqueue, settings=settings, log_error=_log_error, llm_for=_llm_for(settings.allow_fake),
-        ai_quota=_reserve_ai)
+        ai_quota=_reserve_ai, runlog_for=_runlog_for, notify_finished=_notify_finished)

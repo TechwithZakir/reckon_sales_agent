@@ -32,7 +32,8 @@ from reckon_sales_agent.contracts.errors import (
 )
 from reckon_sales_agent.contracts.media import MediaAssetView, MediaGenerationRequest, MediaJobRef
 from reckon_sales_agent.media import budget as bud
-from reckon_sales_agent.media import imaging
+from reckon_sales_agent.media import imaging, runalert
+from reckon_sales_agent.media import runlog as rl
 from reckon_sales_agent.media.approval import check_can_decide
 from reckon_sales_agent.media.brand import BrandRules, banned_claims_in, brand_summary
 from reckon_sales_agent.media.carousel import DEFAULT_SLIDES, CarouselPlan, plan_carousel
@@ -123,11 +124,17 @@ class _LlmMeter:
         gate = self.service.ai_quota
         return True if gate is None else bool(gate(self.company))
 
-    def record(self, skill, model, ok, input_chars, output_chars, latency_ms, note="") -> None:
+    def record(self, skill, model, ok, input_chars, output_chars, latency_ms, note="", call=None) -> None:
         try:
             row = bud.metric_row(self.company, self.job, self.service._period(), "llm", model or "unknown", "llm", 1.0,
                                  "call", f"skill={skill}; ok={ok}; {note}".strip("; "), latency_ms)
             row.input_tokens, row.output_tokens = input_chars // 4, output_chars // 4      # estimate: ~4 characters a token
+            if call is not None:                       # the provider's own numbers replace the estimate
+                row.input_tokens, row.output_tokens = call.input_tokens, call.output_tokens
+                row.actual_cost = float(call.cost_usd or 0.0)      # a Metric row: shown, never counted in the picture budget
+                row.provider = call.provider or row.provider
+                row.effort, row.cache_read_tokens, row.cache_write_tokens = (call.effort, call.cache_read_tokens,
+                                                                             call.cache_write_tokens)
             self.service.budget_store.add(row)
         except Exception as exc:  # noqa: BLE001
             self.service._log_error("Media AI usage not recorded", exc)
@@ -141,7 +148,10 @@ class MediaStudioService:
                  log_error: Callable[[str, Exception], None] | None = None,
                  monotonic: Callable[[], float] = time.monotonic,
                  llm_for: Callable[[str], JsonLLM | None] | None = None,
-                 ai_quota: Callable[[str], bool] | None = None):
+                 ai_quota: Callable[[str], bool] | None = None,
+                 runlog_for: Callable[[str, str, str, str], rl.RunRecorder | None] | None = None,
+                 notify_finished: Callable[[str, str], None] | None = None):
+        self.runlog_for, self.notify_finished = runlog_for, notify_finished
         self.monotonic = monotonic
         self.llm_for, self.ai_quota = llm_for, ai_quota
         self.repo, self.checks, self.budget_store = repo, checks, budget_store
@@ -159,6 +169,12 @@ class MediaStudioService:
         return SkillRunner(self.skills, llm, _LlmMeter(self, company, job), self.monotonic)
 
     # ------------------------------------------------------------------ guards and lookups
+
+    def _recorder(self, job: dict) -> rl.RunRecorder | None:
+        """The run log writer for this job (None in tests that do not wire one)."""
+        if self.runlog_for is None or not job:
+            return None
+        return self.runlog_for(job["company"], "Media Generation Job", job["name"], job.get("requested_by") or "")
 
     def _guard(self, company: str, user: str, action: str) -> None:
         """Company live, subscription active, user allowed in that Company. Fails closed."""
@@ -304,10 +320,19 @@ class MediaStudioService:
             out.append({"job_id": job["name"], "asset_type": job["asset_type"], "status": state,
                         "brief": clean(job.get("brief") or "", 120), "estimated_cost": estimated,
                         "actual_cost": round(actual, 6), "created_at": str(job.get("creation") or ""),
-                        "asset": job.get("asset") or None})
+                        "asset": job.get("asset") or None, "usage": self._usage_view(job)})
             if len(out) >= size:
                 break
         return out
+
+    @staticmethod
+    def _usage_view(job: dict) -> dict:
+        """The numbers the job list shows under each job (full detail is in the run log)."""
+        return {"models": job.get("ai_models") or "", "input_tokens": int(job.get("ai_input_tokens") or 0),
+                "output_tokens": int(job.get("ai_output_tokens") or 0), "cache_tokens": int(job.get("ai_cache_tokens") or 0),
+                "ai_cost": float(job.get("ai_cost") or 0), "total_cost": float(job.get("total_run_cost") or 0),
+                "seconds": float(job.get("run_seconds") or 0), "retries": int(job.get("retry_count") or 0),
+                "price_missing": int(job.get("price_missing_calls") or 0)}
 
     def create_generation(self, company: str, user: str, request: MediaGenerationRequest) -> MediaJobRef:
         return self._create(company, user, request, source_asset=None, slide_count=DEFAULT_SLIDES)
@@ -349,9 +374,11 @@ class MediaStudioService:
             rules, brand = self._brand(company)
             carousel = request.asset_type == "carousel"
             plan: CarouselPlan | None = None
+            held = rl.RunRecorder(rl.BufferStore(), company, "", "")     # the plan is made before the job exists
             if carousel:
-                plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count,
-                                     runner=self._runner(company))
+                with rl.run_scope(held):
+                    plan = plan_carousel(self.skills, request.brief, request.language, rules, slide_count,
+                                         runner=self._runner(company))
             count = len(plan.slides) if plan else 1
             limit_each = (request.budget_limit / count) if request.budget_limit is not None else None
             decision = self._route(company, request.provider_tier, request.language, brand, bool(references), limit_each)
@@ -403,6 +430,15 @@ class MediaStudioService:
                 if parent:
                     self.repo.update_job(parent, status="cancelled", error_code="not_created")
                 raise
+            for kept in (held.store.steps(company, "", "") if parent else []):      # the plan's steps now belong to the job
+                recorder = self._recorder({"company": company, "name": parent, "requested_by": user})
+                if recorder:
+                    recorder.add(kept)
+            if parent:
+                rec = self._recorder({"company": company, "name": parent, "requested_by": user})
+                if rec:
+                    rec.add(rl.Step(rl.KIND_NOTICE, "Carousel requested", f"{count} slides planned for: {rl.excerpt(request.brief)}",
+                                    rl.INFO))
             for name, _usage in created:
                 self._enqueue(name, "generate")
             return MediaJobRef(job_id=parent or created[0][0], status="queued", estimated_cost=estimate,
@@ -437,6 +473,7 @@ class MediaStudioService:
             "error_code": job.get("error_code") or None, "error": job.get("error_message") or None,
             "fallbacks": json.loads(job["fallback_log"]) if job.get("fallback_log") else [],
             "can_retry_upload": self._can_retry_upload(job), "campaign": job.get("campaign") or None,
+            "usage": self._usage_view(job),
         }
         if kids:
             view["actual_cost"] = round(sum(float(k.get("actual_cost") or 0) for k in kids), 6)
@@ -568,12 +605,62 @@ class MediaStudioService:
     # ------------------------------------------------------------------ worker: generate
 
     def run_generation(self, job_id: str) -> str:
-        """RQ worker. Idempotent: a duplicate or late run of a job that is not queued does nothing."""
+        """RQ worker. Idempotent: a duplicate or late run of a job that is not queued does nothing.
+
+        Everything the job uses is written to its run log, and when it finishes (ready, failed or blocked) the person
+        who asked is told: ``notify_finished`` queues the alert, whose worker checks the Company and permission again."""
         job = self.repo.get_job(job_id)
         if not job:
             return "missing"
         if job["status"] != "queued":
             return "skipped"
+        recorder = self._recorder(job)
+        with rl.run_scope(recorder):
+            rl.note(rl.KIND_NOTICE, "Started", self._started_text(job), rl.INFO)
+            result = self._run_generation(job_id)
+            self._close_log(job_id, result, recorder)
+        self._announce(job_id, result)
+        return result
+
+    @staticmethod
+    def _started_text(job: dict) -> str:
+        kind = {"carousel": "a carousel slide", "image": "a picture"}.get(job.get("asset_type") or "image", "a picture")
+        slide = f" (slide {job['slide_no']})" if job.get("slide_no") else ""
+        return (f"Asked for {kind}{slide}, shape {job.get('aspect_ratio') or '1:1'}, language {job.get('language') or 'English'}. "
+                f"Your words: {rl.excerpt(job.get('brief') or '')}")
+
+    def _close_log(self, job_id: str, result: str, recorder: rl.RunRecorder | None) -> None:
+        fresh = self.repo.get_job(job_id) or {}
+        if result == "failed":
+            outcome = runalert.outcome_for(fresh.get("status") or "failed", fresh.get("error_message") or "", fresh.get("error_code") or "")
+            rl.note(rl.KIND_NOTICE, "Stopped: it did not work" if outcome == runalert.FAILED else "Stopped: blocked",
+                    fresh.get("error_message") or "Something went wrong.", rl.FAILED if outcome == runalert.FAILED else rl.BLOCKED)
+        elif result == "cancelled":
+            rl.note(rl.KIND_NOTICE, "Stopped by you", "The job was cancelled before it finished.", rl.INFO)
+        elif result == "needs_review":
+            rl.note(rl.KIND_NOTICE, "Ready for your review", "The picture waits for your approval before it is saved to Google Drive.", rl.DONE)
+        if recorder:
+            recorder.refresh()
+            self.repo.commit()
+
+    def _announce(self, job_id: str, result: str) -> None:
+        """Queue the 'it is finished' alert: one per picture, one per carousel (when its last slide ends)."""
+        if self.notify_finished is None or result not in ("needs_review", "failed"):
+            return
+        try:
+            job = self.repo.get_job(job_id) or {}
+            target = job_id
+            if job.get("parent_job"):
+                kids = self.repo.children(job["parent_job"])
+                if any(k["status"] in ("queued", "generating", "quality_check") for k in kids):
+                    return
+                target = job["parent_job"]
+            self.notify_finished("Media Generation Job", target)
+        except Exception as exc:  # noqa: BLE001 - an alert problem never fails the job
+            self._log_error("Media alert not queued", exc)
+
+    def _run_generation(self, job_id: str) -> str:
+        job = self.repo.get_job(job_id)
         company, user = job["company"], job["requested_by"]
         if job.get("operation") in DERIVED_OPS:
             return self._run_derived(job)
@@ -621,6 +708,7 @@ class MediaStudioService:
         # prompt (skill) --------------------------------------------------------------------------------------
         llm_note = ""
         if job.get("source_asset"):
+            rl.note(rl.KIND_REVISION, "Changing an existing picture", f"Change asked for: {rl.excerpt(job.get('brief') or '')}", rl.INFO)
             variation = self.skills.get("image-variation")
             original = json.loads(job["plan"]).get("original_brief", "") if job.get("plan") else ""
             prompt, pins = clean(f"{original} Change: {job['brief']}", 3500), variation.pin
@@ -649,6 +737,9 @@ class MediaStudioService:
             except (ProviderUnavailable, Timeout, ProviderRejected) as exc:
                 self._metric(company, job_id, entry, "provider_error", unit=classify_provider_error(exc),
                              meta=exc.code)
+                rl.note(rl.KIND_IMAGE, "The picture service did not work", exc.message_for_user, rl.FAILED,
+                        provider=entry.spec.provider, model=entry.spec.model, cost_usd=0.0,
+                        duration_ms=int((self.monotonic() - started) * 1000))
                 if isinstance(exc, ProviderRejected) and exc.code != "provider_auth":
                     raise                              # a policy refusal would be refused elsewhere too
                 tried.append(entry.key)
@@ -657,6 +748,9 @@ class MediaStudioService:
                     self.repo.update_job(job_id, fallback_log=json.dumps(log))
                     raise
                 entry, record = step
+                rl.note(rl.KIND_RETRY, "Trying another picture service",
+                        f"Switched from {record.from_model} to {record.to_model}.", rl.INFO,
+                        provider=entry.spec.provider, model=entry.spec.model)
                 log.append(record.as_log())
                 self._metric(company, job_id, entry, "fallback", meta=f"{record.from_model}->{record.to_model}")
         self.repo.update_job(job_id, fallback_count=len(log), latency_ms=latency)
@@ -678,6 +772,11 @@ class MediaStudioService:
                                    "unusable output")
         report.checks.append(Check("ai_vision", INFO, VISION_NOTE))
         price = entry.price_per_image()
+        rl.note(rl.KIND_IMAGE, "Drew the picture",
+                f"Asked {entry.spec.provider} ({entry.spec.model}) for a {job['aspect_ratio']} picture. "
+                f"It returned a {facts.width}x{facts.height} picture.", rl.DONE, provider=entry.spec.provider,
+                model=entry.spec.model, input_tokens=result.usage.input_tokens, output_tokens=result.usage.output_tokens,
+                cost_usd=price, duration_ms=latency)
         bud.reconcile(self.budget_store, job["usage"], price, entry.spec.provider, entry.spec.model,
                       resolution=f"{facts.width}x{facts.height}", input_tokens=result.usage.input_tokens,
                       output_tokens=result.usage.output_tokens, latency_ms=latency,
@@ -692,6 +791,9 @@ class MediaStudioService:
         advance(store, snap, s.QUALITY_CHECK)
         status = "failed" if not report.passed else "needs_attention" if report.notes() else "passed"
         notes = "\n".join(report.notes())
+        rl.note(rl.KIND_CHECK, "Quality checks",
+                "All checks passed." if status == "passed" else notes or "The checks found a problem.",
+                rl.DONE if status == "passed" else rl.FAILED if status == "failed" else rl.INFO)
         approval = "draft" if status == "failed" else "pending_approval"
         change = ("Generated from the brief. " + llm_note + " " + " ".join(report.info()[-1:])).strip() \
             if not job.get("source_asset") else ""
@@ -920,8 +1022,15 @@ class MediaStudioService:
     def _upload(self, job: dict) -> None:
         """Run or resume the Drive stages for an approved job. A failure keeps the temp file and can be retried."""
         proc, company = job["processing_job"], job["company"]
+        with rl.run_scope(self._recorder(job)):
+            return self._upload_steps(job, proc, company)
+
+    def _upload_steps(self, job: dict, proc: str, company: str) -> None:
         snap = run_drive_stages(proc, company, self.repo.processing_store(), self.storage, self.workspaces,
                                 self._commit_metadata)
+        rl.note(rl.KIND_UPLOAD, "Saved to Google Drive" if snap.status == s.COMPLETED else "Saving to Google Drive did not finish",
+                "Approved, saved and checked in your Google Drive." if snap.status == s.COMPLETED
+                else "It will be retried; your approval is recorded.", rl.DONE if snap.status == s.COMPLETED else rl.FAILED)
         if snap.status == s.COMPLETED:
             self.repo.update_job(job["name"], status="completed", error_code="", error_message="",
                                  drive_upload_status="Verified")

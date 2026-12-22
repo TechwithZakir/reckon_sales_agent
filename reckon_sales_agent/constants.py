@@ -78,6 +78,7 @@ COMPANY_DOCTYPES = (
     "Media Asset Revision",
     "Media Generation Job",
     "Media Generation Usage",
+    "Media Run Log",
     "Media Approval",
     "Brand Profile",
     "Video Generation Job",

@@ -37,6 +37,8 @@ from reckon_sales_agent.contracts.errors import (
 from reckon_sales_agent.contracts.providers import ProviderCapability
 from reckon_sales_agent.contracts.video import Storyboard, VideoJobRef, VideoRequest
 from reckon_sales_agent.media import budget as bud
+from reckon_sales_agent.media import runalert
+from reckon_sales_agent.media import runlog as rl
 from reckon_sales_agent.media.brand import BrandRules, banned_claims_in
 from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
 from reckon_sales_agent.media.prompting import JsonLLM, clean
@@ -103,7 +105,10 @@ class VideoStudioService:
                  *, preflight: Callable[[], None] | None = None, llm: JsonLLM | None = None,
                  settings: VideoSettings | None = None, now: Callable[[], float] = time.time,
                  llm_factory: Callable[[str], JsonLLM | None] | None = None,
-                 log_error: Callable[[str, Exception], None] | None = None):
+                 log_error: Callable[[str, Exception], None] | None = None,
+                 runlog_for: Callable[[str, str, str, str], rl.RunRecorder | None] | None = None,
+                 notify_finished: Callable[[str, str], None] | None = None):
+        self.runlog_for, self.notify_finished = runlog_for, notify_finished
         self.repo, self.media, self.checks, self.budget_store = repo, media, checks, budget_store
         self.storage, self.workspaces, self.provider_factory = storage, workspaces, provider_factory
         self.skills, self._enqueue, self.assembler_factory = skills, enqueue, assembler_factory
@@ -224,7 +229,9 @@ class VideoStudioService:
             references = self._check_references(company, request.reference_asset_ids)
             rules, brand = self._brand(company)
             writer = self.llm_factory(company) if self.llm_factory else self.llm
-            result = sb.create_storyboard(self.skills, request, rules, writer)
+            held = rl.RunRecorder(rl.BufferStore(), company, "", "")      # the storyboard is written before the job exists
+            with rl.run_scope(held), rl.step_label("Planning the video scenes", 1, "Sent the brief and your brand rules to the AI."):
+                result = sb.create_storyboard(self.skills, request, rules, writer)
             vopt.check_against(opts, result.storyboard)
             self._brand_check_overlays(opts, rules)
             plan, models = self._plan(company, result.storyboard, request.provider_tier, request.with_voiceover,
@@ -245,6 +252,12 @@ class VideoStudioService:
                 "message": ((result.note + " ") if result.note else "") + "Check the plan, then approve it to start creating scenes.",
                 **models})
             self.media.commit()
+            recorder = self._recorder({"company": company, "name": name, "requested_by": user})
+            if recorder:
+                for kept in held.store.steps(company, "", ""):
+                    recorder.add(kept)
+                recorder.add(rl.Step(rl.KIND_NOTICE, "Storyboard ready", f"{len(result.storyboard.scenes)} scenes planned for: "
+                                     f"{rl.excerpt(request.brief)}", rl.DONE))
             return VideoJobRef(job_id=name, status="storyboard_review", estimated_cost=plan.total, trace_id=trace)
 
     @staticmethod
@@ -506,12 +519,34 @@ class VideoStudioService:
     # ------------------------------------------------------------------ worker
 
     def run_job(self, job_id: str) -> str:
-        """RQ worker. Idempotent: a duplicate or late run of a job that is not queued does nothing."""
+        """RQ worker. Idempotent: a duplicate or late run of a job that is not queued does nothing. Every step, token and
+        cost goes to the job's run log; when it ends (ready, failed, blocked) the person who asked is told."""
         job = self.repo.get_job(job_id)
         if not job:
             return "missing"
         if job["status"] != "queued":
             return "skipped"
+        recorder = self._recorder(job)
+        with rl.run_scope(recorder):
+            rl.note(rl.KIND_NOTICE, "Started", f"Asked for a {job.get('target_seconds') or ''}-second video, shape "
+                    f"{job.get('aspect_ratio') or ''}, language {job.get('language') or ''}. Your words: {rl.excerpt(job.get('brief') or '')}",
+                    rl.INFO)
+            result = self._run_job(job_id)
+            fresh = self.repo.get_job(job_id) or {}
+            if result == "failed":
+                outcome = runalert.outcome_for("failed", fresh.get("error_message") or "", fresh.get("error_code") or "")
+                rl.note(rl.KIND_NOTICE, "Stopped: it did not work" if outcome == runalert.FAILED else "Stopped: blocked",
+                        fresh.get("error_message") or "Something went wrong.", rl.FAILED if outcome == runalert.FAILED else rl.BLOCKED)
+            elif result == "needs_review":
+                rl.note(rl.KIND_NOTICE, "Ready for your review", "The video waits for your approval before it is saved to Google Drive.", rl.DONE)
+            if recorder:
+                recorder.refresh()
+                self.media.commit()
+        self._announce(job_id, result)
+        return result
+
+    def _run_job(self, job_id: str) -> str:
+        job = self.repo.get_job(job_id)
         try:
             self._guard(job["company"], job["requested_by"], "create")
             self._check_reservations(job)
@@ -545,6 +580,19 @@ class VideoStudioService:
             self._stop(job, unexpected)
             return "failed"
         return "needs_review"
+
+    def _recorder(self, job: dict) -> rl.RunRecorder | None:
+        if self.runlog_for is None or not job:
+            return None
+        return self.runlog_for(job["company"], "Video Generation Job", job["name"], job.get("requested_by") or "")
+
+    def _announce(self, job_id: str, result: str) -> None:
+        if self.notify_finished is None or result not in ("needs_review", "failed"):
+            return
+        try:
+            self.notify_finished("Video Generation Job", job_id)
+        except Exception as exc:  # noqa: BLE001 - an alert problem never fails the job
+            self._log_error("Video alert not queued", exc)
 
     def _check_reservations(self, job: dict) -> None:
         keys = json.loads(job.get("usage_keys") or "{}")
@@ -624,6 +672,9 @@ class VideoStudioService:
             narration=" ".join(x.narration for x in board.scenes),
             visual_text=" ".join(x.visual_prompt for x in board.scenes), with_subtitles=wants_subs,
             subtitles_ok=bool(subtitle_file) and subtitle_ok), loudness, rules)
+        rl.note(rl.KIND_CHECK, "Video checks", "All checks passed." if report.passed and not report.notes()
+                else "\n".join(report.notes()) or "The checks found a problem.",
+                rl.DONE if report.passed and not report.notes() else rl.FAILED if not report.passed else rl.INFO)
         self._record(job, report, probe, output, proc, voice_file, subtitle_file)
 
     def _lock_acquired(self, job_id: str) -> None:
@@ -721,6 +772,8 @@ class VideoStudioService:
         self.workspaces.write(proc, name, [bytes(data)])
         price = round(entry.unit_price() * seconds, 6)
         vcost.settle_line(self.budget_store, usage, price, entry.spec.provider, entry.spec.model)
+        rl.note(rl.KIND_VIDEO, f"Scene {no} created", f"Asked {entry.spec.provider} ({entry.spec.model}) for a {seconds:g}-second clip.",
+                rl.DONE, provider=entry.spec.provider, model=entry.spec.model, cost_usd=price)
         self.repo.update_scene(scene["name"], status="done", clip_file=name, cost=price,
                                provider=entry.spec.provider, model=entry.spec.model, error_code="",
                                error_message="", drive_file_id="", checksum_sha256="", stored=0)
@@ -778,6 +831,7 @@ class VideoStudioService:
                                       "scene checksum mismatch", code="storage_read_failed")
 
     def _scene_failed(self, scene: dict, exc: SalesAgentError) -> None:
+        rl.note(rl.KIND_VIDEO, f"Scene {scene.get('scene_no')} did not work", exc.message_for_user, rl.FAILED)
         row = self.budget_store.get(scene.get("usage") or "")
         if row is not None:
             bud.release(self.budget_store, row.name)          # only frees a still-reserved line
@@ -852,8 +906,10 @@ class VideoStudioService:
             raise ProviderUnavailable("The voice service returned no audio. Try again.", "empty audio")
         name = "voice.mp3" if (meta or {}).get("format") == "mp3" else "voice.wav"
         self.workspaces.write(proc, name, [bytes(data)])
-        vcost.settle_line(self.budget_store, keys["voice"], round(entry.unit_price() * len(text), 6),
-                          entry.spec.provider, entry.spec.model)
+        voice_price = round(entry.unit_price() * len(text), 6)
+        vcost.settle_line(self.budget_store, keys["voice"], voice_price, entry.spec.provider, entry.spec.model)
+        rl.note(rl.KIND_VOICE, "Voice-over recorded", f"Asked {entry.spec.provider} ({entry.spec.model}) to read {len(text)} characters aloud.",
+                rl.DONE, provider=entry.spec.provider, model=entry.spec.model, cost_usd=voice_price)
         return name
 
     def _subtitles(self, job, board, brand, proc, voice_file, keys) -> tuple[str | None, bool]:

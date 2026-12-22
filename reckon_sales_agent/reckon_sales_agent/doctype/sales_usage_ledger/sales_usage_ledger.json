@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-10-19 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -21,7 +21,14 @@
   "period",
   "quantity",
   "reference_doctype",
-  "reference_name"
+  "reference_name",
+  "ai_section",
+  "feature",
+  "model",
+  "input_tokens",
+  "output_tokens",
+  "cache_tokens",
+  "cost_usd"
  ],
  "fields": [
   {
@@ -65,6 +72,48 @@
    "fieldtype": "Dynamic Link",
    "label": "Reference Name",
    "options": "reference_doctype"
+  },
+  {
+   "fieldname": "ai_section",
+   "fieldtype": "Section Break",
+   "label": "AI use (tokens and cost)"
+  },
+  {
+   "fieldname": "feature",
+   "fieldtype": "Data",
+   "label": "Used for",
+   "read_only": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "input_tokens",
+   "fieldtype": "Int",
+   "label": "Tokens in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "output_tokens",
+   "fieldtype": "Int",
+   "label": "Tokens out",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cache_tokens",
+   "fieldtype": "Int",
+   "label": "Tokens from cache",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_usd",
+   "fieldtype": "Float",
+   "label": "Cost (USD)",
+   "read_only": 1,
+   "precision": "6"
   }
  ],
  "permissions": [

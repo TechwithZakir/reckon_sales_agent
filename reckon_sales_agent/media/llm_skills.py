@@ -22,7 +22,9 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from reckon_sales_agent.media import runlog
 from reckon_sales_agent.media.skills import SkillRegistry, validate_output
+from reckon_sales_agent.providers import usage_capture
 
 BANGLA = re.compile(r"[ঀ-৿]")
 SECRET_LIKE = re.compile(r"(sk-[A-Za-z0-9_\-]{12,}|AIza[0-9A-Za-z_\-]{20,}|-----BEGIN|DATA>>>|<<<DATA|<untrusted_data)")
@@ -46,8 +48,9 @@ class LlmMeter(Protocol):
         """Count one AI call against the Company's plan; False when the monthly limit is used up."""
 
     def record(self, skill: str, model: str, ok: bool, input_chars: int, output_chars: int, latency_ms: int,
-               note: str = "") -> None:
-        """Write one non-spending ``llm`` usage row. Must not raise."""
+               note: str = "", call=None) -> None:
+        """Write one non-spending ``llm`` usage row. ``call`` (a ``usage_capture.CallRecord``) carries the real tokens and
+        cost when the provider reported them; without it the sizes are an estimate. Must not raise."""
 
 
 # --------------------------------------------------------------------------- validated outputs (one per skill)
@@ -159,24 +162,32 @@ class SkillRunner:
             extra_check: Callable[[BaseModel], None] | None = None) -> SkillRun:
         skill = self.skills.get(skill_name)
         run = SkillRun(skill_pin=skill.pin)
+        title = runlog.SKILL_TITLES.get(skill_name, "Asking the AI for help")
         if self.llm is None:
             run.note = NOTE_OFF
+            runlog.note(runlog.KIND_NOTICE, title, NOTE_OFF, runlog.INFO)
             return run
         if not skill.supports(language):
             run.note = "This skill does not support that language yet, so the standard rules were used."
+            runlog.note(runlog.KIND_NOTICE, title, run.note, runlog.INFO)
             return run
         user = skill.render(values, untrusted=untrusted)
         model_name = str(getattr(self.llm, "model", "") or "")
         for attempt in (1, 2):
             if self.meter is not None and not self.meter.reserve():
                 run.note = NOTE_QUOTA
+                runlog.note(runlog.KIND_NOTICE, title, NOTE_QUOTA, runlog.BLOCKED)
                 return run
             run.calls += 1
             started = self.monotonic()
             reason, retry, provider_down = "", True, False
+            what = ("Asked the AI again because its first answer could not be used. " if attempt == 2
+                    else "Sent the brief and your brand rules to the AI. ") + f"Step: {title.lower()}."
+            made: list = []
             try:
-                data = self.llm.complete_json(SYSTEM, user + (RETRY_HINT if attempt == 2 else ""),
-                                              skill.output_schema, max_tokens)
+                with runlog.step_label(title, attempt, what), usage_capture.capture() as made:
+                    data = self.llm.complete_json(SYSTEM, user + (RETRY_HINT if attempt == 2 else ""),
+                                                  skill.output_schema, max_tokens)
                 problems = validate_output(skill.output_schema, data) if isinstance(data, dict) else ["not an object"]
                 if problems:
                     raise ValueError("; ".join(str(p) for p in problems)[:120])
@@ -191,23 +202,32 @@ class SkillRunner:
                 retry = not any(k in text for k in _NO_RETRY)
                 provider_down = not any(k in text for k in _BAD_OUTPUT)
             else:
-                self._record(skill_name, model_name, True, user, parsed, started)
+                self._record(skill_name, model_name, True, user, parsed, started, call=made[-1] if made else None)
                 run.data, run.used_llm, run.note = parsed, True, ""
                 return run
             run.errors.append(reason)
             run.note = NOTE_PROVIDER if provider_down else NOTE_FALLBACK
-            self._record(skill_name, model_name, False, user, None, started, reason)
+            self._record(skill_name, model_name, False, user, None, started, reason, call=made[-1] if made else None)
+            if not provider_down and made:       # the AI answered, but the answer did not fit: say so on that step
+                runlog.update_last(status=runlog.FAILED, detail="The AI answered, but its answer could not be used "
+                                   f"({reason}).")
             if not retry:
+                runlog.note(runlog.KIND_NOTICE, title, run.note, runlog.INFO)
                 return run
+            if attempt == 1:
+                runlog.note(runlog.KIND_RETRY, title, "Trying once more with a reminder of the answer shape.", runlog.INFO,
+                            attempt=2)
+        runlog.note(runlog.KIND_NOTICE, title, run.note, runlog.INFO)
         return run
 
     def _record(self, skill: str, model: str, ok: bool, user: str, parsed: BaseModel | None, started: float,
-                note: str = "") -> None:
+                note: str = "", call=None) -> None:
         if self.meter is None:
             return
         out = len(parsed.model_dump_json()) if parsed is not None else 0
         try:
-            self.meter.record(skill, model, ok, len(user), out, int((self.monotonic() - started) * 1000), note)
+            args = (skill, model, ok, len(user), out, int((self.monotonic() - started) * 1000), note)
+            self.meter.record(*args, call=call) if call is not None else self.meter.record(*args)
         except Exception:  # noqa: BLE001 - accounting never fails the work
             pass
 

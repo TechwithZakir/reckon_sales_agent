@@ -10,7 +10,7 @@ from reckon_sales_agent.contracts.media import MediaGenerationRequest
 ROOT = Path(__file__).parents[1] / "reckon_sales_agent"
 DOCTYPES = ROOT / "reckon_sales_agent" / "doctype"
 NAMES = {"media_asset": "Media Asset", "media_asset_revision": "Media Asset Revision",
-         "media_generation_job": "Media Generation Job", "media_generation_usage": "Media Generation Usage",
+         "media_generation_job": "Media Generation Job", "media_generation_usage": "Media Generation Usage", "media_run_log": "Media Run Log",
          "media_approval": "Media Approval", "brand_profile": "Brand Profile", "model_registry": "Model Registry"}
 FORBIDDEN_TYPES = {"Attach", "Attach Image", "Long Text", "Text Editor", "Markdown Editor", "HTML Editor", "Code",
                    "Signature", "JSON", "Geolocation"}

@@ -135,6 +135,30 @@ def _remember_ai_reserve(usage_type: str, ledger_row: str) -> None:
         setattr(frappe.local, _LAST_AI_RESERVE, ledger_row)
 
 
+def record_ai_usage(record) -> None:
+    """Put what an AI call really used (model, tokens, cost) on the AI Call ledger row the caller reserved for it.
+
+    Same ledger, more detail: the row already counts the call against the monthly plan; now it also says which model
+    ran, how many tokens went in and out and what it cost. Several calls under one reservation add up. A call with
+    no reserved row (the reservation was taken back, or none was made) changes nothing. Never raises.
+    """
+    try:
+        row = getattr(frappe.local, _LAST_AI_RESERVE, None)
+        if not row:
+            return
+        owner = frappe.db.get_value("Sales Usage Ledger", row, ["company", "usage_type"], as_dict=True)
+        if not owner or owner.usage_type != USAGE_AI or (record.company and owner.company != record.company):
+            return
+        frappe.db.sql(
+            "update `tabSales Usage Ledger` set model = %s, feature = %s, input_tokens = coalesce(input_tokens, 0) + %s, "
+            "output_tokens = coalesce(output_tokens, 0) + %s, cache_tokens = coalesce(cache_tokens, 0) + %s, "
+            "cost_usd = coalesce(cost_usd, 0) + %s where name = %s",
+            (record.model[:140], record.feature[:140], int(record.input_tokens), int(record.output_tokens),
+             int(record.cache_read_tokens + record.cache_write_tokens), float(record.cost_usd or 0), row))
+    except Exception:  # noqa: BLE001 - accounting detail never fails the work
+        pass
+
+
 def refund_rejected_ai_call() -> bool:
     """Remove the AI Call row reserved for a call the AI account rejected (bad key, no credit).
 

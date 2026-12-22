@@ -115,7 +115,8 @@ def get_llm(company: str, feature: str | None = None):
                                 setup["model"], platform.ai_effort or "medium",
                                 bool(platform_dict.get("allow_company_ai_override")),
                                 company_override_active=bool(setup["source"] == "company" and company_dict.get("ai_model_override")))
-        return ClaudeProvider(key, model=model, effort=effort, scope=setup["scope"], base_url=setup["base_url"])
+        provider = ClaudeProvider(key, model=model, effort=effort, scope=setup["scope"], base_url=setup["base_url"])
+        return _meter(provider, company, feature)
     if setup["kind"] == "openai" and not key:
         return None
     if setup["custom_endpoint"]:
@@ -125,4 +126,18 @@ def get_llm(company: str, feature: str | None = None):
             validate_url(setup["base_url"])  # a tenant's endpoint must be a public address, never the internal network
         except UnsafeURL:
             return None
-    return OpenAICompatibleProvider(key, setup["model"], setup["base_url"], kind=setup["kind"], scope=setup["scope"])
+    return _meter(OpenAICompatibleProvider(key, setup["model"], setup["base_url"], kind=setup["kind"], scope=setup["scope"]),
+                  company, feature)
+
+
+def _meter(provider, company: str, feature: str | None):
+    """Say who asks and for what, and make sure the usage recorders are listening: every call of this provider then
+    reports its model, tokens and cost (``providers.usage_capture``) to the AI Call ledger and the media run log."""
+    provider.company, provider.feature = company, feature or ""
+    from reckon_sales_agent.media import runlog_frappe
+    from reckon_sales_agent.providers import usage_capture
+    from reckon_sales_agent.usage import record_ai_usage
+
+    runlog_frappe.install()
+    usage_capture.add_sink(record_ai_usage)
+    return provider

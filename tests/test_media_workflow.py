@@ -110,7 +110,7 @@ class ListJobsTests(Base):
         self.assertEqual([r["job_id"] for r in rows], [second.job_id, first.job_id])        # newest first
         row = rows[1]
         self.assertEqual(set(row), {"job_id", "asset_type", "status", "brief", "estimated_cost", "actual_cost",
-                                    "created_at", "asset"})
+                                    "created_at", "asset", "usage"})
         self.assertEqual(len(row["brief"]), 120)
         self.assertEqual(row["status"], "needs_review")
         self.assertTrue(row["asset"])

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any, Protocol
 
 
@@ -55,6 +56,26 @@ def plain_message(status, reason: str) -> str:
     if status == 400:
         return "The AI could not handle that request. Try again, or ask your administrator."
     return "The AI service did not answer. Try again shortly."
+
+
+def report_call(provider, started: float, usage=None, ok: bool = True, error: str = "", blocked: bool = False) -> None:
+    """Tell the usage layer what one AI request used (tokens, cost, time) so every screen shows the same numbers.
+    Counts and names only: no prompt, no answer, no key. Never raises."""
+    try:
+        from reckon_sales_agent.providers import ai_pricing, usage_capture
+
+        tokens = ai_pricing.tokens_from_usage(usage)
+        model = str(getattr(provider, "model", "") or "")
+        now = time.time()
+        usage_capture.emit(usage_capture.CallRecord(
+            provider=str(getattr(provider, "kind", "") or ""), model=model, effort=str(getattr(provider, "effort", "") or ""),
+            feature=str(getattr(provider, "feature", "") or ""), company=str(getattr(provider, "company", "") or ""),
+            ok=ok, error=error[:240], blocked=blocked, input_tokens=tokens.input, output_tokens=tokens.output,
+            cache_read_tokens=tokens.cache_read, cache_write_tokens=tokens.cache_write,
+            cost_usd=ai_pricing.cost_usd(model, tokens, ai_pricing.load_table()) if usage is not None else 0.0,
+            duration_ms=int(max(now - started, 0) * 1000), started_at=started, ended_at=now))
+    except Exception:  # noqa: BLE001 - accounting never fails the call
+        pass
 
 
 class LLMProvider(Protocol):
@@ -124,20 +145,25 @@ class ClaudeProvider:
         self.model = model
         self.scope = scope
         self.effort = effort if effort in {"low", "medium", "high"} else "medium"
+        self.company, self.feature = "", ""         # set by providers.factory.get_llm: who is asking and for what
 
-    def _fail(self, exc):
+    def _fail(self, exc, started: float | None = None):
         """The person-readable error for a failed request (and a pause when the account itself has the problem)."""
         import anthropic
 
         if isinstance(exc, anthropic.RateLimitError):
+            report_call(self, started or time.time(), None, False, "AI rate limit reached; try again later.")
             raise LLMError("AI rate limit reached; try again later.") from exc
         if isinstance(exc, anthropic.APIStatusError):
             # Live: every call failed with a bare "(400)"; the provider's reason (e.g. a low credit balance or an
             # unsupported option) is what the person needs to fix it. Keys never appear in these messages.
             reason = provider_reason(exc)
-            if blocks_account(exc.status_code, reason):
+            blocked = blocks_account(exc.status_code, reason)
+            if blocked:
                 _pause_ai(reason, self.scope)
+            report_call(self, started or time.time(), None, False, plain_message(exc.status_code, reason), blocked)
             raise LLMError(plain_message(exc.status_code, reason), detail=f"AI request failed ({exc.status_code}): {reason}") from exc
+        report_call(self, started or time.time(), None, False, "AI service unreachable.")
         raise LLMError("AI service unreachable.") from exc
 
     def _complete_compatible(self, system: str, user: str, schema: dict[str, Any], max_tokens: int) -> dict:
@@ -146,13 +172,16 @@ class ClaudeProvider:
 
         instructions = (f"{system}\n\nReply with one JSON object that matches this JSON schema exactly, and nothing else:\n"
                         f"{json.dumps(schema)}")
+        started = time.time()
         try:
             response = self.client.messages.create(model=self.model, max_tokens=max_tokens, system=instructions,
                                                    messages=[{"role": "user", "content": user}])
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as exc:
-            self._fail(exc)
+            self._fail(exc, started)
         if getattr(response, "stop_reason", "") == "max_tokens":
+            report_call(self, started, getattr(response, "usage", None), False, "The AI response was cut off.")
             raise LLMError("The AI response was cut off.")
+        report_call(self, started, getattr(response, "usage", None))
         text = "".join(block.text for block in response.content if getattr(block, "type", "") == "text")
         return parse_json(text)
 
@@ -161,6 +190,7 @@ class ClaudeProvider:
 
         if self.base_url:
             return self._complete_compatible(system, user, schema, max_tokens)
+        started = time.time()
         try:
             response = self.client.beta.messages.create(
                 model=self.model,
@@ -173,20 +203,28 @@ class ClaudeProvider:
                 fallbacks="default",
             )
         except anthropic.RateLimitError as exc:
+            report_call(self, started, None, False, "AI rate limit reached; try again later.")
             raise LLMError("AI rate limit reached; try again later.") from exc
         except anthropic.APIStatusError as exc:
             # Live: every call failed with a bare "(400)"; the provider's reason (e.g. a low credit balance or an
             # unsupported option) is what the person needs to fix it. Keys never appear in these messages.
             reason = provider_reason(exc)
-            if blocks_account(exc.status_code, reason):
+            blocked = blocks_account(exc.status_code, reason)
+            if blocked:
                 _pause_ai(reason, self.scope)
+            report_call(self, started, None, False, plain_message(exc.status_code, reason), blocked)
             raise LLMError(plain_message(exc.status_code, reason), detail=f"AI request failed ({exc.status_code}): {reason}") from exc
         except anthropic.APIConnectionError as exc:
+            report_call(self, started, None, False, "AI service unreachable.")
             raise LLMError("AI service unreachable.") from exc
+        usage = getattr(response, "usage", None)         # tokens are billed even when the answer is refused or cut off
         if response.stop_reason == "refusal":
+            report_call(self, started, usage, False, "The AI declined this request.")
             raise LLMError("The AI declined this request.")
         if response.stop_reason == "max_tokens":
+            report_call(self, started, usage, False, "The AI response was cut off.")
             raise LLMError("The AI response was cut off.")
+        report_call(self, started, usage)
         text = next((block.text for block in response.content if block.type == "text"), "")
         return parse_json(text)
 
@@ -207,6 +245,7 @@ class OpenAICompatibleProvider:
         self.scope = scope
         self.timeout = timeout
         self.session = session
+        self.effort, self.company, self.feature = "", "", ""
 
     def _post(self, payload: dict):
         import requests
@@ -230,6 +269,7 @@ class OpenAICompatibleProvider:
                                                                        "strict": True}},
             tokens: max_tokens,
         }
+        started = time.time()
         response = self._post(payload)
         if response.status_code == 400 and self.kind == "local":
             # Many local servers know JSON mode but not JSON schemas: put the schema in the instructions.
@@ -239,20 +279,28 @@ class OpenAICompatibleProvider:
             response = self._post(payload)
         if response.status_code >= 400:
             reason = http_reason(response)
-            if blocks_account(response.status_code, reason):
+            blocked = blocks_account(response.status_code, reason)
+            if blocked:
                 _pause_ai(reason, self.scope)
+            report_call(self, started, None, False, plain_message(response.status_code, reason), blocked)
             if response.status_code == 429:
                 raise LLMError(plain_message(429, reason), detail=f"AI rate limit reached: {reason}")
             raise LLMError(plain_message(response.status_code, reason), detail=f"AI request failed ({response.status_code}): {reason}")
         try:
-            choice = response.json()["choices"][0]
+            body = response.json()
+            choice = body["choices"][0]
         except (ValueError, KeyError, IndexError) as exc:
+            report_call(self, started, None, False, "The AI returned an unexpected response.")
             raise LLMError("The AI returned an unexpected response.") from exc
+        usage = body.get("usage") if isinstance(body, dict) else None
         message = choice.get("message") or {}
         if message.get("refusal"):
+            report_call(self, started, usage, False, "The AI declined this request.")
             raise LLMError("The AI declined this request.")
         if choice.get("finish_reason") == "length":
+            report_call(self, started, usage, False, "The AI response was cut off.")
             raise LLMError("The AI response was cut off.")
+        report_call(self, started, usage)
         return parse_json(message.get("content") or "")
 
 

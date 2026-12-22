@@ -355,6 +355,43 @@ def run() -> None:
         assert api_channels.save_settings({"tracking_domain": ""})["values"]["tracking_domain"] in ("", None)
 
     check("Spam score and tracking domain", insights)
+
+    def media_run_log():
+        # Steps, totals on the job, the Company summary and the finish alert, on the real tables.
+        from frappe.utils import nowdate
+
+        from reckon_sales_agent.media import run_alerts
+        from reckon_sales_agent.media import runlog as rl
+        from reckon_sales_agent.media import runlog_frappe as rf
+        from reckon_sales_agent.providers import usage_capture as uc
+
+        frappe.set_user("Administrator")
+        frappe.form_dict["company"] = company
+        job = frappe.get_doc({"doctype": "Media Generation Job", "company": company, "requested_by": "Administrator",
+                              "brief": "CI smoke picture", "asset_type": "image"}).insert(ignore_permissions=True)
+        recorder = rf.recorder_for(company, "Media Generation Job", job.name, "Administrator")
+        with rl.run_scope(recorder), rl.step_label("Writing the picture description", 1, "Sent the brief to the AI."):
+            uc.emit(uc.CallRecord(provider="anthropic", model="claude-sonnet-5-5", effort="medium", feature="media",
+                                  company=company, input_tokens=2000, output_tokens=300, cost_usd=0.0105, duration_ms=900))
+            rl.note(rl.KIND_CHECK, "Quality checks", "All checks passed.", rl.DONE)
+        log = rf.run_log(company, "Media Generation Job", job.name)
+        assert len(log["steps"]) == 2 and log["totals"]["ai_calls"] == 1, log["totals"]
+        row = frappe.db.get_value("Media Generation Job", job.name, ["ai_input_tokens", "ai_output_tokens", "ai_cost", "ai_models"], as_dict=True)
+        assert (row.ai_input_tokens, row.ai_output_tokens) == (2000, 300), row
+        assert "claude-sonnet-5-5" in row.ai_models, row
+        assert rf.company_summary(company, nowdate()[:7])["ai_calls"] >= 1
+        frappe.db.set_value("Media Generation Job", job.name, "status", "needs_review")
+        assert run_alerts.send_finish_alert("Media Generation Job", job.name) in ("sent", "nobody")
+        assert run_alerts.send_finish_alert("Media Generation Job", job.name) in ("skipped", "nobody")
+        try:
+            frappe.get_doc({"doctype": "Media Run Log", "company": company, "run_doctype": "Media Generation Job",
+                            "run_name": job.name, "kind": "Notice", "title": "x"}).insert(ignore_permissions=True).save()
+        except frappe.PermissionError:
+            pass
+        else:
+            raise AssertionError("a run log step could be edited")
+
+    check("Media run log and finish alert", media_run_log)
     frappe.db.rollback()  # leave the CI site as it was (the Company stays for the next run)
     if failures:
         raise AssertionError("Smoke test failed:\n" + "\n".join(failures))
