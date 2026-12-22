@@ -354,7 +354,7 @@ Left menu, **Sales Agent**, **Inbox**. Also **Open Conversations** on Home.
 | What you see | What to do |
 |---|---|
 | "Nothing is assigned to you right now." | The Mine tab is empty. Try **Not assigned** or **All**. |
-| "0 conversations shown" / "No conversations here." | No conversation matches. On the sandbox this showed even though Home reports 14 waiting (bug C-2). |
+| "0 conversations shown" / "No conversations here." | No conversation matches. On the sandbox this showed even though Home reports 14 waiting (bug C-2; fixed in `4ce2cb7`: leads that only had chat messages now get a conversation when the update runs, so the Inbox lists them). |
 | "One of the filters is not available." with **Try again** | Seen on **Mentions** (bug C-3). |
 
 ## Good to know

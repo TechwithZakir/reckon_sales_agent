@@ -493,7 +493,7 @@ name.
 - **"The post changed after approval, so it needs approval again before it publishes."** Submit and approve the post again.
 - **"This Facebook Page is already connected to another Company."** An enabled account with the same ID exists elsewhere.
 - **"A published post cannot be edited; create a new post."** Copy it with Duplicate and edit the copy.
-- **"Thresholds must satisfy ..."**: set Review no higher than Qualify, both between 0 and 100.
+- **"The Review Threshold cannot be higher than the Qualify Threshold ..."**: set Review no higher than Qualify, both between 0 and 100.
 - **A red "This account could not be reached" banner**: the platform rejected the key. Reconnect from Integrations.
 - **Add button on a system list**: you can press it as platform staff, but these rows are meant to be written by the app only.
 

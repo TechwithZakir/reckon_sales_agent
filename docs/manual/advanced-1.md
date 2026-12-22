@@ -162,7 +162,7 @@ Fields: Company, Campaign (required), Prospect, CRM Lead, Audience, Email, Phone
 
 ![Record](images/advanced-1/12-event-record.png)
 
-Fields: Company, Event Type, Campaign, Member, Message, Channel (for example Web Chat), Reply Class, Event Time, Detail. Two technical ids (Provider Message Id, Idempotency Key) are also shown and are hidden in the screenshot (A1-03). Read only for normal roles.
+Fields: Company, Event Type, Campaign, Member, Message, Channel (for example Web Chat), Reply Class, Event Time, Detail. Two technical ids (Provider Message Id, Idempotency Key) are kept for platform staff only and are not shown to company roles (A1-03, fixed in `4ce2cb7`, shows after the next deploy). Read only for normal roles.
 
 ## 7. Sales Campaign Insight (AI campaign advice)
 **What this is for.** An insight is a short piece of advice about how a campaign is doing, with the numbers behind it. The AI writes it when you ask for an analysis.
