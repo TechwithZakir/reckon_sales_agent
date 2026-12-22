@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8>
+<style>
+*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;overflow:hidden;position:relative;font-family:'Segoe UI','Nirmala UI',Arial,sans-serif;color:#0d2240;background:linear-gradient(135deg,#fff 0%,#f4f8fc 60%,#e3f1fb 100%)}
+.abs{position:absolute}.sc{position:absolute;inset:0}
+.h{position:absolute;left:90px;font-weight:700;letter-spacing:-1px}
+.card{position:absolute;background:#fff;border:2px solid #d6e3f0;border-radius:24px;box-shadow:0 14px 40px rgba(11,120,171,.12)}
+.chip{position:absolute;background:#fff;border:2px solid #d6e3f0;border-radius:16px;padding:12px 20px;font-size:26px;font-weight:600;box-shadow:0 8px 22px rgba(11,120,171,.12);white-space:nowrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#139bd9;margin-right:10px}
+.sub{position:absolute;left:90px;font-size:32px;color:#4a5d78}
+.bar{position:absolute;height:14px;border-radius:7px;background:#139bd9}
+.btn{position:absolute;border-radius:40px;background:linear-gradient(90deg,#0b78ab,#139bd9);color:#fff;font-weight:700;text-align:center}
+</style>
+<div class=abs style="right:-120px;top:-160px;width:620px;height:620px;border-radius:50%;background:rgba(92,195,240,.22)"></div>
+<div class=abs style="left:90px;top:44px;font:700 34px 'Segoe UI';color:#0d2240">Reckon<span style="color:#0b78ab">ERP</span></div>
+<div class=abs id=tag style="right:90px;top:44px;font-size:24px;color:#0b78ab;font-weight:600">Sales AI Agent</div>
+<div id=root></div>
+<div class=abs style="left:0;bottom:0;height:8px;width:1280px;background:#d6e3f0"></div><div class=abs id=prog style="left:0;bottom:0;height:8px;background:#139bd9"></div>
+<script>
+const T=+(new URLSearchParams(location.search).get("t")||0);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const seg=(t,a,b)=>ease((t-a)/(b-a));
+const S=[[0,1.6],[1.6,3.2],[3.2,5.0],[5.0,6.8],[6.8,8.5],[8.5,10.01]];
+function vis(i,t){const[a,b]=S[i];if(t<a-0.01||t>b+0.35)return 0;const fin=cl((t-a)/0.35),fout=i==5?1:1-cl((t-b)/0.35);return Math.min(fin,fout)}
+function sc(i,html){const o=vis(i,T);if(!o)return"";const[a]=S[i];return `<div class=sc style="opacity:${o};transform:translateY(${(1-cl((T-a)/0.5))*24}px)">${html(T-a)}</div>`}
+const e=x=>ease(x);
+let h="";
+// 0 hook
+h+=sc(0,l=>`<div class=h style="top:230px;font-size:76px;opacity:${e(l/.5)}">Finding B2B customers<br>takes weeks.</div>
+<div class=h style="top:420px;font-size:56px;color:#0b78ab;opacity:${e((l-.7)/.5)}">An AI agent can do the legwork.</div>`);
+// 1 discover
+h+=sc(1,l=>{let c="";const pts=[[760,190,"Dhaka Foods Ltd"],[900,300,"Metro Traders"],[720,400,"Bay Packaging"],[880,500,"Alpha Pharma"],[1000,200,"City Distributors"]];
+pts.forEach((p,i)=>{const k=e((l-.3-i*.18)/.4);c+=`<div class=chip style="left:${p[0]}px;top:${p[1]}px;opacity:${k};transform:scale(${.7+.3*k})"><span class=dot></span>${p[2]}</div>`});
+const r=260+Math.sin(l*3)*0;return `<div class=abs style="left:560px;top:150px;width:520px;height:520px;border-radius:50%;border:2px dashed #5cc3f0;opacity:.7"></div><div class=abs style="left:700px;top:290px;width:240px;height:240px;border-radius:50%;border:2px solid #5cc3f0;opacity:.5"></div>
+<div class=h style="top:200px;font-size:64px">Discover</div><div class=sub style="top:300px;width:520px">Run discovery campaigns to find businesses worth contacting.</div>`+c});
+// 2 research
+h+=sc(2,l=>{const items=["Products and services found","Contact page confirmed","Source link kept as evidence"];let c="";items.forEach((t,i)=>{const k=e((l-.6-i*.35)/.35);c+=`<div class=abs style="left:690px;top:${380+i*66}px;font-size:26px;font-weight:600;opacity:${k}"><span style="color:#139bd9;font-size:36px;margin-right:12px">&#10003;</span>${t}</div>`});
+return `<div class=h style="top:200px;font-size:64px">Research</div><div class=sub style="top:300px;width:520px">Every lead is checked on its own website, and the evidence is kept.</div>
+<div class=card style="left:660px;top:140px;width:480px;height:520px"><div class=abs style="left:24px;top:24px;width:432px;height:34px;border-radius:17px;background:#f4f8fc"></div>
+<div class=bar style="left:24px;top:84px;width:${200+160*e(l/.8)}px;background:#0d2240"></div><div class=bar style="left:24px;top:116px;width:${300*e((l-.1)/.8)}px;background:#d6e3f0"></div><div class=bar style="left:24px;top:144px;width:${360*e((l-.2)/.8)}px;background:#d6e3f0"></div></div>${c}`});
+// 3 score & sync
+h+=sc(3,l=>{const rows=[["Dhaka Foods Ltd",86],["Metro Traders",72],["Bay Packaging",55]];let c="";rows.forEach((r,i)=>{const k=e((l-.3-i*.25)/.5);c+=`<div class=card style="left:560px;top:${170+i*110}px;width:430px;height:90px;opacity:${k}"><div class=abs style="left:24px;top:14px;font-size:26px;font-weight:600">${r[0]}</div><div class=bar style="left:24px;top:56px;width:${r[1]*2.6*k}px"></div><div class=abs style="right:22px;top:24px;font-size:30px;font-weight:700;color:#0b78ab">${Math.round(r[1]*k)}</div></div>`});
+const s=e((l-1.2)/.5);return `<div class=h style="top:200px;font-size:60px;width:470px">Score and sync to your CRM</div><div class=sub style="top:390px;width:420px;font-size:30px">Fixed rules score each lead. Then it syncs to your CRM.</div>${c}
+<div class=abs style="left:995px;top:300px;width:${70*s}px;height:6px;background:#139bd9;border-radius:3px"></div><div class=card style="left:1070px;top:250px;width:150px;height:110px;opacity:${s};text-align:center;padding-top:30px;font-size:30px;font-weight:700;color:#0b78ab">CRM</div>`});
+// 4 approval
+h+=sc(4,l=>{const k=e((l-.6)/.4),ok=e((l-1.2)/.3);return `<div class=h style="top:160px;font-size:56px;width:560px">A person approves before anything is sent</div><div class=sub style="top:440px;width:520px;font-size:30px">Email, SMS and WhatsApp follow-ups wait for a yes.</div>
+<div class=card style="left:680px;top:170px;width:500px;height:330px"><div class=abs style="left:28px;top:24px;font-size:24px;color:#4a5d78;font-weight:600">Draft follow-up</div>
+<div class=bar style="left:28px;top:80px;width:${400*e(l/.6)}px;background:#d6e3f0"></div><div class=bar style="left:28px;top:112px;width:${340*e((l-.1)/.6)}px;background:#d6e3f0"></div><div class=bar style="left:28px;top:144px;width:${380*e((l-.2)/.6)}px;background:#d6e3f0"></div>
+<div class=btn style="left:28px;top:230px;width:220px;height:64px;line-height:64px;font-size:28px;background:${ok>.5?'linear-gradient(90deg,#0b78ab,#139bd9)':'#fff'};color:${ok>.5?'#fff':'#0b78ab'};border:2px solid #0b78ab">${ok>.5?'&#10003; Approved':'Approve'}</div></div>
+<div class=chip style="left:680px;top:540px;opacity:${k}">Email</div><div class=chip style="left:820px;top:540px;opacity:${k}">SMS</div><div class=chip style="left:930px;top:540px;opacity:${k}">WhatsApp</div>`});
+// 5 CTA
+h+=sc(5,l=>{const k=e((l-.5)/.4),p=1+.03*Math.sin(l*5);return `<div class=h style="top:230px;font-size:80px;left:90px">Your sales AI agent.<br><span style="color:#0b78ab">Built for B2B teams.</span></div>
+<div class=btn style="left:90px;top:470px;width:560px;height:96px;line-height:96px;font-size:40px;opacity:${k};transform:scale(${p})">Sign up at app.reckon.tech</div><div class=sub style="top:600px;font-size:26px;opacity:${k}">Strong coverage of Bangladesh.</div>`});
+document.getElementById("root").innerHTML=h;document.getElementById("prog").style.width=(T/10*1280)+"px";
+</script>

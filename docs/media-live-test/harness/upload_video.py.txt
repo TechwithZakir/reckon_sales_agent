@@ -1,0 +1,18 @@
+# Upload one MP4 (made by the Claude Code session, no app AI call) to the Company's Drive next to the banners, via the app's Drive service.
+import os, json, base64, hashlib, tempfile, shutil
+from reckon_sales_agent.storage.frappe_adapters import build_service
+from reckon_sales_agent.storage.schema import PURPOSE_IMAGES
+assert frappe.local.site == "erpdev.reckon.tech", "test site only"
+CO = "Reckon Technologies Ltd."
+data = base64.b64decode(os.environ["VIDEO_B64"])
+svc = build_service()
+assert svc.connection_status(CO) == "connected"
+folder = svc.ensure_folder(CO, PURPOSE_IMAGES, "Claude-made-graphics-test")
+tmp = tempfile.mkdtemp(prefix="rsa-vid-")
+try:
+    path = os.path.join(tmp, "sales-agent-10s.mp4"); open(path, "wb").write(data)
+    sha = hashlib.sha256(data).hexdigest()
+    res = svc.upload(CO, path, folder, "vid-" + sha[:40], "video/mp4", sha)
+    print("VIDUP|" + json.dumps({"folder": folder.folder_id, "file_id": res.file_id, "bytes": len(data), "sha256": sha, "verified": bool(getattr(res, "verified", True))}))
+finally:
+    shutil.rmtree(tmp, ignore_errors=True); print("TMP_REMOVED", not os.path.exists(tmp))
