@@ -35,7 +35,13 @@ from reckon_sales_agent.media import budget as bud
 from reckon_sales_agent.media import imaging, runalert
 from reckon_sales_agent.media import runlog as rl
 from reckon_sales_agent.media.approval import check_can_decide
-from reckon_sales_agent.media.brand import BrandRules, banned_claims_in, brand_summary
+from reckon_sales_agent.media.brand import (
+    BrandRules,
+    banned_claims_in,
+    brand_summary,
+    fake_only_warning,
+    is_claude_drawn,
+)
 from reckon_sales_agent.media.carousel import DEFAULT_SLIDES, CarouselPlan, plan_carousel
 from reckon_sales_agent.media.llm_skills import (
     VISION_NOTE,
@@ -49,7 +55,7 @@ from reckon_sales_agent.media.llm_skills import (
 from reckon_sales_agent.media.metrics import classify_provider_error
 from reckon_sales_agent.media.pack import build_pack_manifest, slide_export_name
 from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
-from reckon_sales_agent.media.prompting import JsonLLM, clean, engineer_prompt
+from reckon_sales_agent.media.prompting import JsonLLM, clean, deterministic_prompt, engineer_prompt
 from reckon_sales_agent.media.quality import EXTENSIONS, INFO, Check, check_image
 from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.providers.media.base import MAX_REFERENCE_BYTES
@@ -733,12 +739,25 @@ class MediaStudioService:
         store = self.repo.processing_store()
         advance(store, store.load(proc), s.GENERATING)
         # prompt (skill) --------------------------------------------------------------------------------------
+        # Decide the picture service first: the Claude-drawn one writes its own drawing brief.
+        decision = self._route(company, job["provider_tier"], job["language"], brand, bool(reference_bytes),
+                               reserved.estimated_cost)
+        listed = [p.lower() for p in _lines(brand.get("allowed_providers"))]
+        if decision.primary.spec.provider == "fake" and fake_only_warning(listed):
+            rl.note(rl.KIND_NOTICE, "Only the test picture maker is allowed", fake_only_warning(listed), rl.INFO)
         llm_note = ""
         if job.get("source_asset"):
             rl.note(rl.KIND_REVISION, "Changing an existing picture", f"Change asked for: {rl.excerpt(job.get('brief') or '')}", rl.INFO)
             variation = self.skills.get("image-variation")
             original = json.loads(job["plan"]).get("original_brief", "") if job.get("plan") else ""
             prompt, pins = clean(f"{original} Change: {job['brief']}", 3500), variation.pin
+        elif is_claude_drawn(decision.primary):
+            # The drawing skill is itself the prompt writer: asking the AI for a picture description first costs two
+            # extra paid calls and the answer is never used (live test, 22 Dec 2026).
+            prompt, pins = deterministic_prompt(job["brief"], rules, job["aspect_ratio"], job["language"],
+                                                len(reference_bytes)), ""
+            rl.note(rl.KIND_NOTICE, rl.SKILL_TITLES["image-prompt-engineer"],
+                    "Skipped: the AI that draws this graphic writes its own drawing plan from your brief.", rl.INFO)
         else:
             engineered = engineer_prompt(self.skills, job["brief"], rules, job["language"], job["aspect_ratio"],
                                          len(reference_bytes), runner=self._runner(company, job_id))
@@ -749,8 +768,6 @@ class MediaStudioService:
         if (self.repo.get_job(job_id) or {}).get("cancel_requested"):
             raise SalesAgentError("Cancelled.", code="cancelled")
         # provider with explicit, logged fallback ----------------------------------------------------------------
-        decision = self._route(company, job["provider_tier"], job["language"], brand, bool(reference_bytes),
-                               reserved.estimated_cost)
         entry, tried, log = decision.primary, [], []
         while True:
             provider = self.provider_factory(entry)
@@ -801,7 +818,9 @@ class MediaStudioService:
             raise ProviderRejected("The image service did not return a usable picture. Please try again.",
                                    "unusable output")
         report.checks.append(Check("ai_vision", INFO, VISION_NOTE))
-        price = entry.price_per_image()
+        # A Claude-drawn graphic has no image price: its cost is the AI call(s), already counted from the real tokens.
+        price = 0.0 if is_claude_drawn(entry) else entry.price_per_image()
+        pins = (self.repo.get_job(job_id) or {}).get("skill_pins") or pins
         rl.note(rl.KIND_IMAGE, "Drew the picture",
                 f"Asked {entry.spec.provider} ({entry.spec.model}) for a {job['aspect_ratio']} picture. "
                 f"It returned a {facts.width}x{facts.height} picture.", rl.DONE, provider=entry.spec.provider,

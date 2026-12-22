@@ -6049,3 +6049,4 @@ This file is not stored in Drive yet.,এই ফাইলটি এখনও গ
 Picture cannot be shown,ছবিটি দেখানো যাচ্ছে না
 Cost so far this month: answers {0} · Support test {1} ({2} tests),এই মাসে এ পর্যন্ত খরচ: উত্তর {0} · সাপোর্ট টেস্ট {1} ({2}টি টেস্ট)
 Unnamed contact,নামহীন যোগাযোগ
+"This business allows only the test picture maker, so pictures are blank test images. Clear the allowed AI services on the Brand screen to use real picture services.","এই ব্যবসা শুধু টেস্ট ছবি-নির্মাতা অনুমোদন করেছে, তাই ছবিগুলো ফাঁকা টেস্ট ছবি। আসল ছবির সেবা ব্যবহার করতে ব্র্যান্ড স্ক্রিনে অনুমোদিত এআই সেবা খালি করুন।"

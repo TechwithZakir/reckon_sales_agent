@@ -4,6 +4,8 @@ from media_world import World
 
 from reckon_sales_agent.contracts.errors import ProviderRejected, ProviderUnavailable
 from reckon_sales_agent.contracts.media import MediaGenerationRequest
+from reckon_sales_agent.media import runlog
+from reckon_sales_agent.media.brand import fake_only_warning, is_claude_drawn
 from reckon_sales_agent.media.fake_llm import FakeLLM
 from reckon_sales_agent.providers.media.factory import build_image_provider
 from reckon_sales_agent.providers.media.fake import make_png
@@ -84,6 +86,42 @@ class ProviderTests(unittest.TestCase):
         self.assertNotIn("key", repr(provider).lower())
 
 
+class RetryTests(unittest.TestCase):
+    def test_a_refused_drawing_is_asked_for_once_more_and_the_reason_is_logged(self):
+        answers = ['<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>', GOOD]
+        asked = []
+        provider = ClaudeSvgImageProvider(render=drawer([]), designer=lambda *a: asked.append(1) or answers.pop(0))
+        store = runlog.BufferStore()
+        rec = runlog.RunRecorder(store, "acme", "Media Generation Job", "J1")
+        with runlog.run_scope(rec):
+            result = provider.generate("A banner", "1:1", [])
+        self.assertEqual((len(asked), result.data[:4]), (2, b"\x89PNG"))
+        steps = [s for s in store.steps("acme", "Media Generation Job", "J1") if s.title == "The AI drawing was refused"]
+        self.assertEqual(len(steps), 1)
+        self.assertIn("not allowed", steps[0].detail)
+
+    def test_two_refusals_in_a_row_fail_plainly(self):
+        asked = []
+        evil = '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'
+        provider = ClaudeSvgImageProvider(render=drawer([]), designer=lambda *a: asked.append(1) or evil)
+        with self.assertRaises(ProviderUnavailable) as caught:
+            provider.generate("A banner", "1:1", [])
+        self.assertEqual(len(asked), 2)
+        self.assertIn("could not be used", caught.exception.message_for_user)
+
+
+class HelperTests(unittest.TestCase):
+    def test_fake_only_warning(self):
+        self.assertTrue(fake_only_warning(["fake"]))
+        self.assertTrue(fake_only_warning(["Fake", "fake"]))
+        self.assertEqual(fake_only_warning([]), "")
+        self.assertEqual(fake_only_warning(["fake", "anthropic"]), "")
+
+    def test_only_the_claude_drawn_entry_is_claude_drawn(self):
+        flags = {e.key: is_claude_drawn(e) for e in SEED_MODELS}
+        self.assertEqual([k for k, v in flags.items() if v], ["anthropic/claude-svg-designer"])
+
+
 class ServiceTests(unittest.TestCase):
     """The whole job with no image key: the Company's AI draws, the server renders, the check and the save run as usual."""
 
@@ -114,11 +152,18 @@ class ServiceTests(unittest.TestCase):
         self.assertIn("<<<DATA", designer_calls[0]["user"])            # the brief reaches the model only as quoted data
         self.assertIn("Spring sale banner", designer_calls[0]["user"])
 
+    def test_no_prompt_engineer_call_and_no_flat_picture_price(self):
+        ref = self.make()
+        job = self.w.repo.jobs[ref.job_id]
+        engineer_calls = [c for c in self.llm.calls if "Canvas:" not in c["user"]]
+        self.assertEqual(engineer_calls, [])                           # the picture-description step is skipped
+        self.assertEqual(job["actual_cost"], 0.0)                      # the real cost is the AI call, counted from tokens
+
     def test_the_designer_call_is_counted_like_any_other_ai_call(self):
         taken = []
         self.svc.ai_quota = lambda company: taken.append(company) or True
         self.make()
-        self.assertGreaterEqual(len(taken), 2)                         # prompt step and drawing step
+        self.assertGreaterEqual(len(taken), 1)                         # the drawing step (the prompt step is skipped)
 
     def test_ai_off_means_a_plain_failure_not_a_fake_picture(self):
         w = World(llm=None)

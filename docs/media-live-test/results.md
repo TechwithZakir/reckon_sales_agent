@@ -276,3 +276,10 @@ A first Bangla attempt (job `pps3irjvkd`) **failed**: "The AI drawing could not 
 - Media Generation Jobs: `o3cavj88gp` and `o82k6ejr9h` (fake picture, assets `o7tt3bsr3h` and `oc5crmojba`, left **pending approval**, not approved), `p8ee1t9u19` (English, approved), `pps3irjvkd` (failed, no asset), `q9acquvpq7` (Bangla, approved).
 - Approved assets saved to the Company's Drive: `phlhhco2r8-R001`, `qghp3rie9g-R001` (PNG, `media-p8ee1t9u19-r1.png`, `media-q9acquvpq7-r1.png`).
 - Five Media Run Log sets, five Notification Log entries and five Email Queue rows for those jobs.
+
+## 12. Fixes for the section 11 bugs (code only; not deployed, no paid AI calls)
+Bugs 2 to 5 are fixed in code and covered by tests (`tests/test_media_claude_svg.py`): the picture-description step is skipped for
+the Claude-drawn service, a refused drawing is asked for once more with the reason in the run log, the drawing call is labelled
+"Drawing the graphic", and the flat USD 0.05 is no longer booked on top of the real AI cost. Bug 1 (erpdev data) gets a plain
+warning on the Brand screen and in the run log; the data itself was not changed. Details: `docs/media-claude-graphics.md`. To check
+on erpdev after a deploy: make one Claude-drawn banner and read its run log (two AI calls fewer, total about the AI cost only).

@@ -13,6 +13,7 @@ from collections.abc import Callable
 
 from reckon_sales_agent.contracts.errors import ProviderRejected, ProviderUnavailable
 from reckon_sales_agent.contracts.providers import CostEstimate
+from reckon_sales_agent.media import runlog
 from reckon_sales_agent.media.svg_safety import SvgRejected, has_bangla, sanitize_svg
 from reckon_sales_agent.providers.media.base import ImageResult, ImageUsage, check_inputs
 from reckon_sales_agent.providers.media.render_svg import SIZES, bangla_font_available, render_svg
@@ -39,17 +40,31 @@ class ClaudeSvgImageProvider:
         """The media service hands in the function that asks the Company's AI for the SVG (counted and paused as usual)."""
         self._designer = designer
 
+    def _draw_clean(self, prompt: str, aspect_ratio: str, width: int, height: int) -> str:
+        """Ask for the drawing and clean it. A drawing the safety clean-up refuses is asked for once more; the reason
+        (a short fixed phrase, never the drawing) goes to the run log so the owner can see why."""
+        for attempt in (1, 2):
+            raw = self._designer(prompt, aspect_ratio, width, height)
+            try:
+                return sanitize_svg(raw, width, height)
+            except SvgRejected as exc:
+                again = attempt == 1
+                runlog.note(runlog.KIND_RETRY if again else runlog.KIND_NOTICE, "The AI drawing was refused",
+                            f"The safety clean-up did not accept the drawing ({str(exc)[:100]}). "
+                            + ("Asking the AI to draw it once more." if again else "It was refused twice."),
+                            runlog.INFO if again else runlog.FAILED, attempt=attempt)
+                if not again:
+                    raise ProviderUnavailable("The AI drawing could not be used. Try again.",
+                                              f"svg rejected twice: {exc}") from None
+        raise AssertionError("unreachable")
+
     def generate(self, prompt: str, aspect_ratio: str, reference_bytes: list[bytes]) -> ImageResult:
         check_inputs(prompt, aspect_ratio, reference_bytes)
         if self._designer is None:
             raise ProviderRejected("Drawing pictures with AI is not set up for this company. Ask your administrator.",
                                    "no designer bound", code="provider_auth")
         width, height = SIZES[aspect_ratio]
-        raw = self._designer(prompt, aspect_ratio, width, height)
-        try:
-            svg = sanitize_svg(raw, width, height)
-        except SvgRejected as exc:
-            raise ProviderUnavailable("The AI drawing could not be used. Try again.", f"svg rejected: {exc}") from None
+        svg = self._draw_clean(prompt, aspect_ratio, width, height)
         if has_bangla(svg) and not self._fonts_ok():
             raise ProviderRejected("Pictures with Bangla words need a Bangla font on the server. Ask your administrator.",
                                    "no Bangla font", code="provider_setup")

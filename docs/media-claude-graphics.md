@@ -46,3 +46,16 @@ shown." File size: video assets now record it when made, and the form reads it f
 A picture that cannot be loaded (Your pictures, the form) shows "Picture cannot be shown" with its file name instead of a broken
 image icon; no Drive link ever reaches the browser. Manual check on erpdev: open a Media Asset with a Drive file, an asset
 with no Drive id, and a tiny test picture in Media Studio > Your pictures.
+
+## Fixes after the live test (22 Dec 2026)
+- **No picture-description step.** When the picture service is the Claude-drawn one, the `image-prompt-engineer` call is skipped
+  (the `svg-designer` skill is itself the prompt writer). The service is now chosen before the prompt step. The run log shows a
+  "Skipped" note. This saves two paid AI calls per picture that always failed. Other services are unchanged.
+- **One more try for a refused drawing.** If the safety clean-up refuses the SVG, the AI is asked once more. Each refusal is written
+  to the run log ("The AI drawing was refused", with the short reason, never the drawing). Two refusals fail the job plainly.
+- **Plain run-log label.** The drawing call is shown as "Drawing the graphic" (was "Asking the AI for help").
+- **No flat picture price.** The registry's USD 0.05 stays as the planning estimate (the budget reservation), but the cost booked
+  and shown for a Claude-drawn picture is the real AI cost only, so the run log total is no longer about double.
+- **Warning for a test-only setup.** If a business's allowed AI services hold only the test picture maker (`fake`), the Brand screen
+  shows a warning (`services_warning` from `get_brand_profile`) and the run log of a job that used the test maker says why.
+  The setting is data: an administrator clears it on the Brand screen.

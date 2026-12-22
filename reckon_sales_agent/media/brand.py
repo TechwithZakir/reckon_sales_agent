@@ -60,3 +60,15 @@ def banned_claims_in(text: str, rules: BrandRules | None) -> list[str]:
         return []
     low = text.casefold()
     return [c for c in rules.banned_claims if c.strip() and c.casefold() in low]
+
+def is_claude_drawn(entry) -> bool:
+    """True for the registry entry whose pictures Claude draws as SVG (no image price: its cost is the AI call)."""
+    return entry.spec.provider == "anthropic" and entry.spec.model == "claude-svg-designer"
+
+
+def fake_only_warning(allowed: list[str]) -> str:
+    """Plain words when the Company's allowed-services list holds only the test picture maker, else an empty string."""
+    if allowed and all(str(p).strip().lower() == "fake" for p in allowed):
+        return ("This business allows only the test picture maker, so pictures are blank test images. "
+                "Clear the allowed AI services on the Brand screen to use real picture services.")
+    return ""

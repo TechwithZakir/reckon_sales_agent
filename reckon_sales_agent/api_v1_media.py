@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from reckon_sales_agent.contracts import MediaGenerationRequest, PermissionDenied, SalesAgentError
 from reckon_sales_agent.contracts.media import ApprovalStatus
 from reckon_sales_agent.media import playback
+from reckon_sales_agent.media.brand import fake_only_warning
 from reckon_sales_agent.media.carousel import MAX_SLIDES, MIN_SLIDES
 
 USER_ROLES = frozenset({"Reckon Sales Agent Admin", "Reckon Sales Agent Manager", "Reckon Sales Agent User",
@@ -679,6 +680,7 @@ def get_brand_profile() -> dict:
         "allowed_providers": _lines(row.get("allowed_providers")),
         "allow_cross_retention": bool(row.get("allow_cross_retention")),
         "provider_choices": _provider_choices(),
+        "services_warning": fake_only_warning(_lines(row.get("allowed_providers"))),
     }
 
 

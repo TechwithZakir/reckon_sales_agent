@@ -36,6 +36,7 @@ MAX_TITLE = 140
 # skill name -> what it does, in words a business user knows
 SKILL_TITLES = {
     "image-prompt-engineer": "Writing the picture description",
+    "svg-designer": "Drawing the graphic",
     "carousel-planner": "Planning the carousel slides",
     "brand-analyzer": "Reading your brand notes",
     "brand-compliance-checker": "Checking the picture text against your brand rules",

@@ -69,6 +69,7 @@
 				<label class="rsa-video-check"><span><input type="checkbox" data-b="logo_required" ${dis} ${b.logo_required ? "checked" : ""}> ${e(__("The logo must be on every picture"))}</span></label>
 				${edit && b.logo_set ? `<label class="rsa-video-check"><span><input type="checkbox" data-b="clear_logo"> ${e(__("Remove the current logo"))}</span></label>` : ""}
 				<h4>${e(__("Limits"))}</h4>
+				${b.services_warning ? `<div class="alert alert-warning" role="alert">${e(__(b.services_warning))}</div>` : ""}
 				${b.provider_choices.length ? `<div class="rsa-media-muted">${e(__("AI services you allow (leave all unticked to allow every service we offer)"))}</div>
 					<div class="rsa-brand-services">${b.provider_choices.map((c) => `<label class="rsa-video-check"><span><input type="checkbox" data-service="${e(c.key)}" ${dis} ${b.allowed_providers.includes(c.key) ? "checked" : ""}> ${e(c.label)}</span></label>`).join("")}</div>` : ""}
 				<div class="rsa-media-row">
