@@ -72,6 +72,8 @@ def _inboxes(company: str, summary: dict) -> dict[str, str]:
                                    as_dict=True)
     if settings and settings.webchat_enabled:
         used.add("Website")
+    if not used and not found and frappe.db.exists("Sales Conversation", {"company": company, "inbox": ["is", "not set"]}):
+        used.add("Email")  # old conversations need somewhere to go even when nothing says which channel they came by
     for channel_type in sorted(used):
         if channel_type in found:
             continue

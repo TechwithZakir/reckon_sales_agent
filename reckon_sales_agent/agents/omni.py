@@ -475,7 +475,7 @@ def compose(prospect_name: str, channel: str, text: str, template: str | None = 
     record_event(message, "drafted", f"draft:{message.name}", detail="written by a person")
     approve_message(message)
     send_message(frappe.get_doc("Sales Outreach Message", message.name))
-    convo = conversations.get(company, prospect.name)
+    convo = conversations.get(company, prospect.name, channel=channel)
     if convo.ai_mode != "Human only":
         convo.db_set("ai_mode", "Human only")  # a person took over: the AI stops answering here
     if not convo.assigned_to:

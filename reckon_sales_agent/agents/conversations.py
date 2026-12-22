@@ -51,19 +51,35 @@ def clean_tag(tag: str) -> str:
 # --------------------------------------------------------------------------- Frappe side
 
 
-def get(company: str, prospect: str, create: bool = True):
+def get(company: str, prospect: str, create: bool = True, channel: str | None = None):
+    """The lead's conversation. A new one is filed in the Company's default inbox for ``channel`` (made when missing) and
+    numbered, so people who may only see some inboxes can see it; an old one with no inbox is filed the same way."""
     import frappe
 
     name = frappe.db.get_value("Sales Conversation", {"company": company, "prospect": prospect})
     if name:
-        return frappe.get_doc("Sales Conversation", name)
+        doc = frappe.get_doc("Sales Conversation", name)
+        if create and not doc.inbox:
+            doc.db_set(_filing(company, channel, with_number=not doc.display_id), update_modified=False)
+        return doc
     if not create:
         return None
     title = frappe.db.get_value("Sales Prospect", prospect, "business_name") or prospect
     doc = frappe.get_doc({"doctype": "Sales Conversation", "company": company, "prospect": prospect,
-                          "title": title[:140], "status": "Open"})
-    doc.flags.ignore_permissions = True
+                          "title": title[:140], "status": "Open", **_filing(company, channel)})
     return doc.insert(ignore_permissions=True)
+
+
+def _filing(company: str, channel: str | None, with_number: bool = True) -> dict:
+    """The inbox (and number) a conversation made by the older code paths is filed under."""
+    from reckon_sales_agent.conversations import intake, service
+    from reckon_sales_agent.patches.backfill_conversations import inbox_type_for
+
+    values = {"inbox": intake.default_inbox(company, inbox_type_for(channel))}
+    if with_number:
+        service._company_lock(company)
+        values["display_id"] = service._display_id(company)
+    return values
 
 
 def mode_for(company: str, prospect: str) -> str:
@@ -81,7 +97,7 @@ def touch_inbound(company: str, prospect: str, channel: str, at=None) -> str:
 
     from reckon_sales_agent.usage import get_settings
 
-    doc = get(company, prospect)
+    doc = get(company, prospect, channel=channel)
     updates = {"status": "Open", "last_channel": channel, "last_inbound_at": at or now_datetime()}
     if doc.status == "Resolved":
         updates["resolved_on"] = None
