@@ -11,7 +11,10 @@ from reckon_sales_agent.providers.llm import (  # noqa: E402
     LLMError,
     OpenAICompatibleProvider,
     blocks_account,
+    is_usage_limit,
     parse_json,
+    plain_message,
+    regain_date,
     strict_schema,
 )
 
@@ -139,6 +142,24 @@ class OpenAICompatibleTests(unittest.TestCase):
         self.assertIn("quota", caught.exception.detail)  # the provider's own reason stays for logs and administrators
         self.assertTrue(blocks_account(429, "You exceeded your current quota, check your billing"))
         self.assertFalse(blocks_account(429, "Rate limit reached for requests"))
+
+    def test_usage_limit_pauses_the_account_and_names_the_date(self):
+        message = "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."
+        self.assertTrue(blocks_account(400, message))
+        self.assertTrue(blocks_account(429, "Your spending limit was reached"))
+        self.assertEqual(regain_date(message), "2027-01-01")
+        plain = plain_message(400, message)
+        self.assertIn("AI is paused", plain)
+        self.assertIn("2027-01-01", plain)
+        self.assertNotIn("400", plain)
+        self.assertIn("AI is paused", plain_message(400, "usage limit reached"))  # no date given: still plain, no date text
+        self.assertNotIn(" on ", plain_message(400, "usage limit reached"))
+
+    def test_an_ordinary_bad_request_does_not_pause_the_account(self):
+        self.assertFalse(blocks_account(400, "output_config.format.schema: 'minimum' is not supported"))
+        self.assertFalse(blocks_account(400, "max_tokens: Input should be less than or equal to 8192"))
+        self.assertFalse(is_usage_limit("Rate limit reached for requests"))
+        self.assertEqual(regain_date("nothing here"), "")
 
     def test_refusal_and_cut_off_answers_fail(self):
         refused = Session(answer(None, refusal="no"))

@@ -20,9 +20,30 @@ class LLMError(Exception):
         self.detail = detail
 
 
+_LIMIT_WORDS = ("usage limit", "spending limit", "spend limit", "regain access")
+_REGAIN_DATE = re.compile(r"regain access on (\d{4}-\d{2}-\d{2})", re.IGNORECASE)
+
+
+def is_usage_limit(reason: str) -> bool:
+    """True when the provider says the account's own usage or spending limit is reached (Anthropic: "You have reached your
+    specified API usage limits. You will regain access on 2027-01-01 ..."). A limit the owner set; retrying cannot help."""
+    text = str(reason or "").lower()
+    return any(k in text for k in _LIMIT_WORDS)
+
+
+def regain_date(reason: str) -> str:
+    """The date (YYYY-MM-DD) the provider says access returns, or an empty string."""
+    found = _REGAIN_DATE.search(str(reason or ""))
+    return found.group(1) if found else ""
+
+
 def plain_message(status, reason: str) -> str:
     """What a business user should read when the AI provider refuses a request: what happened and what to do, no codes."""
     text = str(reason or "").lower()
+    if is_usage_limit(reason):
+        when = regain_date(reason)
+        return ("AI is paused: the AI account has reached its usage limit" + (f" and comes back on {when}" if when else "")
+                + ". Ask your administrator to raise the limit. Everything else keeps working.")
     if any(k in text for k in ("credit balance", "billing", "insufficient", "quota", "payment")):
         return "The AI service has no credit left. Ask your administrator to add credit. Everything else keeps working."
     if status in (401, 403) or any(k in text for k in ("api key", "api-key", "authentication", "invalid x-api-key", "permission")):
@@ -257,7 +278,7 @@ def blocks_account(status: int, reason: str) -> bool:
     """A problem with the account itself (no credits, bad key, no permission), not with one request."""
     text = (reason or "").lower()
     return status in (401, 403) or (status == 400 and ("credit balance" in text or "billing" in text)) or (
-        status == 429 and ("quota" in text or "billing" in text))
+        status == 429 and ("quota" in text or "billing" in text)) or (status in (400, 429) and is_usage_limit(reason))
 
 
 def _pause_ai(reason: str, scope: str = "platform") -> None:

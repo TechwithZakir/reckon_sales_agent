@@ -153,7 +153,7 @@ Carousel copy for slides came from the app's own `plan_carousel` (sonnet-5-5 med
 
 Part-way through, every call started failing with HTTP 400 `You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC`. This is a limit set in the owner's Anthropic Console (workspace or organisation), not an app bug. It cut off: 9 of 15 opus slides, 1 sonnet Bangla slide (slide 5), all pptx/PDF/skills runs, the code-execution carousel and the vision loop. Spend on this graphics task was about USD 4.8 (route A 2.15, route B 2.67), plus USD 0.52 for the earlier text test. One avoidable cost: the single opus-5-5 code-execution banner used 608,831 input tokens (USD 2.53), because the code-execution loop re-sends the whole conversation, including every tool result, on each step. The sonnet run of the same job used 13,977 input tokens (USD 0.05).
 
-**Finding for the app (not changed here):** `blocks_account()` in `providers/llm.py` only recognises "credit balance" or "billing" wording, so a usage-limit message does not pause AI for the hour; agents keep calling and failing. Add "usage limit(s)" to it.
+**Finding for the app (not changed here):** `blocks_account()` in `providers/llm.py` only recognises "credit balance" or "billing" wording, so a usage-limit message does not pause AI for the hour; agents keep calling and failing. Fixed afterwards: usage-limit wording ("usage limit", "spending limit", "regain access") now pauses AI and shows a plain "AI is paused ... comes back on <date>" message.
 
 ### 9.3 Every item (Drive IDs, model, tokens, cost, quality check, verdict)
 
