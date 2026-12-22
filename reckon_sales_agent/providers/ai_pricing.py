@@ -18,10 +18,12 @@ PER = 1_000_000
 
 # model -> USD per million tokens. ``cache_read`` / ``cache_write`` default to 10% / 125% of ``input`` when missing.
 DEFAULT_PRICES: dict[str, dict[str, float]] = {
-    "claude-haiku-5-5": {"input": 1.0, "output": 5.0},
-    "claude-sonnet-5-5": {"input": 3.0, "output": 15.0},
-    "claude-opus-5-5": {"input": 5.0, "output": 25.0},
-    "claude-fable-5-2": {"input": 5.0, "output": 25.0},
+    # Anthropic price page, checked 22 Dec 2026. Haiku 5.5 prompts over 100,000 tokens cost more ($0.50 / $2.50); the app's
+    # prompts are far below that, so the one lower rate is used.
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    "claude-fable-5-2": {"input": 8.0, "output": 40.0, "cache_read": 0.20, "cache_write": 10.0},
 }
 
 

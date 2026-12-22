@@ -67,12 +67,12 @@ class EmittingLLM(FakeLLM):
 class PricingTests(unittest.TestCase):
     def test_cost_is_tokens_times_the_one_price_table(self):
         t = pr.Tokens(input=1_000_000, output=100_000)
-        self.assertEqual(pr.cost_usd("claude-sonnet-5-5", t), round(3.0 + 1.5, 6))
-        self.assertEqual(pr.cost_usd("claude-haiku-5-5", pr.Tokens(500_000, 200_000)), round(0.5 + 1.0, 6))
+        self.assertEqual(pr.cost_usd("claude-sonnet-5-5", t), round(2.0 + 1.0, 6))   # $2 / $10 per million (Anthropic price page, Dec 2026)
+        self.assertEqual(pr.cost_usd("claude-haiku-5-5", pr.Tokens(500_000, 200_000)), round(0.05 + 0.1, 6))
 
     def test_cache_tokens_are_priced_at_their_own_rates(self):
         t = pr.Tokens(input=0, output=0, cache_read=1_000_000, cache_write=1_000_000)
-        self.assertEqual(pr.cost_usd("claude-sonnet-5-5", t), round(0.3 + 3.75, 6))
+        self.assertEqual(pr.cost_usd("claude-sonnet-5-5", t), round(0.10 + 2.5, 6))
 
     def test_a_model_without_a_price_is_none_never_zero(self):
         self.assertIsNone(pr.cost_usd("some-new-model", pr.Tokens(10, 10)))

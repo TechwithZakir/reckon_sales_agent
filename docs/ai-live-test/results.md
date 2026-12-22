@@ -37,7 +37,7 @@ uses (`sweep.py`): **30 failed, 36 passed**. Fix in `providers/llm.py`: `strict_
 `anyOf` and drops the limits Claude does not accept; the dropped limits are written into the field description so the model still
 sees them (without that, 6 skill runs overshot a `maxLength` and failed the app's own check; with it they pass). The reply is still
 validated against the original schema. After the fix: **66 of 66 schemas accepted**. Tests: `tests/test_ai_providers.py::StrictSchema`.
-(erpdev still runs the old code: the fix was applied inside the test process only; it needs a deploy.)
+(Section 8: the fix is now deployed and re-tested without the harness stand-in.)
 
 ## 3. Support assistant (CA7 evaluation)
 
@@ -102,7 +102,7 @@ text, `deals.draft_proposal`, `agents/content_agent.check_campaign`, `template_a
 Also advise changing `DEFAULT_AI_MODEL` (constants.py, lead-owned) from `claude-opus-5-5` to `claude-sonnet-5-5` for new sites.
 
 ## 6. Issues and follow-ups
-1. **Deploy needed** for the `strict_schema` fix; until then every Support answer on erpdev hands over and 30 skills/agents fail with a 400 (the rule-based fallbacks keep the app working).
+1. ~~Deploy needed for the `strict_schema` fix~~ deployed (638a9af); re-test in section 8.
 2. Lead-owned: the two Table fields and child DocType in `proposed-model-fields.md`.
 3. Banglish floor and synonyms (section 3).
 4. `ClaudeProvider` does not record token usage; the harness measured it by wrapping the SDK. Recording `response.usage` in the usage ledger would give real cost per feature (suggested for the usage module).
@@ -113,3 +113,49 @@ Also advise changing `DEFAULT_AI_MODEL` (constants.py, lead-owned) from `claude-
 * Help Articles (portal `qa-help`, slug prefix `ait-`, published): `sjrd1uupij sjsr9jf7hp sjsfrk2994 sjspbpsbnl sjs3kaj39s sjt4jlin02 sjt1cmqc62 sjtroedtpr sjt21r4jra`.
 * Conv Knowledge Source `9n0aoj6q9m` ("Help center articles") with 9 chunks (removed with the source).
 Deleting the articles unpublishes and removes their chunks. No messages, emails, posts or settings changes were made; the key was never shown.
+
+## 8. Re-run on the deployed code (22 Dec 2026, erpdev at 638a9af, no harness workaround)
+
+Probe first: one cheap call through `get_llm(company, "support_answer")` returned `{"ok": true}` (209 in / 9 out, 1.9 s); no usage-limit
+error, so the Console limit removal works. The deployed code has `strict_schema` and the **Model per feature** table (empty before the test).
+
+| Run | Model | Questions | Result | Calls | Tokens in/out | Avg latency | Cost |
+|---|---|---|---|---|---|---|---|
+| English | sonnet-5-5 (platform default) | 40 | **39 of 40**: 24 answers, 15 correct hand-overs, 1 answerable question handed over, 0 wrong source, 0 missed hand-over | 32 | 29,523 / 2,603 | 1.7 s | $0.085 |
+| Bangla | sonnet-5-5 | 39 | **39 of 39**: 22 answers, 17 correct hand-overs | 32 | 29,134 / 3,919 | 1.5 s | $0.098 |
+| English | haiku-5-5 (rows set, see below) | 40 | **40 of 40** (25 + 15) | 32 | 29,428 / 2,462 | 1.0 s | $0.004 |
+| Bangla | haiku-5-5 | 39 | **39 of 39** (22 + 17) | 32 | 29,021 / 3,413 | 1.1 s | $0.005 |
+
+Earlier (section 3, with the harness fix): 40/40 and 39/39 on both models. Now one English miss on sonnet: "What are the opening hours, when do
+you close?" Three repeats gave hand-over, answer, hand-over. The cause is the safety check `figure:6`: the model writes "6 PM" for
+the article's "18:00", and `answer.verify_answer` rejects a number that is not in the cited text. It is safe (a person answers) but it is a
+false alarm for 12-hour versions of 24-hour times. Not fixed here (a loosened figure check is a safety decision): suggest allowing the
+12-hour form of a 24-hour time that is in the cited text, or telling the answer skill to copy times as written.
+
+**What I changed on erpdev and restored.** Added two child rows to Sales Agent Platform Settings > Model per feature
+(`7aj60aqtgr` = support_answer, `7aj0hdudoo` = support_search; both `claude-haiku-5-5`, effort low), checked that `get_llm` resolved
+them (support_answer and support_search to haiku, outreach still sonnet), ran the haiku evals, then removed both rows (the table is empty
+again, as before; the platform model and effort are still sonnet-5-5 / low, key still set, nothing else touched). No production.
+
+**Real cost of this re-run:** about 121,000 input and 12,500 output tokens, about USD 0.20 (cap was 1.5); about 135 calls.
+
+### Usage panel and ledger
+* A call that reserves first (as the agents do: `usage.reserve` then `complete_json`) is now recorded in **Sales Usage Ledger** with
+  `feature`, `model`, `input_tokens`, `output_tokens`, `cache_tokens`, `cost_usd`. Test: one call for feature `summarize` wrote
+  `summarize / claude-sonnet-5-5 / 207 in / 9 out / $0.000756`. This ledger row was created by my test (an AI Call, one unit of the
+  Company's 500 monthly quota).
+* The Support playground (and so my 158 eval calls) writes **no ledger row, no Conv AI Answer and does not move the Support AI Call
+  meter** (still 34 of 300): the test console is unmetered by design (`PlaygroundPorts.record` stores nothing). So the evals do not show in
+  the usage panel; their cost is only in the Anthropic Console. A real conversation answer is recorded in Conv AI Answer; the rows I saw
+  (14 Dec) hold token counts but `cost_estimate` 0.0, so cost per answer is not visible there yet.
+* **Bug fixed:** the built-in price table (`providers/ai_pricing.py`) had old prices. The ledger showed $0.000756 for 207/9 tokens on sonnet, 1.5 times the real
+  $0.000504. Corrected to the Anthropic price page: haiku-5-5 $0.10 / $0.50, sonnet-5-5 $2 / $10, opus-5-5 $4 / $20, fable-5-2 $8 / $40
+  per million (cache rates added); tests updated. A site can still override through `rsa_ai_prices`. Rows already in the ledger keep
+  their old figures. Haiku 5.5 is dearer for prompts over 100,000 tokens (not modelled; the app is far below).
+* Record the Support playground in the ledger (feature `support_answer`) if the owner wants eval spend visible in the panel.
+
+### Problems left
+1. English opening-hours false alarm (above).
+2. Playground and the eval are not metered or logged.
+3. Conv AI Answer cost estimate is 0.
+4. Banglish floor (section 3) unchanged.
