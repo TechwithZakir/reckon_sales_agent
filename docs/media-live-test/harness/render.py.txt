@@ -1,0 +1,18 @@
+import sys, subprocess, os, re
+S = "C:/Users/User/AppData/Local/Temp/claude/s/316779800325/scratchpad"
+CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+def render(svg_path, png_path):
+    svg = open(svg_path, encoding="utf-8").read()
+    m = re.search(r"viewBox\s*=\s*[\"']\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)", svg)
+    if m: w, h = int(float(m.group(1))), int(float(m.group(2)))
+    else:
+        mw = re.search(r'width="(\d+)', svg); mh = re.search(r'height="(\d+)', svg); w, h = int(mw.group(1)), int(mh.group(1))
+    html = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;width:%dpx;height:%dpx}</style>%s' % (w, h, svg)
+    hp = svg_path + ".html"; open(hp, "w", encoding="utf-8").write(html)
+    r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                        "--screenshot=" + png_path, "--window-size=%d,%d" % (w, h), "file:///" + hp.replace("\\", "/")], capture_output=True, timeout=90)
+    os.remove(hp)
+    return os.path.exists(png_path), (w, h)
+if __name__ == "__main__":
+    for p in sys.argv[1:]:
+        print(p, render(p, p.rsplit(".", 1)[0] + ".png"))

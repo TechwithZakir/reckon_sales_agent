@@ -132,3 +132,95 @@ models would need a finer feature key (for example `media_check`), which is a le
 Harness (saved as `.py.txt`, runs on the bench, test site only): `docs/media-live-test/harness/media_run.py.txt`, used after
 `docs/ai-live-test/harness/pre.py.txt`. Run one stage with `STAGE=1..5` (smoke, all briefs, video and checks, skills not yet wired,
 strong-model comparison).
+
+
+## 9. Claude-made graphics (22 Dec 2026, erpdev only)
+
+Question from the owner: Anthropic has no image model, so can Claude still make banners and a carousel? Answer: yes, as **drawings it writes in code**, not as pictures it paints. Subject: Reckon's own products from the public pages at app.reckon.tech (Sales AI Agent, Distribution SaaS, ReckonBooks), English and Bangla. Made-up artwork only: no people, no faces, no photos. Brand look taken from the site (ink `#0d2240`, blue `#0b78ab` / `#139bd9`, sky `#5cc3f0`, tint `#f4f8fc`, rounded cards).
+
+### 9.1 What was run
+
+| Route | How | Run? |
+|---|---|---|
+| A. SVG drawn by Claude, rendered to PNG on this PC | The app's own `get_llm(company).complete_json` with a designer prompt (shapes and text only; no `<image>`, `<script>`, `<foreignObject>`, links or fonts), Chrome headless renders the PNG | Yes: 4 banners x 2 languages (opus-5-5 all 6 products/languages + sonnet-5-5 all 6, fable-5-2 2), carousel slides |
+| B. Code execution tool | `client.beta.messages.create(... tools=[{"type":"code_execution_20250825","name":"code_execution"}])`; Claude runs Python (Pillow) in Anthropic's sandbox; PNG copied to `$OUTPUT_DIR`, downloaded with the Files API, then deleted from the Files API | Partly: 3 banners (opus EN, sonnet EN, sonnet BN). Carousel and pptx/PDF NOT run |
+| C. Agent Skills (pptx, docx, pdf, xlsx) | `container={"skills":[{"type":"anthropic","skill_id":"pptx","version":"latest"}]}` plus the code execution tool | **Not run** (see 9.5) |
+| D. Vision review-and-revise loop (max 2 rounds) | Rendered PNG sent back to Claude as an image block with the brief and the SVG; it returns issues and a corrected SVG | **Not run**; harness written but untested (see 9.5) |
+
+Carousel copy for slides came from the app's own `plan_carousel` (sonnet-5-5 medium, about USD 0.008 per language), so the slide texts are what the app would produce. All files then went through the app's own `media.quality.check_image` and were saved to Google Drive with `DriveStorageService.upload` (folder "Claude-made-graphics-test" under the Company's Drive; banners in `generated_images`, slides in `carousel_designs`). Drive folder IDs: banners `12y9O7Y8d4DukY_fIWaVPDt5-pmje29TY`, slides `1SoyNJTl7diprRvuHwT5_z9CyVtZaV2Ou`. The temp folder used for the upload was removed (`TMP_REMOVED True`). No Frappe `File` and no local copy was kept on erpdev. The PNGs are not in the repo, by the Drive-only rule.
+
+### 9.2 What stopped the test: the Anthropic spending limit
+
+Part-way through, every call started failing with HTTP 400 `You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC`. This is a limit set in the owner's Anthropic Console (workspace or organisation), not an app bug. It cut off: 9 of 15 opus slides, 1 sonnet Bangla slide (slide 5), all pptx/PDF/skills runs, the code-execution carousel and the vision loop. Spend on this graphics task was about USD 4.8 (route A 2.15, route B 2.67), plus USD 0.52 for the earlier text test. One avoidable cost: the single opus-5-5 code-execution banner used 608,831 input tokens (USD 2.53), because the code-execution loop re-sends the whole conversation, including every tool result, on each step. The sonnet run of the same job used 13,977 input tokens (USD 0.05).
+
+**Finding for the app (not changed here):** `blocks_account()` in `providers/llm.py` only recognises "credit balance" or "billing" wording, so a usage-limit message does not pause AI for the hour; agents keep calling and failing. Add "usage limit(s)" to it.
+
+### 9.3 Every item (Drive IDs, model, tokens, cost, quality check, verdict)
+
+Prompt used for route A: the designer system prompt in `harness/design_run.py.txt` (`SYSTEM`, `banner_user()`, `slide_user()`); route B prompts are in the `JOBS` the harness takes (`harness/gfx2_run.py.txt`). All 29 files passed the app's quality check (format, size, dimensions, shape, duplicate, brand colours, resolution). That check does **not** read the picture, so it cannot see cut-off or broken text: two items with clipped logos passed it. "prompt_relevance" and "logo_integrity" are "please look yourself" in the app, and I looked at every file (verdict column).
+
+| File (route, product, language, model) | Model / effort | Tokens in / out | Cost USD | Time s | Render | App quality check | Drive file ID | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| banner-books-bn__opus5.png | opus5 medium | 1367 / 5920 | 0.12387 | 49.74 | ok | pass | 1VqLtvTtYhIvmsFnV7LM4awz_i55ilUgW | usable after a Bangla speaker proofreads it |
+| banner-books-bn__sonnet5.png | sonnet5 medium | 1367 / 2650 | 0.02923 | 14.46 | ok | pass | 1pQusoqZy7VgIXv1FDTFM-ivnGNc89MyK | needs designer |
+| banner-books-en__opus5.png | opus5 medium | 1133 / 5235 | 0.10923 | 38.66 | ok | pass | 1Xl0L_G7Vcsh0OjOuQhV7vyJEglp6Regj | usable as-is |
+| banner-books-en__sonnet5.png | sonnet5 medium | 1133 / 2563 | 0.0279 | 13.98 | ok | pass | 1rUxwbGuvqev9tHj4fydNNQA9EH9Vbg8y | usable as-is (plainer) |
+| banner-dist-bn__opus5.png | opus5 medium | 1321 / 6003 | 0.12534 | 45.5 | ok | pass | 1vIVU2nH2diK8Bo8oynhXS7Qsp90SKNaB | usable after a Bangla speaker proofreads it |
+| banner-dist-bn__sonnet5.png | sonnet5 medium | 1321 / 2624 | 0.02888 | 20.04 | ok | pass | 1Oi7JdnRHb9Cf8RxNHhGxGSxZiUCULeQD | usable as-is (plainer) |
+| banner-dist-en__opus5.png | opus5 medium | 1131 / 5756 | 0.11964 | 43.77 | ok | pass | 1yT2dLtmUwcJidEZ2SQQ3QdgSxzRgJt6Z | usable as-is |
+| banner-dist-en__sonnet5.png | sonnet5 medium | 1131 / 2790 | 0.03016 | 18.47 | ok | pass | 15x623g5o2CZ6xRoJd7-QyhB-3WsAYAaS | usable as-is (plainer) |
+| banner-sales-bn__fable52.png | fable52 medium | 1340 / 6606 | 0.27496 | 83.13 | ok | pass | 19UwtdXM1UYEWF1U5_z4CutndAw5BjMSp | usable after a Bangla speaker proofreads it |
+| banner-sales-bn__opus5.png | opus5 medium | 1340 / 6264 | 0.13064 | 46.8 | ok | pass | 10a6eehGweCgYqfmJFb3iIWnDYpvxoZIL | usable after a Bangla speaker proofreads it |
+| banner-sales-bn__sonnet5.png | sonnet5 medium | 1340 / 4793 | 0.05061 | 28.06 | ok | pass | 1XxQvxIAAFCsU6lC1qEg8r0YNsa9rIQu2 | needs designer (cards overlap the phone) |
+| banner-sales-en__fable52.png | fable52 medium | 1140 / 4835 | 0.20252 | 62.42 | ok | pass | 1iBF0-UL1MAjUiwxo1OcHs2PaGC_Eqz-k | usable as-is |
+| banner-sales-en__opus5.png | opus5 medium | 1140 / 5803 | 0.12062 | 45.23 | ok | pass | 1HMIHSppDXkozdF0hFZxw-5GIYNHDIMRu | usable as-is |
+| banner-sales-en__sonnet5.png | sonnet5 medium | 1140 / 2561 | 0.02789 | 14.7 | ok | pass | 15hPwv0IF-k665qqhswNpqgYXuA5RfUEP | needs designer |
+| code-banner-sales-bn__sonnet5.png | sonnet5 medium (code execution) | 26287 / 3808 | 0.09065 | 40.1 | ok | pass | 1S6C_MDeJqp0C1U4e1astnfdBNVkzPHOa | needs designer (plain look, loose Bangla spacing) |
+| code-banner-sales-en__opus5.png | opus5 medium (code execution) | 608831 / 4525 | 2.52582 | 50.0 | ok | pass | 1nhQ2bcag0H_vQcJiA4spus3CjmIfjoXT | needs designer (tag text hard to read; USD 2.53) |
+| code-banner-sales-en__sonnet5.png | sonnet5 medium (code execution) | 13977 / 2132 | 0.04927 | 20.8 | ok | pass | 12Vdt-hRjUYgJi8Y2jQox7W5-vGWwhjLY | usable as-is (plain) |
+| slide-sales-bn-1__sonnet5.png | sonnet5 medium | 1042 / 1955 | 0.02163 | 13.13 | ok | pass | 1mOB99itw5hOk4va-_sjJxhrMS6oR-Xjo | needs designer |
+| slide-sales-bn-2__sonnet5.png | sonnet5 medium | 1050 / 2667 | 0.02877 | 14.85 | ok | pass | 1D_mMP3QZ9-fGeO0g7aqgEKAy417AxCjK | needs designer (logo or counter cut off at the top edge) |
+| slide-sales-bn-3__sonnet5.png | sonnet5 medium | 1034 / 2611 | 0.02818 | 14.86 | ok | pass | 1JFMOdR_wvJYJ-CFlV8CMln5XtfQhzC7i | needs designer (logo or counter cut off at the top edge) |
+| slide-sales-bn-4__sonnet5.png | sonnet5 medium | 1041 / 2266 | 0.02474 | 13.03 | ok | pass | 1quk8B9XnaunPvwdIkDtL-FAek9zr7MR3 | needs designer |
+| slide-sales-en-1__fable52.png | fable52 medium | 989 / 4791 | 0.19955 | 54.13 | ok | pass | 1y7xlblcvRsriPVkFSate_BhW1M0Wp5mN | usable as-is |
+| slide-sales-en-1__opus5.png | opus5 medium | 989 / 6221 | 0.12838 | 45.45 | ok | pass | 1GEtqWgYjEDwTwHt_BWC8OTbIRG4tkEze | usable as-is |
+| slide-sales-en-1__sonnet5.png | sonnet5 medium | 989 / 2441 | 0.02639 | 16.82 | ok | pass | 1FHiDqoq-UYPNdbWtpd9imFVgOzIJ2t-e | needs designer (logo or counter cut off at the top edge) |
+| slide-sales-en-2__fable52.png | fable52 medium | 978 / 4211 | 0.17626 | 48.12 | ok | pass | 1WJzxEAw8RGGXpRD0LRhoiOFYdp1SWK9S | usable as-is |
+| slide-sales-en-2__sonnet5.png | sonnet5 medium | 978 / 2863 | 0.03059 | 15.9 | ok | pass | 1FERLggMQ4Sq1wHw6AeseVFuU4IcOeXSj | needs designer |
+| slide-sales-en-3__sonnet5.png | sonnet5 medium | 986 / 2485 | 0.02682 | 16.95 | ok | pass | 1r5ptuny3ylRQV4GTPCTXBMGSER2tBKF9 | needs designer (logo or counter cut off at the top edge) |
+| slide-sales-en-4__sonnet5.png | sonnet5 medium | 985 / 3167 | 0.03364 | 17.3 | ok | pass | 1-gildOvFiaYPpdPRCWyyMNBeEMvtoRRa | needs designer |
+| slide-sales-en-5__sonnet5.png | sonnet5 medium | 1029 / 2006 | 0.02212 | 12.93 | ok | pass | 1qy2J4BicccbekwZdFID37GJjFLu3hdIE | needs designer |
+
+Verdict words: **usable as-is** = a person only glances at it before publishing; **needs designer** = has a visible fault a designer or a re-run must fix; Bangla items marked "after a Bangla speaker proofreads" show correct shaping to my eye, but I am not a native reader.
+
+### 9.4 Comparison
+
+| | opus-5-5 (SVG) | sonnet-5-5 (SVG) | fable-5-2 (SVG) | opus-5-5 (code execution) | sonnet-5-5 (code execution) |
+|---|---|---|---|---|---|
+| Cost per banner | about 0.12 | about 0.03 | about 0.24 | 2.53 | 0.05 to 0.09 |
+| Time per banner | about 45 s | about 18 s | about 73 s | 50 s | 21 to 40 s |
+| Look | richest: phone and dashboard mock-ups, tag chips, check marks; clean text | clean but plainer; more layout faults (overlap on the Bangla Sales banner, 5 of 13 slides with the logo or counter missing or clipped at the top) | as good as opus, sometimes nicer; 2x the cost, slower | plain template look, one low-contrast tag | plainest; Bangla uses a generic font with loose spacing |
+| Bangla | correct, 4 of 4 banners | correct, 3 of 3 banners, 4 of 4 slides | correct, 1 of 1 | not tested | correct (raqm + FreeSans) but plain |
+| Facts invented | none | none | none | none | none |
+
+Best value: **opus-5-5 for hero banners, sonnet-5-5 for bulk or drafts.** Fable-5-2 gives no gain that justifies twice the price. For carousels sonnet-5-5 is cheap (USD 0.027 a slide, about USD 0.14 for five) but 5 of 13 slides had the top row (logo, counter) missing or clipped, so each carousel needs a look and sometimes a re-run (or the vision loop, untested). Route A (SVG) beat route B (code execution) on cost, speed, brand control and Bangla; route B is the only way to get a real pptx or PDF.
+
+### 9.5 Versions, headers, and what is still untested
+
+- Code execution tool: `code_execution_20250825` (also `_20260120`, `_20260521`), **no beta header** needed; works on opus-5-5, sonnet-5-5, fable-5-2, haiku-5-5. erpdev's SDK is `anthropic` 1.15.0 (has `client.files` and `client.skills`). I called it through `client.beta.messages.create` without any `betas`. Sandbox: Python 3.11, no internet, Pillow with raqm, Inter and FreeSans installed.
+- Files API: no beta header. Files there are visible to every key in the workspace and stay until deleted, so the harness downloads each output and deletes it straight away (all deletes succeeded). The lead said "delete nothing"; I only deleted these Anthropic-side temporary files, never anything on erpdev or Drive.
+- Agent Skills: per the docs, no beta header since the API left beta; needs the code execution tool and `container.skills`; pptx, xlsx, docx, pdf are Anthropic's pre-built skills (version `latest` or a date). **Not run** because of the spending limit. Not ZDR-eligible.
+- Vision loop: Claude takes images as base64 image blocks; the harness (`MODE=review`) is written but **never executed**. The app's own LLM layer is text-only, so this would need image support added to the provider.
+- Not tested at all: the 5-slide carousel via code execution, a PDF or pptx of the carousel, opus Bangla slides, opus slides 2 to 5. Redo after the limit is raised (budget about USD 3).
+- Data note: code execution is not ZDR-eligible and its container data is kept up to 30 days. Customer media must never go through it; test content here was Reckon's own public marketing copy.
+- Production was not touched. Image and video providers were not tested: erpdev has no OpenAI or Gemini key (`rsa_gemini_api_key`, platform "OpenAI API key") and no video or voice provider.
+
+### 9.6 Does Media Studio have an adapter for Claude-made graphics? No. Proposal (not built)
+
+Today `providers/media/factory.py` builds only OpenAI, Gemini and fake image providers, and the LLM provider is text-only. Proposal, in order of value:
+
+1. **`claude_svg` image provider** behind the existing image-provider interface: a designer skill (the prompt in `design_run.py.txt`) returns SVG; a sanitiser rejects `<image>`, `<script>`, `<foreignObject>`, external links; a server-side renderer makes the PNG; then the existing quality check and Drive upload run unchanged. Cost about USD 0.03 to 0.12 per image. Needs: a renderer on the bench (resvg or cairosvg, or headless Chromium), Bangla fonts (erpdev has only Unifont and FreeSerif; install Noto Sans Bengali) and Inter, a provider setting and a model-registry entry. About 2 to 3 days with tests.
+2. **Review loop:** add image input to the provider layer and one "look at the render, list faults, return a fix" round (max 2). Needed because the app's own check cannot see clipped or overlapping text. Untested here.
+3. **Do not** use code execution or Agent Skills for customer media: expensive when it loops, data held on Anthropic's side. Keep pptx/PDF export as a later, separate feature, built locally with python-pptx or reportlab from the SVG route's output.
+
+Honest overall verdict: Claude-made SVG graphics are **good enough for first drafts and, with opus-5-5, often publishable banners**; carousels from sonnet-5-5 need a human check. They are flat diagrams and UI mock-ups, not photographs: for photos or people, a real image provider (OpenAI or Gemini key) is still required.

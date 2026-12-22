@@ -1,0 +1,34 @@
+# Upload rendered PNGs to the Company's Google Drive through the app's own Drive service, after the app's own image quality check.
+# Run after pre.py; the prelude sets FILES (json: name -> {b64, aspect, kind, model, key}). Temp files live in a private temp dir that is
+# removed at the end (the app's own temp-file lifecycle); nothing is kept on the server and no Frappe File is created.
+import os, json, base64, hashlib, tempfile, shutil
+from reckon_sales_agent.media.quality import check_image
+from reckon_sales_agent.storage.frappe_adapters import build_service
+from reckon_sales_agent.storage.schema import PURPOSE_IMAGES, PURPOSE_CAROUSELS
+assert frappe.local.site == "erpdev.reckon.tech", "test site only"
+CO = "Reckon Technologies Ltd."
+FILES = json.loads(os.environ["FILES"])
+svc = build_service()
+assert svc.connection_status(CO) == "connected", "Drive not connected"
+CAMPAIGN = "Claude-made-graphics-test"
+folders = {"banner": svc.ensure_folder(CO, PURPOSE_IMAGES, CAMPAIGN), "slide": svc.ensure_folder(CO, PURPOSE_CAROUSELS, CAMPAIGN)}
+print("FOLDERS|" + json.dumps({k: v.folder_id for k, v in folders.items()}), flush=True)
+tmp = tempfile.mkdtemp(prefix="rsa-gfx-")
+try:
+    for name, f in FILES.items():
+        data = base64.b64decode(f["b64"])
+        facts, rep = check_image(data, f["aspect"], frozenset(), ["#0B78AB", "#139BD9", "#0D2240"], False, recommended_side=1024, brief="")
+        checks = [[c.name, c.status, c.message] for c in rep.checks]
+        path = os.path.join(tmp, name)
+        with open(path, "wb") as fh: fh.write(data)
+        sha = hashlib.sha256(data).hexdigest()
+        out = {"name": name, "key": f["key"], "model": f["model"], "bytes": len(data), "sha256": sha, "checks": checks, "passed": rep.passed, "review": rep.review_reasons}
+        try:
+            res = svc.upload(CO, path, folders[f["kind"]], "gfx-" + sha[:40], "image/png", sha)
+            out.update(drive_file_id=res.file_id, verified=bool(res.verified) if hasattr(res, "verified") else True)
+        except Exception as e:
+            out["error"] = type(e).__name__ + " " + str(e)[:120]
+        print("UP|" + json.dumps(out, ensure_ascii=False), flush=True)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("TMP_REMOVED", not os.path.exists(tmp), flush=True)
