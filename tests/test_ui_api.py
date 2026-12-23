@@ -313,7 +313,7 @@ class PickerConfigTests(unittest.TestCase):
         src = (Path(__file__).parents[1] / "reckon_sales_agent" / "api_v1_drive.py").read_text(encoding="utf-8")
         body = src.split("def get_picker_config(")[1].split("\ndef ")[0].split("\n@frappe")[0]
         body = body.split('"""')[2]  # the code, without the explanation
-        self.assertIn("rsa_google_picker_key", body)
+        self.assertIn("google_picker_key", body)
         self.assertNotIn("client_secret", body)
         self.assertNotIn("refresh", body)
         self.assertNotIn("access_token", body)

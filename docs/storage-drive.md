@@ -17,8 +17,9 @@ used only with a written justification and owner approval. `drive_errors.py` nev
    otherwise refresh tokens expire after 7 days.
 3. Credentials: OAuth client ID, type **Web application**. Authorised redirect URI:
    `https://<site>/api/method/reckon_sales_agent.api_v1_drive.oauth_callback`
-4. Put the values in the site config (`common_site_config.json` or `site_config.json`), never in git:
-   `rsa_google_client_id`, `rsa_google_client_secret`. Optional: `rsa_scratch_root` (default: system temp),
+4. In the app, open **Sales Agent Platform Settings > Google Drive**, paste the client ID and client secret, and save.
+   The secret is stored encrypted. Sites that already use the site config keys `rsa_google_client_id` and
+   `rsa_google_client_secret` keep working; values saved on the screen (both of them) take priority. Optional: `rsa_scratch_root` (default: system temp),
    `rsa_scratch_retention_hours` (24), `rsa_scratch_max_bytes` (2 GiB).
 
 ## How it behaves

@@ -31,12 +31,41 @@ def conf_value(key: str) -> str:
     return str(_frappe().conf.get(key) or "")
 
 
+PLATFORM_SETTINGS = "Sales Agent Platform Settings"
+
+
+def pick_google_client(screen: tuple[str, str], config: tuple[str, str]) -> tuple[str, str]:
+    """The client typed on the settings screen when both halves are there, else the one in site config.
+
+    The two halves are never mixed: an ID from one place with a secret from the other would not sign in.
+    """
+    screen, config = tuple(v.strip() for v in screen), tuple(v.strip() for v in config)
+    return screen if all(screen) else config
+
+
+def platform_value(field: str, secret: bool = False) -> str:
+    """One value from Platform Settings. A secret is decrypted here and only ever used on the server."""
+    settings = _frappe().get_cached_doc(PLATFORM_SETTINGS)
+    value = settings.get(field)
+    if value and secret:
+        value = settings.get_password(field, raise_exception=False)
+    return str(value or "").strip()
+
+
+def google_value(field: str) -> str:
+    """A public Google value (never the secret): the settings screen first, then site config."""
+    return platform_value(field) or conf_value("rsa_" + field).strip()
+
+
 def google_client() -> tuple[str, str]:
-    """The platform's Google OAuth client, from site config (``rsa_google_client_id`` / ``_secret``)."""
+    """The platform's Google OAuth client: Platform Settings, or site config on sites set up that way."""
     frappe = _frappe()
-    client_id, secret = conf_value("rsa_google_client_id"), conf_value("rsa_google_client_secret")
+    client_id, secret = pick_google_client(
+        (platform_value("google_client_id"), platform_value("google_client_secret", secret=True)),
+        (conf_value("rsa_google_client_id"), conf_value("rsa_google_client_secret")))
     if not client_id or not secret:
-        frappe.throw(frappe._("Google Drive is not set up on this site yet. Ask the system administrator."))
+        frappe.throw(frappe._("Google Drive is not set up yet. A system administrator can add the Google client ID "
+                              "and secret in Sales Agent Platform Settings, under Google Drive."))
     return client_id, secret
 
 

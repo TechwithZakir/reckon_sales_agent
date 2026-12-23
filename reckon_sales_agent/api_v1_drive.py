@@ -75,9 +75,9 @@ def get_picker_config() -> dict:
     """
     _require_manager()
     current_company()  # the Company comes from the session, never the browser
-    from reckon_sales_agent.storage.frappe_adapters import conf_value
+    from reckon_sales_agent.storage.frappe_adapters import google_value
 
-    key, client, app = conf_value("rsa_google_picker_key"), conf_value("rsa_google_client_id"), conf_value("rsa_google_app_id")
+    key, client, app = google_value("google_picker_key"), google_value("google_client_id"), google_value("google_app_id")
     ok = bool(_PUBLIC_KEY.match(key) and _PUBLIC_ID.match(client) and _APP_NUMBER.match(app))
     return {"enabled": ok, "picker_key": key if ok else "", "client_id": client if ok else "", "app_id": app if ok else ""}
 

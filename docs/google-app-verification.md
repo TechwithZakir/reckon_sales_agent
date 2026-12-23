@@ -71,8 +71,8 @@ Edit the existing Web client, or create one named `Reckon Sales Agent web`.
 | Authorized redirect URIs | `<site>/api/method/reckon_sales_agent.api_v1_drive.oauth_callback` (exactly; also add the sandbox site's address if the sandbox uses the same client) |
 | Authorized JavaScript origins | `<site>` (only needed for the folder chooser; no path, no trailing slash) |
 
-The client id and secret go into the site's configuration (never into the repository): `rsa_google_client_id` and
-`rsa_google_client_secret`, set with `bench --site <site> set-config`.
+Paste the client id and secret into **Sales Agent Platform Settings > Google Drive** (never into the repository). The
+secret is stored encrypted. The older site config keys `rsa_google_client_id` / `rsa_google_client_secret` still work.
 
 ## 6. Folder chooser (Google Picker), optional
 

@@ -6050,3 +6050,12 @@ Picture cannot be shown,ছবিটি দেখানো যাচ্ছে �
 Cost so far this month: answers {0} · Support test {1} ({2} tests),এই মাসে এ পর্যন্ত খরচ: উত্তর {0} · সাপোর্ট টেস্ট {1} ({2}টি টেস্ট)
 Unnamed contact,নামহীন যোগাযোগ
 "This business allows only the test picture maker, so pictures are blank test images. Clear the allowed AI services on the Brand screen to use real picture services.","এই ব্যবসা শুধু টেস্ট ছবি-নির্মাতা অনুমোদন করেছে, তাই ছবিগুলো ফাঁকা টেস্ট ছবি। আসল ছবির সেবা ব্যবহার করতে ব্র্যান্ড স্ক্রিনে অনুমোদিত এআই সেবা খালি করুন।"
+"Google Drive is not set up yet. A system administrator can add the Google client ID and secret in Sales Agent Platform Settings, under Google Drive.",গুগল ড্রাইভ এখনো সেট আপ করা হয়নি। সিস্টেম অ্যাডমিন Sales Agent Platform Settings-এর Google Drive অংশে গুগল ক্লায়েন্ট আইডি ও সিক্রেট যোগ করতে পারেন।
+One Google sign-in app for this site. Create a Web client in Google Cloud Console and paste its two values here. Each Company then connects its own Drive.,এই সাইটের জন্য একটি গুগল সাইন-ইন অ্যাপ। Google Cloud Console-এ একটি Web client তৈরি করে তার দুটি মান এখানে বসান। এরপর প্রতিটি কোম্পানি নিজের ড্রাইভ সংযোগ করবে।
+Google client ID,গুগল ক্লায়েন্ট আইডি
+Google client secret,গুগল ক্লায়েন্ট সিক্রেট
+Ends with .apps.googleusercontent.com,.apps.googleusercontent.com দিয়ে শেষ হয়
+Google folder chooser key (optional),গুগল ফোল্ডার বাছাই কী (ঐচ্ছিক)
+A browser key limited to this site's address. Leave empty to use a new folder only.,শুধু এই সাইটের ঠিকানায় সীমিত একটি ব্রাউজার কী। খালি রাখলে শুধু নতুন ফোল্ডার ব্যবহার হবে।
+Google project number (optional),গুগল প্রজেক্ট নম্বর (ঐচ্ছিক)
+"In Google Cloud, add this under Authorised redirect URIs: {0}",Google Cloud-এ Authorised redirect URIs-এর নিচে এটি যোগ করুন: {0}
