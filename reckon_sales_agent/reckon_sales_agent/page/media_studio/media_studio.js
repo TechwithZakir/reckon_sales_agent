@@ -2,7 +2,7 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope. The ?v= number changes with every release so
 // a browser never keeps an old copy of a script.
 (() => {
-	const V = "?v=20261223b";
+	const V = "?v=20261223c";
 	frappe.pages["media-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Media Studio"), single_column: true });
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
