@@ -88,10 +88,14 @@ class HappyPathTests(Base):
     def test_open_asset_streams_draft_then_drive(self):
         ref = self.generate()
         asset = self.asset_of(ref)
-        draft = b"".join(self.svc.open_asset("acme", ACME_USER, asset))
+        opened = self.svc.open_asset("acme", ACME_USER, asset)
+        draft = b"".join(opened)
+        self.assertEqual(opened.size, len(draft))  # the player needs the length to play and skip
         self.assertTrue(draft.startswith(b"\x89PNG"))
         view = self.approve(asset)
-        stored = b"".join(self.svc.open_asset("acme", ACME_USER, asset))
+        opened = self.svc.open_asset("acme", ACME_USER, asset)
+        stored = b"".join(opened)
+        self.assertEqual(opened.size, len(stored))
         self.assertEqual(stored, draft)
         self.assertEqual(stored, self.w.drives["acme"].data[view.drive_file_id])
 

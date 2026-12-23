@@ -560,8 +560,8 @@ class MediaStudioService:
         if row is None or row["company"] != company:
             raise PermissionDenied("That picture cannot be found.", "revision missing")
         if row.get("drive_file_id"):
-            self.storage.get_reference(company, row["drive_file_id"])      # tenant check now, before streaming starts
-            return self.storage.open_stream(company, row["drive_file_id"])
+            ref = self.storage.get_reference(company, row["drive_file_id"])  # tenant check now, before streaming starts
+            return SizedStream(self.storage.open_stream(company, row["drive_file_id"]), getattr(ref, "size", None))
         job = self.repo.get_job(row.get("generation_job") or "")
         snap = self.repo.processing_store().load(job["processing_job"]) if job and job.get("processing_job") else None
         if not snap or snap.company != company or not snap.temp_file:
@@ -569,7 +569,7 @@ class MediaStudioService:
         path = self.workspaces.file_path(snap.name, snap.temp_file)
         if not path.is_file():
             raise ValidationFailed("This draft expired. Please create it again.", "temp file gone")
-        return _file_chunks(path)
+        return SizedStream(_file_chunks(path), path.stat().st_size)
 
     # ------------------------------------------------------------------ cancel
 
@@ -1384,6 +1384,17 @@ class MediaStudioService:
                        release=not self._billed(job["name"]))
             out["failed"] += 1
         return out
+
+
+class SizedStream:
+    """A file's bytes plus its length, so a player can be told where it is and skip around (iPhones require it)."""
+
+    def __init__(self, chunks: Iterator[bytes], size: int | None):
+        self._chunks = chunks
+        self.size = int(size) if size else None
+
+    def __iter__(self) -> Iterator[bytes]:
+        return iter(self._chunks)
 
 
 def _file_chunks(path) -> Iterator[bytes]:
