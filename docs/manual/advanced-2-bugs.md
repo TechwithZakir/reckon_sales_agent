@@ -20,7 +20,7 @@ save was refused on purpose.
 | ADV2-12 | Scoring rules | Look at the Weights heading | Save enforces "total 100" | Heading says "Weights (total 100)" but save only requires a positive sum | low | not fixed |
 
 Also noted: a floating "Conversations" button covers the bottom-left of every page and overlaps list rows and form
-content on short screens (hidden in the screenshots only).
+content on short screens (hidden in the screenshots only). Fixed 2026-12-23: the button is gone.
 The spec's route `app/<doctype>` returns "Page app not found" on this site; the working path is `/desk/<doctype-slug>`.
 
 ## Test records created (do not delete other people's records; the owner cleans up)

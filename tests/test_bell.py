@@ -20,11 +20,10 @@ class BellTests(unittest.TestCase):
     def test_uses_frappes_notification_sound(self):
         self.assertIn('frappe.utils.play_sound("notification")', DOCK)
 
-    def test_can_be_turned_off_and_on_from_both_places(self):
+    def test_can_be_turned_off_and_on_in_the_inbox(self):
         self.assertIn('localStorage.getItem(SOUND_KEY) !== "off"', DOCK)
-        self.assertIn('class="rd-sound"', DOCK)
         self.assertIn('class="btn btn-default btn-xs sin-sound"', INBOX)
-        self.assertIn('"rsa_sound"', INBOX)  # the same setting as the dock
+        self.assertIn('"rsa_sound"', INBOX)  # the same setting the alerts read
 
 
 if __name__ == "__main__":

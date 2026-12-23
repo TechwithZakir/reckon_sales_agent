@@ -1,4 +1,4 @@
-"""The Conversation dock: loaded on every Desk page, uses the conversation API, stays out of the way (no bench)."""
+"""Conversation alerts: loaded on every Desk page, no floating button, a click opens the Inbox (no bench)."""
 import sys
 import unittest
 from pathlib import Path
@@ -9,15 +9,7 @@ APP = Path(__file__).parents[1] / "reckon_sales_agent"
 DOCK = APP / "public" / "js" / "sales_dock.js"
 
 
-class SolidSurfaceTests(unittest.TestCase):
-    def test_the_dock_has_no_see_through_surfaces(self):
-        # The theme's card colour is 4-5% white: a panel using it shows the page through it.
-        js = DOCK.read_text(encoding="utf-8")
-        self.assertNotIn("var(--card-bg", js)
-        self.assertIn(':root[data-theme="dark"] #rsa-dock .rd-menu-pop', js)
-
-
-class DockTests(unittest.TestCase):
+class AlertTests(unittest.TestCase):
     def test_loaded_on_every_desk_page(self):
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         self.assertIn('"/assets/reckon_sales_agent/js/{name}?v={_asset_version(name)}"', hooks)  # the URL carries the file's fingerprint
@@ -25,34 +17,49 @@ class DockTests(unittest.TestCase):
         self.assertIn('"rsa_help.js"', hooks)
         self.assertTrue(DOCK.is_file())
 
-    def test_uses_the_conversation_api_and_live_updates(self):
+    def test_no_floating_button_and_old_one_is_removed(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertNotIn("rd-launch", js)
+        self.assertNotIn("position: fixed", js)
+        self.assertNotIn("document.body.appendChild", js)
+        self.assertIn('document.getElementById("rsa-dock")', js)
+        self.assertIn("old.remove()", js)
+
+    def test_uses_the_conversation_api_quietly_and_live_updates(self):
         js = DOCK.read_text(encoding="utf-8")
         self.assertIn('const API = "reckon_sales_agent.api_conversations."', js)
-        for method in ("thread", "send"):
-            self.assertIn(f'call("{method}"', js, method)
         # The list and the access check are asked quietly: a user without Sales Agent must see no error.
         self.assertIn('quiet("threads")', js)
         self.assertIn('quiet("dock_access")', js)
-        self.assertIn('frappe.realtime.on(EVENT,', js)
+        self.assertIn("frappe.realtime.on(EVENT,", js)
         self.assertIn('const EVENT = "rsa_inbox"', js)
 
-    def test_stays_open_between_pages_and_survives_reloads(self):
+    def test_alert_opens_the_inbox(self):
         js = DOCK.read_text(encoding="utf-8")
-        self.assertIn('$(document).on("page-change", sync_visibility)', js)
-        self.assertIn("localStorage.getItem(KEY)", js)
-        self.assertIn("try {", js)  # private browsing must not break the dock
+        self.assertIn('const INBOX_URL = "/desk/sales-agent/sales-inbox"', js)
+        self.assertIn("frappe.show_alert(", js)
+        self.assertIn("frappe.router.push_state(INBOX_URL)", js)
+        self.assertIn('frappe.set_route("sales-inbox")', js)  # fallback
 
-    def test_sits_above_the_ask_ai_bar_and_offers_the_ai_reply_modes(self):
+    def test_waiting_summary_once_per_tab_and_not_on_the_inbox(self):
         js = DOCK.read_text(encoding="utf-8")
-        self.assertIn("left: 16px; bottom: 64px;", js)
-        self.assertIn("function place()", js)  # to the right of the sidebar
-        for mode in ("Company default", "Autopilot", "Suggest only", "Human only"):
-            self.assertIn(f'["{mode}"', js, mode)
-        self.assertIn('call("set_mode", { prospect: state.prospect, mode: btn.dataset.mode })', js)
-        self.assertIn('call("set_status", { prospect: state.prospect', js)
+        summary = js.split("function summarize() {")[1].split("\n\t}")[0]
+        self.assertIn("route_is_inbox() || count <= session.get()", summary)
+        self.assertIn("sessionStorage", js)
+        self.assertIn('frappe.get_route() || [])[0] === "sales-inbox"', js)
 
-    def test_hidden_on_the_full_conversations_page(self):
-        self.assertIn('frappe.get_route() || [])[0] === "sales-inbox"', DOCK.read_text(encoding="utf-8"))
+    def test_muted_chats_never_alert(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertIn("r.needs_reply && !muted(r.prospect)", js)
+
+    def test_waiting_count_beside_inbox_and_in_the_aura_dock(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertIn('.body-sidebar a.item-anchor[href$="/sales-inbox"]', js)
+        self.assertIn('class="notification-count"', js)  # looks like Notification's count
+        self.assertIn('document.querySelector(".aura-tools")', js)
+        self.assertIn('tools.insertBefore(btn, tools.querySelector(\'[data-aura-action="mode"]\'))', js)
+        self.assertIn('$(document).on("page-change", redraw)', js)  # Frappe redraws the sidebar
+        self.assertIn("new MutationObserver(", js)
 
 
 if __name__ == "__main__":

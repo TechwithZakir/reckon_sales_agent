@@ -11,7 +11,7 @@ Site: erpdev.reckon.tech (sandbox). Pages: Content Hub, Calendar, Post Composer,
 | SC-5 | Post Composer | Look at the channel buttons | Each button has a logo or no gap | A blank gap on the left of each round channel button (icon missing) | Low | Not fixed |
 | SC-8 | Content Performance | Add a results file with `captured_at` 2026-12-20 10:00 and `posted_at` 2026-12-19 10:00 | The record shows the same times | The Content Metric shows "Numbers taken at 20-12-2026 04:00:00" and "Posted at 19-12-2026 04:00:00" (Asia/Dhaka), six hours earlier, so the page says the numbers are "3 hours old" when the file said 10:00 | Low | Not fixed (time zone handling in the results file; needs a developer) |
 | SC-6 | Content Calendar | Press **+** on today | A sensible time later today | Composer opens with today 09:00 and the warning "That time has already passed." at once | Low | Not fixed |
-| SC-7 | All content pages | Scroll the Hub at 1440x900 | Nothing hides text | The floating "Conversations" button covers the left of the lowest rows (for example the name of the fourth channel in Your channels) | Low | Not fixed (shared Desk widget) |
+| SC-7 | All content pages | Scroll the Hub at 1440x900 | Nothing hides text | The floating "Conversations" button covers the left of the lowest rows (for example the name of the fourth channel in Your channels) | Low | **Fixed** 2026-12-23: the floating button is gone (`sales_dock.js`) |
 
 No JavaScript errors were seen on any page (apart from the SC-2 `500` answers). Phone width (390 px) shows no sideways scrolling on the Hub, Composer or Calendar.
 

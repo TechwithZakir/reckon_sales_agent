@@ -85,8 +85,10 @@ Left menu, **Sales Agent**, **Home**. You also arrive here from the **Open the A
 Every section title has a small arrow: click it to fold the section. Home remembers what you left open or closed.
 The page refreshes itself every 8 seconds, so your search words and page stay put.
 
-The round blue **Conversations** button at the bottom left of every page is the chat dock; its number is how many
-conversations are waiting.
+No button floats over your pages. The number beside **Inbox** in the sidebar, and on the chat button in the tools at the
+bottom right, is how many conversations are waiting for your reply. When you open a page with conversations waiting, or
+a lead writes in, a short alert says so: click it to open the Inbox (`/desk/sales-agent/sales-inbox`). Muted chats are
+not counted.
 
 ![Agent list view](images/core/06-home-agents-list.png)
 
