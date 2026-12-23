@@ -6,7 +6,7 @@
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
 		// RSA-805 (Canva): load the Canva helper and its styles before the first draw, so the Canva card can be mounted.
 		// The ?v= number changes with every release so a browser never keeps an old copy of a script.
-		const v = "?v=20261223a";
+		const v = "?v=20261223b";
 		frappe.require(["/assets/reckon_sales_agent/js/rsa_picker.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_canva.js" + v + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + v + ".css"], () => {
 			wrapper.drive = new DriveConnection(page);
 			wrapper.drive.load();

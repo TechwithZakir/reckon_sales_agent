@@ -207,6 +207,7 @@ scheduler_events = {
         "2-59/5 * * * *": ["reckon_sales_agent.runtime.execution.sweep"],  # agent runs whose worker died (offset by two minutes)
         "4-59/10 * * * *": ["reckon_sales_agent.media.service.sweep"],  # media jobs whose worker died
         "8-59/10 * * * *": ["reckon_sales_agent.media.canva.service.sweep"],  # Canva exports that stalled
+        "9-59/10 * * * *": ["reckon_sales_agent.media.autopilot_frappe.run_all"],  # media autopilot: today's posts, one step on
         "3-59/5 * * * *": ["reckon_sales_agent.media.publishing.service.publish_due"],  # approved posts whose time has come
         "7-59/15 * * * *": ["reckon_sales_agent.observability.alerts.check"],  # cost, upload, connection and queue alerts
         "6-59/5 * * * *": ["reckon_sales_agent.media.video.service.sweep"],  # video jobs waiting for the render slot or whose worker died

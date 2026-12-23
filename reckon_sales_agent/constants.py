@@ -86,6 +86,8 @@ COMPANY_DOCTYPES = (
     "Canva Connection",
     "Canva Design",
     "Media Publication",
+    "Media Autopilot Setting",
+    "Media Autopilot Item",
     "Content Idea", "Content Item", "Content Variant", "Content Template", "Content Hashtag Set", "Content Metric",
     "Sales Agent Settings",
     "Sales CRM Action",
@@ -128,7 +130,8 @@ COMPANY_DOCTYPES = (
 ) + CONV_DOCTYPES
 CHILD_DOCTYPES = ("Sales Planned Query", "Sales Research Fact", "Sales Campaign Step", "Sales Target Location",
                   "Sales Market Segment", "Sales Provider Budget", "Sales Social Post Target",
-                  "Sales Audience Member", "Sales Agent AI Feature Model") + CONV_CHILD_DOCTYPES
+                  "Sales Audience Member", "Sales Agent AI Feature Model",
+                  "Media Autopilot Topic") + CONV_CHILD_DOCTYPES
 # Vendor-only records (no company): provider request counts for budgets.
 VENDOR_DOCTYPES = ("Sales Provider Usage", "Model Registry")
 CHANNELS = ("Email", "SMS", "WhatsApp", "Messenger", "Instagram", "Web Chat", "Call Task", "LinkedIn Task")

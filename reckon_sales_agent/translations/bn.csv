@@ -6078,3 +6078,64 @@ Someone who can sign in to the Google account that should keep your files,যে
 Your system provider set up the Google app,আপনার সিস্টেম প্রোভাইডার গুগল অ্যাপ সেট আপ করেছেন
 Google Drive help,গুগল ড্রাইভ সহায়তা
 Google sign-in setup,গুগল সাইন-ইন সেটআপ
+Post waiting for approval,পোস্ট অনুমোদনের অপেক্ষায়
+Will be posted,পোস্ট করা হবে
+Not posted,পোস্ট হয়নি
+Do not post here,এখানে পোস্ট করবেন না
+Picture to make,যে ছবি বানাতে হবে
+Text to post with it,সঙ্গে যে লেখা পোস্ট হবে
+On. Pictures that pass the checks are approved and posted automatically.,চালু। পরীক্ষায় পাস করা ছবি নিজে থেকেই অনুমোদিত ও পোস্ট হয়।
+On. Every picture and post waits for your approval.,চালু। প্রতিটি ছবি ও পোস্ট আপনার অনুমোদনের অপেক্ষা করে।
+Off.,বন্ধ।
+Autopilot makes a picture from your topics every day and prepares it as a post. It uses your monthly picture budget.,অটোপাইলট প্রতিদিন আপনার বিষয় থেকে ছবি বানিয়ে পোস্ট হিসেবে তৈরি রাখে। এতে আপনার মাসিক ছবির বাজেট খরচ হয়।
+Switched on by {0} on {1},"{0} চালু করেছেন, {1}"
+"Only pictures can be posted, to a connected Facebook Page or LinkedIn account. Instagram and videos cannot be posted from here.","শুধু ছবি পোস্ট করা যায়, সংযুক্ত Facebook Page বা LinkedIn অ্যাকাউন্টে। এখান থেকে Instagram ও ভিডিও পোস্ট করা যায় না।"
+Switch autopilot on,অটোপাইলট চালু করুন
+Approve and post automatically,নিজে থেকে অনুমোদন ও পোস্ট করুন
+"Warning: with automatic approval, posts go public without anyone reading them. It is done in your name. Pictures with words in them, a required logo or product photographs still wait for a person.","সতর্কতা: স্বয়ংক্রিয় অনুমোদনে কেউ না পড়েই পোস্ট সবার সামনে চলে যায়। কাজটি আপনার নামে হয়। লেখাযুক্ত ছবি, বাধ্যতামূলক লোগো বা পণ্যের ছবি থাকলে তবুও একজন মানুষের অপেক্ষা করে।"
+Posts a day,দিনে কয়টি পোস্ট
+Post time,পোস্টের সময়
+The second and third posts of a day follow 3 hours apart. Pictures are made about 3 hours before the post time.,দিনের দ্বিতীয় ও তৃতীয় পোস্ট ৩ ঘণ্টা পর পর যায়। পোস্টের সময়ের প্রায় ৩ ঘণ্টা আগে ছবি বানানো হয়।
+LinkedIn account,LinkedIn অ্যাকাউন্ট
+"Topics, used in turn","বিষয়গুলো, পালা করে ব্যবহার হয়"
+Stop autopilot,অটোপাইলট বন্ধ করুন
+Recent posts by autopilot,অটোপাইলটের সাম্প্রতিক পোস্ট
+Stop autopilot and cancel the posts it has not sent yet?,অটোপাইলট বন্ধ করে যেসব পোস্ট এখনও যায়নি সেগুলো বাতিল করবেন?
+Posts will go public in your name without anyone reading them. Continue?,কেউ না পড়েই আপনার নামে পোস্ট সবার সামনে যাবে। চালিয়ে যাবেন?
+Autopilot could not finish this one. Nothing more will be tried for it.,অটোপাইলট এটি শেষ করতে পারেনি। এটির জন্য আর চেষ্টা করা হবে না।
+Choose a company first.,আগে একটি কোম্পানি বেছে নিন।
+This company is not active.,এই কোম্পানিটি সক্রিয় নয়।
+The Sales Agent subscription is not active.,Sales Agent সাবস্ক্রিপশন সক্রিয় নয়।
+Autopilot was stopped.,অটোপাইলট বন্ধ করা হয়েছে।
+Paused: the Sales Agent subscription is not active.,থেমে আছে: Sales Agent সাবস্ক্রিপশন সক্রিয় নয়।
+Paused: AI and sending are switched off for your business.,থেমে আছে: আপনার ব্যবসার জন্য AI ও পাঠানো বন্ধ রাখা হয়েছে।
+Paused: posting to social media is switched off on this site.,থেমে আছে: এই সাইটে সোশ্যাল মিডিয়ায় পোস্ট করা বন্ধ রাখা হয়েছে।
+Paused: the social account is not connected any more.,থেমে আছে: সোশ্যাল অ্যাকাউন্টটি আর সংযুক্ত নেই।
+Paused: connect Google Drive. Pictures are saved there before they can be posted.,থেমে আছে: Google Drive সংযুক্ত করুন। পোস্ট করার আগে ছবি সেখানে সংরক্ষণ হয়।
+Choose one of your connected accounts for this channel.,এই মাধ্যমের জন্য আপনার সংযুক্ত একটি অ্যাকাউন্ট বেছে নিন।
+"Automatic approval was switched off, so this was not posted.","স্বয়ংক্রিয় অনুমোদন বন্ধ করা হয়েছে, তাই এটি পোস্ট হয়নি।"
+Autopilot is busy right now. It is switched off; try Stop again in a minute to cancel what is waiting.,অটোপাইলট এখন ব্যস্ত। এটি বন্ধ করা হয়েছে; অপেক্ষমাণ কাজ বাতিল করতে এক মিনিট পর আবার বন্ধ চাপুন।
+"This was not ready or approved in time, so it was not posted.","সময়মতো তৈরি বা অনুমোদিত হয়নি, তাই পোস্ট হয়নি।"
+The picture job cannot be found.,ছবির কাজটি পাওয়া যাচ্ছে না।
+The picture was not approved.,ছবিটি অনুমোদিত হয়নি।
+Saving the approved picture to Google Drive.,অনুমোদিত ছবি Google Drive-এ সংরক্ষণ হচ্ছে।
+Waiting for a manager to approve the picture.,ম্যানেজারের ছবি অনুমোদনের অপেক্ষায়।
+The picture was stopped.,ছবি বানানো থামানো হয়েছে।
+The picture could not be saved to Google Drive.,ছবিটি Google Drive-এ সংরক্ষণ করা যায়নি।
+"The post was not approved in time, so it was not posted.","সময়মতো পোস্ট অনুমোদিত হয়নি, তাই পোস্ট হয়নি।"
+A manager has to approve the post in the Approval Inbox.,Approval Inbox-এ একজন ম্যানেজারকে পোস্টটি অনুমোদন করতে হবে।
+The post was cancelled.,পোস্টটি বাতিল করা হয়েছে।
+"Write the post time as hours and minutes, for example 10:00.","পোস্টের সময় ঘণ্টা ও মিনিটে লিখুন, যেমন 10:00।"
+Use at most 30 topics.,সর্বোচ্চ ৩০টি বিষয় দিন।
+Choose the language and shape from the list.,তালিকা থেকে ভাষা ও আকৃতি বেছে নিন।
+"Choose 1, 2 or 3 posts a day.","দিনে ১, ২ বা ৩টি পোস্ট বেছে নিন।"
+Choose an earlier post time: the later posts of the day would fall after midnight.,আরও আগের সময় বেছে নিন: দিনের পরের পোস্টগুলো মধ্যরাতের পরে পড়ে যাবে।
+Add at least one topic before switching autopilot on.,অটোপাইলট চালুর আগে অন্তত একটি বিষয় যোগ করুন।
+Choose a connected Facebook Page or LinkedIn account before switching autopilot on.,অটোপাইলট চালুর আগে সংযুক্ত একটি Facebook Page বা LinkedIn অ্যাকাউন্ট বেছে নিন।
+That time zone is not known. For Bangladesh use Asia/Dhaka.,এই টাইম জোন চেনা যাচ্ছে না। বাংলাদেশের জন্য Asia/Dhaka দিন।
+The automatic checks did not pass.,স্বয়ংক্রিয় পরীক্ষায় পাস হয়নি।
+A person has to check this picture.,একজন মানুষকে ছবিটি দেখতে হবে।
+"Each topic needs a picture description of 3 to 1,500 characters.","প্রতিটি বিষয়ে ৩ থেকে ১,৫০০ অক্ষরের ছবির বর্ণনা দরকার।"
+Each topic needs the text to post with it.,প্রতিটি বিষয়ে সঙ্গে পোস্ট করার লেখা দরকার।
+The post could not be published.,পোস্টটি প্রকাশ করা যায়নি।
+Please check this form.,ফর্মটি দেখে নিন।

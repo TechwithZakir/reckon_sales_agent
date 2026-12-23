@@ -15,6 +15,7 @@ JS = {
     "helper": APP / "public" / "js" / "rsa_media.js",
     "brand": APP / "public" / "js" / "rsa_brand.js",
     "publish": APP / "public" / "js" / "rsa_publish.js",
+    "autopilot": APP / "public" / "js" / "rsa_autopilot.js",
     "inbox": PAGES / "approval_inbox" / "approval_inbox.js",
 }
 API = (APP / "api_v1_media.py").read_text(encoding="utf-8")

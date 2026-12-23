@@ -127,6 +127,12 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [ ] Open: real-channel and browser checks, sandbox acceptance, owner app reviews and keys
 - Gate: sandbox migrate and smoke run on erpdev.reckon.tech after the owner says yes
 
+## Media autopilot (Media Studio > Autopilot), 2026-12-23
+- [x] One setting per Company (`Media Autopilot Setting`, topics child table) and one item per Company/day/slot (`Media Autopilot Item`, named by that key). Rules in `media/autopilot_rules.py`, run in `media/autopilot.py`, every ten minutes (`autopilot_frappe.run_all`, one job per Company)
+- [x] Uses only the existing media and publishing services, in the name of the manager who switched automatic approval on (else the last who saved); permission re-checked every run. Automatic approval is off by default and needs quality status "passed" with no human-review flag and no banned claim
+- [x] Without automatic approval the picture waits in the approval queue and the post then waits for a manager in the Approval Inbox
+- [ ] Open: not run on a bench or in a browser; pictures only, to Facebook Page and LinkedIn (the publisher refuses Instagram and video)
+
 ## Log
 | Date | Phase | Note | Commit |
 |---|---|---|---|

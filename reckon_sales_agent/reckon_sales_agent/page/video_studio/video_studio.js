@@ -5,7 +5,7 @@
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Video Studio"), single_column: true });
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
 		// The ?v= number changes with every release so a browser never keeps an old copy of a script.
-		const v = "?v=20261223a";
+		const v = "?v=20261223b";
 		// One at a time: the helpers after rsa_media.js do nothing if it has not run yet.
 		frappe.require("/assets/reckon_sales_agent/js/rsa_media.js" + v + ".js", () => frappe.require(["/assets/reckon_sales_agent/js/rsa_video.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_run_log.js" + v + ".js", "/assets/reckon_sales_agent/js/rsa_player.js" + v + ".js", "/assets/reckon_sales_agent/css/rsa_player.css" + v + ".css", "/assets/reckon_sales_agent/css/rsa_run_log.css" + v + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + v + ".css"], () => {
 			wrapper.studio = new VideoStudio(page);

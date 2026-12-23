@@ -2,14 +2,14 @@
 // Wrapped in a closure: Desk evaluates page scripts in the global scope. The ?v= number changes with every release so
 // a browser never keeps an old copy of a script.
 (() => {
-	const V = "?v=20261223a";
+	const V = "?v=20261223b";
 	frappe.pages["media-studio"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Media Studio"), single_column: true });
 		page.add_inner_button(__("Google Drive"), () => frappe.set_route("drive-connection"));
 		page.add_inner_button(__("Approval Inbox"), () => frappe.set_route("approval-inbox"));
 		// RSA-805 (Canva): the Canva helper and its styles load with the rest.
 		// One at a time: the helpers after rsa_media.js do nothing if it has not run yet.
-		frappe.require("/assets/reckon_sales_agent/js/rsa_media.js" + V + ".js", () => frappe.require(["/assets/reckon_sales_agent/js/rsa_run_log.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_player.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_player.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_run_log.css" + V + ".css", "/assets/reckon_sales_agent/js/rsa_canva.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_publish.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_brand.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + V + ".css"], () => {
+		frappe.require("/assets/reckon_sales_agent/js/rsa_media.js" + V + ".js", () => frappe.require(["/assets/reckon_sales_agent/js/rsa_run_log.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_player.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_player.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_run_log.css" + V + ".css", "/assets/reckon_sales_agent/js/rsa_canva.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_publish.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_brand.js" + V + ".js", "/assets/reckon_sales_agent/js/rsa_autopilot.js" + V + ".js", "/assets/reckon_sales_agent/css/rsa_canva.css" + V + ".css", "/assets/reckon_sales_agent/css/rsa_media.css" + V + ".css"], () => {
 			if (window.rsa_canva) window.rsa_canva.handleReturn(); // RSA-805: ?canva=connected / ?canva_error=...
 			wrapper.studio = new MediaStudio(page);
 			wrapper.studio.load();
@@ -61,6 +61,7 @@
 			if (this.tab === "approve") this.loadApprovals();
 			if (this.tab === "posts") window.rsa_publish.mountPosts(this.$body);
 			if (this.tab === "brand") window.rsa_brand.mount(this.$body);
+			if (this.tab === "autopilot") window.rsa_autopilot.mount(this.$body);
 		}
 
 		show(tab) {
@@ -86,7 +87,7 @@
 
 		render() {
 			const e = M().e;
-			const tabs = [["make", __("Make something")], ["jobs", __("In progress")], ["pictures", __("Your pictures")], ["posts", __("Posts")], ["brand", __("Your brand")]];
+			const tabs = [["make", __("Make something")], ["jobs", __("In progress")], ["pictures", __("Your pictures")], ["posts", __("Posts")], ["brand", __("Your brand")], ["autopilot", __("Autopilot")]];
 			if (M().canApprove()) tabs.push(["approve", __("Waiting for approval")]);
 			this.$root.html(`
 				<div class="rsa-media-drive">${this.driveNotice()}</div>
@@ -97,7 +98,7 @@
 			this.$body = this.$root.find(".rsa-media-body");
 			if (this.tab === "make") this.renderForm();
 			if (this.tab === "jobs") this.renderJobs();
-			if (["pictures", "approve", "posts", "brand"].includes(this.tab)) this.$body.html(`<div class="rsa-media-empty">${e(__("Loading…"))}</div>`);
+			if (["pictures", "approve", "posts", "brand", "autopilot"].includes(this.tab)) this.$body.html(`<div class="rsa-media-empty">${e(__("Loading…"))}</div>`);
 		}
 
 		// ---------------------------------------------------------------- make something

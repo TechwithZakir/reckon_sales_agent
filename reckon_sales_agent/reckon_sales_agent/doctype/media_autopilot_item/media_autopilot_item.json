@@ -1,0 +1,189 @@
+{
+ "doctype": "DocType",
+ "name": "Media Autopilot Item",
+ "module": "Reckon Sales Agent",
+ "owner": "Administrator",
+ "creation": "2026-12-23 12:00:00.000000",
+ "modified": "2026-12-23 12:00:00.000000",
+ "modified_by": "Administrator",
+ "custom": 0,
+ "engine": "InnoDB",
+ "istable": 0,
+ "issingle": 0,
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "field_order": [
+  "company",
+  "item_key",
+  "day",
+  "slot",
+  "scheduled_for",
+  "status",
+  "automatic",
+  "run_as",
+  "brief",
+  "caption",
+  "job",
+  "asset",
+  "revision",
+  "facebook_publication",
+  "linkedin_publication",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_key",
+   "fieldtype": "Data",
+   "label": "Day and slot key",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "day",
+   "fieldtype": "Date",
+   "label": "Day",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "slot",
+   "fieldtype": "Int",
+   "label": "Post of the day",
+   "read_only": 1
+  },
+  {
+   "fieldname": "scheduled_for",
+   "fieldtype": "Datetime",
+   "label": "Post time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "new\ngenerating\nwaiting_approval\nsaving\nwaiting_post_approval\nposting\nposted\nfailed\nskipped\nstopped",
+   "default": "new",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "automatic",
+   "fieldtype": "Check",
+   "label": "Made with automatic approval",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "run_as",
+   "fieldtype": "Link",
+   "label": "Started in the name of",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brief",
+   "fieldtype": "Small Text",
+   "label": "Picture to make",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Text",
+   "label": "Text to post with it",
+   "read_only": 1
+  },
+  {
+   "fieldname": "job",
+   "fieldtype": "Link",
+   "label": "Picture job",
+   "options": "Media Generation Job",
+   "read_only": 1
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Picture",
+   "options": "Media Asset",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facebook_publication",
+   "fieldtype": "Link",
+   "label": "Facebook post",
+   "options": "Media Publication",
+   "read_only": 1
+  },
+  {
+   "fieldname": "linkedin_publication",
+   "fieldtype": "Link",
+   "label": "LinkedIn post",
+   "options": "Media Publication",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Reckon Sales Agent Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Reckon Sales Agent User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "autoname": "field:item_key"
+}
