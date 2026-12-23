@@ -77,7 +77,7 @@ class PageTests(unittest.TestCase):
     def test_the_sidebar_links_to_them(self):
         items = json.loads(read("workspace_sidebar", "sales_agent.json"))["items"]
         links = {i.get("link_to") for i in items}
-        self.assertTrue({"capture-studio", "automation-studio", "Sales Capture Form", "Sales Segment"} <= links)
+        self.assertTrue({"capture-studio", "automation-studio"} <= links)
 
     def test_every_api_a_page_calls_exists(self):
         modules = {"api_capture": read("api_capture.py"), "api_segments": read("api_segments.py"), "api_automation": read("api_automation.py")}

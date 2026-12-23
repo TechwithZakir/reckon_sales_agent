@@ -167,7 +167,7 @@ class WiringTests(unittest.TestCase):
         self.assertTrue({"Sales Social Account", "Sales Social Post"} <= set(COMPANY_DOCTYPES))
         self.assertIn("Sales Social Post Target", CHILD_DOCTYPES)
         sidebar = json.loads(self.read("workspace_sidebar", "sales_agent.json"))
-        self.assertTrue({"Sales Social Post", "Sales Social Account"} <= {i.get("link_to") for i in sidebar["items"]})
+        self.assertTrue({"content-calendar", "Sales Social Account"} <= {i.get("link_to") for i in sidebar["items"]})
         account = json.loads(self.read("reckon_sales_agent", "doctype", "sales_social_account", "sales_social_account.json"))
         token = next(f for f in account["fields"] if f["fieldname"] == "access_token")
         self.assertEqual(token["fieldtype"], "Password")  # stored encrypted, never returned

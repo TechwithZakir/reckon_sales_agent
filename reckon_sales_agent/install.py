@@ -117,8 +117,9 @@ def merge_sidebar_sections(items: list[dict], sections: list[dict]) -> list[dict
     Links to things that are not installed are dropped; a section left with no links is not shown. Pure."""
     block: list[dict] = []
     for section in sections:
-        links = _keep_installed([{"type": "Link", "icon": "", "child": 1, "indent": 0, "collapsible": 1,
-                                  "show_arrow": 0, **i} for i in section["items"]])
+        # ``child`` is ours: a link sent with child 0 sits outside its group, and Desk then hides the group's heading.
+        links = _keep_installed([{"type": "Link", "icon": "", "indent": 0, "collapsible": 1,
+                                  "show_arrow": 0, **i, "child": 1} for i in section["items"]])
         if not links:
             continue
         block.append({"type": "Section Break", "label": section["label"], "icon": section.get("icon", ""), "child": 0,

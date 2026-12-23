@@ -55,8 +55,7 @@ class SidebarTests(unittest.TestCase):
             if page in ("sales-setup", "sales-agent", "sales-inbox", "sales-meetings", "sales-channels", "lead-finder", "sales-review",
                         "sales-templates", "sales-analytics", "campaign-studio", "capture-studio", "automation-studio"):
                 self.assertIn(page, links, page)
-        for doctype in ("Sales Prospect", "Sales Outreach Message", "Sales Campaign Member", "Sales Agent Settings", "Sales Agent Activity",
-                        "Sales Usage Ledger", "Sales Provider Usage", "Sales Agent Platform Settings", "Sales Source Connector"):
+        for doctype in ("Sales Prospect", "Sales Outreach Message", "Sales Agent Settings", "Sales Provider Usage", "Sales Agent Platform Settings", "Sales Source Connector"):
             self.assertIn(doctype, links, doctype)
 
     def test_the_everyday_groups_come_before_advanced_and_use_everyday_words(self):
@@ -75,6 +74,12 @@ class SidebarTests(unittest.TestCase):
         advanced = self.LABELS.index("Advanced")
         for label in ("Provider usage (vendor)", "Platform settings (vendor)"):
             self.assertGreater(self.LABELS.index(label), advanced)
+
+    def test_lists_that_repeat_a_screen_are_not_in_the_menu(self):
+        links = {i.get("link_to") for i in self.ITEMS}
+        for doctype in ("Sales Campaign", "Sales Campaign Member", "Sales Audience", "Sales Segment", "Sales Capture Form",
+                        "Sales Social Post", "Sales Usage Ledger", "Sales Agent Activity", "Sales Discovery Job"):
+            self.assertNotIn(doctype, links, doctype)
 
     def test_the_technical_group_starts_closed(self):
         self.assertEqual(self.ITEMS[self.LABELS.index("Advanced")]["keep_closed"], 1)

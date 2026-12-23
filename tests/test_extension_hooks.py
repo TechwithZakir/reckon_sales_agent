@@ -172,6 +172,11 @@ class SidebarMerge(unittest.TestCase):
         self.assertEqual(merged[at + 1]["child"], 1)
         self.assertEqual([i for i in labels if i != "Commerce Agent" and i != "Orders"], self.labels(self.base))
 
+    def test_a_link_sent_as_top_level_is_still_put_under_the_heading(self):
+        link = {**self.link("Orders", "shop-orders"), "child": 0}
+        merged = self.install.merge_sidebar_sections(self.base, [self.section([link])])
+        self.assertEqual(merged[self.labels(merged).index("Orders")]["child"], 1)
+
     def test_links_to_things_not_installed_are_dropped_and_an_empty_section_is_hidden(self):
         links = [self.link("Orders", "shop-orders"), self.link("Gone", "shop-gone"), self.link("Parcels", "Shop Parcel", "DocType")]
         merged = self.install.merge_sidebar_sections(self.base, [self.section(links)])
