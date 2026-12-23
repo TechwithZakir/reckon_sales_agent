@@ -63,6 +63,23 @@ class PurePlaybackTests(unittest.TestCase):
             got = b"".join(pb.slice_chunks(iter(chunks), start, end))
             self.assertEqual(got, data[start:(end + 1 if end is not None else None)], (start, end))
 
+    def test_an_unknown_length_never_makes_a_broken_range_header(self):
+        # Chrome asks "bytes=0-"; "bytes 0-/*" is not a valid answer and the player refuses the whole video
+        plan = pb.plan_range("bytes=0-", None, True)
+        self.assertEqual((plan.status, plan.headers), (200, {}))
+        self.assertEqual(pb.plan_range("bytes=0-99", None, True).headers["Content-Range"], "bytes 0-99/*")
+
+    def test_pages_load_the_shared_media_helper_before_the_ones_that_need_it(self):
+        from pathlib import Path
+
+        pages = Path(__file__).resolve().parents[1] / "reckon_sales_agent" / "reckon_sales_agent" / "page"
+        for name in ("video_studio", "media_studio", "approval_inbox"):
+            js = (pages / name / f"{name}.js").read_text(encoding="utf-8")
+            start = js.index("frappe.require(")
+            first = js[start:js.index("() => frappe.require(", start)]
+            self.assertIn("rsa_media.js", first, name)
+            self.assertNotIn("rsa_video.js", first, name)
+
     def test_waiting_failed_blocked_and_drive_sentences_are_plain(self):
         self.assertEqual(pb.empty_message("video", "generating"), "This video is still being made.")
         self.assertIn("could not be made", pb.empty_message("image", "failed"))

@@ -2,15 +2,16 @@
 // Canva, agent runs that paused for approval, and posts waiting to go out. Only admins and managers decide.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
-	const V = "?v=20261217a";
+	const V = "?v=20261223a";
 	const ASSETS = "/assets/reckon_sales_agent/";
 	frappe.pages["approval-inbox"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Approval Inbox"), single_column: true });
 		page.add_inner_button(__("Media Studio"), () => frappe.set_route("media-studio"));
-		frappe.require([ASSETS + "js/rsa_media.js" + V + ".js", ASSETS + "js/rsa_video.js" + V + ".js", ASSETS + "js/rsa_publish.js" + V + ".js", ASSETS + "css/rsa_media.css" + V + ".css"], () => {
+		// One at a time: the helpers after rsa_media.js do nothing if it has not run yet.
+		frappe.require(ASSETS + "js/rsa_media.js" + V + ".js", () => frappe.require([ASSETS + "js/rsa_video.js" + V + ".js", ASSETS + "js/rsa_publish.js" + V + ".js", ASSETS + "css/rsa_media.css" + V + ".css"], () => {
 			wrapper.inbox = new ApprovalInbox(page);
 			wrapper.inbox.load();
-		});
+		}));
 	};
 	frappe.pages["approval-inbox"].on_page_show = (wrapper) => wrapper.inbox && wrapper.inbox.load();
 

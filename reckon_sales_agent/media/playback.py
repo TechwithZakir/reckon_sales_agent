@@ -99,7 +99,9 @@ def plan_range(header: str | None, size: int | None, allow: bool) -> RangePlan:
         end = size - 1 if end is None else min(end, size - 1)
         return RangePlan(206, {"Content-Range": f"bytes {start}-{end}/{size}", "Content-Length": str(end - start + 1)},
                          start, end)
-    return RangePlan(206, {"Content-Range": f"bytes {start}-{end if end is not None else ''}/*"}, start, end)
+    if end is None:  # "from here to the end" of an unknown length has no valid Content-Range: send the whole file
+        return RangePlan(200, {})
+    return RangePlan(206, {"Content-Range": f"bytes {start}-{end}/*"}, start, end)
 
 
 # --------------------------------------------------------------------------- what the page shows

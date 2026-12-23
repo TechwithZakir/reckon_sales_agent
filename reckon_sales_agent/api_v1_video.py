@@ -371,6 +371,8 @@ def video_file(asset: str, download: int = 0, revision: int | None = None):
     chunks = media_api._chunks(opened)
     wanted = _parse_range(getattr(getattr(frappe, "request", None), "headers", {}).get("Range")
                           if getattr(frappe, "request", None) is not None else None, size)
+    if wanted and size is None and wanted[1] is None:
+        wanted = None  # no valid Content-Range exists for an open end and an unknown length: send the whole file
     status = 200
     headers = {}
     if wanted and not attach:
@@ -384,7 +386,7 @@ def video_file(asset: str, download: int = 0, revision: int | None = None):
             headers["Content-Range"] = f"bytes {start}-{end}/{size}"
             headers["Content-Length"] = str(end - start + 1)
         else:
-            headers["Content-Range"] = f"bytes {start}-{end if end is not None else ''}/*"
+            headers["Content-Range"] = f"bytes {start}-{end}/*"
         chunks = _slice(chunks, start, end)
         status = 206
     elif size is not None and not attach:
