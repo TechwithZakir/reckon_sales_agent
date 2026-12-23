@@ -57,12 +57,21 @@ def google_value(field: str) -> str:
     return platform_value(field) or conf_value("rsa_" + field).strip()
 
 
+def _google_pair() -> tuple[str, str]:
+    return pick_google_client(
+        (platform_value("google_client_id"), platform_value("google_client_secret", secret=True)),
+        (conf_value("rsa_google_client_id"), conf_value("rsa_google_client_secret")))
+
+
+def google_ready() -> bool:
+    """Is the platform's Google app set up? Says nothing about what it is."""
+    return all(_google_pair())
+
+
 def google_client() -> tuple[str, str]:
     """The platform's Google OAuth client: Platform Settings, or site config on sites set up that way."""
     frappe = _frappe()
-    client_id, secret = pick_google_client(
-        (platform_value("google_client_id"), platform_value("google_client_secret", secret=True)),
-        (conf_value("rsa_google_client_id"), conf_value("rsa_google_client_secret")))
+    client_id, secret = _google_pair()
     if not client_id or not secret:
         frappe.throw(frappe._("Google Drive is not set up yet. A system administrator can add the Google client ID "
                               "and secret in Sales Agent Platform Settings, under Google Drive."))

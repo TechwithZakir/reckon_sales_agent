@@ -6059,3 +6059,22 @@ Google folder chooser key (optional),গুগল ফোল্ডার বা�
 A browser key limited to this site's address. Leave empty to use a new folder only.,শুধু এই সাইটের ঠিকানায় সীমিত একটি ব্রাউজার কী। খালি রাখলে শুধু নতুন ফোল্ডার ব্যবহার হবে।
 Google project number (optional),গুগল প্রজেক্ট নম্বর (ঐচ্ছিক)
 "In Google Cloud, add this under Authorised redirect URIs: {0}",Google Cloud-এ Authorised redirect URIs-এর নিচে এটি যোগ করুন: {0}
+Address to paste into Google,গুগলে পেস্ট করার ঠিকানা
+Authorised redirect URI,অনুমোদিত রিডাইরেক্ট URI
+Choose a folder,একটি ফোল্ডার বেছে নিন
+Choose the folder for your files,আপনার ফাইলের ফোল্ডার বেছে নিন
+Connected as {0},{0} হিসেবে সংযুক্ত
+Files are saved in {0},ফাইল {0}-এ সংরক্ষিত হয়
+Folder picker key (optional),ফোল্ডার পিকার কী (ঐচ্ছিক)
+Google Drive app,গুগল ড্রাইভ অ্যাপ
+Google app,গুগল অ্যাপ
+Manage Google Drive,গুগল ড্রাইভ পরিচালনা
+"One Google app for every customer, so each can connect its own Drive","সব গ্রাহকের জন্য একটি গুগল অ্যাপ, যাতে প্রত্যেকে নিজের ড্রাইভ সংযুক্ত করতে পারেন"
+Project number (optional),প্রজেক্ট নম্বর (ঐচ্ছিক)
+Set in site config,সাইট কনফিগে সেট করা আছে
+Sign in with Google,গুগল দিয়ে সাইন ইন করুন
+Someone who can sign in to the Google account that should keep your files,যে গুগল অ্যাকাউন্টে ফাইল থাকবে তাতে সাইন ইন করতে পারেন এমন একজন
+"Your own Google Drive keeps the pictures, videos and files you make","আপনার তৈরি ছবি, ভিডিও ও ফাইল আপনার নিজের গুগল ড্রাইভে থাকে"
+Your system provider set up the Google app,আপনার সিস্টেম প্রোভাইডার গুগল অ্যাপ সেট আপ করেছেন
+Google Drive help,গুগল ড্রাইভ সহায়তা
+Google sign-in setup,গুগল সাইন-ইন সেটআপ

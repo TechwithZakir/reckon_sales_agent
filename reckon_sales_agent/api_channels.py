@@ -290,6 +290,7 @@ def overview() -> dict:
                  "comment_to_chat": bool(settings.get("comment_to_chat")),
                  "assignee": settings.get("task_assignee") or ""},
         "outbound_enabled": bool(settings.outbound_enabled),
+        "drive": _drive(company),
         # Tiles and panels contributed by other installed apps (see docs/integrations-extensions.md).
         "ext": _extension_data(company),
     }
@@ -396,6 +397,16 @@ def _twilio_url(kind: str, company: str) -> str:
     return webhook_url(kind, company)
 
 
+def _drive(company: str) -> dict:
+    """This Company's Google Drive, and whether the platform's Google app is set up. No secret is returned."""
+    from reckon_sales_agent.api_v1_drive import _status_payload
+    from reckon_sales_agent.storage.frappe_adapters import google_ready, redirect_uri
+
+    status = _status_payload(company)
+    return {"ready": google_ready(), "state": status["state"], "account": status["account"],
+            "folder": status["root_folder_name"] if status["root_selected"] else "", "redirect_uri": redirect_uri()}
+
+
 def _is_vendor() -> bool:
     from reckon_sales_agent.constants import VENDOR_ROLES
 
@@ -407,6 +418,7 @@ def _vendor_setup(platform) -> dict:
     from frappe.utils import get_url
 
     from reckon_sales_agent.agents.social_connect import redirect_uri
+    from reckon_sales_agent.storage.frappe_adapters import google_ready
 
     return {
         "redirect_uri": redirect_uri(),
@@ -416,6 +428,7 @@ def _vendor_setup(platform) -> dict:
             {"label": _("Meta webhook verify token"), "ok": bool(platform.get("meta_verify_token"))},
             {"label": _("LinkedIn client ID and secret"),
              "ok": bool(platform.get("linkedin_client_id") and platform.get("linkedin_client_secret"))},
+            {"label": _("Google Drive app"), "ok": google_ready()},
             {"label": _("Default AI provider"), "ok": bool(platform.get("ai_enabled"))},
             {"label": _("Call transcription"), "ok": bool(platform.get("transcription_enabled"))},
         ],
@@ -532,6 +545,7 @@ PLATFORM_EDITABLE = {
     "meta_app_id": "text", "meta_app_secret": "secret", "meta_verify_token": "secret",
     "whatsapp_signup_config_id": "text",
     "linkedin_client_id": "text", "linkedin_client_secret": "secret",
+    "google_client_id": "text", "google_client_secret": "secret", "google_picker_key": "text", "google_app_id": "text",
     "transcription_enabled": "check", "transcription_provider": "text", "transcription_model": "text",
     # Lead sources: Brave, Google Places, Google Maps and Search providers, and how leads are routed between them.
     "brave_enabled": "check", "brave_api_key": "secret", "brave_country": "text",

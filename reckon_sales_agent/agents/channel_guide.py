@@ -18,6 +18,8 @@ CACHE_HOURS = 6
 
 # Official help for each integration (checked to respond). The Integrations page shows these at the foot of a panel.
 REFERENCES = {
+    "google_drive": [["Google Drive help", "https://support.google.com/drive"]],
+    "platform_google": [["Google sign-in setup", "https://developers.google.com/identity/protocols/oauth2/web-server"]],
     "whatsapp": [["frappe_whatsapp configuration", "https://shridarpatil.github.io/frappe_whatsapp/#configuration"],
                  ["WhatsApp Cloud API", "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"]],
     "facebook": [["Messenger platform", "https://developers.facebook.com/docs/messenger-platform/overview"],
@@ -74,6 +76,13 @@ QUICK_HELP = {
                            "Point the Meta webhook at the address shown here, subscribed to messages.",
                            "Choose that account here and turn WhatsApp on.",
                            "Send a test message. After 24 hours you can only reply with an approved template."]},
+    "google_drive": {"what": "Keeps the pictures, videos and files you make in your own Google Drive.",
+                     "steps": ["Press Connect Google Drive and sign in with the account that should keep the files.",
+                               "Allow access, then choose the folder or let Reckon create one."]},
+    "platform_google": {"what": "The Google app every customer signs in through to connect their Drive.",
+                        "steps": ["Create a web OAuth client in Google Cloud with the Drive API turned on.",
+                                  "Add the redirect address shown here to the client.",
+                                  "Paste the client ID and secret here and press Save."]},
     "facebook": {"what": "Messenger chats with people who write to your Facebook Page.",
                  "steps": ["Your system provider sets up the Meta app first.", "Press Connect and choose the Page you manage.",
                            "Send a test message from the Page to confirm it reaches Conversations."]},
@@ -426,6 +435,8 @@ def checks_for(company: str, key: str) -> list[tuple[str, bool]]:
         "platform_meta": [("App ID", setting(platform, "meta_app_id")), ("App secret", setting(platform, "meta_app_secret")),
                           ("Webhook verify token", setting(platform, "meta_verify_token")),
                           ("WhatsApp Embedded Signup configuration ID", setting(platform, "whatsapp_signup_config_id"))],
+        "platform_google": [("Client ID", setting(platform, "google_client_id")),
+                            ("Client secret", setting(platform, "google_client_secret"))],
         "platform_linkedin": [("Client ID", setting(platform, "linkedin_client_id")),
                               ("Client secret", setting(platform, "linkedin_client_secret"))],
         "platform_transcription": [("Turn transcription on", setting(platform, "transcription_enabled"))],

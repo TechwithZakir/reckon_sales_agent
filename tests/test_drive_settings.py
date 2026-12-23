@@ -59,3 +59,19 @@ class GoogleClientTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IntegrationCards(unittest.TestCase):
+    """The Integrations page has one card for the platform's Google app and one for each Company's own Drive."""
+
+    def test_both_cards_are_on_the_page_and_the_secret_is_never_sent_back(self):
+        from pathlib import Path
+
+        app = Path(__file__).resolve().parents[1] / "reckon_sales_agent"
+        js = (app / "reckon_sales_agent" / "page" / "sales_channels" / "sales_channels.js").read_text(encoding="utf-8")
+        api = (app / "api_channels.py").read_text(encoding="utf-8")
+        self.assertIn('{ key: "google_drive", cat: "files"', js)
+        self.assertIn('{ key: "platform_google", cat: "platform", platform: true', js)
+        self.assertIn('href="/desk/drive-connection"', js)
+        self.assertIn('{ f: "google_client_secret", type: "secret"', js)
+        self.assertIn('"google_client_secret": "secret"', api)

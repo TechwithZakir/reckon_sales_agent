@@ -66,7 +66,7 @@
 		stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.spark}</svg>`;
 
 	const CATEGORIES = [["all", __("All")], ["messaging", __("Messaging")], ["social", __("Social & leads")],
-		["voice", __("Calls & SMS")], ["email", __("Email")], ["ai", __("AI & team")]];
+		["voice", __("Calls & SMS")], ["email", __("Email")], ["files", __("Files")], ["ai", __("AI & team")]];
 	// Every tile the gallery can show for this person: the tiles, the extensions' tiles, and the system provider's (staff only).
 	const all_tiles = (d) => [...INTEGRATIONS, ...ext_tiles(), ...(d.is_vendor ? PLATFORM_TILES : [])];
 	const STATE_LABEL = { on: __("Connected"), warn: __("Needs attention"), off: __("Not connected"), na: __("Unavailable") };
@@ -75,6 +75,7 @@
 
 	// What a non-technical owner should ask their IT person for, per integration. Plain words; no jargon.
 	const IT_NOTES = {
+		google_drive: [__("Someone who can sign in to the Google account that should keep your files")],
 		whatsapp: [__("A WhatsApp Business account with a phone number that is not used on the normal WhatsApp app"), __("Access to the company’s Facebook Business account to approve the connection")],
 		whatchimp: [__("The WhatChimp API token and phone number ID"), __("Confirmation that the WhatChimp plan allows sending through its API")],
 		facebook: [__("Admin access to the Facebook Page"), __("Someone who can sign in to Facebook and tick the Pages to connect")],
@@ -115,6 +116,11 @@
 
 	// The gallery. ``state(d)`` -> [on|warn|off|na, short text]; ``body(d)`` -> the panel; ``bind($p, d)`` wires it.
 	const INTEGRATIONS = [
+		{ key: "google_drive", cat: "files", name: __("Google Drive"), glyph: "form", color: "#1a73e8",
+			desc: __("Your own Google Drive keeps the pictures, videos and files you make"),
+			state: (d) => !d.drive.ready ? ["na", __("Waiting for the system provider")]
+				: d.drive.state === "connected" ? (d.drive.folder ? ["on", d.drive.account] : ["warn", __("Choose a folder")])
+				: d.drive.state === "missing" ? ["off", __("Not connected")] : ["warn", __("Connect again")] },
 		{ key: "autopilot", cat: "ai", name: __("AI autopilot & team"), glyph: "spark", color: "#7c3aed",
 			desc: __("Answer simple chats at once, share conversations among your team"),
 			state: (d) => d.fast.auto_answer ? ["on", __("Autopilot on")] : ["off", __("Every reply waits for approval")] },
@@ -181,6 +187,10 @@
 
 	// The system provider's tiles: shown and saved only to vendor roles (the server checks too).
 const PLATFORM_TILES = [
+    { key: "platform_google", cat: "platform", platform: true, name: __("Google Drive app"), mark: "G", color: "#1a73e8",
+        desc: __("One Google app for every customer, so each can connect its own Drive"),
+        state: (d) => d.platform.google_client_id && d.platform.google_client_secret ? ["on", __("App set up")]
+            : d.platform.google_client_id ? ["warn", __("Needs the secret")] : d.drive.ready ? ["on", __("Set in site config")] : ["off", __("Not set up")] },
     { key: "platform_ai", cat: "platform", platform: true, name: __("AI provider and model"), glyph: "cpu", color: "#0f766e",
         desc: __("The AI for every customer; customers may bring their own if you allow it"),
         state: (d) => {
@@ -690,6 +700,19 @@ function social(d, platforms, onText) {
 					{ f: "allow_company_ai_override", type: "check", label: __("Customers may use the AI set for their Company") },
 					{ f: "allow_company_ai_endpoints", type: "check", label: __("Customers may use their own AI server address (HTTPS)") },
 				], d.platform, "platform")) : "";
+			case "platform_google":
+				return d.platform ? this.section(__("Google app"), this.fields([
+					{ f: "google_client_id", label: __("Client ID"), help: __("Ends with .apps.googleusercontent.com") },
+					{ f: "google_client_secret", type: "secret", label: __("Client secret") },
+					{ f: "google_picker_key", label: __("Folder picker key (optional)") },
+					{ f: "google_app_id", label: __("Project number (optional)") },
+				], d.platform, "platform"))
+					+ this.section(__("Address to paste into Google"), this.copy_row(__("Authorised redirect URI"), d.drive.redirect_uri)) : "";
+			case "google_drive":
+				return this.section(__("Connect"), this.steps([[d.drive.ready, __("Your system provider set up the Google app")],
+						[d.drive.state === "connected", d.drive.account ? e(__("Connected as {0}", [d.drive.account])) : __("Sign in with Google")],
+						[!!d.drive.folder, d.drive.folder ? e(__("Files are saved in {0}", [d.drive.folder])) : __("Choose the folder for your files")]])
+					+ (d.drive.ready ? `<a class="btn btn-primary btn-sm" href="/desk/drive-connection">${d.drive.state === "connected" ? __("Manage Google Drive") : __("Connect Google Drive")}</a>` : ""));
 			case "platform_meta":
 				return d.platform ? this.section(__("Meta app"), this.fields([
 					{ f: "meta_app_id", label: __("App ID") },
