@@ -61,6 +61,18 @@ class AlertTests(unittest.TestCase):
         self.assertIn('$(document).on("page-change", redraw)', js)  # Frappe redraws the sidebar
         self.assertIn("new MutationObserver(", js)
 
+    def test_inbox_tab_with_count_in_the_aura_phone_tab_bar(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertIn('document.querySelector(".aura-tabbar")', js)
+        self.assertIn('nav.insertBefore(tab, nav.querySelector(\'[data-aura-tab="notifications"]\'))', js)
+        self.assertIn('tab.classList.toggle("on", route_is_inbox())', js)
+
+    def test_count_is_live(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertIn("frappe.realtime.on(EVENT, refresh)", js)
+        self.assertIn('document.addEventListener("visibilitychange"', js)
+        self.assertIn('frappe.realtime.socket.on("connect", refresh)', js)
+
 
 if __name__ == "__main__":
     unittest.main()

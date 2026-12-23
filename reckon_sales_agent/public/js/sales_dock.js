@@ -72,8 +72,12 @@
 		.rsa-inbox-btn { position: relative; }
 		.rsa-inbox-btn .rsa-inbox-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px;
 			border-radius: 999px; background: #e03e3e; color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
-		.rsa-inbox-btn .rsa-inbox-badge[hidden] { display: none; }
+		.rsa-inbox-btn .rsa-inbox-badge[hidden], .rsa-inbox-tab .rsa-inbox-badge[hidden] { display: none; }
+		.aura-tabbar .rsa-inbox-tab { position: relative; }
+		.aura-tabbar .rsa-inbox-tab .rsa-inbox-badge { position: absolute; top: 0; left: calc(50% + 4px); min-width: 16px; height: 16px; padding: 0 4px;
+			border-radius: 999px; background: #e03e3e; color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
 	`;
+	const TAB_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>';
 	const CHAT_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>';
 
 	function ensure_style() {
@@ -125,11 +129,33 @@
 		btn.setAttribute("aria-label", label);
 	}
 
+	// Aura's phone tab bar (Home, Search, Ask AI, Notifications, Profile): an Inbox tab with the count, before Notifications.
+	function tab_count(count) {
+		const nav = document.querySelector(".aura-tabbar");
+		if (!nav) return;
+		let tab = nav.querySelector(".rsa-inbox-tab");
+		if (!tab) {
+			ensure_style();
+			tab = document.createElement("button");
+			tab.type = "button";
+			tab.className = "rsa-inbox-tab";
+			tab.innerHTML = `${TAB_ICON}<span>${esc(__("Inbox"))}</span><b class="rsa-inbox-badge" hidden></b>`;
+			tab.addEventListener("click", (ev) => { ev.preventDefault(); open_inbox(); });
+			nav.insertBefore(tab, nav.querySelector('[data-aura-tab="notifications"]'));
+		}
+		const badge = tab.querySelector(".rsa-inbox-badge");
+		badge.hidden = !count;
+		badge.textContent = count > 99 ? "99+" : String(count || "");
+		tab.setAttribute("aria-label", count ? count_label(count) : __("Inbox"));
+		tab.classList.toggle("on", route_is_inbox());
+	}
+
 	function show_counts() {
 		if (!state.ready) return;
 		const count = waiting();
 		sidebar_count(count);
 		dock_count(count);
+		tab_count(count);
 	}
 
 	function load_rows() {
@@ -155,8 +181,14 @@
 			state.ready = true;
 			return load_rows();
 		}).catch(() => { state.ready = false; });  // no access to conversations for this user: stay silent
-		frappe.realtime.on(EVENT, frappe.utils.debounce(on_realtime, 300));
-		setInterval(() => { if (state.ready) load_rows(); }, 60000);
+		// Live: the server sends EVENT the moment a conversation changes (a lead writes in, someone replies or resolves).
+		// The count also catches up when the tab comes back into view or the live connection reconnects, and a slow
+		// poll covers a dropped connection.
+		const refresh = frappe.utils.debounce(on_realtime, 300);
+		frappe.realtime.on(EVENT, refresh);
+		try { frappe.realtime.socket && frappe.realtime.socket.on("connect", refresh); } catch (err) { /* no socket here */ }
+		document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+		setInterval(() => { if (state.ready && document.visibilityState === "visible") load_rows(); }, 60000);
 		const redraw = frappe.utils.debounce(show_counts, 150);
 		$(document).on("page-change", redraw);
 		const side = document.querySelector(".body-sidebar-container") || document.body;
@@ -167,6 +199,11 @@
 			const tools = document.querySelector(".aura-tools");
 			if (tools && !tools.querySelector(".rsa-inbox-btn")) redraw();
 		}).observe(side, { childList: true, subtree: true });
+		// Aura adds its dock and tab bar straight to <body>, possibly after this script starts.
+		new MutationObserver(() => {
+			const tools = document.querySelector(".aura-tools"), nav = document.querySelector(".aura-tabbar");
+			if ((tools && !tools.querySelector(".rsa-inbox-btn")) || (nav && !nav.querySelector(".rsa-inbox-tab"))) redraw();
+		}).observe(document.body, { childList: true });
 	}
 
 	$(document).ready(() => setTimeout(start, 500));
