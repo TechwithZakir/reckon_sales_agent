@@ -138,6 +138,11 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] "Logo must be on every picture": newly generated pictures and carousel slides now carry it automatically (before: manual step only)
 - [ ] Open: videos already add the logo (default top right) but ignore the brand position, width and margin and allow "none"; resized copies may crop a logo; not tried in a browser
 
+## Video shapes and background music, 2026-12-23
+- [x] Video Studio shapes show ratio and pixel size; 4:5 (720 x 900) added
+- [x] Background music (None, Calm, Upbeat, Corporate), composed by the app (`media/video/music.py`), ducked under the voiceover, no charge
+- [ ] Open: the music and the FFmpeg mix have not been run with a real FFmpeg or listened to
+
 ## Log
 | Date | Phase | Note | Commit |
 |---|---|---|---|

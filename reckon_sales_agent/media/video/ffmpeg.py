@@ -166,6 +166,24 @@ def build_audio_mix_args(cfg: FFmpegConfig, video: str, audio: str, dst: str, se
             "-ac", "2", "-shortest", *bound, "-movflags", "+faststart", *_tail(cfg, dst)]
 
 
+MUSIC_ALONE, MUSIC_UNDER_VOICE = 0.6, 0.35
+# the voice is the side chain: while it speaks the music is pushed down, and it comes back in the pauses
+DUCK = "sidechaincompress=threshold=0.02:ratio=6:attack=20:release=500"
+
+
+def build_music_mix_args(cfg: FFmpegConfig, video: str, music: str, dst: str, seconds: float, voiced: bool) -> list[str]:
+    """Add the background music. With a voiceover already on the video the music is mixed under it and ducked
+    (``amix`` halves each input, so ``volume=2`` restores the voice level)."""
+    if voiced:
+        graph = (f"[1:a]volume={MUSIC_UNDER_VOICE}[bg];[0:a]asplit=2[voice][key];[bg][key]{DUCK}[duck];"
+                 "[voice][duck]amix=inputs=2:duration=first:dropout_transition=0,volume=2,alimiter=limit=0.95[a]")
+    else:
+        graph = f"[1:a]volume={MUSIC_ALONE},apad[a]"
+    return [*_head(cfg), *_in(safe_name(video, {".mp4"})), *_in(safe_name(music, {".wav"})), "-filter_complex", graph,
+            "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+            "-shortest", "-t", _num(seconds, 0.1, 600, "seconds"), "-movflags", "+faststart", *_tail(cfg, dst)]
+
+
 def build_test_clip_args(cfg: FFmpegConfig, dst: str, width: int, height: int, seconds: float) -> list[str]:
     """A tiny genuine MP4 (test pattern, silent AAC track) for the fake video provider's real-media mode."""
     w, h, secs = _int(width, 64, 2160, "width"), _int(height, 64, 3840, "height"), _num(seconds, 0.1, 60, "seconds")
@@ -561,6 +579,7 @@ class AssemblyPlan:
     subtitles: str | None = None              # an .srt file name
     overlays: list[OverlaySpec] = field(default_factory=list)
     logo: LogoSpec | None = None
+    music: str | None = None                  # a .wav the app composed, exactly as long as the video
     steps: list[str] = field(default_factory=list)
 
 
@@ -647,6 +666,8 @@ class Assembler:
             _num(seconds, 0.1, 60, "seconds")
         if plan.audio:
             safe_name(plan.audio, {".wav", ".mp3"})
+        if plan.music:
+            safe_name(plan.music, {".wav"})
         if plan.subtitles:
             safe_name(plan.subtitles, {".srt"})
         for item in plan.overlays:
@@ -682,6 +703,12 @@ class Assembler:
                            label="add voiceover")
                 made.append("mixed.mp4")
                 current = "mixed.mp4"
+            if plan.music:
+                total = sum(seconds for _, seconds in plan.clips)
+                self._step(build_music_mix_args(self.cfg, current, plan.music, "scored.mp4", total, bool(plan.audio)),
+                           "scored.mp4", label="add background music")
+                made.append("scored.mp4")
+                current = "scored.mp4"
             if plan.subtitles:
                 current = self._subtitle_step(current, plan.subtitles, made)
             (self.workdir / output).unlink(missing_ok=True)

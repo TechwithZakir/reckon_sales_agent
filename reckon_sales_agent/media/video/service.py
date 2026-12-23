@@ -45,6 +45,7 @@ from reckon_sales_agent.media.prompting import JsonLLM, clean
 from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.media.video import cost as vcost
 from reckon_sales_agent.media.video import html_storyboard as html_sb
+from reckon_sales_agent.media.video import music as vmusic
 from reckon_sales_agent.media.video import options as vopt
 from reckon_sales_agent.media.video import presets
 from reckon_sales_agent.media.video import storyboard as sb
@@ -414,6 +415,7 @@ class VideoStudioService:
             "assets": [job["asset"]] if job.get("asset") else [], "asset": job.get("asset") or None,
             "revision": job.get("revision") or None, "total_seconds": sb.total_seconds(board),
             "language": job["language"], "aspect_ratio": job["aspect_ratio"], "trace_id": job.get("trace_id"),
+            "music": self._options(job).music,
             "created_at": str(job.get("creation") or ""), "modified_at": str(job.get("modified") or ""),
             "quality_status": job.get("quality_status"), "quality_notes": notes,
             "error_code": job.get("error_code") or None, "review_job": final["name"] if final else None,
@@ -678,9 +680,10 @@ class VideoStudioService:
         width, height = DIMENSIONS[board.aspect_ratio]
         output = f"video-{job_id}-r1.mp4"
         overlays, logo = self._overlay_inputs(job, board, rules, opts, proc)
+        music_file = self._background_music(opts, sum(float(x["seconds"]) for x in scenes), proc)
         assembler.assemble(AssemblyPlan(clips=[(x["clip_file"], float(x["seconds"])) for x in scenes], width=width,
                                         height=height, output=output, audio=voice_file, subtitles=subtitle_file,
-                                        overlays=overlays, logo=logo),
+                                        overlays=overlays, logo=logo, music=music_file),
                            job_id, on_acquired=lambda: self._lock_acquired(job_id))
         if self.workspaces.size_bytes(proc) > self.workspaces.max_bytes:
             raise ValidationFailed("The video is too large to process.", "workspace size limit")
@@ -688,18 +691,29 @@ class VideoStudioService:
         self.repo.update_job(job_id, status="quality_check", message="Checking the video.")
         self.media.commit()
         probe = assembler.probe(output)
-        loudness = assembler.loudness(output) if probe.has_audio else None
+        # with music under it, listen to the voice file itself: the music must not hide a silent voiceover
+        heard = voice_file if voice_file and music_file else output
+        loudness = assembler.loudness(heard) if probe.has_audio else None
         wants_subs = bool(job["with_subtitles"]) and bool(voice_file)
         report = check_video(probe, Expected(
             seconds=sb.total_seconds(board), aspect_ratio=board.aspect_ratio, scene_count=len(board.scenes),
             scenes_done=sum(1 for x in scenes if x["status"] == "done"), with_voiceover=bool(voice_file),
             narration=" ".join(x.narration for x in board.scenes),
             visual_text=" ".join(x.visual_prompt for x in board.scenes), with_subtitles=wants_subs,
-            subtitles_ok=bool(subtitle_file) and subtitle_ok), loudness, rules)
+            subtitles_ok=bool(subtitle_file) and subtitle_ok, with_music=bool(music_file)), loudness, rules)
         rl.note(rl.KIND_CHECK, "Video checks", "All checks passed." if report.passed and not report.notes()
                 else "\n".join(report.notes()) or "The checks found a problem.",
                 rl.DONE if report.passed and not report.notes() else rl.FAILED if not report.passed else rl.INFO)
         self._record(job, report, probe, output, proc, voice_file, subtitle_file)
+
+    def _background_music(self, opts: vopt.VideoOptions, seconds: float, proc: str) -> str | None:
+        """The chosen music, composed into the job's temporary workspace (removed with it; no charge)."""
+        if opts.music == "none":
+            return None
+        self.workspaces.write(proc, "music.wav", [vmusic.compose(opts.music, seconds)])
+        rl.note(rl.KIND_NOTICE, "Background music", f"{vmusic.LABELS[opts.music]} music made by the app (not from an "
+                "AI music service). No charge.", rl.DONE)
+        return "music.wav"
 
     def _lock_acquired(self, job_id: str) -> None:
         """Record how long this job waited for the bench-wide render lock (observability)."""

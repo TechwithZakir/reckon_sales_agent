@@ -169,7 +169,7 @@ def _request(brief, language, aspect_ratio, target_seconds, with_voiceover, with
     return request
 
 
-_OPTION_KEYS = ("voice", "lexicon", "overlays", "logo_position", "platform")
+_OPTION_KEYS = ("voice", "lexicon", "overlays", "logo_position", "platform", "music")
 MAX_OPTIONS_CHARS = 8000
 DURATIONS = (10, 15, 20, 30)
 _TEXT_POSITIONS = ("top", "center", "bottom")
@@ -219,7 +219,7 @@ def _storyboard(value: Any) -> Storyboard | None:
 
 _JOB_KEEP = ("name", "job_id", "status", "campaign", "brief", "estimated_cost", "actual_cost", "progress", "message",
              "approval_required", "assets", "scenes", "total_seconds", "language", "aspect_ratio", "asset",
-             "created_at", "modified_at")
+             "created_at", "modified_at", "music")
 _SCENE_KEEP = ("no", "status", "message", "seconds", "cost", "attempts")
 
 

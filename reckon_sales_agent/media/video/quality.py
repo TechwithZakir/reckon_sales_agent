@@ -34,6 +34,7 @@ class Expected:
     visual_text: str = ""
     with_subtitles: bool = False
     subtitles_ok: bool = True
+    with_music: bool = False
 
 
 def check_video(probe: ProbeInfo, expected: Expected, loudness: tuple[float, float] | None,
@@ -79,6 +80,8 @@ def check_video(probe: ProbeInfo, expected: Expected, loudness: tuple[float, flo
                 add(Check("audio", WARN, "The voiceover is close to too loud."))
             else:
                 add(Check("audio", PASS, "Voiceover level is fine."))
+    elif expected.with_music and not probe.has_audio:
+        add(Check("audio", FAIL, "The background music is missing from the video."))
     # codec, frame rate and audio/video sync (7.4: validate codec and synchronisation) --------------------------
     if probe.video_codec and probe.video_codec not in VIDEO_CODECS:
         add(Check("codec", FAIL, "The picture format is not one that social platforms accept."))

@@ -21,6 +21,7 @@
 		["1:1", __("Square feed post, 1:1 (720 x 720)")], ["16:9", __("Wide, website or YouTube, 16:9 (1280 x 720)")],
 	];
 	const LENGTHS = [10, 15, 20, 30];
+	const MUSIC = [["none", __("None")], ["calm", __("Calm")], ["upbeat", __("Upbeat")], ["corporate", __("Corporate")]];
 	const TEXT_PLACES = [["bottom", __("Bottom")], ["center", __("Middle")], ["top", __("Top")]];
 	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")]];
 	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["instagram_feed", __("Instagram feed"), "4:5"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
@@ -125,6 +126,8 @@
 					<div class="rsa-media-row">
 						<label class="rsa-video-check"><span><input type="checkbox" data-f="with_voiceover" checked> ${e(__("Add a spoken voiceover"))}</span></label>
 						<label class="rsa-video-check"><span><input type="checkbox" data-f="with_subtitles" checked> ${e(__("Add subtitles"))}</span></label>
+						<label>${e(__("Background music"))}<select class="form-control" data-f="music">${this.options(MUSIC, "none")}</select></label>
+						<p class="rsa-media-muted">${e(__("The music is made by the app, not by an AI music service. It gets quieter while the voice speaks. No extra cost."))}</p>
 					</div>
 					<div class="rsa-media-row">
 						<label>${e(__("Where will it be shown?"))}<select class="form-control" data-f="platform">${PLACES.map(([v, l]) => `<option value="${e(v)}">${e(l)}</option>`).join("")}</select></label>
@@ -186,6 +189,7 @@
 		options_(get) {
 			const out = {};
 			if (get("voice")) out.voice = get("voice");
+			if (get("music") && get("music") !== "none") out.music = get("music");
 			if (get("platform")) out.platform = get("platform");
 			if (get("logo_position") && get("logo_position") !== "top_right") out.logo_position = get("logo_position");
 			if (get("overlay_text")) out.overlays = [{ text: get("overlay_text"), position: get("overlay_position") || "bottom" }];
@@ -293,6 +297,7 @@
 				$d.html(`
 					<h3>${e(__("Step 2 of 3: check the plan"))}</h3>
 					<p class="rsa-media-muted">${e(__("Change any words or the seconds. Approving the plan is what starts the paid work, so check the total and the cost first."))}</p>
+					<p class="rsa-media-muted">${e(__("Background music: {0}", [(MUSIC.find((m) => m[0] === (job.music || "none")) || MUSIC[0])[1]]))}</p>
 					<div class="rsa-video-scenes">${board.scenes.map((s, i) => this.sceneEditor(s, i)).join("")}</div>
 					<div class="rsa-video-total" aria-live="polite"></div>
 					<div class="rsa-media-actions">

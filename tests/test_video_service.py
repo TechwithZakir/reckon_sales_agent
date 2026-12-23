@@ -597,5 +597,31 @@ class ContractTests(Base):
         self.assertTrue(isinstance(self.w.lock, ff.MemoryRenderLock))
 
 
+class BackgroundMusicTests(Base):
+    def test_the_chosen_music_is_mixed_in_and_named_on_the_job(self):
+        ref = self.svc.create_storyboard("acme", USR, req(), options={"music": "calm"})
+        self.assertEqual(self.job(ref)["music"], "calm")
+        self.approve(ref)
+        seen = []
+        real = self.svc.assembler_factory
+
+        def factory(workdir):
+            assembler = real(workdir)
+            assemble = assembler.assemble
+
+            def spy(plan, *args, **kwargs):
+                seen.append((plan.music, (workdir / plan.music).stat().st_size))
+                return assemble(plan, *args, **kwargs)
+
+            assembler.assemble = spy
+            return assembler
+
+        self.svc.assembler_factory = factory
+        self.assertEqual(self.run_all(), [(ref.job_id, "needs_review")])
+        name, size = seen[0]
+        self.assertEqual(name, "music.wav")
+        self.assertEqual(size, 44 + 2 * 15 * 44100)
+
+
 if __name__ == "__main__":
     unittest.main()

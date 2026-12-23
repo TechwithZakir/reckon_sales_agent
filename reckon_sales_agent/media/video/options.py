@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.contracts.video import Storyboard
 from reckon_sales_agent.media.video.ffmpeg import LOGO_POSITIONS, TEXT_POSITIONS
+from reckon_sales_agent.media.video.music import CHOICES as MUSIC_CHOICES
 from reckon_sales_agent.media.video.presets import PLATFORMS
 
 MAX_OVERLAYS = 6
@@ -40,10 +41,11 @@ class VideoOptions:
     overlays: list[OverlayText] = field(default_factory=list)
     logo_position: str = "top_right"
     platform: str = ""
+    music: str = "none"
 
     def to_json(self) -> str:
         return json.dumps({"voice": self.voice, "lexicon": self.lexicon, "logo_position": self.logo_position,
-                           "platform": self.platform, "overlays": [o.__dict__ for o in self.overlays]},
+                           "platform": self.platform, "music": self.music, "overlays": [o.__dict__ for o in self.overlays]},
                           ensure_ascii=False, sort_keys=True)
 
     @classmethod
@@ -80,6 +82,9 @@ def parse_options(raw: dict | None) -> VideoOptions:
     platform = str(raw.get("platform") or "")
     if platform and platform not in PLATFORMS:
         raise ValidationFailed("Choose where the video will be shown.", f"platform {platform!r}")
+    music = str(raw.get("music") or "none")
+    if music not in MUSIC_CHOICES:
+        raise ValidationFailed("Choose the background music from the list.", f"music {music!r}")
     overlays_in = raw.get("overlays") or []
     if not isinstance(overlays_in, list) or len(overlays_in) > MAX_OVERLAYS:
         raise ValidationFailed(f"Use at most {MAX_OVERLAYS} text overlays.", "overlay count")
@@ -95,7 +100,7 @@ def parse_options(raw: dict | None) -> VideoOptions:
             if isinstance(scene, bool) or not isinstance(scene, int) or scene < 1:
                 raise ValidationFailed("A text overlay points to a scene that does not exist.", "overlay scene")
         overlays.append(OverlayText(_clean_line(item.get("text"), MAX_OVERLAY_CHARS, "Overlay text"), position, scene))
-    return VideoOptions(voice, lexicon, overlays, logo, platform)
+    return VideoOptions(voice, lexicon, overlays, logo, platform, music)
 
 
 def check_against(options: VideoOptions, board: Storyboard) -> None:
