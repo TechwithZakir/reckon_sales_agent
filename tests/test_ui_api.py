@@ -98,6 +98,7 @@ class CarouselAndVariationTests(unittest.TestCase):
 class BrandTests(unittest.TestCase):
     def setup(self, mod, store):
         mod._read_brand = lambda company: store.get(company)
+        mod._business_logo_available = lambda company: False
         mod._write_brand = lambda company, values: store.__setitem__(company, {**store.get(company, {}), **values})
         mod._provider_choices = lambda: [{"key": "openai", "label": "OpenAI"}, {"key": "fake", "label": "Test"}]
 

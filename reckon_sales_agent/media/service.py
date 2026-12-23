@@ -31,8 +31,8 @@ from reckon_sales_agent.contracts.errors import (
     ValidationFailed,
 )
 from reckon_sales_agent.contracts.media import MediaAssetView, MediaGenerationRequest, MediaJobRef
+from reckon_sales_agent.media import brand_logo, imaging, runalert
 from reckon_sales_agent.media import budget as bud
-from reckon_sales_agent.media import imaging, runalert
 from reckon_sales_agent.media import runlog as rl
 from reckon_sales_agent.media.approval import check_can_decide
 from reckon_sales_agent.media.brand import (
@@ -56,7 +56,7 @@ from reckon_sales_agent.media.metrics import classify_provider_error
 from reckon_sales_agent.media.pack import build_pack_manifest, slide_export_name
 from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
 from reckon_sales_agent.media.prompting import JsonLLM, clean, deterministic_prompt, engineer_prompt
-from reckon_sales_agent.media.quality import EXTENSIONS, INFO, Check, check_image
+from reckon_sales_agent.media.quality import EXTENSIONS, INFO, Check, check_image, facts_of
 from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.providers.media.base import MAX_REFERENCE_BYTES
 from reckon_sales_agent.providers.media.registry import ImageModelEntry, merge_registry
@@ -729,11 +729,24 @@ class MediaStudioService:
         row = self.budget_store.get(job.get("usage") or "")
         return bool(row and row.status == bud.RECONCILED)
 
+    def _required_logo(self, company: str, brand: dict) -> bytes | None:
+        """The logo to put on every picture, when the brand rules require it and one is set. Read before any money is
+        spent: if it cannot be read, the job fails instead of making a picture without it."""
+        if not (brand.get("logo_required") and brand.get("logo_drive_file_id")):
+            return None
+        file_id = brand["logo_drive_file_id"]
+        self.storage.get_reference(company, file_id)                        # tenant check on the Drive file
+        logo = self._read_stored(company, file_id, brand_logo.MAX_LOGO_BYTES)
+        imaging._open(logo)
+        return logo
+
     def _generate(self, job: dict) -> None:
         job_id, company = job["name"], job["company"]
         rules, brand = self._brand(company)
         reserved = self.budget_store.get(job["usage"])
         reference_bytes = self._read_references(company, _lines(job.get("reference_assets")))
+        logo = self._required_logo(company, brand)
+        position = brand.get("logo_position") or imaging.DEFAULT_LOGO_POSITION
         proc = self.repo.create_processing_job(company, f"media:{job_id}")
         self.repo.update_job(job_id, processing_job=proc)
         store = self.repo.processing_store()
@@ -763,6 +776,11 @@ class MediaStudioService:
                                          len(reference_bytes), runner=self._runner(company, job_id))
             prompt, pins = engineered.prompt, engineered.skill_pin
             llm_note = engineered.note or json.loads(job.get("request_details") or "{}").get("llm_note", "")
+        if logo is not None:                       # the model must not invent one where the real one will go
+            keep_clear = (f" Do not draw any logo. Keep the {position.replace('_', ' ')} area plain: the real logo is "
+                          "added there afterwards.")
+            prompt += keep_clear
+            job = {**job, "brief": job["brief"] + keep_clear}
         pins = "\n".join(p for p in (job.get("skill_pins"), pins) if p)
         self.repo.update_job(job_id, skill_pins=pins)
         if (self.repo.get_job(job_id) or {}).get("cancel_requested"):
@@ -808,9 +826,24 @@ class MediaStudioService:
         is_fake = entry.spec.provider == "fake"
         known = set() if is_fake else self.repo.known_hashes(company)
         phashes = set() if is_fake else self._known_phashes(company)
+        picture, stamped = result.data, False
+        if logo is not None:
+            try:
+                facts_of(picture)
+            except ValidationFailed:
+                pass                                              # not a picture: the check below says so
+            else:
+                picture, _mime = imaging.overlay_logo(
+                    picture, logo, position, float(brand.get("logo_scale_pct") or imaging.DEFAULT_LOGO_SCALE),
+                    float(brand.get("logo_margin_pct") if brand.get("logo_margin_pct") is not None
+                          else imaging.DEFAULT_LOGO_MARGIN))
+                stamped = True
+                rl.note(rl.KIND_NOTICE, "Added your logo",
+                        f"Your logo file was placed {position.replace('_', ' ')} on the picture.", rl.DONE)
         facts, report = check_image(
-            result.data, job["aspect_ratio"], known, rules.colours if rules else [],
-            bool(rules and rules.logo_required), 16 if is_fake else self.settings.min_side,
+            picture, job["aspect_ratio"], known, rules.colours if rules else [],
+            bool(rules and rules.logo_required) and not stamped, 16 if is_fake else self.settings.min_side,
+            logo_stamped=stamped, colour_data=result.data,
             brief=job.get("brief") or "", known_phashes=phashes,
             recommended_side=0 if is_fake else self.settings.recommended_side,
             product_references=len(reference_bytes) if job.get("reference_assets") else 0)
@@ -833,7 +866,7 @@ class MediaStudioService:
         self.repo.update_job(job_id, actual_cost=price, provider=entry.spec.provider, model=entry.spec.model)
         revision = self.repo.next_revision(job["source_asset"]) if job.get("source_asset") else 1
         filename = f"media-{job_id}-r{revision}.{EXTENSIONS[facts.mime]}"
-        self.workspaces.write(proc, filename, [result.data])
+        self.workspaces.write(proc, filename, [picture])
         self.repo.set_processing_fields(proc, temp_file=filename, mime_type=facts.mime, expected_sha256=facts.sha256)
         snap = store.load(proc)
         advance(store, snap, s.TEMPORARY_OUTPUT)

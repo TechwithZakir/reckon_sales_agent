@@ -67,7 +67,7 @@
 				<p class="rsa-media-muted">${e(__("Only pictures can be posted, to a connected Facebook Page or LinkedIn account. Instagram and videos cannot be posted from here."))}</p>
 				<label><span><input type="checkbox" data-f="enabled" ${data.enabled ? "checked" : ""}> ${e(__("Switch autopilot on"))}</span></label>
 				<label><span><input type="checkbox" data-f="auto_approve" ${data.auto_approve ? "checked" : ""}> ${e(__("Approve and post automatically"))}</span></label>
-				<div class="rsa-media-note warn">${e(__("Warning: with automatic approval, posts go public without anyone reading them. It is done in your name. Pictures with words in them, a required logo or product photographs still wait for a person."))}</div>
+				<div class="rsa-media-note warn">${e(__("Warning: with automatic approval, posts go public without anyone reading them. It is done in your name. Pictures with words in them or product photographs still wait for a person, as does every picture when the logo is required but none is set."))}</div>
 				<div class="rsa-media-row">
 					<label>${e(__("Posts a day"))}<select class="form-control" data-f="posts_per_day">${options([[1, "1"], [2, "2"], [3, "3"]], data.posts_per_day || 1)}</select></label>
 					<label>${e(__("Post time"))}<input class="form-control" type="time" data-f="post_time" value="${e(data.post_time || "10:00")}"></label>

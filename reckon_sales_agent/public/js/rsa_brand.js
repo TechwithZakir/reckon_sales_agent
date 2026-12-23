@@ -31,6 +31,39 @@
 	// Quick choices for the tone of voice; they fill the box and the person can still type their own.
 	const TONES = [__("Friendly"), __("Professional"), __("Bold"), __("Playful"), __("Calm")];
 
+	const LOGO_URL = "/api/method/" + API + "get_brand_logo";
+
+	// The logo part of the screen is drawn on its own, so choosing a logo does not lose what is typed elsewhere.
+	function logoBox(b) {
+		const edit = !!b.can_edit;
+		return `${b.logo_set
+			? `<div><img class="rsa-brand-logo" alt="${e(__("Your logo"))}" src="${e(LOGO_URL + "?t=" + Date.now())}"></div><p class="rsa-media-muted">${e(__("A logo is set."))}</p>`
+			: `<p class="rsa-media-muted">${e(__("No logo is set yet."))}</p>`}
+			${edit ? `<div class="rsa-media-actions">
+				${b.business_logo_available ? `<button type="button" class="btn btn-default" data-act="business-logo">${e(__("Use our business logo"))}</button>` : ""}
+				<label class="btn btn-default rsa-brand-upload">${e(__("Upload a logo"))}<input type="file" data-logo-file accept="image/png,image/jpeg,image/webp" hidden></label>
+			</div>
+			<small class="rsa-media-muted">${e(__("A picture file up to 5 MB. It is saved in your Google Drive. A PNG with a clear background looks best."))}</small>` : ""}`;
+	}
+
+	function bindLogo($el) {
+		const redraw = (b) => {
+			$el.find("[data-logo-box]").html(logoBox(b));
+			bindLogo($el);
+			frappe.show_alert({ message: __("Logo saved."), indicator: "green" });
+		};
+		$el.find("[data-act=business-logo]").on("click", () => call("use_business_logo", {}, "POST").then(redraw));
+		$el.find("[data-logo-file]").on("change", (ev) => {
+			const file = ev.currentTarget.files[0];
+			ev.currentTarget.value = "";
+			if (!file) return;
+			if (file.size > 5 * 1024 * 1024) return frappe.msgprint(__("The logo file is larger than 5 MB."));
+			const reader = new FileReader();
+			reader.onload = () => call("upload_brand_logo", { logo: reader.result }, "POST").then(redraw);
+			reader.readAsDataURL(file);
+		});
+	}
+
 	function mount($el) {
 		$el.html(`<div class="rsa-media-empty">${e(__("Loading…"))}</div>`);
 		return Promise.all([call("get_brand_profile"), call("list_assets", { approval_status: "approved", limit: 24 })]).then(([b, assets]) => {
@@ -58,7 +91,8 @@
 					${field(__("Never claim"), `<textarea class="form-control" data-b="banned_claims" rows="3" ${dis}>${e(b.banned_claims.join("\n"))}</textarea>`, __("Words or promises that must never appear, one per line."))}
 				</div>
 				<h4>${e(__("Logo"))}</h4>
-				<p class="rsa-media-muted">${e(b.logo_set ? __("A logo is set.") : __("No logo is set yet. Approve a picture of your logo first, then choose it here."))}</p>
+				<div data-logo-box>${logoBox(b)}</div>
+				${pics.length && edit ? `<p class="rsa-media-muted">${e(__("Or choose one of your approved pictures and press Save."))}</p>` : ""}
 				${pics.length && edit ? `<div class="rsa-media-refgrid" role="radiogroup" aria-label="${e(__("Choose your logo"))}">${pics.map((a) => `<label class="rsa-media-ref" title="${e(a.filename)}">
 					<input type="radio" name="rsa-logo" data-logo="${e(a.name)}"><img alt="${e(a.filename)}" loading="lazy" src="${e(M.fileUrl(a.name))}"></label>`).join("")}</div>` : ""}
 				<div class="rsa-media-row">
@@ -78,6 +112,7 @@
 				<label class="rsa-video-check"><span><input type="checkbox" data-b="allow_cross_retention" ${dis} ${b.allow_cross_retention ? "checked" : ""}> ${e(__("Allow a backup service that follows different data rules"))}</span></label>
 				${edit ? `<div class="rsa-media-actions"><button class="btn btn-primary" data-act="save-brand">${e(__("Save"))}</button></div>` : ""}
 			</div>`);
+			bindLogo($el);
 			$el.off("click.rsabrand").on("click.rsabrand", "[data-act=save-brand]", () => save($el))
 				.on("click.rsabrand", "[data-act=add-colour]", () => {
 					const $h = $el.find("[data-colours]");

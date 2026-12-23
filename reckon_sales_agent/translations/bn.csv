@@ -6092,7 +6092,7 @@ Switched on by {0} on {1},"{0} চালু করেছেন, {1}"
 "Only pictures can be posted, to a connected Facebook Page or LinkedIn account. Instagram and videos cannot be posted from here.","শুধু ছবি পোস্ট করা যায়, সংযুক্ত Facebook Page বা LinkedIn অ্যাকাউন্টে। এখান থেকে Instagram ও ভিডিও পোস্ট করা যায় না।"
 Switch autopilot on,অটোপাইলট চালু করুন
 Approve and post automatically,নিজে থেকে অনুমোদন ও পোস্ট করুন
-"Warning: with automatic approval, posts go public without anyone reading them. It is done in your name. Pictures with words in them, a required logo or product photographs still wait for a person.","সতর্কতা: স্বয়ংক্রিয় অনুমোদনে কেউ না পড়েই পোস্ট সবার সামনে চলে যায়। কাজটি আপনার নামে হয়। লেখাযুক্ত ছবি, বাধ্যতামূলক লোগো বা পণ্যের ছবি থাকলে তবুও একজন মানুষের অপেক্ষা করে।"
+"Warning: with automatic approval, posts go public without anyone reading them. It is done in your name. Pictures with words in them or product photographs still wait for a person, as does every picture when the logo is required but none is set.","সতর্কতা: স্বয়ংক্রিয় অনুমোদনে কেউ না পড়েই পোস্ট সবার সামনে চলে যায়। কাজটি আপনার নামে হয়। লেখাযুক্ত বা পণ্যের ছবি তবুও একজন মানুষের অপেক্ষা করে; লোগো বাধ্যতামূলক কিন্তু দেওয়া না থাকলে প্রতিটি ছবিই অপেক্ষা করে।"
 Posts a day,দিনে কয়টি পোস্ট
 Post time,পোস্টের সময়
 The second and third posts of a day follow 3 hours apart. Pictures are made about 3 hours before the post time.,দিনের দ্বিতীয় ও তৃতীয় পোস্ট ৩ ঘণ্টা পর পর যায়। পোস্টের সময়ের প্রায় ৩ ঘণ্টা আগে ছবি বানানো হয়।
@@ -6139,3 +6139,19 @@ A person has to check this picture.,একজন মানুষকে ছবি
 Each topic needs the text to post with it.,প্রতিটি বিষয়ে সঙ্গে পোস্ট করার লেখা দরকার।
 The post could not be published.,পোস্টটি প্রকাশ করা যায়নি।
 Please check this form.,ফর্মটি দেখে নিন।
+Your logo,আপনার লোগো
+No logo is set yet.,এখনও কোনো লোগো দেওয়া হয়নি।
+Use our business logo,আমাদের ব্যবসার লোগো ব্যবহার করুন
+Upload a logo,লোগো আপলোড করুন
+A picture file up to 5 MB. It is saved in your Google Drive. A PNG with a clear background looks best.,৫ MB পর্যন্ত একটি ছবির ফাইল। এটি আপনার Google Drive-এ সংরক্ষণ হয়। স্বচ্ছ পটভূমির PNG সবচেয়ে ভালো দেখায়।
+Logo saved.,লোগো সংরক্ষিত হয়েছে।
+The logo file is larger than 5 MB.,লোগোর ফাইল ৫ MB-এর বেশি।
+Or choose one of your approved pictures and press Save.,অথবা আপনার অনুমোদিত কোনো ছবি বেছে সেভ চাপুন।
+No logo is set on your business record. Upload one here instead.,আপনার ব্যবসার রেকর্ডে কোনো লোগো নেই। বরং এখানে একটি আপলোড করুন।
+The logo file is empty or larger than 5 MB.,লোগোর ফাইল খালি বা ৫ MB-এর বেশি।
+No logo is set.,কোনো লোগো দেওয়া নেই।
+Choose a logo file first.,আগে একটি লোগো ফাইল বেছে নিন।
+"Please choose a PNG, JPEG or WebP picture of your logo.","আপনার লোগোর একটি PNG, JPEG বা WebP ছবি বেছে নিন।"
+The logo must be between 16 and 4096 pixels wide and tall.,লোগো প্রস্থ ও উচ্চতায় ১৬ থেকে ৪০৯৬ পিক্সেলের মধ্যে হতে হবে।
+Connect your Google Drive first. Your logo is saved there.,আগে Google Drive সংযুক্ত করুন। আপনার লোগো সেখানে সংরক্ষণ হয়।
+Added your logo,আপনার লোগো যোগ করা হয়েছে

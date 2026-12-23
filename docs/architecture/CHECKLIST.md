@@ -133,6 +133,11 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] Without automatic approval the picture waits in the approval queue and the post then waits for a manager in the Approval Inbox
 - [ ] Open: not run on a bench or in a browser; pictures only, to Facebook Page and LinkedIn (the publisher refuses Instagram and video)
 
+## Brand logo, 2026-12-23
+- [x] Your brand > Logo: use the logo on the Company record, or upload one (PNG/JPEG/WebP by content, 5 MB, redrawn as PNG, saved in the Company's Drive under Brand Assets, audited as `brand_logo_set`)
+- [x] "Logo must be on every picture": newly generated pictures and carousel slides now carry it automatically (before: manual step only)
+- [ ] Open: videos already add the logo (default top right) but ignore the brand position, width and margin and allow "none"; resized copies may crop a logo; not tried in a browser
+
 ## Log
 | Date | Phase | Note | Commit |
 |---|---|---|---|

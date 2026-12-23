@@ -32,6 +32,8 @@
 .rsa-media-badge.ok { color: #1b7f4b; border-color: #1b7f4b; }
 .rsa-media-badge.warn { color: #9a6700; border-color: #e0a800; }
 .rsa-media-badge.bad { color: #b42318; border-color: #b42318; }
+.rsa-brand-logo { max-width: 160px; max-height: 90px; border: 1px solid var(--rm-line); border-radius: 8px; padding: 6px; background: var(--rm-card); }
+.rsa-media-sec label.rsa-brand-upload { flex: 0 0 auto; margin: 0; }
 .rsa-media-refgrid { display: flex; gap: 8px; flex-wrap: wrap; }
 .rsa-media-ref { position: relative; width: 72px; flex: 0 0 72px !important; }
 .rsa-media-ref img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--rm-line); }

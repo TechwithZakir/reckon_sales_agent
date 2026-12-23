@@ -209,12 +209,15 @@ def check_image(data: bytes, requested_aspect: str, known_hashes: frozenset[str]
                 brand_colours: list[str] | None = None, logo_required: bool = False,
                 min_side: int = MIN_SIDE, *, brief: str = "", known_phashes: frozenset[str] | set[str] = frozenset(),
                 recommended_side: int = 0, product_references: int = 0,
-                logo_applied: bool = False) -> tuple[ImageFacts | None, QualityReport]:
+                logo_applied: bool = False, logo_stamped: bool = False,
+                colour_data: bytes | None = None) -> tuple[ImageFacts | None, QualityReport]:
     """Run every check. ``facts`` is None when the file is not an image at all (a failed report explains).
 
     Keyword inputs: the brief (to spot requested text), perceptual hashes of earlier pictures (near-duplicates),
     ``recommended_side`` (0 = skip the resolution advice), how many product photographs were used as references, and
-    whether the customer's real logo was pasted on (then it is exact, but a person still confirms the placement)."""
+    whether the customer's real logo was pasted on (then it is exact, but a person still confirms the placement).
+    ``logo_stamped``: the app put the required logo on by itself, at the brand's place and size, so there is nothing a
+    person has to find. ``colour_data``: the picture before the logo, so the logo cannot satisfy the colour check."""
     report = QualityReport()
     try:
         facts = facts_of(data)
@@ -247,7 +250,8 @@ def check_image(data: bytes, requested_aspect: str, known_hashes: frozenset[str]
         report.checks.append(Check("duplicate", PASS, "Not a copy of an earlier picture."))
     colours = [c for c in (parse_hex(v) for v in (brand_colours or [])) if c]
     if colours:
-        pixels = decode_png_pixels(data) if facts.mime == "image/png" else None
+        source = colour_data or data
+        pixels = decode_png_pixels(source) if source[:4] == b"\x89PNG" else None
         if pixels is None:
             report.checks.append(Check("brand_colours", WARN, "Brand colours could not be measured for this file; please check them by eye."))
         elif brand_colour_share(pixels, colours) >= COLOUR_MIN_SHARE:
@@ -268,7 +272,7 @@ def check_image(data: bytes, requested_aspect: str, known_hashes: frozenset[str]
     report.checks.append(Check("prompt_relevance", INFO, "Whether the picture matches your brief is not measured automatically. Please compare it with what you asked for."))
     if logo_required:
         report.checks.append(Check("logo", WARN, "Your brand rules need the logo. Please check the logo by eye before approving."))
-    if logo_applied:
+    if logo_applied or logo_stamped:
         report.checks.append(Check("logo_integrity", INFO, "Your own logo file was placed on the picture without redrawing it. Please confirm the placement."))
     else:
         report.checks.append(Check("logo_integrity", INFO, "A picture maker can change logo and packaging details. Compare any logo or product with the original."))

@@ -673,6 +673,7 @@ def get_brand_profile() -> dict:
         "banned_claims": _lines(row.get("banned_claims")),
         "logo_required": bool(row.get("logo_required")),
         "logo_set": bool(row.get("logo_drive_file_id")),
+        "business_logo_available": _is_manager() and _business_logo_available(_company()),
         "logo_position": row.get("logo_position") or "bottom_right",
         "logo_scale_pct": float(row.get("logo_scale_pct") or 18),
         "logo_margin_pct": float(row.get("logo_margin_pct") or 5),
@@ -682,6 +683,71 @@ def get_brand_profile() -> dict:
         "provider_choices": _provider_choices(),
         "services_warning": fake_only_warning(_lines(row.get("allowed_providers"))),
     }
+
+
+def _business_logo_available(company: str) -> bool:
+    from reckon_sales_agent.media import business_logo_frappe
+
+    return bool(business_logo_frappe.record(company))
+
+
+def _set_logo(company: str, data: bytes, source: str) -> dict:
+    """Save checked logo bytes to the Company's Drive, make it the brand logo and write down who did it."""
+    from reckon_sales_agent.media.brand_logo import save_logo
+    from reckon_sales_agent.usage import log_activity
+
+    service = default_media_service()
+    file_id = _call(save_logo, company, data, service.storage, service.workspaces)
+    log_activity(company, "brand_logo_set", None, f"Brand logo set from {source}.")
+    _write_brand(company, {"logo_drive_file_id": file_id})
+    return get_brand_profile()
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=3600)
+def upload_brand_logo(logo: str) -> dict:
+    """Use a logo file chosen on the Brand screen. Admins and managers only. The file is checked by its content."""
+    _require_manager()
+    from reckon_sales_agent.media.brand_logo import decode_upload
+
+    return _set_logo(_company(), _call(decode_upload, logo), "an uploaded file")
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=20, seconds=3600)
+def use_business_logo() -> dict:
+    """Use the logo already set on the signed-in person's Company record. Admins and managers only."""
+    _require_manager()
+    from reckon_sales_agent.media import business_logo_frappe
+
+    company = _company()
+    return _set_logo(company, _call(business_logo_frappe.read, company), "the business record")
+
+
+@frappe.whitelist(methods=["GET"])
+def get_brand_logo():
+    """A preview of the logo that is set, streamed from the Company's Drive. Any Sales Agent user of the Company."""
+    from werkzeug.wrappers import Response
+
+    from reckon_sales_agent.media.brand_logo import MAX_LOGO_BYTES
+    from reckon_sales_agent.media.quality import sniff
+
+    _require_user()
+    company = _company()
+    file_id = (_read_brand(company) or {}).get("logo_drive_file_id")
+    if not file_id:
+        frappe.throw(_("No logo is set."), frappe.DoesNotExistError)
+    data = bytearray()
+    for chunk in _call(default_media_service().storage.open_stream, company, file_id):    # checks the owner
+        data += chunk
+        if len(data) > MAX_LOGO_BYTES:
+            frappe.throw(_("The logo file is empty or larger than 5 MB."), frappe.ValidationError)
+    mime = _call(sniff, bytes(data))[0]
+    response = Response(bytes(data), mimetype=mime)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return response
 
 
 def _logo_from_asset(asset: str) -> str:
