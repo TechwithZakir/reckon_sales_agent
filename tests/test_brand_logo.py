@@ -5,11 +5,16 @@ import unittest
 from pathlib import Path
 
 from media_world import World
-from PIL import Image
 
 from reckon_sales_agent.contracts.errors import StorageNotConnected, ValidationFailed
 from reckon_sales_agent.contracts.media import MediaGenerationRequest
 from reckon_sales_agent.media import brand_logo, imaging
+
+try:
+    from PIL import Image
+except ImportError:          # the CI unit job does not install Pillow; the checks that need no picture still run
+    Image = None
+needs_pillow = unittest.skipUnless(Image, "Pillow not installed")
 
 APP = Path(__file__).resolve().parents[1] / "reckon_sales_agent"
 RED = (255, 0, 0, 255)
@@ -21,6 +26,7 @@ def picture(size=(64, 32), colour=RED, fmt="PNG"):
     return out.getvalue()
 
 
+@needs_pillow
 class CheckTests(unittest.TestCase):
     def test_png_jpeg_and_webp_become_a_plain_png(self):
         for fmt in ("PNG", "JPEG", "WEBP"):
@@ -42,6 +48,7 @@ class CheckTests(unittest.TestCase):
                 brand_logo.decode_upload(bad)
 
 
+@needs_pillow
 class SaveTests(unittest.TestCase):
     def setUp(self):
         self.world = World()
@@ -65,6 +72,7 @@ class SaveTests(unittest.TestCase):
         self.assertIn("Google Drive", caught.exception.message_for_user)
 
 
+@needs_pillow
 class GenerationTests(unittest.TestCase):
     def setUp(self):
         self.world = World(allow_fake=True)
