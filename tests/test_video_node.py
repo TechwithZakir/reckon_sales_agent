@@ -88,7 +88,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_bad_input_is_refused(self):
         for bad in ({}, {"brief": "hi"}, {"brief": "an ad", "company": "Other"}, {"brief": "an ad", "language": "x"},
-                    {"brief": "an ad", "aspect_ratio": "4:5"}, {"brief": "an ad", "target_seconds": 90},
+                    {"brief": "an ad", "aspect_ratio": "1.91:1"}, {"brief": "an ad", "target_seconds": 90},
                     {"brief": "an ad", "target_seconds": 1}):
             with self.assertRaises(ValidationError):
                 video_node.run_generate_video(inp(bad), lambda: Service())

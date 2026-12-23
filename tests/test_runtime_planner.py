@@ -56,7 +56,7 @@ class PlannerTests(unittest.TestCase):
         self.assertFalse([t for t in build_plan(FULL) if "canva" in t["action"]])
 
     def test_video_aspect_falls_back_to_a_video_ratio(self):
-        plan = build_plan({**FULL, "creatives": "video", "aspect_ratio": "4:5"})
+        plan = build_plan({**FULL, "creatives": "video", "aspect_ratio": "1.91:1"})
         self.assertEqual(next(t for t in plan if t["action"] == "generate_video")["input_data"]["aspect_ratio"], "9:16")
 
     def test_launching_needs_a_campaign(self):

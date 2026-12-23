@@ -27,7 +27,7 @@ class VideoInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     brief: str = Field(min_length=3, max_length=4000)
     language: Literal["English", "Bangla"] = "English"
-    aspect_ratio: Literal["9:16", "16:9", "1:1"] = "9:16"
+    aspect_ratio: Literal["9:16", "16:9", "1:1", "4:5"] = "9:16"
     target_seconds: float = Field(default=15.0, ge=5.0, le=MAX_TOTAL_SECONDS)
     with_voiceover: bool = True
     with_subtitles: bool = True

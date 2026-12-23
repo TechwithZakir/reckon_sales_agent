@@ -3,8 +3,7 @@
 Durations: the design supports exactly 10, 15, 20 and 30 second videos. The frozen contract keeps its wider limits
 (5 to 60 seconds); this module narrows what the Video Studio accepts to the design's four presets.
 
-Platforms: one output size per placement. ``instagram_feed`` is 4:5, which is not an original aspect ratio in the
-frozen contract, so it is only produced as a derived version of a finished video (``VideoStudioService.queue_platform_version``).
+Platforms: one output size per placement. ``instagram_feed`` is 4:5 (720 x 900).
 """
 
 from __future__ import annotations

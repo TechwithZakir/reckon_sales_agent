@@ -17,12 +17,13 @@
 	const STORE = "rsa_video_jobs";
 	const LANGUAGES = [["English", __("English")], ["Bangla", __("Bangla")]];
 	const SHAPES = [
-		["9:16", __("Story or reel (tall, full screen)")], ["1:1", __("Square (feed post)")], ["16:9", __("Wide (website, YouTube)")],
+		["9:16", __("Story or reel, 9:16 (720 x 1280)")], ["4:5", __("Tall feed post, 4:5 (720 x 900)")],
+		["1:1", __("Square feed post, 1:1 (720 x 720)")], ["16:9", __("Wide, website or YouTube, 16:9 (1280 x 720)")],
 	];
 	const LENGTHS = [10, 15, 20, 30];
 	const TEXT_PLACES = [["bottom", __("Bottom")], ["center", __("Middle")], ["top", __("Top")]];
 	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")]];
-	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
+	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["instagram_feed", __("Instagram feed"), "4:5"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
 	const TIERS = [["economy", __("Lowest cost (animated slides)")], ["standard", __("Balanced")], ["premium", __("Best quality")]];
 
 	const M = () => window.rsa_media;

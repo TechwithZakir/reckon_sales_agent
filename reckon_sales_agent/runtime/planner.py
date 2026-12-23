@@ -49,7 +49,7 @@ class CampaignObjective(BaseModel):
 
 
 def _video_aspect(aspect_ratio: str) -> str:
-    return aspect_ratio if aspect_ratio in ("9:16", "16:9", "1:1") else "9:16"
+    return aspect_ratio if aspect_ratio in ("9:16", "16:9", "1:1", "4:5") else "9:16"
 
 
 def build_plan(objective: CampaignObjective | dict) -> list[dict]:

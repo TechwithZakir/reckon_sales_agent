@@ -15,7 +15,7 @@ import json
 from reckon_sales_agent.contracts.errors import ValidationFailed
 
 MAGIC = b"RSAFAKEVIDEO1\n"
-FAKE_SIZES = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (720, 720)}
+FAKE_SIZES = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (720, 720), "4:5": (720, 900)}
 
 
 def make_fake_clip(seconds: float, width: int, height: int, seed: str = "", audio: bool = False,

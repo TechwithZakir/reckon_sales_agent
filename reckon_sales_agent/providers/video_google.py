@@ -129,7 +129,7 @@ class GoogleVideoProvider:
         if not isinstance(prompt, str) or not prompt.strip() or float(seconds) <= 0:
             raise ValidationFailed("The scene description is not valid.", "google video input")
         if aspect_ratio not in ASPECTS:
-            raise ValidationFailed("This video service does not make square videos.", f"video aspect {aspect_ratio!r}")
+            raise ValidationFailed("This video service only makes tall (9:16) and wide (16:9) videos.", f"video aspect {aspect_ratio!r}")
         if not self._api_key:
             raise ProviderRejected(NOT_READY, "google ai key missing", code="provider_not_configured")
         items: list[dict] = [{"type": "text", "text": prompt}]

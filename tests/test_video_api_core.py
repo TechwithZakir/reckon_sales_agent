@@ -58,7 +58,7 @@ class CreateTests(unittest.TestCase):
 
     def test_plain_validation_messages(self):
         bad = ({"brief": "hi"}, {"brief": "x" * 4001}, {"brief": "ok ad", "language": "Klingon"},
-               {"brief": "ok ad", "aspect_ratio": "4:5"}, {"brief": "ok ad", "target_seconds": 3},
+               {"brief": "ok ad", "aspect_ratio": "1.91:1"}, {"brief": "ok ad", "target_seconds": 3},
                {"brief": "ok ad", "target_seconds": 61}, {"brief": "ok ad", "target_seconds": "long"},
                {"brief": "ok ad", "budget_limit": "-1"}, {"brief": "ok ad", "campaign": "bad/../name"},
                {"brief": "ok ad", "reference_asset_ids": json.dumps(["a"] * 7)})

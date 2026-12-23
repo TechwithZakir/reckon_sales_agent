@@ -29,7 +29,7 @@ HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 DEFAULT_COLOURS = ("#0F2A47", "#F5B700")           # deep blue and amber: readable on each other
 FONT_STACK = ("'FreeSans','Noto Sans Bengali','Noto Sans','Hind Siliguri','Nikosh','DejaVu Sans',Arial,sans-serif")
-SHAPES = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (720, 720)}
+SHAPES = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (720, 720), "4:5": (720, 900)}
 FIELD_NAMES = ("Layout", "Headline", "Text", "Items", "Number", "Label", "Site", "Colours")
 
 

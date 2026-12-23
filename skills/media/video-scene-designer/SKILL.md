@@ -15,7 +15,7 @@ turns them into an MP4. The model never writes code, markup or links.
 
 ## Input schema
 ```json
-{"type": "object", "required": ["brief", "language", "aspect_ratio", "target_seconds", "with_voiceover", "max_scenes"], "properties": {"brief": {"type": "string"}, "brand_summary": {"type": "string"}, "language": {"type": "string", "enum": ["English", "Bangla"]}, "aspect_ratio": {"type": "string", "enum": ["9:16", "16:9", "1:1"]}, "target_seconds": {"type": "number"}, "with_voiceover": {"type": "string"}, "max_scenes": {"type": "integer"}}}
+{"type": "object", "required": ["brief", "language", "aspect_ratio", "target_seconds", "with_voiceover", "max_scenes"], "properties": {"brief": {"type": "string"}, "brand_summary": {"type": "string"}, "language": {"type": "string", "enum": ["English", "Bangla"]}, "aspect_ratio": {"type": "string", "enum": ["9:16", "16:9", "1:1", "4:5"]}, "target_seconds": {"type": "number"}, "with_voiceover": {"type": "string"}, "max_scenes": {"type": "integer"}}}
 ```
 
 ## Output schema

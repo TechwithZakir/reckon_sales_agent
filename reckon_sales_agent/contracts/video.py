@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 MAX_SCENES = 12
 MAX_SCENE_SECONDS = 10.0
 MAX_TOTAL_SECONDS = 60.0
-VideoAspect = Literal["9:16", "16:9", "1:1"]
+VideoAspect = Literal["9:16", "16:9", "1:1", "4:5"]
 VideoJobStatus = Literal["queued", "storyboard_review", "generating_scenes", "voice", "assembling", "quality_check",
                          "needs_review", "uploading", "completed", "failed", "cancelled"]
 

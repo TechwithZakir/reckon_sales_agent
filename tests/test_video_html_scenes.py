@@ -160,7 +160,7 @@ class ClipMakerTests(unittest.TestCase):
         self.assertFalse(os.path.exists(seen["folder"]))
 
     def test_shape_and_length_limits(self):
-        for seconds, shape in ((11, "9:16"), (5, "4:5"), (0, "1:1")):
+        for seconds, shape in ((11, "9:16"), (5, "1.91:1"), (0, "1:1")):
             with self.assertRaises(ValidationFailed):
                 make_html_clip("Headline: Hi", seconds, shape, render=lambda *a: 0, encode=lambda *a: b"",
                                workspaces=self.w.workspaces)
@@ -168,7 +168,7 @@ class ClipMakerTests(unittest.TestCase):
     def test_provider_rejects_bad_input_and_returns_the_clip(self):
         provider = HtmlSceneVideoProvider(lambda p, s, a: b"clip")
         self.assertEqual(provider.generate_scene("Headline: Hi", 5, "9:16", [])[0], b"clip")
-        for args in (("", 5, "9:16"), ("Headline: Hi", 5, "4:5"), ("Headline: Hi", 0, "9:16")):
+        for args in (("", 5, "9:16"), ("Headline: Hi", 5, "1.91:1"), ("Headline: Hi", 0, "9:16")):
             with self.assertRaises(ValidationFailed):
                 provider.generate_scene(*args, [])
         self.assertEqual(provider.estimate_cost(10, "9:16", "economy"), 0.0)

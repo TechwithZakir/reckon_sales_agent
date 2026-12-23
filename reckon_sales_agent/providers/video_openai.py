@@ -62,7 +62,7 @@ class OpenAIVideoProvider:
     def generate_scene(self, prompt: str, seconds: float, aspect_ratio: str, reference_bytes: list[bytes]) -> tuple[bytes, dict]:
         size = SIZES.get(aspect_ratio)
         if size is None:
-            raise ValidationFailed("This video service does not make square videos.", f"video aspect {aspect_ratio!r}")
+            raise ValidationFailed("This video service only makes tall (9:16) and wide (16:9) videos.", f"video aspect {aspect_ratio!r}")
         length = next((s for s in SECONDS if s >= float(seconds)), SECONDS[-1])     # the pipeline trims to the plan
         client = self._get_client()
         try:
