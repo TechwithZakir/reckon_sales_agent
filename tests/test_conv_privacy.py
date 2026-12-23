@@ -336,6 +336,24 @@ class Retention(Base):
         self.run_purge(self.now + timedelta(days=15))
         self.assertTrue(self.w.rows("Sales Conversation"))
 
+    def test_a_resolved_conversation_without_a_resolved_date_is_never_touched(self):
+        for row in self.w.rows("Sales Conversation"):
+            row["resolved_on"] = None
+        self.assertEqual(self.run_purge(), 0)
+        self.assertEqual(self.run_purge(self.now + timedelta(days=15)), 0)
+        self.assertEqual(len(self.w.rows("Sales Conversation")), len(self.world.conv))
+        self.assertEqual([r for r in self.w.rows("Sales Conversation") if r.get("deleted_on")], [])
+
+    def test_only_hidden_conversations_are_ever_removed_for_good(self):
+        for row in self.w.rows("Sales Conversation"):
+            row["status"] = "Open"
+            row["deleted_on"] = None
+        messages = len(self.w.rows("Sales Chat Message"))
+        self.assertEqual(self.run_purge(self.now + timedelta(days=400)), 0)
+        self.assertEqual(len(self.w.rows("Sales Conversation")), len(self.world.conv))
+        self.assertEqual(len(self.w.rows("Sales Chat Message")), messages)
+        self.assertEqual(self.retention.preview_expired(now=self.now)["to_delete"], 0)
+
     def test_old_ai_answers_and_surveys_follow_their_own_periods(self):
         company = W.A
         old = self.now - timedelta(days=self.retention.AI_LOG_DAYS + 1)

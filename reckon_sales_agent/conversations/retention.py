@@ -19,6 +19,19 @@ CSAT_DAYS = 730
 BATCH = 500
 
 
+# Frappe compares an empty date as year 1 (IFNULL), so "older than X" alone also matches rows with NO date.
+# Every "older than" rule below must therefore also say the date is set.
+def resolved_before(company: str, line: str) -> list:
+    """Resolved conversations, not yet hidden, whose resolved date exists and is older than ``line``."""
+    return [["company", "=", company], ["status", "=", "Resolved"], ["deleted_on", "is", "not set"],
+            ["resolved_on", "is", "set"], ["resolved_on", "<", line]]
+
+
+def hidden_before(company: str, line: str) -> list:
+    """Conversations that WERE hidden, longer ago than ``line``: the only ones that may be removed for good."""
+    return [["company", "=", company], ["deleted_on", "is", "set"], ["deleted_on", "<", line]]
+
+
 def cutoff(now: datetime, months: int) -> datetime | None:
     """Pure: resolved-before moment for ``months`` of retention (None keeps everything)."""
     return None if not months or months <= 0 else now - timedelta(days=30 * months)
@@ -56,11 +69,8 @@ def preview_expired(company: str | None = None, now: datetime | None = None) -> 
         months = frappe.db.get_value("Sales Agent Settings", name, "conversation_retention_months")
         line = cutoff(now, DEFAULT_MONTHS if months in (None, "") else int(months))
         if line is not None:
-            out["to_hide"] += frappe.db.count("Sales Conversation", {
-                "company": name, "status": "Resolved", "deleted_on": ["is", "not set"],
-                "resolved_on": ["<", service.to_site(line)]})
-        out["to_delete"] += frappe.db.count("Sales Conversation", {
-            "company": name, "deleted_on": ["<", service.to_site(now - GRACE)]})
+            out["to_hide"] += frappe.db.count("Sales Conversation", resolved_before(name, service.to_site(line)))
+        out["to_delete"] += frappe.db.count("Sales Conversation", hidden_before(name, service.to_site(now - GRACE)))
         for key, doctype, days in (("ai_answers", "Conv AI Answer", AI_LOG_DAYS), ("surveys", "Conv CSAT", CSAT_DAYS)):
             if frappe.db.exists("DocType", doctype):
                 out[key] += frappe.db.count(doctype, {"company": name,
@@ -106,13 +116,12 @@ def _purge_company(company: str, now: datetime) -> int:
 
     line = cutoff(now, get_months(company))
     if line is not None:
-        for name in frappe.get_all("Sales Conversation", filters={
-                "company": company, "status": "Resolved", "deleted_on": ["is", "not set"],
-                "resolved_on": ["<", service.to_site(line)]}, pluck="name", limit=BATCH):
+        for name in frappe.get_all("Sales Conversation", filters=resolved_before(company, service.to_site(line)),
+                                   pluck="name", limit=BATCH):
             frappe.db.set_value("Sales Conversation", name, "deleted_on", service.to_site(now))
             service.audit(company, name, "retention_soft_deleted", None, "System", {})
     gone = 0
-    for name in frappe.get_all("Sales Conversation", filters={"company": company, "deleted_on": ["<", service.to_site(now - GRACE)]},
+    for name in frappe.get_all("Sales Conversation", filters=hidden_before(company, service.to_site(now - GRACE)),
                                pluck="name", limit=BATCH):
         _hard_delete(company, name)
         gone += 1

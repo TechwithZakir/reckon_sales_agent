@@ -44,8 +44,8 @@ def _matches(row: dict, clause) -> bool:
     if op == "is":
         return bool(actual) if value == "set" else not actual
     if op in (">", "<", ">=", "<="):
-        if actual is None:
-            return False
+        if actual is None:        # Frappe wraps the column in IFNULL(x, year 1): empty is older than everything
+            return op in ("<", "<=")
         return {">": actual > value, "<": actual < value, ">=": actual >= value, "<=": actual <= value}[op]
     if op == "between":
         return actual is not None and value[0] <= actual <= value[1]

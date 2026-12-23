@@ -124,10 +124,10 @@ def drop_receipt(company: str, user: str, key: str) -> None:
 
 def purge(now: datetime) -> dict:
     """Daily housekeeping, for every Company: forget receipts past their 7 days; mark tokens past their end date as Expired."""
-    receipts = frappe.get_all(RECEIPT, filters={"expires_on": ["<", now]}, pluck="name", limit=5000)
+    receipts = frappe.get_all(RECEIPT, filters=[["expires_on", "is", "set"], ["expires_on", "<", now]], pluck="name", limit=5000)
     for name in receipts:
         frappe.db.delete(RECEIPT, {"name": name})
-    expired = frappe.get_all(TOKEN, filters={"status": "Active", "expires_on": ["<", now]}, pluck="name", limit=5000)
+    expired = frappe.get_all(TOKEN, filters=[["status", "=", "Active"], ["expires_on", "is", "set"], ["expires_on", "<", now]], pluck="name", limit=5000)
     for name in expired:
         mark_expired(name)
     return {"receipts": len(receipts), "tokens": len(expired)}

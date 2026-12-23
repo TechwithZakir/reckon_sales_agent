@@ -774,7 +774,7 @@ def wake_snoozed(now: datetime | None = None) -> int:
     import frappe
 
     now = as_utc(now) if now else utcnow()
-    rows = frappe.get_all("Sales Conversation", filters={"status": "Snoozed", "snoozed_until": ["<=", to_site(now)]},
+    rows = frappe.get_all("Sales Conversation", filters=[["status", "=", "Snoozed"], ["snoozed_until", "is", "set"], ["snoozed_until", "<=", to_site(now)]],
                           fields=["name", "company"], limit=2000)
     woken = 0
     for row in rows:

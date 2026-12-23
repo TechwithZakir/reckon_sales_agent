@@ -136,7 +136,7 @@ def research_batch(prospect_names: list[str]) -> None:
 def purge_expired_source_data() -> None:
     """Daily: drop fields whose source-allowed retention has passed, and old rejected prospects."""
     today = getdate(nowdate())
-    for name in frappe.get_all("Sales Prospect", filters={"retention_until": ["<", today]}, pluck="name",
+    for name in frappe.get_all("Sales Prospect", filters=[["retention_until", "is", "set"], ["retention_until", "<", today]], pluck="name",
                                limit=5000):
         prospect = frappe.get_doc("Sales Prospect", name)
         provenance = json.loads(prospect.provenance_json or "{}")
