@@ -81,9 +81,9 @@
 	const CHAT_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>';
 
 	function ensure_style() {
-		if (document.getElementById("rsa-inbox-style")) return;
+		if (document.getElementById("rsa-inbox-style-2")) return;
 		const style = document.createElement("style");
-		style.id = "rsa-inbox-style";
+		style.id = "rsa-inbox-style-2";
 		style.textContent = STYLE;
 		document.head.appendChild(style);
 	}
