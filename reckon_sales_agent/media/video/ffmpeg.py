@@ -290,7 +290,8 @@ def build_overlay_filter(cfg: FFmpegConfig, width: int, height: int, overlays: l
         x = str(mx) if logo.position.endswith("left") else f"main_w-overlay_w-{mx}"
         y = str(my) if logo.position.startswith("top") else f"main_h-overlay_h-{my}"
         chain.append(f"[1:v]scale=round({w}*{pct}/100):-2[lg]")
-        chain.append(f"[{label}][lg]overlay=x={x}:y={y}:format=auto[ov]")
+        # shortest=1: the logo input is looped, so without it the video runs on for as long as the loop (10 minutes)
+        chain.append(f"[{label}][lg]overlay=x={x}:y={y}:format=auto:shortest=1[ov]")
         label = "ov"
     draws = []
     for item in overlays:
