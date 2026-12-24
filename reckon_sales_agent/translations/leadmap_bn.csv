@@ -8,3 +8,12 @@ Find customers,গ্রাহক খুঁজুন
 You have not named the cities you want to cover yet. Choose your cities in Find customers to see where you are thin.,আপনি এখনও কোন কোন শহর কভার করতে চান তা ঠিক করেননি। কোথায় কম আছে তা দেখতে গ্রাহক খুঁজুন পাতায় শহর বেছে নিন।
 Choose cities,শহর বেছে নিন
 We could not prepare the file. Please try again.,ফাইলটি তৈরি করা যায়নি। আবার চেষ্টা করুন।
+Map view,ম্যাপ ভিউ
+Table view,টেবিল ভিউ
+"Each circle is a city, and its number is how many prospects you have there. Click a circle to see the business types. Circles sit at the city centre, not at street addresses.","প্রতিটি বৃত্ত একটি শহর, আর সংখ্যাটি সেখানে আপনার সম্ভাব্য গ্রাহকের সংখ্যা। ব্যবসার ধরন দেখতে বৃত্তে ক্লিক করুন। বৃত্তগুলো শহরের কেন্দ্রে বসানো, রাস্তার ঠিকানায় নয়।"
+Map of prospects by city,শহর অনুযায়ী সম্ভাব্য গ্রাহকের ম্যাপ
+Loading the map...,ম্যাপ লোড হচ্ছে...
+"Not shown on the map, because we do not know where these places are:","এই জায়গাগুলো কোথায় তা আমরা জানি না, তাই ম্যাপে দেখানো হয়নি:"
+Open all in this city,এই শহরের সবগুলো খুলুন
+{0}: {1} prospects,{0}: {1} জন সম্ভাব্য গ্রাহক
+The map could not be opened. The table view still works.,ম্যাপ খোলা যায়নি। টেবিল ভিউ কাজ করছে।

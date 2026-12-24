@@ -10,6 +10,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 
 from reckon_sales_agent.prospectmap import aggregate as ag  # noqa: E402
+from reckon_sales_agent.prospectmap.places import ALIASES, PLACES, coords_for  # noqa: E402
 
 
 def row(city, industry, status="Pending", score=None):
@@ -141,6 +142,27 @@ class ApiTests(unittest.TestCase):
     def test_empty_company(self):
         self.api.current_company = lambda: "Nobody Ltd"
         self.assertEqual(self.api.get_coverage()["total"], 0)
+
+
+class Places(unittest.TestCase):
+    def test_known_names_and_spellings_are_placed(self):
+        for name in ("Dhaka", " chittagong ", "Comilla", "Uttara, Dhaka", "Gazipur District", "Cox's Bazar"):
+            self.assertIsNotNone(coords_for(name), name)
+        self.assertEqual(coords_for("Chittagong"), coords_for("Chattogram"))
+
+    def test_unknown_or_empty_places_are_not_guessed(self):
+        for name in ("No city", "", None, "Bangladesh (remote service in other cities)", "International clients"):
+            self.assertIsNone(coords_for(name), name)
+
+    def test_every_alias_points_to_a_place_and_every_position_is_valid(self):
+        self.assertTrue(set(ALIASES.values()) <= set(PLACES))
+        self.assertTrue(all(-90 <= la <= 90 and -180 <= lo <= 180 for la, lo in PLACES.values()))
+
+    def test_coverage_rows_carry_a_position(self):
+        out = ag.build_coverage([{"city": "Dhaka", "industry": "x"}, {"city": "Nowhere", "industry": "x"}])
+        positions = {line["city"]: line["position"] for line in out["cities"]}
+        self.assertEqual(positions["Nowhere"], None)
+        self.assertEqual(len(positions["Dhaka"]), 2)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ import csv
 import io
 import re
 
+from reckon_sales_agent.prospectmap.places import coords_for
+
 MAX_CITIES = 40
 MAX_CATEGORIES = 15
 OTHER = "Other"
@@ -84,6 +86,8 @@ def build_coverage(rows: list[dict], places: list[str] | None = None, *, gap_bel
             line["cells"].append({"category": categories[cat_keys.index(gk)], "total": n, "level": heat_level(n, maximum),
                                   "status": cell["status"] if cell else dict.fromkeys(STATUSES, 0),
                                   "band": cell["band"] if cell else dict.fromkeys(BANDS, 0)})
+        position = coords_for(line["city"])
+        line["position"] = list(position) if position else None
         grid.append(line)
     gaps = []
     seen = set()

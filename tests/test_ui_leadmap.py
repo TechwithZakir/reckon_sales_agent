@@ -29,11 +29,15 @@ class CoverageMapUi(unittest.TestCase):
         self.assertIn('tabindex="0"', JS)
         self.assertRegex(JS, r'<select[^>]*aria-label')
 
-    def test_reads_use_get_and_no_map_tiles(self):
+    def test_reads_use_get_and_no_google_map(self):
         for m in re.finditer(r"frappe\s*\.call\(\{[^}]*?get_\w+[^}]*\}", JS):
             self.assertIn('type: "GET"', m.group(0))
-        for bad in ("maps.googleapis", "google.maps", "tile.openstreetmap", "leaflet"):
+        for bad in ("maps.googleapis", "google.maps"):
             self.assertNotIn(bad, JS.lower())
+
+    def test_map_view_tab(self):
+        for needle in ("Map view", "Table view", 'role="tablist"', "leaflet.bundle.js", "not at street addresses"):
+            self.assertIn(needle, JS)
 
     def test_every_new_string_has_a_bangla_translation(self):
         rows = list(csv.reader(CSV.read_text(encoding="utf-8").splitlines()))

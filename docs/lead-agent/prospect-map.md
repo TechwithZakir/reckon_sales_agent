@@ -3,8 +3,12 @@
 Page `prospect-map` ("Coverage Map") shows how many prospects the Company has per **city** and **business type**, so a manager sees
 where the territory is covered and where it is thin.
 
-* **No map tiles.** Google's terms limit storing and displaying coordinates, so the view is a table with a heat colour and a number in
-  every cell (one blue hue, light to dark, readable by colour-blind people). The table is the accessible form: each number is a button.
+* **Two tabs.** *Table view* (opens first) has a heat colour and a number in every cell and is the accessible form.
+  *Map view* shows one circle per city, sized and numbered by prospects; its popup lists the business types,
+  each opening the review queue.
+* **Where circles sit.** City centres from the app's own list (`prospectmap/places.py`), matched on the city name. No prospect
+  coordinates are stored, and nothing from Google Maps is shown, because Google's terms limit both. Unknown places are listed under the map.
+* **Tiles** are OpenStreetMap through the Leaflet bundle Frappe ships. The viewer's browser fetches them; no prospect data is sent.
 * Click a number: opens `sales-review` filtered by that city, business type and status (`frappe.route_options` with `city`, `industry`,
   `review_status`; the review page now reads them once on load).
 * **Cities you search with few prospects**: the places named in the Company's campaigns (`Sales Discovery Campaign.locations`) with fewer than 5 prospects.
@@ -18,7 +22,7 @@ For the lead: add a workspace shortcut to `prospect-map` in `workspace_sidebar/s
 
 ## Polish (LA-MAP)
 * Empty states: no prospects (button "Find customers" opens `lead-finder`), a filter with no match (button "Show all prospects"), and no
-  named cities (button "Choose cities"). There are no stored coordinates and no map tiles, so there is no "no coordinates" state.
+  named cities (button "Choose cities"). No coordinates are stored; places the list does not know are named under the map.
 * Loading text, and a plain error with "Try again" (the server's error is never shown). CSV failure shows a short alert.
 * Phone width (390px): the filter row wraps, the table scrolls sideways inside its own focusable region, buttons are at least 40px,
   visible keyboard focus. Bangla strings are in `translations/leadmap_bn.csv`.
