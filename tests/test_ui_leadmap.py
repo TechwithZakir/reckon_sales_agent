@@ -36,7 +36,7 @@ class CoverageMapUi(unittest.TestCase):
             self.assertNotIn(bad, JS.lower())
 
     def test_map_view_tab(self):
-        for needle in ("Map view", "Table view", 'role="tablist"', "leaflet.bundle.js", "not at street addresses"):
+        for needle in ("Map view", "Table view", 'role="tablist"', "leaflet.bundle.js", "not at street addresses", "default_tile", "tile.url"):
             self.assertIn(needle, JS)
 
     def test_every_new_string_has_a_bangla_translation(self):

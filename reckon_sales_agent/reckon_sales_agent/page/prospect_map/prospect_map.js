@@ -46,7 +46,9 @@ const RSA_MAP_CSS = `
 .rsa-coverage .cov-map { height: min(68vh, 640px); min-height: 360px; border-radius: 8px; z-index: 0; }
 .rsa-coverage .cov-pin span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: var(--cov-accent); color: var(--cov-ink); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-weight: 700; }
 .rsa-coverage .cov-pop { min-width: 190px; max-height: 260px; overflow-y: auto; }
-.rsa-coverage .cov-pop .btn { display: block; width: 100%; text-align: left; white-space: normal; min-height: 32px; }
+.rsa-coverage .cov-pop .btn { display: block; width: 100%; text-align: left; white-space: normal; min-height: 32px; color: var(--cov-text); }
+/* The popup follows the theme: the library's white box hides the theme's light text in dark mode. */
+.rsa-coverage .leaflet-popup-content-wrapper, .rsa-coverage .leaflet-popup-tip { background: var(--cov-base); color: var(--cov-text); }
 .rsa-coverage .cov-places { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 `;
 
@@ -148,11 +150,12 @@ class CoveragePage {
 			.then(() => {
 				// The page may have been redrawn while the map library was loading.
 				if (!el || !el.isConnected || this.map) return;
-				const defaults = frappe.utils.map_defaults || {};
+				// Frappe 16 keeps the address under tiles.default_tile.url, not as a plain string.
+				const tile = ((frappe.utils.map_defaults || {}).tiles || {}).default_tile || {};
 				$(el).empty();
 				this.map = window.L.map(el).setView([23.7, 90.35], 7);
-				window.L.tileLayer(defaults.tiles || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-					defaults.options || { attribution: "&copy; OpenStreetMap contributors" }).addTo(this.map);
+				window.L.tileLayer(tile.url || "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+					tile.options || { attribution: "&copy; OpenStreetMap contributors" }).addTo(this.map);
 				const placed = this.data.cities.filter((line) => line.position);
 				const most = Math.max(1, ...placed.map((line) => line.total));
 				placed.forEach((line) => {
@@ -169,7 +172,11 @@ class CoveragePage {
 				if (placed.length) this.map.fitBounds(placed.map((line) => line.position), { padding: [40, 40], maxZoom: 9 });
 				setTimeout(() => this.map && this.map.invalidateSize(), 200);
 			})
-			.catch(() => $(el).html(`<p class="text-muted">${__("The map could not be opened. The table view still works.")}</p>`));
+			.catch((error) => {
+				console.error(error);
+				this.dropMap();
+				$(el).html(`<p class="text-muted">${__("The map could not be opened. The table view still works.")}</p>`);
+			});
 	}
 
 	render() {
