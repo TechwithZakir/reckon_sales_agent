@@ -76,6 +76,7 @@ META = {
     "Dynamic Link": {"dynamic": {"link_name": "link_doctype"}},
     "Comment": {"dynamic": {"reference_name": "reference_doctype"}},
     "CRM Territory": {"links": {"parent_crm_territory": "CRM Territory"}},
+    "File": {"links": {"folder": "File"}},
 }
 
 
@@ -149,7 +150,11 @@ class CRMTenancyTests(unittest.TestCase):
                 "CRM Product": {"P-A": {"rsa_company": "Acme"}, "P-B": {"rsa_company": "Beta"}},
                 "File": {
                     "Home": {"is_folder": 1},
+                    "Home/Attachments": {"is_folder": 1},
+                    "Home/Acme": {"rsa_company": "Acme", "is_folder": 1},
+                    "Home/Beta": {"rsa_company": "Beta", "is_folder": 1},
                     "F-B": {"rsa_company": "Beta", "is_folder": 0},
+                    "F-UNOWNED": {"is_folder": 0},
                 },
                 "Comment": {"C1": {}},
             }
@@ -422,6 +427,61 @@ class CRMTenancyTests(unittest.TestCase):
         file = Doc("File", new=True, attached_to_doctype="CRM Deal", attached_to_name="DEAL-B")
         self.t.bind_company(file)
         self.assertEqual(file.rsa_company, "Beta")
+
+    def test_system_attachment_may_sit_in_the_shared_attachments_folder(self):
+        # ERPNext's Repost Item Valuation attaches its data file this way, as Administrator.
+        self.as_user("Administrator")
+        file = Doc("File", new=True, folder="Home/Attachments",
+                   attached_to_doctype="Sales Invoice", attached_to_name="SINV-B")
+        self.t.bind_company(file)
+        self.t.validate_company(file)
+        self.assertEqual(file.rsa_company, "Beta")
+        self.assertIsNone(self.db.tables["File"]["Home/Attachments"].get("rsa_company"))
+
+    def test_tenant_file_may_sit_in_a_shared_or_own_folder(self):
+        for folder in ("Home", "Home/Attachments", "Home/Acme"):
+            file = Doc("File", new=True, folder=folder)
+            self.t.bind_company(file)
+            self.t.validate_company(file)
+            self.assertEqual(file.rsa_company, "Acme", folder)
+
+    def test_file_cannot_sit_in_another_companys_folder(self):
+        for user in ("a@acme.example", "Administrator"):
+            self.as_user(user)
+            with self.assertRaises(PermissionError, msg=user):
+                self.t.validate_company(Doc("File", new=True, rsa_company="Acme", folder="Home/Beta"))
+
+    def test_only_a_folder_counts_as_a_shared_parent(self):
+        for parent in ("F-UNOWNED", "F-B"):
+            with self.assertRaises(PermissionError, msg=parent):
+                self.t.validate_company(Doc("File", new=True, rsa_company="Acme", folder=parent))
+
+    def test_shared_folder_is_allowed_as_a_parent_only(self):
+        with self.assertRaises(PermissionError):
+            self.t.validate_company(Doc("File", new=True, rsa_company="Acme",
+                                        attached_to_doctype="File", attached_to_name="Home"))
+        with self.assertRaises(PermissionError):
+            self.t.validate_company(Doc("Comment", new=True, rsa_company="Acme",
+                                        reference_doctype="File", reference_name="Home"))
+
+    def test_shared_folder_does_not_excuse_another_companys_record(self):
+        with self.assertRaises(PermissionError):
+            self.t.validate_company(Doc("File", new=True, rsa_company="Acme", folder="Home/Attachments",
+                                        attached_to_doctype="CRM Lead", attached_to_name="LEAD-B"))
+
+    def test_file_in_a_shared_folder_stays_private_to_its_company(self):
+        self.db.tables["File"]["F-B"]["folder"] = "Home/Attachments"
+        file = Doc("File", "F-B", rsa_company="Beta", folder="Home/Attachments", is_folder=0)
+        for ptype in ("read", "write", "delete", "share"):
+            self.assertFalse(self.t.has_permission(file, "a@acme.example", ptype), ptype)
+        self.assertTrue(self.t.has_permission(file, "b@beta.example", "read"))
+        self.assertEqual(
+            self.t.get_query_conditions("a@acme.example", "File"),
+            "(`tabFile`.`rsa_company` = 'Acme' or (ifnull(`tabFile`.`rsa_company`, '') = '' and `tabFile`.is_folder = 1))",
+        )
+        for ptype in ("write", "delete", "create"):
+            self.assertFalse(self.t.has_permission(Doc("File", "Home/Attachments", is_folder=1),
+                                                   "a@acme.example", ptype), ptype)
 
     def test_tenant_cannot_attach_file_to_other_company_record(self):
         file = Doc("File", new=True, rsa_company="Acme",

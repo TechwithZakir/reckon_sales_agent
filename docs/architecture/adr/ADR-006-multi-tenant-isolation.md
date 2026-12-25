@@ -28,6 +28,8 @@ Source files: `hooks.py`, `crm_tenancy.py`, `tenant.py`, `access.py`, `desk_guar
    (strictly per Company; unowned records are invisible), MASTER (per Company plus shared read-only seeded
    defaults, names prefixed per Company so tenants may reuse names), CONFIG (site-wide, tenants read, vendor
    edits). Child tables follow their parent. A unit test keeps `hooks._CRM_SCOPED` in step with `crm_tenancy`.
+   A `File` may sit in a folder that no Company owns (Frappe files every attachment under `Home/Attachments`); the
+   folder stays read-only for tenants and the file inside stays private to its Company.
 4. **Entitlement per Company:** `usage.assert_entitled(company)` (active `sales_agent` subscription or internal
    Company, and the agent enabled). Decided by Company, not user, because scheduler jobs run as Administrator.
 5. **Desk containment:** `desk_guard` limits tenant users to `ALLOWED_PAGES` / `ALLOWED_DOCTYPES`; roles

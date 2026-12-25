@@ -164,6 +164,51 @@ def run() -> None:
 
     check("Companies stay separate", isolation)
 
+    def attachments():
+        # Frappe files every attachment under the shared Home/Attachments. A Company's file must be accepted there (ERPNext's
+        # stock repost attaches one as Administrator) and still be invisible to the other Company.
+        from erpnext.stock.stock_ledger import create_file
+        from frappe.core.api.file import create_new_folder
+
+        other, user = "CI Smoke Other Ltd", "ci-other-company@example.com"
+        shared = frappe.db.get_value("File", {"is_attachments_folder": 1})
+        ours = frappe.get_doc("Warehouse", {"company": company})
+        theirs = frappe.get_doc("Warehouse", {"company": other})
+
+        def attach(record):
+            url = create_file(record, frappe.safe_encode(frappe.generate_hash(length=20)))
+            return frappe.get_doc("File", {"file_url": url})
+
+        stored = attach(ours)
+        assert (stored.folder, stored.rsa_company) == (shared, company), (stored.folder, stored.rsa_company)
+        assert not frappe.db.get_value("File", shared, "rsa_company"), "the shared folder was given to a Company"
+        our_folder = create_new_folder(f"ci-{frappe.generate_hash(length=8)}", "Home")
+        our_folder.db_set("rsa_company", company)
+
+        def refused(label, fn):
+            try:
+                fn()
+            except frappe.PermissionError:
+                return
+            raise AssertionError(label)
+
+        frappe.set_user(user)
+        try:
+            mine = attach(theirs)  # an ordinary upload by a Company user
+            assert (mine.folder, mine.rsa_company) == (shared, other), (mine.folder, mine.rsa_company)
+            listed = frappe.get_list("File", filters={"folder": shared}, pluck="name", limit_page_length=0)
+            assert stored.name not in listed, "another Company's file is listed"
+            assert not frappe.has_permission("File", "read", doc=stored.name), "another Company's file can be read"
+            assert not frappe.has_permission("File", "write", doc=stored.name), "another Company's file can be changed"
+            assert not frappe.has_permission("File", "write", doc=shared), "the shared folder can be changed"
+            refused("a file was attached to another Company's record", lambda: attach(ours))
+            refused("a file was put in another Company's folder", lambda: mine.update({"folder": our_folder.name}).save(ignore_permissions=True))
+        finally:
+            frappe.set_user("Administrator")
+            frappe.form_dict["company"] = company
+
+    check("Attachments stay with their Company", attachments)
+
     def capture_segments_automation():
         # Lead capture, segments, CSV import and an automation, end to end on real tables. The Company is made internal for
         # this check (no subscription in CI); the change is rolled back with everything else.

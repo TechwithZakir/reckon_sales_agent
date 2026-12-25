@@ -362,6 +362,19 @@ def validate_company(doc, method=None) -> None:
     assert_links_in_company(doc, doc.get(COMPANY_FIELD))
 
 
+def _is_shared_parent_folder(doc, doctype: str, name: str) -> bool:
+    """Whether the link is a File's parent folder and that folder belongs to no Company.
+
+    Only the link is allowed. The folder stays read-only for tenants, and a file
+    inside it is still listed and opened by its own Company alone.
+    """
+    return (
+        doc.doctype == doctype == "File"
+        and name == doc.get("folder")
+        and bool(frappe.db.get_value("File", name, "is_folder"))
+    )
+
+
 def assert_links_in_company(doc, company: str | None) -> None:
     """Every record ``doc`` links to must belong to ``company`` (or be shared/unowned)."""
     for doctype, name in linked_records(doc):
@@ -372,6 +385,8 @@ def assert_links_in_company(doc, company: str | None) -> None:
             continue  # shared default entry
         if doctype not in SCOPED_DOCTYPES and owner is None:
             continue  # not Company-owned
+        if owner is None and _is_shared_parent_folder(doc, doctype, name):
+            continue  # Frappe files every attachment under the shared Home/Attachments
         if doctype in ADOPTABLE_DOCTYPES and owner is None and company and _is_system_actor():
             # Upstream creates conversion contacts before linking them, so a
             # contact created by a system user arrives unowned.
