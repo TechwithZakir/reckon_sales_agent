@@ -41,6 +41,7 @@
 					<button type="button" role="tab" class="cv-ctab on" data-mode="reply" aria-selected="true">${icon("reply")}${e(__("Reply"))}</button>
 					<button type="button" role="tab" class="cv-ctab" data-mode="note" aria-selected="false">${icon("lock")}${e(__("Private note"))}</button>
 				</div>
+				<button type="button" class="cv-ibtn cv-only-narrow cv-extras-btn" data-c="extras" aria-expanded="false" aria-label="${e(__("Formatting and extras"))}" title="${e(__("Formatting and extras"))}">${icon("more")}</button>
 				<div class="conv-copilot-slot cv-suggest" data-role="suggest" hidden></div>
 				<div class="cv-comp-box">
 					<div class="cv-wa" data-role="wa" hidden></div>
@@ -76,13 +77,14 @@
 			const d = this.drafts[convId] || {};
 			this.setMode(d.mode || "reply", true);
 			this.$t.val(d[this.mode] || "");
+			this.grow();
 			$c.on("change", 'input[name="tpl"]', (ev) => this.templateShow(Number(ev.currentTarget.value)));
 			$c.on("input", "[data-wa-p]", () => this.templatePreview());
 			$c.on("submit", "[data-wa-form]", (ev) => { ev.preventDefault(); this.templateSend(ev.currentTarget); });
 			$c.on("keydown", "[data-wa-form]", (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); this.templateClose(); } });
 			$c.on("click", "[data-mode]", (ev) => this.setMode(ev.currentTarget.dataset.mode));
 			$c.on("click", "[data-c]", (ev) => this.tool(ev.currentTarget.dataset.c, ev.currentTarget));
-			this.$t.on("input", () => { this.remember(); this.suggestPop(); });
+			this.$t.on("input", () => { this.grow(); this.remember(); this.suggestPop(); });
 			this.$t.on("keydown", (ev) => this.keys(ev));
 			$c.find('[data-role="file"]').on("change", (ev) => { this.addFiles(Array.from(ev.target.files || [])); ev.target.value = ""; });
 			$c.on("click", "[data-rm]", (ev) => { this.files.splice(Number(ev.currentTarget.dataset.rm), 1); this.renderFiles(); });
@@ -109,6 +111,21 @@
 			d.mode = this.mode;
 		}
 
+		// Phones: the box is one line high and grows with the text (the CSS caps it). Elsewhere it keeps its own size.
+		phone() { return !!(window.matchMedia && matchMedia("(max-width: 767px)").matches); }
+		grow() {
+			const t = this.$t && this.$t[0];
+			if (!t) return;
+			t.style.height = "";
+			if (this.phone() && t.value) t.style.height = `${t.scrollHeight + 2}px`;
+		}
+		extras(btn) {
+			const open = !this.$c.hasClass("extras");
+			this.$c.toggleClass("extras", open);
+			$(btn).attr("aria-expanded", String(open)).toggleClass("on", open);
+			if (!open) this.closePop();
+		}
+
 		focus(mode) { if (mode) this.setMode(mode); if (this.$t) this.$t.trigger("focus"); }
 
 		setMode(mode, quiet) {
@@ -121,8 +138,9 @@
 			this.$c.find('[data-role="hint"]').prop("hidden", !note);
 			this.$c.find('[data-role="sendt"]').text(note ? __("Add note") : __("Send"));
 			this.applyWindow();
-			this.$t.attr("placeholder", note ? __("Write a note for your team. Type @ to ask a teammate.") : __("Write a reply. Type / for quick replies."));
-			if (!quiet) { const d = this.drafts[this.id] || {}; this.$t.val(d[this.mode] || ""); this.closePop(); this.$t.trigger("focus"); }
+			// a phone's one-line box would cut the long hint off
+			this.$t.attr("placeholder", this.phone() ? (note ? __("Private note") : __("Write a reply")) : note ? __("Write a note for your team. Type @ to ask a teammate.") : __("Write a reply. Type / for quick replies."));
+			if (!quiet) { const d = this.drafts[this.id] || {}; this.$t.val(d[this.mode] || ""); this.grow(); this.closePop(); this.$t.trigger("focus"); }
 		}
 
 		// ---- toolbar -------------------------------------------------------------------------------------------------
@@ -137,6 +155,7 @@
 			if (act === "sign") return this.signature();
 			if (act === "macros") return this.macros();
 			if (act === "ai") return this.aiMenu();
+			if (act === "extras") return this.extras(el);
 			if (act === "send") return this.send();
 			if (act === "tpl-open") return this.templateOpen();
 			if (act === "tpl-cancel") return this.templateClose();
@@ -323,7 +342,7 @@
 			}
 			return p.then(() => {
 				finish();
-				this.$t.val(""); this.files = []; this.mentions = []; this.remember(); this.renderFiles(); this.closePop();
+				this.$t.val(""); this.grow(); this.files = []; this.mentions = []; this.remember(); this.renderFiles(); this.closePop();
 				this.app.afterSend(note);
 			}, (err) => {
 				finish(); this.files.forEach((x) => { if (x.state === "up") x.state = "ready"; }); this.renderFiles();

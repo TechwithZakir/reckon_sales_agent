@@ -10,6 +10,7 @@ global.__ = (s, a) => String(s).replace(/\{(\d+)\}/g, (m, i) => (a && a[i] != nu
 const rc = (global.rsa_conv = {});
 const load = (f) => require(path.join(dir, f));
 load("conv_i18n.js"); load("conv_api.js"); const Live = load("conv_live.js"); load("conv_list.js"); load("conv_thread.js"); load("conv_contact.js");
+global.rsa_conv.permissions = () => ({}); load("conv_app.js");
 global.$ = () => ({ appendTo() { return {}; }, on() {} }); const REP = load("conv_reports.js");
 	const SETS = load("conv_settings.js");
 
@@ -107,6 +108,18 @@ function clean(html, label) {
 		const q = rc.list.buildQuery({ view: "all", status: "Open", text: " hi ", extra: { priority: ["High"], assignee: "me" }, tab: "mine" });
 		eq(q, { tab: "mine", filters: { status: ["Open"], text: "hi", assignee: "me", priority: ["High"] } });
 		must(!("company" in q.filters), "no company");
+	});
+	await test("phone chat box: between the top bar and the bottom navigation, above the keyboard", () => {
+		const box = (o) => rc.phoneBox(Object.assign({ screen: 844, vvTop: 0, vvHeight: 844, barBottom: 56, navTop: 780 }, o));
+		eq(box({}), { top: 56, height: 724 });
+		eq(box({ barBottom: null, navTop: null }), { top: 0, height: 844 });
+		eq(box({ vvHeight: 500 }), { top: 56, height: 444 }, "keyboard open");
+		eq(box({ vvTop: 120, vvHeight: 500 }), { top: 120, height: 500 }, "page pushed up by the keyboard");
+		eq(box({ vvHeight: 20 }), { top: 56, height: 0 });
+	});
+	await test("header keeps the button words and one status time for each screen size", () => {
+		const html = rc.thread.headerHtml({ name: "C", display_id: 1, contact_name: "Sam", status: "Open", sla_state: "Breached", ai_mode: "Human only" }, { inboxes: [] }, {});
+		must(html.includes('<span class="cv-btn-t">Resolve</span>') && html.includes("cv-sla-wide") && html.includes("data-act=\"hand-back\""), html);
 	});
 	// ---- the function table with a fake server
 	const calls = [];

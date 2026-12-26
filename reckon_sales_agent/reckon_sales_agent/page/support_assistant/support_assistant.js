@@ -4,7 +4,7 @@
 	const API = "reckon_sales_agent.api_v1_conversations_ai.";
 	const DATA_API = "reckon_sales_agent.api_v1_conversations_data.";
 	const e = frappe.utils.escape_html;
-	const V = "?v=20261226a";
+	const V = "?v=20261226b";
 	const RSA_UI = "/assets/reckon_sales_agent/js/rsa_ui.js" + V + ".js";
 	const PAGES_CSS = "/assets/reckon_sales_agent/css/conv_pages.css" + V + ".css";
 	// A confirmation: a title that names the thing, a button that names the action, and a Cancel.
