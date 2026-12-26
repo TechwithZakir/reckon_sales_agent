@@ -12,6 +12,7 @@ _utils = types.ModuleType("frappe.utils")
 _utils.add_days = _utils.nowdate = lambda *args: None
 _frappe.utils = _utils
 with mock.patch.dict(sys.modules, {"frappe": _frappe, "frappe.utils": _utils}):  # import only; each test sets its own
+    from reckon_sales_agent.conversations import wa_status
     from reckon_sales_agent.providers import channels
 
 
@@ -28,8 +29,11 @@ def send(name, existing=()):
 
     def get_doc(values):
         made.append(values)
-        saved = types.SimpleNamespace(name="WA-1", get=lambda key: "wamid.1" if key == "message_id" else None)
-        return types.SimpleNamespace(insert=lambda ignore_permissions=False: saved)
+        doc = types.SimpleNamespace(name="WA-1", flags=types.SimpleNamespace(), seen=[],
+                                    get=lambda key: "wamid.1" if key == "message_id" else None)
+        doc.insert = lambda ignore_permissions=False: values.update(
+            {"_marked_at_insert": getattr(doc.flags, "rsa_own_send", False)})
+        return doc
 
     frappe.get_doc = get_doc
     usage = types.ModuleType("reckon_sales_agent.usage")
@@ -49,6 +53,20 @@ class ReferenceTests(unittest.TestCase):
             self.assertNotIn("reference_name", values)
             self.assertNotIn("reference_doctype", values)
             self.assertEqual(result.provider_message_id, "wamid.1")
+
+    def test_the_reply_is_marked_as_ours_before_it_is_inserted(self):
+        values, _ = send(None)
+        self.assertTrue(values["_marked_at_insert"])
+
+    def test_the_receipt_hook_knows_its_own_reply(self):
+        class Doc(dict):
+            flags: dict = {}
+
+        record = Doc(type="Outgoing", status="Success", message_id="wamid.1", name="WA-1", to="8801700000000",
+                     message="Hello", whatsapp_account="Acme WhatsApp")
+        self.assertFalse(wa_status.update_from_doc(record).ours)  # sent from somewhere else
+        record.flags = {"rsa_own_send": True}
+        self.assertTrue(wa_status.update_from_doc(record).ours)
 
     def test_an_outreach_message_is_still_referenced(self):
         values, _ = send("OUT-1", existing=("OUT-1",))

@@ -164,7 +164,12 @@ def _whatsapp(message, settings) -> SendResult:
         if meta.has_field("body_param") and message.get("whatsapp_params"):
             values["body_param"] = message.whatsapp_params
     values["whatsapp_account"] = account  # the Company's own WhatsApp account, never another tenant's
-    doc = frappe.get_doc(values).insert(ignore_permissions=True)
+    doc = frappe.get_doc(values)
+    # Marks our own send for the receipt hook that runs inside insert(): unmarked, a conversation reply (which has no
+    # reference record) is filed a second time as "sent outside the inbox" and saving its status then clashes.
+    if getattr(doc, "flags", None) is not None:  # every Frappe document has flags
+        doc.flags.rsa_own_send = True
+    doc.insert(ignore_permissions=True)
     return SendResult(doc.get("message_id") or doc.name)
 
 

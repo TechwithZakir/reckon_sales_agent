@@ -95,7 +95,9 @@ def update_from_doc(doc) -> WaUpdate | None:
     found = _CODE.search(blob)
     title = str(doc.get("error_title") or doc.get("error") or "")[:200]
     ids = tuple(dict.fromkeys(str(i) for i in (doc.get("message_id"), doc.get("name")) if i))
-    ours = bool(doc.get("reference_doctype"))  # our own sends and campaign sends name a Sales Outreach Message
+    # Campaign sends name a Sales Outreach Message; a conversation reply is marked by the sender while it is inserted.
+    flags = getattr(doc, "flags", None) or {}
+    ours = bool(doc.get("reference_doctype") or flags.get("rsa_own_send"))
     text = str(doc.get("message") or "").strip() or ("[template message]" if doc.get("template") else "[message]")
     return WaUpdate(doc.get("whatsapp_account"), ids, state, str(doc.get("error_code") or "") or (found.group(1) if found else None),
                     title or None, "".join(c for c in str(doc.get("to") or "") if c.isdigit()) or None,
