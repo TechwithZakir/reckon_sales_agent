@@ -23,7 +23,7 @@
 	const LENGTHS = [10, 15, 20, 30];
 	const MUSIC = [["none", __("None")], ["calm", __("Calm")], ["upbeat", __("Upbeat")], ["corporate", __("Corporate")]];
 	const TEXT_PLACES = [["bottom", __("Bottom")], ["center", __("Middle")], ["top", __("Top")]];
-	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")]];
+	const LOGO_PLACES = [["none", __("No logo")], ["top_right", __("Top right")], ["top_left", __("Top left")], ["bottom_right", __("Bottom right")], ["bottom_left", __("Bottom left")], ["centre", __("Centre")]];
 	const PLACES = [["", __("Choose where it will be shown (optional)"), ""], ["reels", __("Instagram Reels"), "9:16"], ["tiktok", __("TikTok"), "9:16"], ["shorts", __("YouTube Shorts"), "9:16"], ["square", __("Square post"), "1:1"], ["instagram_feed", __("Instagram feed"), "4:5"], ["landscape", __("Wide video (YouTube, website)"), "16:9"]];
 	const TIERS = [["economy", __("Lowest cost (animated slides)")], ["standard", __("Balanced")], ["premium", __("Best quality")]];
 
@@ -132,7 +132,7 @@
 					<div class="rsa-media-row">
 						<label>${e(__("Where will it be shown?"))}<select class="form-control" data-f="platform">${PLACES.map(([v, l]) => `<option value="${e(v)}">${e(l)}</option>`).join("")}</select></label>
 						<label>${e(__("Voice"))}<select class="form-control" data-f="voice"><option value="">${e(__("Standard voice"))}</option></select></label>
-						<label>${e(__("Logo"))}<select class="form-control" data-f="logo_position">${this.options(LOGO_PLACES, "top_right")}</select></label>
+						<label>${e(__("Logo"))}<select class="form-control" data-f="logo_position">${this.options(LOGO_PLACES, "bottom_right")}</select></label>
 					</div>
 					<div class="rsa-media-row">
 						<label>${e(__("Words to show on the video (optional)"))}
@@ -160,6 +160,8 @@
 				const hit = PLACES.find((p) => p[0] === ev.currentTarget.value);
 				if (hit && hit[2]) this.$body.find("[data-f=aspect_ratio]").val(hit[2]);
 			});
+			this.logoPicked = false;
+			this.$body.find("[data-f=logo_position]").on("change", () => { this.logoPicked = true; });
 			this.loadVoices();
 			this.$body.find("[data-f=language]").on("change", () => this.loadVoices());
 		}
@@ -170,6 +172,8 @@
 			const language = (this.$body.find("[data-f=language]").val() || "English").toString();
 			V().call("get_video_options", { language }).then((r) => {
 				const voices = (r && r.voices) || [];
+				if (r && r.logo_required) this.$body.find("[data-f=logo_position] option[value=none]").remove();
+				if (r && r.logo_default && !this.logoPicked) this.$body.find("[data-f=logo_position]").val(r.logo_default);
 				this.$body.find("[data-f=voice]").html(`<option value="">${e(__("Standard voice"))}</option>${voices.map((n) => `<option value="${e(n)}">${e(n)}</option>`).join("")}`);
 			}, () => {});
 		}
@@ -191,7 +195,7 @@
 			if (get("voice")) out.voice = get("voice");
 			if (get("music") && get("music") !== "none") out.music = get("music");
 			if (get("platform")) out.platform = get("platform");
-			if (get("logo_position") && get("logo_position") !== "top_right") out.logo_position = get("logo_position");
+			if (this.logoPicked && get("logo_position")) out.logo_position = get("logo_position");
 			if (get("overlay_text")) out.overlays = [{ text: get("overlay_text"), position: get("overlay_position") || "bottom" }];
 			const lexicon = {};
 			(this.$body.find("[data-f=lexicon]").val() || "").toString().split("\n").forEach((line) => {

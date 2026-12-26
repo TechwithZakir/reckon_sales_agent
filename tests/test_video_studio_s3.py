@@ -4,8 +4,10 @@ revisions in Drive, render lock, FFmpeg argument safety and metrics. Pure or in-
 import base64
 import io
 import json
+import struct
 import unittest
 import wave
+import zlib
 from unittest import mock
 
 from test_video_service import BRIEF, MGR, USR, Base, req
@@ -28,7 +30,19 @@ from reckon_sales_agent.providers.tts_openai import OpenAITTSProvider
 from reckon_sales_agent.providers.video_openai import OpenAIVideoProvider
 
 CFG = ff.FFmpegConfig("/usr/bin/ffmpeg", "/usr/bin/ffprobe")
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 40
+
+
+def _png(width: int, height: int) -> bytes:
+    """A real tiny PNG made with the standard library, so the test is the same with or without Pillow."""
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    rows = (b"\x00" + b"\x10\x20\x30" * width) * height
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+PNG = _png(64, 32)
 VIDEO_KEY = "fake/fake-video-1"
 
 
@@ -473,6 +487,43 @@ class StudioServiceTests(Base):
         spy = Spy(self.w)
         self.assertEqual(self.run_all(), [(ref.job_id, "needs_review")])
         self.assertFalse(any("-filter_complex" in a for a in spy.seen))
+
+    def graph(self, brand, options=None):
+        self.w.repo.brands["acme"] = {"logo_drive_file_id": "LOGOFILEID1234567890", **brand}
+        with mock.patch.object(self.w.storage, "open_stream", lambda company, file_id: iter([PNG])):
+            ref = self.storyboard(options or {})
+            self.approve(ref)
+            spy = Spy(self.w)
+            self.assertEqual(self.run_all(), [(ref.job_id, "needs_review")])
+        step = spy.step("-filter_complex")
+        return step[step.index("-filter_complex") + 1]
+
+    def test_the_brand_place_and_margin_are_used(self):
+        graph = self.graph({"logo_position": "top_left", "logo_scale_pct": 30, "logo_margin_pct": 10})
+        self.assertIn("overlay=x=72:y=72:", graph)
+        self.assertIn(":shortest=1[ov]", graph)
+
+    def test_a_place_chosen_for_this_video_wins(self):
+        graph = self.graph({"logo_position": "top_left"}, {"logo_position": "centre"})
+        self.assertIn("overlay=x=(main_w-overlay_w)/2:y=(main_h-overlay_h)/2:", graph)
+
+    def test_a_required_logo_cannot_be_left_off(self):
+        self.w.repo.brands["acme"] = {"logo_drive_file_id": "LOGOFILEID1234567890", "logo_required": 1}
+        with self.assertRaises(ValidationFailed):
+            self.storyboard({"logo_position": "none"})
+        self.assertTrue(self.svc.logo_rules("acme", USR)["logo_required"])
+
+    def test_logo_setting_follows_the_brand(self):
+        brand = {"logo_drive_file_id": "x", "logo_position": "bottom_left", "logo_scale_pct": 50, "logo_margin_pct": 0}
+        self.assertEqual(vopt.logo_setting("", brand), vopt.LogoSetting("bottom_left", 40.0, 2.0))
+        self.assertIsNone(vopt.logo_setting("none", brand))
+        self.assertIsNotNone(vopt.logo_setting("none", {**brand, "logo_required": 1}))   # ticked after the plan
+        self.assertIsNone(vopt.logo_setting("", {"logo_required": 1}))                   # no logo set yet
+
+    def test_a_tall_logo_is_sized_as_on_a_picture(self):
+        spec = ff.LogoSpec("logo.png", "top_left", 40, 5, (100, 1000))
+        graph, _label = ff.build_overlay_filter(CFG, 1280, 720, [], spec)
+        self.assertIn("scale=29:288[lg]", graph)
 
     def test_a_logo_that_is_not_a_picture_is_refused(self):
         self.w.repo.brands["acme"] = {"logo_drive_file_id": "LOGOFILEID1234567890"}

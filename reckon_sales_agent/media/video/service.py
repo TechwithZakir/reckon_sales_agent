@@ -37,7 +37,7 @@ from reckon_sales_agent.contracts.errors import (
 from reckon_sales_agent.contracts.providers import ProviderCapability
 from reckon_sales_agent.contracts.video import Storyboard, VideoJobRef, VideoRequest
 from reckon_sales_agent.media import budget as bud
-from reckon_sales_agent.media import runalert
+from reckon_sales_agent.media import imaging, runalert
 from reckon_sales_agent.media import runlog as rl
 from reckon_sales_agent.media.brand import BrandRules, banned_claims_in
 from reckon_sales_agent.media.ports import MediaChecks, MediaRepo
@@ -248,6 +248,7 @@ class VideoStudioService:
                     return self._ref(self._job(company, existing))
             references = self._check_references(company, request.reference_asset_ids)
             rules, brand = self._brand(company)
+            vopt.check_logo(opts, brand)
             writer = self.llm_factory(company) if self.llm_factory else self.llm
             held = rl.RunRecorder(rl.BufferStore(), company, "", "")      # the storyboard is written before the job exists
             with rl.run_scope(held), rl.step_label("Planning the video scenes", 1, "Sent the brief and your brand rules to the AI."):
@@ -299,6 +300,7 @@ class VideoStudioService:
         rules, brand = self._brand(company)
         board = self._board(job)
         vopt.check_against(opts, board)
+        vopt.check_logo(opts, brand)
         self._brand_check_overlays(opts, rules)
         plan, _models = self._plan(company, board, job["provider_tier"], bool(job["with_voiceover"]),
                                    bool(job["with_subtitles"]), brand, float(job.get("budget_limit") or 0) or None, opts)
@@ -661,6 +663,8 @@ class VideoStudioService:
         keys = json.loads(job["usage_keys"])
         opts = self._options(job)
         assembler = self.assembler_factory(workdir)
+        # the logo is read before any scene is paid for: one that cannot be used fails the job, as with pictures
+        logo = self._logo_input(company, brand, opts, proc)
         # scenes ---------------------------------------------------------------------------------------------
         failed = self._scenes(job, board, brand, proc, keys)
         if failed:
@@ -679,7 +683,7 @@ class VideoStudioService:
         scenes = sorted(self.repo.scenes(job_id), key=lambda r: r["scene_no"])
         width, height = DIMENSIONS[board.aspect_ratio]
         output = f"video-{job_id}-r1.mp4"
-        overlays, logo = self._overlay_inputs(job, board, rules, opts, proc)
+        overlays = self._overlay_inputs(board, opts, proc)
         music_file = self._background_music(opts, sum(float(x["seconds"]) for x in scenes), proc)
         assembler.assemble(AssemblyPlan(clips=[(x["clip_file"], float(x["seconds"])) for x in scenes], width=width,
                                         height=height, output=output, audio=voice_file, subtitles=subtitle_file,
@@ -724,20 +728,29 @@ class VideoStudioService:
                              render_wait_started=0)
         self.media.commit()
 
-    def _overlay_inputs(self, job: dict, board: Storyboard, rules: BrandRules | None, opts: vopt.VideoOptions,
-                        proc: str) -> tuple[list[OverlaySpec], LogoSpec | None]:
-        """Text files for the overlays and the Company's logo (read from its own Drive) for FFmpeg."""
+    def _overlay_inputs(self, board: Storyboard, opts: vopt.VideoOptions, proc: str) -> list[OverlaySpec]:
+        """Text files for the overlays, for FFmpeg."""
         specs = []
         for index, (item, start, end) in enumerate(vopt.overlay_windows(opts, board), 1):
             name = f"overlay-{index:02d}.txt"
             self.workspaces.write(proc, name, [vopt.wrap_text(item.text).encode("utf-8")])
             specs.append(OverlaySpec(name, item.position, start, end, vopt.is_bangla(item.text)))
-        logo = None
-        if rules is not None and rules.logo_drive_file_id and opts.logo_position != "none":
-            logo = self._fetch_logo(job["company"], rules.logo_drive_file_id, proc, opts.logo_position)
-        return specs, logo
+        return specs
 
-    def _fetch_logo(self, company: str, file_id: str, proc: str, position: str) -> LogoSpec:
+    def _logo_input(self, company: str, brand: dict, opts: vopt.VideoOptions, proc: str) -> LogoSpec | None:
+        """The Company's logo (read from its own Drive) with the brand's place, width and margin."""
+        setting = vopt.logo_setting(opts.logo_position, brand)
+        if setting is None:
+            return None
+        return self._fetch_logo(company, brand["logo_drive_file_id"], proc, setting)
+
+    def logo_rules(self, company: str, user: str) -> dict:
+        """What the Make a video form starts with for the logo."""
+        self._guard(company, user, "view")
+        _rules, brand = self._brand(company)
+        return {"logo_default": vopt.brand_logo_position(brand), "logo_required": vopt.logo_forced(brand)}
+
+    def _fetch_logo(self, company: str, file_id: str, proc: str, setting: vopt.LogoSetting) -> LogoSpec:
         data, total = bytearray(), 0
         for chunk in self.storage.open_stream(company, file_id):         # checks that the file is this Company's
             total += len(chunk)
@@ -751,8 +764,9 @@ class VideoStudioService:
             name = "logo.jpg"
         else:
             raise ValidationFailed("The logo must be a PNG or JPEG picture.", "logo type")
+        size = imaging._open(bytes(data)).size if imaging.pillow_available() else None
         self.workspaces.write(proc, name, [bytes(data)])
-        return LogoSpec(name, position)
+        return LogoSpec(name, setting.position, setting.scale_pct, setting.margin_pct, size)
 
     # -- scenes
     def _scenes(self, job, board, brand, proc, keys) -> list[tuple[int, str]]:

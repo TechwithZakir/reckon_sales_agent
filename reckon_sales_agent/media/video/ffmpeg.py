@@ -34,6 +34,7 @@ from reckon_sales_agent.contracts.errors import (
     Timeout,
     ValidationFailed,
 )
+from reckon_sales_agent.media import imaging
 from reckon_sales_agent.storage.workspace import safe_file_name
 
 DIMENSIONS = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (720, 720), "4:5": (720, 900)}
@@ -44,7 +45,7 @@ ALLOWED_EXT = {".mp4", ".wav", ".mp3", ".srt", ".txt", ".png", ".jpg"}
 LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"     # single pass (dynamic mode): fine for clips under a minute, see docs
 MAX_WORKDIR_BYTES = 1024 * 1024 * 1024
 TEXT_POSITIONS = ("top", "center", "bottom")
-LOGO_POSITIONS = ("top_left", "top_right", "bottom_left", "bottom_right")
+LOGO_POSITIONS = imaging.LOGO_POSITIONS        # the same places pictures offer
 FONT_PATH = re.compile(r"^/[A-Za-z0-9_./\-]{1,200}\.(?:ttf|otf)$")
 SUBTITLE_STYLE = "FontSize=18,Outline=1,Alignment=2,MarginV=60"
 BASE = ("-hide_banner", "-loglevel", "error", "-nostdin", "-y")
@@ -248,7 +249,9 @@ class OverlaySpec:
 class LogoSpec:
     file: str                # workspace .png/.jpg fetched from the Company's Drive
     position: str            # one of LOGO_POSITIONS
-    width_percent: int = 18  # of the picture width
+    width_percent: float = imaging.DEFAULT_LOGO_SCALE      # of the video width
+    margin_percent: float = imaging.DEFAULT_LOGO_MARGIN    # of the shorter side, kept free around the logo
+    size: tuple[int, int] | None = None                    # the logo file's own pixels, when they could be read
 
 
 def _font_arg(cfg: FFmpegConfig, bangla: bool) -> str:
@@ -260,10 +263,11 @@ def _font_arg(cfg: FFmpegConfig, bangla: bool) -> str:
     return f":fontfile={path}"
 
 
-def logo_margins(width: int, height: int, position: str) -> tuple[int, int]:
-    """Safe margins in pixels: 5% of the short side, and 10% of the height at the bottom of a tall picture (the area
-    that Reels, TikTok and Shorts cover with their own buttons)."""
-    side = max(8, round(0.05 * min(width, height)))
+def logo_margins(width: int, height: int, position: str,
+                 margin_percent: float = imaging.DEFAULT_LOGO_MARGIN) -> tuple[int, int]:
+    """Safe margins in pixels: the brand's share of the short side, and never less than 10% of the height at the bottom
+    of a tall picture (the area that Reels, TikTok and Shorts cover with their own buttons)."""
+    side = max(8, round(min(width, height) * margin_percent / 100))
     bottom = max(side, round(0.10 * height)) if height > width else side
     return side, (bottom if position.startswith("bottom") else side)
 
@@ -285,11 +289,19 @@ def build_overlay_filter(cfg: FFmpegConfig, width: int, height: int, overlays: l
     if logo is not None:
         if logo.position not in LOGO_POSITIONS:
             raise ValidationFailed("The logo position is not valid.", f"logo position {logo.position!r}")
-        pct = _int(logo.width_percent, 5, 40, "logo width")
-        mx, my = logo_margins(int(w), int(h), logo.position)
-        x = str(mx) if logo.position.endswith("left") else f"main_w-overlay_w-{mx}"
-        y = str(my) if logo.position.startswith("top") else f"main_h-overlay_h-{my}"
-        chain.append(f"[1:v]scale=round({w}*{pct}/100):-2[lg]")
+        _num(logo.width_percent, imaging.MIN_SCALE, imaging.MAX_SCALE, "logo width")
+        _num(logo.margin_percent, 0, imaging.MAX_MARGIN, "logo margin")
+        mx, my = logo_margins(int(w), int(h), logo.position, float(logo.margin_percent))
+        x = str(mx) if logo.position.endswith("left") else f"main_w-overlay_w-{mx}" \
+            if logo.position.endswith("right") else "(main_w-overlay_w)/2"
+        y = str(my) if logo.position.startswith("top") else f"main_h-overlay_h-{my}" \
+            if logo.position.startswith("bottom") else "(main_h-overlay_h)/2"
+        if logo.size:                               # sized exactly as on a picture, a very tall logo included
+            _x, _y, box_w, box_h = imaging.logo_box((int(w), int(h)), logo.size, logo.position,
+                                                    float(logo.width_percent), float(logo.margin_percent))
+            chain.append(f"[1:v]scale={box_w}:{box_h}[lg]")
+        else:
+            chain.append(f"[1:v]scale=round({w}*{float(logo.width_percent):g}/100):-2[lg]")
         # shortest=1: the logo input is looped, so without it the video runs on for as long as the loop (10 minutes)
         chain.append(f"[{label}][lg]overlay=x={x}:y={y}:format=auto:shortest=1[ov]")
         label = "ov"

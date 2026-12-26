@@ -50,3 +50,9 @@ AI usage and shown in the run log.
 ## Not built
 Voice-over audio (needs a voice service key; the text script is kept), an AI that looks at the finished frames and fixes
 them, and SVG scenes through the graphics sanitiser (the five templates were enough for the first version).
+
+## Logo on videos (every video service)
+Videos follow the Brand screen as pictures do (`media/video/options.logo_setting`): the brand's place, width (at most 40%)
+and margin. A place chosen on the Make a video form wins for that video. When the logo must be used and one is set, "No
+logo" is refused. The logo is read before any scene is paid for. On tall videos a bottom logo stays at least 10% above
+the edge, clear of the platform's buttons.

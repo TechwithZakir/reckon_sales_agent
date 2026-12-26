@@ -173,7 +173,7 @@ _OPTION_KEYS = ("voice", "lexicon", "overlays", "logo_position", "platform", "mu
 MAX_OPTIONS_CHARS = 8000
 DURATIONS = (10, 15, 20, 30)
 _TEXT_POSITIONS = ("top", "center", "bottom")
-_LOGO_POSITIONS = ("none", "top_left", "top_right", "bottom_left", "bottom_right")
+_LOGO_POSITIONS = ("none", "top_left", "top_right", "bottom_left", "bottom_right", "centre")
 _FALLBACK_PLATFORMS = (("reels", "Instagram Reels", "9:16", 90), ("tiktok", "TikTok", "9:16", 180),
                        ("shorts", "YouTube Shorts", "9:16", 60), ("square", "Square post", "1:1", 60),
                        ("landscape", "Wide video (YouTube, website)", "16:9", 600))
@@ -423,8 +423,13 @@ def get_video_options(language: str = "English") -> dict:
     method = getattr(default_video_service(), "list_voices", None)
     if method is not None:
         voices = [str(v)[:80] for v in (_call(method, _company(), _user(), language) or [])][:40]
+    logo = {"logo_default": "bottom_right", "logo_required": False}
+    rules = getattr(default_video_service(), "logo_rules", None)
+    if rules is not None:
+        logo = _call(rules, _company(), _user())
+    positions = [p for p in _LOGO_POSITIONS if p != "none" or not logo["logo_required"]]
     return {"durations": durations, "platforms": platforms, "text_positions": list(_TEXT_POSITIONS),
-            "logo_positions": list(_LOGO_POSITIONS), "voices": voices}
+            "logo_positions": positions, "voices": voices, **logo}
 
 
 @frappe.whitelist(methods=["POST"])

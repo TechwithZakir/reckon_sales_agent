@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.contracts.video import Storyboard
+from reckon_sales_agent.media import imaging
 from reckon_sales_agent.media.video.ffmpeg import LOGO_POSITIONS, TEXT_POSITIONS
 from reckon_sales_agent.media.video.music import CHOICES as MUSIC_CHOICES
 from reckon_sales_agent.media.video.presets import PLATFORMS
@@ -23,7 +24,7 @@ MAX_OVERLAY_CHARS = 80
 MAX_LEXICON = 50
 VOICE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
-LOGO_CHOICES = ("none", *LOGO_POSITIONS)
+LOGO_CHOICES = ("none", *LOGO_POSITIONS)          # an empty choice means: where the Brand screen says
 BANGLA_RANGE = re.compile(r"[ঀ-৿]")
 
 
@@ -39,7 +40,7 @@ class VideoOptions:
     voice: str = ""
     lexicon: dict[str, str] = field(default_factory=dict)
     overlays: list[OverlayText] = field(default_factory=list)
-    logo_position: str = "top_right"
+    logo_position: str = ""
     platform: str = ""
     music: str = "none"
 
@@ -76,8 +77,8 @@ def parse_options(raw: dict | None) -> VideoOptions:
     if not isinstance(lexicon_in, dict) or len(lexicon_in) > MAX_LEXICON:
         raise ValidationFailed(f"Pronunciation guidance can have up to {MAX_LEXICON} words.", "lexicon size")
     lexicon = {_clean_line(k, 40, "A word"): _clean_line(v, 60, "A spoken form") for k, v in lexicon_in.items()}
-    logo = str(raw.get("logo_position") or "top_right")
-    if logo not in LOGO_CHOICES:
+    logo = str(raw.get("logo_position") or "")
+    if logo and logo not in LOGO_CHOICES:
         raise ValidationFailed("Choose where the logo goes.", f"logo position {logo!r}")
     platform = str(raw.get("platform") or "")
     if platform and platform not in PLATFORMS:
@@ -101,6 +102,42 @@ def parse_options(raw: dict | None) -> VideoOptions:
                 raise ValidationFailed("A text overlay points to a scene that does not exist.", "overlay scene")
         overlays.append(OverlayText(_clean_line(item.get("text"), MAX_OVERLAY_CHARS, "Overlay text"), position, scene))
     return VideoOptions(voice, lexicon, overlays, logo, platform, music)
+
+
+@dataclass(frozen=True)
+class LogoSetting:
+    position: str
+    scale_pct: float
+    margin_pct: float
+
+
+def logo_forced(brand: dict) -> bool:
+    """The brand rules say the logo must be used and there is a logo to use (the rule pictures follow)."""
+    return bool(brand.get("logo_required") and brand.get("logo_drive_file_id"))
+
+
+def brand_logo_position(brand: dict) -> str:
+    position = str(brand.get("logo_position") or "")
+    return position if position in LOGO_POSITIONS else imaging.DEFAULT_LOGO_POSITION
+
+
+def logo_setting(requested: str, brand: dict) -> LogoSetting | None:
+    """Whether and how the logo goes on a video. ``brand`` is the Brand Profile row. A place chosen for this video wins
+    over the brand's place; width and margin are always the brand's. "none" is ignored when the logo is required (the
+    rule may have been switched on after the plan was written). No logo file: nothing to add."""
+    if not brand.get("logo_drive_file_id") or (requested == "none" and not logo_forced(brand)):
+        return None
+    margin = brand.get("logo_margin_pct")
+    margin = imaging.DEFAULT_LOGO_MARGIN if margin is None else float(margin)
+    scale = float(brand.get("logo_scale_pct") or imaging.DEFAULT_LOGO_SCALE)
+    return LogoSetting(requested if requested in LOGO_POSITIONS else brand_logo_position(brand),
+                       min(max(scale, imaging.MIN_SCALE), imaging.MAX_SCALE),
+                       min(max(margin, imaging.MIN_MARGIN), imaging.MAX_MARGIN))
+
+
+def check_logo(options: VideoOptions, brand: dict) -> None:
+    if options.logo_position == "none" and logo_forced(brand):
+        raise ValidationFailed("Your brand rules need the logo. Choose where it goes.", "required logo set to none")
 
 
 def check_against(options: VideoOptions, board: Storyboard) -> None:
