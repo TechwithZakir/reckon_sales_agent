@@ -35,6 +35,15 @@ invoices and payment status). Code: `conversations/assistant/data_registry.py` (
    verified, the channel allowed and the time inside business hours (D5), and a message about price, discounts or contract terms
    (the `pricing` topic) stays a draft. Every change of the box is audited (`data_skill_config`).
 
+## Reported problems (after-sale)
+
+`aftersale.py`, run by the answer job (`usage.run_for_message`) on every channel. Fixed English and Bangla phrase rules find a
+refund, billing, complaint, delivery or faulty-item report. It opens a CRM Task (a ToDo when there is no lead) and turns the
+answer into a hand-over (`customer_problem`), so no model text is sent. Limits: one task per kind per conversation a day, three
+in all. Blocked contacts and conversations a person already holds are skipped. Where the assistant is silent for another
+reason (kill switch, WhatsApp auto replies off) the task is opened and nothing is sent. An inbox with the assistant **Off**
+never runs the job, so no task is opened there; the message is still in the Inbox.
+
 ## Audit
 Every attempt (not "none") writes one `Conv Audit Event` named `data_skill:<skill>`: outcome, reason code, row count and
 argument **names** only. No values, no message text. Changes to the switch write `data_skill_config` / `data_skill_removed`.
@@ -69,11 +78,14 @@ A tab on the Support assistant page (plain English and Bangla; strings in `trans
 - Metrics: `observability/metrics.py` now registers the `conversations` section (`conversation_snapshot`, Company-scoped).
 
 ## WhatsApp contact to ERP customer, and the side panel (WA5)
-- **Who is the customer.** Only a verified contact (WhatsApp, SMS, Telegram, Email, Messenger, Instagram, or a confirmed
-  prospect) who has not opted out. The ERP customer is found by the prospect's email (`Customer.email_id`) and by phone (the
-  last 10 digits of `Customer.mobile_no` and of the phones of Contacts linked to a Customer; formatting does not matter, a phone
-  under 7 digits matches nobody). `data_guard.pick_customer`: exactly one distinct customer is used. Two customers, or an email
-  and a phone that point to different customers, are **ambiguous** and nobody is chosen.
+- **Who is the customer.** Only a verified contact who has not opted out, and only through an address the channel itself
+  proves (`identity_proof.py`): on **WhatsApp** the sending number (every incoming message, and the number the reply goes to);
+  on **Email** the contact's address, only when every incoming message came from it (the reply goes there, so a forged
+  sender gets nothing back). Website, Messenger, Instagram, Telegram and API prove no email or phone, so orders and invoices
+  there always go to a person. An email or phone that was typed into a form, imported or merged onto the contact is never used.
+  The ERP customer is found by `Customer.email_id` or by phone (the last 10 digits of `Customer.mobile_no` and of the phones
+  of linked Contacts; a phone under 7 digits matches nobody). `data_guard.pick_customer`: exactly one distinct customer is
+  used; two customers are **ambiguous** and nobody is chosen.
 - **Hand-over.** Opted out (`do_not_contact`), ambiguous, or verified with no matching customer: no query runs, no model call
   for the lookup when the contact is blocked, and the audit row holds the code `opted_out`, `ambiguous` or `data_no_contact`.
   The assistant then answers from sources or hands over to a person ("a person will check").

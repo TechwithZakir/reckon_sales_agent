@@ -328,7 +328,7 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
         return
     from reckon_sales_agent import usage
     from reckon_sales_agent.conversations import messages, service
-    from reckon_sales_agent.conversations.assistant import graph
+    from reckon_sales_agent.conversations.assistant import aftersale, graph
     from reckon_sales_agent.conversations.assistant.answer import customer_text
     from reckon_sales_agent.conversations.assistant.frappe_ports import FrappePorts
 
@@ -343,6 +343,12 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
         return
     ports = FrappePorts(company, conversation)
     answer = graph.run_answer(company, conversation, message, frappe.generate_hash(length=16), ports)
+    reviewed = aftersale.review(company, conversation, message, ports.ctx.question, answer)
+    if reviewed is not answer:       # a reported problem: recorded for the team, and a person answers it
+        answer = reviewed
+        if answer.answer_id:
+            update_answer(company, answer.answer_id, decision="Handed off", answer_text="",
+                          handoff_reason=answer.handoff_reason, decision_reason=answer.handoff_reason)
     decision = answer.decision
     ctx = ports.ctx
     if decision.outcome in ("auto", "draft"):

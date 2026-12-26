@@ -36,6 +36,7 @@ REASONS = {
     "model_failed": "The AI service could not be used just now.",
     "needs_human": "The assistant decided a person should answer.",
     "repeated": "The customer has written several times without getting an answer.",
+    "customer_problem": "The customer reports a problem. A task was opened for your team.",
     "data_unverified": "The customer asked about their own records, but who they are has not been verified.",
     "data_empty": "The customer asked about their own records, and none were found.",
     "data_failed": "Looking up the customer's own records did not work just now.",
