@@ -251,6 +251,13 @@ def set_status(id: str, status: str, until: str | None = None):
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
+@_require_role("set_status")
+def hand_back(id: str):
+    return _write(_company(), lambda c: service.hand_back(c.company, name_arg(id), c.user))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(**WRITE_LIMIT)
 @_require_role("set_priority")
 def set_priority(id: str, priority: str):
     return _write(_company(), lambda c: service.set_priority(c.company, name_arg(id), priority, c.user))

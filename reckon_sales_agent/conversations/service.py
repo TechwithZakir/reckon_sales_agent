@@ -567,6 +567,23 @@ def _conv(company: str, conversation: str):
                 "sla_policy"])
 
 
+def hand_back(company: str, conversation: str, actor: str) -> None:
+    """A person gives a handed-over conversation back to the assistant: it answers the customer's next message again."""
+    import frappe
+
+    authorize(company, actor, "set_status", conversation)
+    conv = _conv(company, conversation)
+    if own(company, "Sales Conversation", conversation, ["ai_mode"]).get("ai_mode") != "Human only":
+        return
+    frappe.db.set_value("Sales Conversation", conversation, {"ai_mode": "Company default", "handoff_reason": None})
+    label = frappe.db.get_value("Conv Label", {"company": company, "title": "needs-human"}, "name")
+    if label:
+        remove_label(company, conversation, label, actor)
+    audit(company, conversation, "assistant_resumed", actor, actor_type_of(actor))
+    _activity(company, conversation, "Given back to the assistant", actor)
+    _after_change(company, conversation, conv.inbox)
+
+
 def set_status(company: str, conversation: str, status: Status, actor: str, until: datetime | None = None) -> None:
     import frappe
 

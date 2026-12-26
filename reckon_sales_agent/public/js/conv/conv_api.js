@@ -19,7 +19,7 @@
 		listConversations: [CORE, "list_conversations", G], getConversation: [CORE, "get_conversation", G],
 		listMessages: [CORE, "list_messages", G], listChanges: [CORE, "list_changes", G], getCounts: [CORE, "get_counts", G],
 		contactPanel: [CORE, "contact_panel", G],
-		setStatus: [CORE, "set_status", P], setPriority: [CORE, "set_priority", P], assign: [CORE, "assign", P], unassign: [CORE, "unassign", P],
+		setStatus: [CORE, "set_status", P], setPriority: [CORE, "set_priority", P], handBack: [CORE, "hand_back", P], assign: [CORE, "assign", P], unassign: [CORE, "unassign", P],
 		addLabel: [CORE, "add_label", P], removeLabel: [CORE, "remove_label", P], markRead: [CORE, "mark_read", P], markUnread: [CORE, "mark_unread", P],
 		addContactNote: [CORE, "add_contact_note", P], setContactAttributes: [CORE, "set_contact_attributes", P],
 		setContactBlocked: [CORE, "set_contact_blocked", P], deleteConversation: [CORE, "delete_conversation", P],

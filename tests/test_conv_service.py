@@ -262,6 +262,20 @@ class Status(Base):
             self.service.set_status(CO, self.c, "Resolved", "out@x.com")
         self.assertEqual(self.row()["status"], "Open")
 
+    def test_hand_back_lets_the_assistant_answer_again(self):
+        from reckon_sales_agent.contracts.errors import PermissionDenied
+
+        self.w.add("Sales Conversation", "H1", company=CO, inbox=self.row()["inbox"], status="Open", assigned_to="ag@x.com",
+                   ai_mode="Human only", handoff_reason="The customer asked for a person.")
+        with self.assertRaises(PermissionDenied):
+            self.service.hand_back(CO, "H1", "nobody@x.com")
+        self.service.hand_back(CO, "H1", "ag@x.com")
+        row = next(r for r in self.w.rows("Sales Conversation") if r["name"] == "H1")
+        self.assertEqual((row["ai_mode"], row.get("handoff_reason")), ("Company default", None))
+        self.assertEqual(len([r for r in self.w.rows("Conv Audit Event") if r["event"] == "assistant_resumed"]), 1)
+        self.service.hand_back(CO, "H1", "ag@x.com")  # already the assistant's: nothing more happens
+        self.assertEqual(len([r for r in self.w.rows("Conv Audit Event") if r["event"] == "assistant_resumed"]), 1)
+
     def test_priority(self):
         from reckon_sales_agent.contracts.errors import ValidationFailed
         self.service.set_priority(CO, self.c, "Urgent", "ag@x.com")

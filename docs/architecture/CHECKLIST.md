@@ -166,3 +166,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] Administrator may approve replies only when it has an active Tenant User Assignment and is signed in through the browser; jobs, set_user and API keys still cannot (owner request, 2026-12-26).
 
 - 2026-12-26: the assistant no longer hands over just because it cannot answer. It sends a fixed "tell me more, or ask for a person" text; hand-over stays for a request for a person, sensitive topics, price and own-records questions, caps and AI failures. A sent reply also no longer sticks on "Sending".
+- 2026-12-26: a handed-over conversation has a "Let the assistant answer again" button (`service.hand_back`, needs `set_status`, audited).

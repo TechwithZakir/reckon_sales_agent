@@ -67,3 +67,4 @@ The reports screen reads the server's answer; read both the server's names and t
 ## WhatsApp window and templates (WA3)
 - Composer state lives in `app.wa` ({window_open, reason, items}); `composer.applyWindow()` locks the text box and shows the template picker. Never send a free reply when `window_open === false`.
 - Delivery shows a word and a tick, never only a colour. Failed shows the plain reason and "Try again".
+- A handed-over chat (`ai_mode` "Human only") shows `.cv-handback` under the header with `data-act="hand-back"`; without it the chat stays silent for good.

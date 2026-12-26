@@ -40,7 +40,9 @@
 			<button type="button" class="cv-ibtn" data-act="thread-more" aria-haspopup="menu" aria-label="${e(__("More actions"))}" title="${e(__("More actions"))}">${icon("more")}</button>
 			<button type="button" class="cv-ibtn cv-hide-narrow" data-act="toggle-details" aria-label="${e(__("Show or hide the details"))}" title="${e(__("Show or hide the details"))}">${icon("panel-right")}</button>
 			<button type="button" class="cv-ibtn cv-only-narrow" data-act="show-details" aria-label="${e(__("Show the details"))}">${icon("user")}</button>
-		</header>
+		</header>${c.ai_mode === "Human only" && (!c.can || c.can.set_status) ? `
+		<div class="cv-handback" role="status"><span>${e(__("A person is handling this chat, so the assistant is not answering."))}</span>
+			<button type="button" class="cv-btn" data-act="hand-back">${e(__("Let the assistant answer again"))}</button></div>` : ""}
 		<div class="cv-ttabs" role="tablist" aria-label="${e(__("What to show"))}">
 			<button type="button" role="tab" class="cv-tab${o.tab !== "dash" ? " on" : ""}" data-ttab="messages" aria-selected="${o.tab !== "dash"}">${e(__("Messages"))}</button>
 			<button type="button" role="tab" class="cv-tab${o.tab === "dash" ? " on" : ""}" data-ttab="dash" aria-selected="${o.tab === "dash"}">${e(__("Customer dashboard"))}</button>

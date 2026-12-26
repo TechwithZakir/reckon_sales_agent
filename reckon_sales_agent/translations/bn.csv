@@ -6168,3 +6168,7 @@ Corporate,কর্পোরেট
 Background music: {0},পেছনের সঙ্গীত: {0}
 Choose the background music from the list.,তালিকা থেকে পেছনের সঙ্গীত বেছে নিন।
 The background music is missing from the video.,ভিডিওতে পেছনের সঙ্গীত নেই।
+"A person is handling this chat, so the assistant is not answering.","একজন মানুষ এই চ্যাটটি দেখছেন, তাই অ্যাসিস্ট্যান্ট উত্তর দিচ্ছে না।"
+Let the assistant answer again,অ্যাসিস্ট্যান্টকে আবার উত্তর দিতে দিন
+The assistant will answer the next message,পরের মেসেজ থেকে অ্যাসিস্ট্যান্ট উত্তর দেবে
+Given back to the assistant,অ্যাসিস্ট্যান্টকে ফিরিয়ে দেওয়া হয়েছে

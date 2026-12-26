@@ -415,6 +415,7 @@
 				case "my-status": return this.menu(el, [["Online", __("Online")], ["Busy", __("Busy")], ["Offline", __("Offline")]].map((s) => ({ label: s[1], on: this.model.me.status === s[0], run: () => this.setMyStatus(s[0]) })), true);
 				case "shortcuts": return this.shortcuts();
 				case "resolve": return this.setStatus("Resolved");
+				case "hand-back": return rc.api.call("handBack", { id }).then(() => { this.toast(__("The assistant will answer the next message"), "ok"); this.afterAction(); }, (er) => this.fail(er));
 				case "reopen": return this.setStatus("Open");
 				case "status-actions": return this.menu(el, [
 					{ label: __("Resolve"), icon: "check", run: () => this.setStatus("Resolved") },
