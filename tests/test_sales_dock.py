@@ -48,6 +48,14 @@ class AlertTests(unittest.TestCase):
         self.assertIn("sessionStorage", js)
         self.assertIn('frappe.get_route() || [])[0] === "sales-inbox"', js)
 
+    def test_the_badge_counts_what_the_inbox_counts(self):
+        js = DOCK.read_text(encoding="utf-8")
+        self.assertIn('quiet("waiting_count")', js)
+        self.assertIn("const waiting = () => state.count;", js)
+        api = (APP / "api_conversations.py").read_text(encoding="utf-8")
+        self.assertIn('service.counts(who.company, who).get("waiting")', api)
+        self.assertIn('[["waiting_since", "is", "set"]]', (APP / "conversations" / "service.py").read_text(encoding="utf-8"))
+
     def test_muted_chats_never_alert(self):
         js = DOCK.read_text(encoding="utf-8")
         self.assertIn("r.needs_reply && !muted(r.prospect)", js)

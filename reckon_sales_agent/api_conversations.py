@@ -31,6 +31,22 @@ def threads() -> list[dict]:
 
 
 @frappe.whitelist()
+def waiting_count() -> int:
+    """The number for the Inbox badge: open conversations waiting for a reply, counted exactly as the Inbox counts them."""
+    if not dock_access():
+        return 0
+    from reckon_sales_agent.api_v1_conversations import _company
+    from reckon_sales_agent.conversations import service
+
+    try:
+        who = _company()
+        return int(service.counts(who.company, who).get("waiting") or 0)
+    except Exception:  # asked on every Desk page: a badge is never worth an error box
+        frappe.clear_messages()
+        return 0
+
+
+@frappe.whitelist()
 def thread(prospect: str) -> dict:
     from reckon_sales_agent.agents.conversations import agents_for
     from reckon_sales_agent.agents.omni import reply_channels, timeline

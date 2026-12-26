@@ -346,7 +346,7 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
     decision = answer.decision
     ctx = ports.ctx
     if decision.outcome in ("auto", "draft"):
-        full = replace(answer, text=customer_text(answer, ctx.base_url))
+        full = replace(answer, text=customer_text(answer, ctx.base_url, ctx.allowed_hosts))
         outcome = messages.queue_assistant_reply(company, conversation, full, decision)
         shown = {"Queued": "Sent", "Pending approval": "Drafted"}.get(outcome.status, "Blocked")
         update_answer(company, answer.answer_id, decision=shown, message=outcome.message or message,

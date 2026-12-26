@@ -7,7 +7,7 @@
 	const EVENT = "rsa_inbox";
 	const INBOX_URL = "/desk/sales-agent/sales-inbox";
 	const SUMMARY_KEY = "rsa_waiting_alerted";  // per browser tab: the waiting count we last told the person about
-	const state = { rows: [], ready: false, primed: false };
+	const state = { rows: [], count: 0, ready: false, primed: false };
 	const seen = {};  // prospect -> the last message time we have already announced
 	const SOUND_KEY = "rsa_sound";
 	const sound_on = () => { try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch (err) { return true; } };
@@ -21,7 +21,7 @@
 	// The script loads on every Desk page, also for people without Sales Agent: that refusal must stay silent, not pop up "Not permitted".
 	const quiet = (method, args) => new Promise((resolve, reject) => frappe.call({ method: API + method, args: args || {}, silent: true, callback: (r) => resolve(r.message), error: () => reject(new Error("no access")) }));
 	const esc = (value) => frappe.utils.escape_html(value == null ? "" : String(value));
-	const waiting = () => state.rows.filter((r) => r.needs_reply && !muted(r.prospect)).length;
+	const waiting = () => state.count;  // the same number the Inbox shows as waiting
 	const route_is_inbox = () => (frappe.get_route() || [])[0] === "sales-inbox";  // the Inbox is open: it shows the news itself
 
 	function open_inbox() {
@@ -159,8 +159,9 @@
 	}
 
 	function load_rows() {
-		return quiet("threads").then((rows) => {
+		return Promise.all([quiet("threads"), quiet("waiting_count")]).then(([rows, count]) => {
 			state.rows = rows || [];
+			state.count = Number(count) || 0;
 			announce(state.rows);
 			summarize();
 			show_counts();

@@ -492,10 +492,11 @@ def counts(company: str, ctx: UserCtx) -> dict[str, int]:
     base: list[list] = [["status", "in", list(ACTIVE_STATUSES)], *not_erased_clause()]
     if _supports_soft_delete():
         base.append(["deleted_on", "is", "not set"])
-    out = {"mine": 0, "unassigned": 0, "all": 0}
+    out = {"mine": 0, "unassigned": 0, "all": 0, "waiting": 0}
     per_inbox: dict[str, int] = {}
     for group in permissions.groups_for(ctx):  # disjoint groups, so the sums are exact
         out["all"] += frappe.db.count("Sales Conversation", group + base)
+        out["waiting"] += frappe.db.count("Sales Conversation", group + base + [["waiting_since", "is", "set"]])
         out["mine"] += frappe.db.count("Sales Conversation", group + base + [["assigned_to", "=", ctx.user]])
         out["unassigned"] += frappe.db.count("Sales Conversation", group + base + [["assigned_to", "is", "not set"]])
         for inbox in ctx.inboxes:
