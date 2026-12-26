@@ -80,7 +80,7 @@ def _recording(company: str, url: str) -> bytes:
     return data
 
 
-def _transcribe(audio: bytes) -> str:
+def _transcribe(audio: bytes, name: str = "call.wav") -> str:
     import frappe
     import requests
 
@@ -95,7 +95,7 @@ def _transcribe(audio: bytes) -> str:
     key = platform.get_password(field, raise_exception=False) if platform.get(field) else None
     response = requests.post(f"{base.rstrip('/')}/audio/transcriptions",
                              headers={"Authorization": f"Bearer {key}"} if key else {},
-                             files={"file": ("call.wav", audio)},
+                             files={"file": (name, audio)},
                              data={"model": platform.get("transcription_model") or "whisper-1"}, timeout=300)
     if response.status_code >= 400:
         from reckon_sales_agent.providers.llm import http_reason

@@ -87,3 +87,8 @@ number; a number with an unknown PIN from elsewhere needs the owner to reset it 
 - The connect step tells the customer that Meta bills them directly and that they add their own payment method in WhatsApp Manager.
 Owner questions kept from the research: token lifetime and refresh (none documented; 190/0 means reconnect), Bangladesh billing
 currency, whether the app has Advanced Access for `whatsapp_business_management` and `whatsapp_business_messaging`, coexistence numbers.
+
+## Voice notes
+
+WhatsApp and Messenger voice notes are turned into text before the assistant answers, when speech-to-text is switched on in
+the system provider settings. The Sales Agent keeps the text only. Without it, the assistant asks the customer to type.

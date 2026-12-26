@@ -134,7 +134,8 @@ def receive_message(company: str, inbound: InboundMessage) -> ReceiveResult:
     _safe("notify", conversation, lambda: _notify_owner(company, conversation, created))
     _safe("realtime", conversation, lambda: service._publish(
         company, conversation, inbound.inbox, "conversation_created" if created else "message_created"))
-    _safe("assistant", conversation, lambda: _assistant(company, conversation, message, inbox.assistant_mode))
+    _safe("assistant", conversation, lambda: _assistant(company, conversation, message, inbox.assistant_mode,
+                                                       inbound.meta.get("audio")))
     return result
 
 
@@ -181,12 +182,19 @@ def _notify_owner(company: str, conversation: str, created: bool) -> None:
         notify.notify(company, owner, "new_message", conversation, "New message in a conversation of yours")
 
 
-def _assistant(company: str, conversation: str, message: str, inbox_mode: str | None) -> None:
+def _assistant(company: str, conversation: str, message: str, inbox_mode: str | None, audio: dict | None = None) -> None:
     import frappe
 
     from reckon_sales_agent.conversations import service
 
     if inbox_mode in (None, "", "Off") or frappe.db.get_value("Sales Conversation", conversation, "ai_mode") == "Human only":
+        return
+    if audio:  # put the voice note into words first; the job then asks the assistant
+        from reckon_sales_agent import job_guard
+
+        job_guard.enqueue_for_company("reckon_sales_agent.conversations.assistant.hear.hear", company, frappe=frappe,
+                                      queue="default", job_id=f"hear:{message}", deduplicate=True, enqueue_after_commit=True,
+                                      conversation=conversation, message=message, audio=audio)
         return
     service.request_assistant(company, conversation, message)
 

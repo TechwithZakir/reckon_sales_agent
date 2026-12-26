@@ -82,7 +82,8 @@ def meta_webhook(**kwargs):
         try:
             name = receive_chat(owner[0], event["channel"], event["account_id"], event["contact_id"], event["text"],
                                 event["external_id"], event["at"], contact_name=event.get("contact_name"),
-                                kind=event.get("kind") or "Message", post_id=event.get("post_id"))
+                                kind=event.get("kind") or "Message", post_id=event.get("post_id"),
+                                audio=event.get("audio"))
             frappe.db.commit()
             if name:
                 _queue_draft(name)

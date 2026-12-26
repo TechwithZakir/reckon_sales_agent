@@ -88,6 +88,10 @@ def meta_events(payload: dict) -> list[dict]:
             at = _site_time(stamp / 1000) if isinstance(stamp, int | float) else None
             out.append({"channel": channel, "account_id": account, "contact_id": sender,
                         "external_id": str(message["mid"])[:140], "text": text[:MAX_TEXT], "at": at})
+            heard = [(a.get("payload") or {}).get("url") for a in message.get("attachments") or []
+                     if isinstance(a, dict) and a.get("type") == "audio"]
+            if heard and heard[0] and not message.get("text"):
+                out[-1]["audio"] = {"url": str(heard[0])}
     return out
 
 
@@ -199,7 +203,7 @@ INBOX_CHANNEL = {"Web Chat": "Website", "Messenger": "Messenger", "Instagram": "
 
 def receive_chat(company: str, channel: str, account_id: str, contact_id: str, text: str, external_id: str,
                  at=None, contact_name: str | None = None, email: str | None = None, phone: str | None = None,
-                 kind: str = "Message", post_id: str | None = None) -> str | None:
+                 kind: str = "Message", post_id: str | None = None, audio: dict | None = None) -> str | None:
     """Store an inbound chat message (creating the lead when it is new); returns its name, None for a repeat.
 
     A thin wrapper: ``conversations.intake.receive_message`` is the one entry for every channel now (same arguments, same
@@ -215,7 +219,7 @@ def receive_chat(company: str, channel: str, account_id: str, contact_id: str, t
         channel=channel_type, inbox=intake.default_inbox(company, channel_type, account_id), external_id=external_id,
         thread_ref=contact_id, sender_ref=contact_id, sender_name=contact_name, sender_email=email, sender_phone=phone,
         text=text, html=None, at=moment, verified_identity=channel != "Web Chat",
-        meta={"kind": kind, "post_id": post_id, "account_id": account_id}))
+        meta={"kind": kind, "post_id": post_id, "account_id": account_id, **({"audio": audio} if audio else {})}))
     if result.duplicate or not result.message:
         return None  # Meta retries a webhook it thinks failed
     prospect = frappe.get_doc("Sales Prospect", frappe.db.get_value("Sales Chat Message", result.message, "prospect"))

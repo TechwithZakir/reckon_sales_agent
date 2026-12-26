@@ -683,9 +683,12 @@ def _whatsapp_conversation(company: str, phone: str, doc) -> None:
     text = (doc.get("message") or "").strip()
     if doc.get("attach"):
         text = f"{text}\n[attachment: {doc.attach}]".strip()
+    audio = {"wa_message": doc.name} if doc.get("content_type") == "audio" else None
+    if audio:
+        text = "[sent audio]"
     name = receive_chat(company, "WhatsApp", doc.get("whatsapp_account") or "whatsapp", phone, text or "[message]",
                         f"wa:{doc.get('message_id') or doc.name}"[:140], at=doc.get("creation"),
-                        contact_name=doc.get("profile_name") or None, phone=phone)
+                        contact_name=doc.get("profile_name") or None, phone=phone, audio=audio)
     prospect = frappe.db.get_value("Sales Chat Message", name, "prospect") if name else None
     if not prospect:
         return

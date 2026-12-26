@@ -38,6 +38,7 @@ FIXED_HOST = {
 # Modules that fetch a URL a customer typed or a page contained: each must validate it with url_safety first.
 CUSTOMER_URL = {"api_channels.py": "validate_url", "automation/engine.py": "validate_url",
                 "campaigns/webhook_service.py": "validate_url", "agents/voice.py": "validate_url",
+                "conversations/assistant/hear.py": "validate_url",   # a voice note's address from Meta's webhook
                 "campaigns/verify_service.py": None, "campaigns/tracking.py": None, "providers/canva.py": "check_download_url",
                 "research/url_safety.py": "validate_url",
                 "conversations/channels/api.py": "validate_url"}   # API channel: the customer's reply web address
