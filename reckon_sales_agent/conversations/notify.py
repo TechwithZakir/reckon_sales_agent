@@ -35,6 +35,7 @@ def notify(company: str, user: str, kind: str, conversation: str, subject: str) 
             return
         frappe.get_doc({"doctype": "Notification Log", "for_user": user, "type": "Assignment" if kind == "assigned"
                         else "Alert", "from_user": "Administrator", "document_type": "Sales Conversation",
-                        "document_name": conversation, "subject": str(subject)[:140]}).insert(ignore_permissions=True)
+                        "document_name": conversation, "subject": str(subject)[:140],
+                        "link": f"/desk/sales-inbox/{conversation}"})  # a tap on the phone opens the chat.insert(ignore_permissions=True)
     except Exception:
         frappe.log_error(title="Conversation notification failed", message=f"conversation {conversation}")

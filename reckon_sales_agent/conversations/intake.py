@@ -173,13 +173,23 @@ def _assign(company: str, conversation: str) -> None:
 
 
 def _notify_owner(company: str, conversation: str, created: bool) -> None:
+    """Every new customer message reaches the people who look after the chat: the bell, and through it their phones (the
+    Aura app pushes each notification to installed PWAs). Its owner; with none, the inbox's people; with none, the managers."""
     import frappe
 
-    from reckon_sales_agent.conversations import notify
+    from reckon_sales_agent.agents.digest import managers
+    from reckon_sales_agent.conversations import assignment, notify
+    from reckon_sales_agent.usage import get_settings
 
-    owner = frappe.db.get_value("Sales Conversation", conversation, "assigned_to")
-    if owner and not created:  # a new conversation already told its new owner "assigned to you"
-        notify.notify(company, owner, "new_message", conversation, "New message in a conversation of yours")
+    row = frappe.db.get_value("Sales Conversation", conversation, ["assigned_to", "inbox"], as_dict=True) or {}
+    owner = row.get("assigned_to")
+    if owner:
+        users = [] if created else [owner]  # a new conversation already told its new owner "assigned to you"
+    else:
+        team = frappe.db.get_value("Conv Inbox", row.get("inbox"), "default_team")
+        users = assignment._members(company, row.get("inbox"), team) or managers(company, get_settings(company))
+    for user in users[:50]:
+        notify.notify(company, user, "new_message", conversation, "New message in a customer chat")
 
 
 def _assistant(company: str, conversation: str, message: str, inbox_mode: str | None, audio: dict | None = None) -> None:
