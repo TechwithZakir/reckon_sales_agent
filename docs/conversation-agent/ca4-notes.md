@@ -115,5 +115,6 @@ Tests: `tests/test_conv_plain404.py`. A new Help Center starts private (`publish
 - A short follow-up that finds nothing searches again with the last thing said to the customer; a price follow-up still
   counts as a price question. A bare greeting or thanks gets a natural fixed reply.
 - Phone calls: turns are counted from our own replies (incoming ids are hashed), so a call goes past its first turn; replies
-  are filed in the conversation. The limit of 6 turns a call still applies.
+  are filed in the conversation. The limit of 6 turns a call still applies. Caller ID can be faked, so a call gets the
+  journey's next step but not its summary, and no other chats of that person.
 - No migration. Skills `support-answer` 1.4.0 and `support-data-answer` 1.1.0.
