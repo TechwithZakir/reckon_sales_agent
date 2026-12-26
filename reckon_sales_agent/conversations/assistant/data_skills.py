@@ -25,6 +25,7 @@ from reckon_sales_agent.conversations.assistant.data_guard import (
     Query,
     SkillConfig,
 )
+from reckon_sales_agent.conversations.assistant.identity_proof import proven_contact
 from reckon_sales_agent.conversations.assistant.skill_runner import (
     QUOTA_NOTE,
     SupportSkillRunner,
@@ -214,7 +215,7 @@ class FrappeDataBackend:
         if self._identity:
             return self._identity
         conv = frappe.db.get_value("Sales Conversation", {"name": self.conversation, "company": self.company},
-                                   ["prospect", "inbox", "visitor_session"], as_dict=True) or {}
+                                   ["prospect", "inbox", "visitor_session", "source_channel_ref"], as_dict=True) or {}
         prospect = conv.get("prospect")
         row = frappe.db.get_value("Sales Prospect", {"name": prospect, "company": self.company},
                                   ["email", "confirmed_at", "crm_lead", "do_not_contact"], as_dict=True) if prospect else None
@@ -230,8 +231,13 @@ class FrappeDataBackend:
             self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), None, False,
                                       blocked=guard.OPTED_OUT if proven and opted_out else "")
             return self._identity
-        phone = frappe.db.get_value("Sales Prospect", prospect, "phone")
-        customer, blocked = self._customer(row.get("email"), phone)
+        # Records outside the prospect (ERP orders, invoices) are matched only on what the channel itself proves.
+        senders = frappe.get_all("Sales Chat Message", filters={"company": self.company, "conversation": self.conversation,
+                                                                "message_type": "Incoming"},
+                                 fields=["channel", "contact_id"])      # every sender: one stranger proves nothing
+        email, phone = proven_contact(channel, conv.get("source_channel_ref"), row.get("email"),
+                                      [(m["channel"], m["contact_id"]) for m in senders])
+        customer, blocked = self._customer(email, phone)
         self._identity = Identity(self.company, self.conversation, prospect, row.get("crm_lead"), customer, True, phone, blocked)
         return self._identity
 
