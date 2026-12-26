@@ -116,7 +116,27 @@ def actor_type_of(actor: str | None) -> str:
 
 
 def _is_person(actor: str | None) -> bool:
+    if actor == "Administrator":
+        return _admin_at_the_screen()
     return bool(actor) and actor not in SYSTEM_ACTORS and not actor.startswith(("rule:", "assistant"))
+
+
+def _admin_at_the_screen() -> bool:
+    """Administrator counts as a person only when given access to a Company and signed in through the browser.
+
+    Background jobs have no web request, and ``set_user`` or an API key leaves the session id equal to the user name, so
+    none of those can approve anything.
+    """
+    try:
+        import frappe
+    except ImportError:
+        return False
+    session = getattr(frappe, "session", None)
+    if not getattr(getattr(frappe, "local", None), "request", None) or getattr(session, "user", None) != "Administrator":
+        return False
+    if getattr(session, "sid", None) in (None, "", "Administrator"):
+        return False
+    return bool(frappe.db.exists("Tenant User Assignment", {"user": "Administrator", "active": 1}))
 
 
 def own(company: str, doctype: str, name: str, fields: list[str] | str | None = None):

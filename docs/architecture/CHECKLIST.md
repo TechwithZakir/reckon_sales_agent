@@ -162,3 +162,5 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 | 2026-12-20 | Guest jobs | Guest-tenant background jobs guard (`job_guard.py`) built and pushed; CI green; not deployed | a1d9641 |
 | 2026-12-21 | AI | Live Anthropic test on erpdev (about 400 calls, about $0.88): Support assistant 40/40 English and 39/39 Bangla; one bug found and fixed (Claude 400 on 30 of 66 output schemas, `strict_schema`); per-feature models (`get_llm(company, feature)`). Results in `docs/ai-live-test/`. Needs a deploy to erpdev (the Support assistant is broken there until then) | 6609af6 |
 | 2026-12-22 | AI | "Model per feature" table (`Sales Agent AI Feature Model`) added to Platform Settings and Sales Agent Settings; CI green; not deployed. Open: default model opus vs sonnet, owner's call | 9893bf1 |
+
+- [x] Administrator may approve replies only when it has an active Tenant User Assignment and is signed in through the browser; jobs, set_user and API keys still cannot (owner request, 2026-12-26).
