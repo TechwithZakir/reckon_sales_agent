@@ -31,10 +31,10 @@
 			<div class="cv-thead-id"><h2 data-focus tabindex="-1">${e(name)} <span class="cv-card-id">#${e(c.display_id)}</span></h2>
 				<p>${rc.channelIcon(c.channel)}<span>${e(plain(c.inbox_title || inbox.title, 40))}</span>
 				<span class="cv-chip cv-st-${e(String(status).toLowerCase())}">${e(rc.statusLabel(status))}</span>${
-				status === "Snoozed" && c.snoozed_until ? `<span class="cv-muted">${e(__("until {0}", [typeof frappe !== "undefined" && frappe.datetime ? frappe.datetime.str_to_user(c.snoozed_until) : c.snoozed_until]))}</span>` : ""}</p></div>
-			${rc.list.slaHtml(chip)}
+				status === "Snoozed" && c.snoozed_until ? `<span class="cv-muted">${e(__("until {0}", [typeof frappe !== "undefined" && frappe.datetime ? frappe.datetime.str_to_user(c.snoozed_until) : c.snoozed_until]))}</span>` : ""}<span class="cv-only-narrow">${rc.list.slaHtml(chip)}</span></p></div>
+			<span class="cv-sla-wide">${rc.list.slaHtml(chip)}</span>
 			<div class="cv-split" data-role="resolve">
-				<button type="button" class="cv-btn cv-btn-primary cv-split-main" data-act="${resolved ? "reopen" : "resolve"}">${icon(resolved ? "refresh" : "check")}${e(resolved ? __("Reopen") : __("Resolve"))}</button>
+				<button type="button" class="cv-btn cv-btn-primary cv-split-main" data-act="${resolved ? "reopen" : "resolve"}" title="${e(resolved ? __("Reopen") : __("Resolve"))}">${icon(resolved ? "refresh" : "check")}<span class="cv-btn-t">${e(resolved ? __("Reopen") : __("Resolve"))}</span></button>
 				<button type="button" class="cv-btn cv-btn-primary cv-split-more" data-act="status-actions" aria-haspopup="menu" aria-label="${e(__("More status choices"))}">${icon("chev-down")}</button>
 			</div>
 			<button type="button" class="cv-ibtn" data-act="thread-more" aria-haspopup="menu" aria-label="${e(__("More actions"))}" title="${e(__("More actions"))}">${icon("more")}</button>

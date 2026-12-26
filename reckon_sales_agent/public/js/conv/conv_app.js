@@ -18,6 +18,36 @@
 	const SORT_DEFAULT = "";
 
 	const permissions = () => rc.permissions();
+	const isPhone = () => !!(window.matchMedia && matchMedia("(max-width: 767px)").matches);
+
+	// Phones: where the open chat sits, in screen pixels. `barBottom` and `navTop` are the edges of the theme's top bar
+	// and bottom navigation (null when there is none); the visual viewport already leaves out the on-screen keyboard.
+	function phoneBox({ screen, vvTop, vvHeight, barBottom, navTop }) {
+		const top = Math.max(vvTop || 0, barBottom || 0);
+		const bottom = Math.min((vvTop || 0) + vvHeight, navTop == null ? screen : navTop);
+		return { top: Math.round(top), height: Math.max(0, Math.round(bottom - top)) };
+	}
+
+	// The theme owns the top bar and the bottom navigation, so they are found on screen rather than assumed.
+	function chromeEdges(own) {
+		const W = window.innerWidth, H = window.innerHeight;
+		const pinned = (y) => {
+			const found = [];
+			for (let n of document.elementsFromPoint ? document.elementsFromPoint(W / 2, y) : []) {
+				if (own.contains(n)) continue;
+				for (; n && n !== document.body && n !== document.documentElement && !n.contains(own); n = n.parentElement) {
+					const pos = getComputedStyle(n).position;
+					if ((pos === "fixed" || pos === "sticky") && !n.closest(".page-head")) { found.push(n.getBoundingClientRect()); break; }
+				}
+			}
+			return found;
+		};
+		const tops = pinned(2).filter((r) => r.bottom < H / 3).map((r) => r.bottom);
+		const bar = document.querySelector(".navbar"); // a top bar that is not pinned
+		if (bar) { const r = bar.getBoundingClientRect(); if (r.height && r.top <= 8 && r.bottom < H / 3) tops.push(r.bottom); }
+		const navs = [2, 20, 40].flatMap((d) => pinned(H - d)).filter((r) => r.top > H / 2).map((r) => r.top);
+		return { barBottom: tops.length ? Math.max(...tops) : null, navTop: navs.length ? Math.min(...navs) : null };
+	}
 
 	class ConvApp {
 		constructor(page, $mount) {
@@ -67,6 +97,7 @@
 		// ---- start and stop -------------------------------------------------------------------------------------------
 		start(deepLink) {
 			this.live.start();
+			setTimeout(() => this.fit(), 0); // back on this page: the chrome around it may have changed
 			this.keyHandler = (ev) => this.onKey(ev);
 			document.addEventListener("keydown", this.keyHandler);
 			if (!this.started) {
@@ -314,11 +345,46 @@
 			if (!this.current && !!this.q("tbody").find('[data-act="show-list"]').length !== !!this.ui.listHidden) this.renderEmptyThread();
 		}
 		keepAboveKeyboard() {
-			const vv = window.visualViewport; if (!vv) return;
-			const fit = () => { const small = window.matchMedia && matchMedia("(max-width: 767px)").matches; this.$root[0].style.setProperty("--cv-vvh", small ? `${Math.round(vv.height)}px` : ""); };
-			vv.addEventListener("resize", fit); fit();
+			const vv = window.visualViewport;
+			const fit = () => this.fit();
+			if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+			window.addEventListener("resize", fit);
+			this.$root.on("focusin focusout", "textarea, input", () => setTimeout(fit, 50));
+			fit();
 		}
-		setPane(p) { this.pane = p; if (p === "details") setTimeout(() => this.ensureOrders(), 0); this.$root.attr("data-pane", p); this.$root.find(".cv-bb").each(function () { const on = this.getAttribute("data-bb") === p; if (on) this.setAttribute("aria-current", "true"); else this.removeAttribute("aria-current"); }); }
+		// On a phone the open chat (and its details) fills the screen between the top bar and the bottom navigation.
+		fit() {
+			const el = this.$root && this.$root[0];
+			if (!el) return;
+			const vv = window.visualViewport, phone = isPhone();
+			const vvh = vv ? vv.height : window.innerHeight;
+			el.style.setProperty("--cv-vvh", phone && vv ? `${Math.round(vvh)}px` : "");
+			const full = phone && (this.pane === "thread" || this.pane === "details");
+			if (full && !el.getClientRects().length) return; // the page is not on screen
+			const body = this.q("tbody")[0];
+			const atEnd = body && body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+			if (!full) {
+				el.classList.remove("cv-full", "cv-kb", "cv-overnav");
+				["top", "left", "width", "height"].forEach((k) => (el.style[k] = ""));
+				return;
+			}
+			if (window.innerWidth !== this.fitWidth) { this.fitWidth = window.innerWidth; this.fullHeight = 0; }
+			this.fullHeight = Math.max(this.fullHeight, vvh);
+			const active = document.activeElement;
+			const typing = !!active && el.contains(active) && /^(TEXTAREA|INPUT)$/.test(active.tagName);
+			const edges = chromeEdges(el);
+			const box = phoneBox(Object.assign({ screen: window.innerHeight, vvTop: vv ? vv.offsetTop : 0, vvHeight: vvh }, edges));
+			el.classList.add("cv-full");
+			el.classList.toggle("cv-kb", typing && this.fullHeight - vvh > 150);
+			el.classList.toggle("cv-overnav", edges.navTop != null || el.classList.contains("cv-kb"));
+			// A blurred or moved parent makes "fixed" count from the parent, so measure where 0,0 lands first.
+			el.style.top = "0px"; el.style.left = "0px";
+			const origin = el.getBoundingClientRect();
+			el.style.top = `${box.top - origin.top}px`; el.style.left = `${-origin.left}px`;
+			el.style.width = `${window.innerWidth}px`; el.style.height = `${box.height}px`;
+			if (atEnd) body.scrollTop = body.scrollHeight;
+		}
+		setPane(p) { this.pane = p; if (p === "details") setTimeout(() => this.ensureOrders(), 0); this.$root.attr("data-pane", p); this.fit(); this.$root.find(".cv-bb").each(function () { const on = this.getAttribute("data-bb") === p; if (on) this.setAttribute("aria-current", "true"); else this.removeAttribute("aria-current"); }); }
 		attachmentsAllowed() { const c = this.conv || {}; const i = this.info || {}; return !!(i.allow_attachments || (rc.list.inboxMap(this.model)[c.inbox] || {}).allow_attachments); }
 		get canReply() { return this.perm.reply && (this.conv ? this.conv.can_reply !== false : true); }
 		variables() { return { "contact.name": (this.conv && this.conv.contact_name) || "", "agent.name": (this.model.me && this.model.me.name) || "", "conversation.id": this.conv ? this.conv.display_id : "" }; }
@@ -417,17 +483,9 @@
 				case "resolve": return this.setStatus("Resolved");
 				case "hand-back": return rc.api.call("handBack", { id }).then(() => { this.toast(__("The assistant will answer the next message"), "ok"); this.afterAction(); }, (er) => this.fail(er));
 				case "reopen": return this.setStatus("Open");
-				case "status-actions": return this.menu(el, [
-					{ label: __("Resolve"), icon: "check", run: () => this.setStatus("Resolved") },
-					{ label: __("Snooze for 1 hour"), icon: "snooze", run: () => this.snooze(1) },
-					{ label: __("Snooze for 4 hours"), icon: "snooze", run: () => this.snooze(4) },
-					{ label: __("Snooze until tomorrow"), icon: "snooze", run: () => this.snoozeTomorrow() },
-					{ label: __("Snooze until next week"), icon: "snooze", run: () => this.snoozeWeek() },
-					{ label: __("Snooze until a date..."), icon: "snooze", run: () => this.snoozeCustom() },
-					{ label: __("Waiting for the customer"), icon: "clock", run: () => this.setStatus("Pending") },
-					{ label: __("Reopen"), icon: "refresh", run: () => this.setStatus("Open") },
-				]);
+				case "status-actions": return this.menu(el, this.statusItems());
 				case "thread-more": return this.menu(el, [
+					...(isPhone() ? this.statusItems() : []), // no room for the arrow next to Resolve on a phone
 					{ label: __("Mark as unread"), icon: "eye", run: () => rc.api.call("markUnread", { id }).then(() => { this.toast(__("Marked as unread"), "ok"); this.onChange([]); }, (er) => this.fail(er)) },
 					{ label: __("Copy the link"), icon: "link", run: () => rc.copyText(`${location.origin}/desk/sales-inbox/${id}`).then(() => this.toast(__("Copied"), "ok")) },
 					{ label: __("Refresh"), icon: "refresh", run: () => this.select(id) },
@@ -450,6 +508,19 @@
 				case "ai-suggest": case "ai-summary": case "ai-labels": return this.copilot(act);
 				default: return null;
 			}
+		}
+
+		statusItems() {
+			return [
+				{ label: __("Resolve"), icon: "check", run: () => this.setStatus("Resolved") },
+				{ label: __("Snooze for 1 hour"), icon: "snooze", run: () => this.snooze(1) },
+				{ label: __("Snooze for 4 hours"), icon: "snooze", run: () => this.snooze(4) },
+				{ label: __("Snooze until tomorrow"), icon: "snooze", run: () => this.snoozeTomorrow() },
+				{ label: __("Snooze until next week"), icon: "snooze", run: () => this.snoozeWeek() },
+				{ label: __("Snooze until a date..."), icon: "snooze", run: () => this.snoozeCustom() },
+				{ label: __("Waiting for the customer"), icon: "clock", run: () => this.setStatus("Pending") },
+				{ label: __("Reopen"), icon: "refresh", run: () => this.setStatus("Open") },
+			];
 		}
 
 		act(kind, value) {
@@ -705,5 +776,6 @@
 	}
 
 	rc.ConvApp = ConvApp;
+	rc.phoneBox = phoneBox;
 	if (typeof module === "object" && module.exports) module.exports = ConvApp;
 })();
