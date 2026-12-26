@@ -6172,3 +6172,10 @@ The background music is missing from the video.,ভিডিওতে পেছ�
 Let the assistant answer again,অ্যাসিস্ট্যান্টকে আবার উত্তর দিতে দিন
 The assistant will answer the next message,পরের মেসেজ থেকে অ্যাসিস্ট্যান্ট উত্তর দেবে
 Given back to the assistant,অ্যাসিস্ট্যান্টকে ফিরিয়ে দেওয়া হয়েছে
+Most answers in one conversation before a person joins (0 = no limit),একজন মানুষ যুক্ত হওয়ার আগে এক কথোপকথনে সর্বোচ্চ উত্তর (০ = কোনো সীমা নেই)
+Read a whole website,পুরো ওয়েবসাইট পড়ুন
+Write it yourself,নিজে লিখুন
+Website address,ওয়েবসাইটের ঠিকানা
+Most pages to read (up to 50),সর্বোচ্চ যত পেজ পড়া হবে (৫০ পর্যন্ত)
+Read it,পড়ুন
+"{0} pages added, {1} already there","{0}টি পেজ যোগ হয়েছে, {1}টি আগে থেকেই ছিল"

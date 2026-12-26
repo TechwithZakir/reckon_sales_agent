@@ -95,7 +95,9 @@
 					<div class="small rsa-u8"><span class="indicator-pill ${sum.mode === "Keyword and Claude" ? "blue" : "green"}">${e(__(sum.mode_label))}</span>
 						<span class="text-muted">${e(__(sum.mode_text))}</span>${(sum.mode_notes || []).map((n) => `<div class="text-warning">${e(__(n))}</div>`).join("")}</div>
 					${(sum.attention || []).length ? `<ul class="small rsa-u9">${sum.attention.map((a) => `<li>${e(a.title)}: ${e(a.problem)}</li>`).join("")}</ul>` : ""}</div>` : "";
-				$p.html(`${card}<div class="rsa-u10"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button></div>
+				$p.html(`${card}<div class="rsa-u10"><button class="btn btn-primary btn-sm sa-add">${__("Add a source")}</button>
+					<button class="btn btn-default btn-sm sa-crawl">${__("Read a whole website")}</button>
+					<button class="btn btn-default btn-sm sa-write">${__("Write it yourself")}</button></div>
 					${rows.length ? `<table class="table table-sm"><thead><tr><th>${__("Source")}</th><th>${__("Kind")}</th><th>${__("Status")}</th><th>${__("Passages")}</th><th></th></tr></thead><tbody>
 					${rows.map((r) => `<tr><td>${e(r.title)}<div class="small text-muted">${e(r.state_template ? __(r.state_template, r.state_args) : (r.state_text || ""))}</div></td><td>${e(__(r.kind))}</td>
 						<td><span class="indicator-pill ${r.state_tone || colour[r.status] || "gray"}">${e(__(r.state || r.status))}</span></td><td>${r.chunks}</td>
@@ -104,6 +106,8 @@
 							<a href="#" class="sa-del" data-id="${e(r.id)}">${__("Remove")}</a></td></tr>`).join("")}</tbody></table>`
 					: `<p class="text-muted">${__("The assistant knows nothing yet. Add your help center articles, a document, a web page or a question and answer.")}</p>`}`);
 				$p.find(".sa-add").on("click", () => this.add_source());
+				$p.find(".sa-write").on("click", () => this.add_source("FAQ"));
+				$p.find(".sa-crawl").on("click", () => this.read_website());
 				$p.find(".sa-re").on("click", (ev) => { ev.preventDefault(); call("reindex_source", { id: ev.currentTarget.dataset.id }, "POST").then(() => frappe.show_alert({ message: __("Refreshing…"), indicator: "blue" })); });
 				$p.find(".sa-pause").on("click", (ev) => { ev.preventDefault(); call("pause_source", { id: ev.currentTarget.dataset.id, paused: ev.currentTarget.dataset.paused }, "POST").then(() => this.render()); });
 				$p.find(".sa-del").on("click", (ev) => {
@@ -114,11 +118,31 @@
 			});
 		}
 
-		add_source() {
+		read_website() {
+			const d = new frappe.ui.Dialog({
+				title: __("Read a whole website"),
+				fields: [
+					{ fieldname: "url", fieldtype: "Data", label: __("Website address"), reqd: 1, description: __("Starts with https://. Only websites you listed in the settings can be read.") },
+					{ fieldname: "limit", fieldtype: "Int", label: __("Most pages to read (up to 50)"), default: 25 },
+				],
+				primary_action_label: __("Read it"),
+				primary_action: (v) => {
+					d.get_primary_btn().prop("disabled", true);
+					call("crawl_website", { url: v.url, limit: v.limit }, "POST").then((r) => {
+						d.hide();
+						frappe.show_alert({ message: __("{0} pages added, {1} already there", [(r && r.added) || 0, (r && r.skipped) || 0]), indicator: "green" });
+						this.render();
+					}, () => d.get_primary_btn().prop("disabled", false));
+				},
+			});
+			d.show();
+		}
+
+		add_source(kind) {
 			const d = new frappe.ui.Dialog({
 				title: __("Add a source"),
 				fields: [
-					{ fieldname: "kind", fieldtype: "Select", label: __("What do you want to add?"), reqd: 1, default: "Help articles",
+					{ fieldname: "kind", fieldtype: "Select", label: __("What do you want to add?"), reqd: 1, default: kind || "Help articles",
 						options: [["Help articles", __("My help center articles")], ["Uploaded document", __("A document")], ["Web page", __("A web page")], ["FAQ", __("A question and answer")], ["Knowledge item", __("My approved knowledge items")]].map((o) => o[0]).join("\n") },
 					{ fieldname: "portal", fieldtype: "Data", label: __("Help center"), depends_on: "eval:doc.kind=='Help articles'", description: __("The help center whose articles the assistant may use.") },
 					{ fieldname: "file_html", fieldtype: "HTML", depends_on: "eval:doc.kind=='Uploaded document'",
@@ -192,7 +216,7 @@
 					{ fieldname: "banglish_reply", fieldtype: "Select", label: __("When a customer writes Bangla in English letters, reply in"), options: "Bangla\nEnglish", default: s.banglish_reply },
 					{ fieldname: "col1", fieldtype: "Section Break", label: __("Safety") },
 					{ fieldname: "auto_reply_min_citations", fieldtype: "Int", label: __("Sources an answer must show"), default: s.auto_reply_min_citations },
-					{ fieldname: "max_ai_turns_per_conversation", fieldtype: "Int", label: __("Most answers in one conversation before a person joins"), default: s.max_ai_turns_per_conversation },
+					{ fieldname: "max_ai_turns_per_conversation", fieldtype: "Int", label: __("Most answers in one conversation before a person joins (0 = no limit)"), default: s.max_ai_turns_per_conversation },
 					{ fieldname: "daily_ai_cap", fieldtype: "Int", label: __("Daily limit of AI answers (0 = no extra limit)"), default: s.daily_ai_cap },
 					{ fieldname: "allowed_link_domains", fieldtype: "Small Text", label: __("Websites the assistant may link to"), default: s.allowed_link_domains, description: __("One per line. Links to any other website are removed from its answers.") },
 					{ fieldname: "web_allowed_domains", fieldtype: "Small Text", label: __("Websites it may read as a source"), default: s.web_allowed_domains },

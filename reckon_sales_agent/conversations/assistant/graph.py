@@ -118,6 +118,9 @@ class State:
 
 # --------------------------------------------------------------------------- helpers (pure)
 
+NO_TURN_LIMIT = 10**9
+
+
 def passage_block(passages: list[Passage]) -> tuple[str, dict[str, Passage]]:
     """The numbered passages the model sees and the label-to-passage map used to read its answer back."""
     lines, labelled, total = [], {}, 0
@@ -151,6 +154,14 @@ def data_sensitive(state: State) -> bool:
     """The answer rests on money or personal data and the Company has not allowed it to skip approval. A Company can allow it
     per skill (``Conv Data Skill.auto_send``, default off); every other condition for an automatic reply still applies."""
     return bool(state.data and state.data.passage is not None and state.data.sensitive and not state.data.auto_send)
+
+
+def turn_cap(settings: dict) -> int:
+    """Most answers in one conversation. 0 means no limit; unset means the default of 8."""
+    value = settings.get("max_ai_turns_per_conversation")
+    if value is None or value == "":
+        return 8
+    return int(value) or NO_TURN_LIMIT
 
 
 def has_price(passages: list[Passage]) -> bool:
@@ -215,7 +226,7 @@ def guard(state: State) -> State:
     reason = handoff_intent(state.intents)
     if reason:
         return end(state, "handoff", reason)
-    if c.ai_turns_used >= int(s.get("max_ai_turns_per_conversation") or 8):
+    if c.ai_turns_used >= turn_cap(s):
         return end(state, "handoff", "turn_cap")
     if c.unanswered >= 3:
         return end(state, "handoff", "repeated")
@@ -318,7 +329,7 @@ def decide(state: State) -> State:
         topic_blocked="blocked_topic" in state.intents, sensitive=bool(state.intents & {"pricing"}) or data_sensitive(state), verified=not state.issues,
         citations=len(state.citations) if not state.fallback else max(int(s.get("auto_reply_min_citations") or 1), 1),
         min_citations=int(s.get("auto_reply_min_citations") or 1),
-        ai_turns_used=c.ai_turns_used, ai_turns_max=int(s.get("max_ai_turns_per_conversation") or 8), quota_ok=True)
+        ai_turns_used=c.ai_turns_used, ai_turns_max=turn_cap(s), quota_ok=True)
     decision = apply_data_policy(decide_send(facts), data_sensitive(state))
     if c.whatsapp is not None:
         decision = apply_whatsapp_policy(decision, c.whatsapp)

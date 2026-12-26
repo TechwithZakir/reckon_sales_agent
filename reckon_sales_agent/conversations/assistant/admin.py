@@ -19,7 +19,7 @@ INBOX_MODES = ("Off", "Copilot only", "Draft for approval", "Auto reply")
 AUTO_CHANNELS = ("Website", "Messenger", "Instagram")
 TEXT_FIELDS = {"name_shown": 60, "tone": 120, "guidelines": 4000, "blocked_topics": 1000, "handoff_message": 600,
                "synonyms": 4000, "allowed_link_domains": 1000, "web_allowed_domains": 1000, "languages": 20}
-INT_FIELDS = {"auto_resolve_after_hours": (1, 720), "max_ai_turns_per_conversation": (1, 50), "auto_reply_min_citations": (1, 5),
+INT_FIELDS = {"auto_resolve_after_hours": (1, 720), "max_ai_turns_per_conversation": (0, 1000), "auto_reply_min_citations": (1, 5),
               "daily_ai_cap": (0, 100000)}
 FLAG_FIELDS = ("enabled", "copilot_enabled", "auto_resolve_enabled")
 RETRIEVAL_MODES = ("Keyword and Claude", "All articles to Claude", "Vector search")
@@ -245,6 +245,33 @@ def knowledge_overview(company: str, ctx) -> dict:
 def _queue_index(company: str, source: str) -> None:
     _frappe().enqueue("reckon_sales_agent.conversations.assistant.knowledge.index_source", queue="long", company=company,
                       source=source, enqueue_after_commit=True, job_id=f"kb-index:{source}", deduplicate=True)
+
+
+def crawl_website(company: str, ctx, url: str, limit: int = 25, discover=None) -> dict:
+    """Add every public page of a website as a "Web page" source (pages already added are skipped)."""
+    from reckon_sales_agent.conversations import permissions
+    from reckon_sales_agent.conversations.assistant import knowledge
+    from reckon_sales_agent.conversations.helpcenter.render import url_host
+
+    frappe = _frappe()
+    permissions.assert_can(ctx, "manage_assistant")
+    url = str(url or "").strip()
+    if not url.lower().startswith("https://") or len(url) > MAX_URL:
+        raise ValidationFailed("Use the full address of a public page, starting with https://.")
+    allowed = str(frappe.db.get_value("Conv Assistant Settings", {"company": company}, "web_allowed_domains") or "")
+    if url_host(url) not in {h.strip().lower() for h in allowed.replace(",", "\n").splitlines() if h.strip()}:
+        raise ValidationFailed("Add this website to 'Websites the assistant may read' in the settings first.")
+    try:
+        limit = int(limit or 25)
+    except (TypeError, ValueError):
+        raise ValidationFailed("Please enter a number.") from None
+    pages = (discover or knowledge.discover_pages)(url, limit)
+    have = {str(r or "").rstrip("/") for r in frappe.get_all(
+        "Conv Knowledge Source", filters={"company": company, "source_type": "Web page"}, pluck="source_url", limit=2000)}
+    new = [p for p in pages if p.rstrip("/") not in have]
+    for page in new:
+        add_source(company, ctx, "Web page", {"url": page})
+    return {"added": len(new), "skipped": len(pages) - len(new)}
 
 
 def add_source(company: str, ctx, kind: str, data: dict, upload: tuple[str, str, bytes] | None = None,

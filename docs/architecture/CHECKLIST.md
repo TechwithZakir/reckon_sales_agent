@@ -167,3 +167,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 
 - 2026-12-26: the assistant no longer hands over just because it cannot answer. It sends a fixed "tell me more, or ask for a person" text; hand-over stays for a request for a person, sensitive topics, price and own-records questions, caps and AI failures. A sent reply also no longer sticks on "Sending".
 - 2026-12-26: a handed-over conversation has a "Let the assistant answer again" button (`service.hand_back`, needs `set_status`, audited).
+- 2026-12-26: Support assistant can read a whole website (`admin.crawl_website`, one Web page source per page, max 50, allowed hosts and robots.txt only) and has a "Write it yourself" button; answers per conversation accept 0 = no limit.

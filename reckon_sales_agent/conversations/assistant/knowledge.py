@@ -317,6 +317,63 @@ def fetch_web(url: str, fetcher=None) -> tuple[str, str]:
     return title, markdown
 
 
+CRAWL_DEFAULT, CRAWL_MOST = 25, 50
+_NOT_PAGES = re.compile(r"\.(png|jpe?g|gif|webp|svg|ico|css|js|json|xml|pdf|zip|mp4|mp3|woff2?|ttf)$", re.I)
+_PRIVATE_PATHS = re.compile(r"^/(app|desk|api|login|logout|signin|signup|update-password|private|files|assets|me|cart|checkout)(/|$)", re.I)
+_HREF = re.compile(r"""<a\s[^>]*?href\s*=\s*["']([^"'<>]+)["']""", re.I)
+_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
+
+
+def page_links(found: list[str], base: str) -> list[str]:
+    """Pure: the public pages of the same website among ``found`` links, absolute, without query or fragment, once each."""
+    from urllib.parse import urljoin, urlsplit
+
+    home = urlsplit(base)
+    out: dict[str, None] = {}
+    for link in found:
+        try:
+            parts = urlsplit(urljoin(base, str(link).strip().replace("&amp;", "&")))
+        except ValueError:
+            continue
+        path = parts.path or "/"
+        if (parts.scheme != "https" or parts.netloc.lower() != home.netloc.lower() or _NOT_PAGES.search(path)
+                or _PRIVATE_PATHS.search(path) or len(path) > 300):
+            continue
+        out.setdefault(f"https://{parts.netloc.lower()}{path.rstrip('/') or '/'}", None)
+    return list(out)
+
+
+def discover_pages(start: str, limit: int = CRAWL_DEFAULT, fetcher=None) -> list[str]:
+    """The pages to read from a website: the address given, what it links to and what its sitemap lists (same website
+    only). Public addresses only, robots.txt respected. Reading and indexing each page happens later, one source each."""
+    from reckon_sales_agent.research.politeness import Politeness
+    from reckon_sales_agent.research.url_safety import FetchError, UnsafeURL, fetch, validate_url
+
+    if fetcher is None:
+        try:
+            validate_url(start)
+        except UnsafeURL:
+            raise ValidationFailed("That address cannot be used. Use the public address of a web page (https://...).") from None
+    fetcher = fetcher or fetch
+    agent = "ReckonSalesAgent/1.0"
+    if Politeness(agent, fetcher=fetcher, timeout=10).check(start) != "ok":
+        raise ValidationFailed("That website asks software not to read it (robots.txt), so it was not added.")
+    found = [start]
+    try:
+        page = fetcher(start, user_agent=agent, timeout=10, max_bytes=2 * 1024 * 1024)
+    except (UnsafeURL, FetchError):
+        raise ValidationFailed("That page could not be read. Check the address and try again.") from None
+    found += _HREF.findall(page.text or "")
+    try:
+        from urllib.parse import urljoin
+
+        sitemap = fetcher(urljoin(start, "/sitemap.xml"), user_agent=agent, timeout=10, max_bytes=2 * 1024 * 1024)
+        found += _LOC.findall(sitemap.text or "")
+    except (UnsafeURL, FetchError):
+        pass                            # most small sites have no sitemap: the links are enough
+    return page_links(found, start)[: max(1, min(int(limit or CRAWL_DEFAULT), CRAWL_MOST))]
+
+
 def web_sections(company: str, doc) -> tuple[list[tuple[str | None, str]], str, str, str, str | None, str | None]:
     """Fetch a listed page. Only hosts the Company listed (``web_allowed_domains``) are read."""
     from reckon_sales_agent.conversations.helpcenter.render import url_host

@@ -197,6 +197,17 @@ def add_source(kind: str, data: Any = None):
 
 
 @frappe.whitelist(methods=["POST"])
+@rate_limit(**UPLOAD_LIMIT)
+def crawl_website(url: str, limit: int = 25):
+    """Read a whole website into the assistant's sources, one source for each page."""
+    def run():
+        c = _require_user()
+        return _admin().crawl_website(_company(c), c, str(url or ""), limit)
+
+    return respond(run)
+
+
+@frappe.whitelist(methods=["POST"])
 @rate_limit(**WRITE_LIMIT)
 def reindex_source(id: str):
     def run():
