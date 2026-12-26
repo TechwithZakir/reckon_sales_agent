@@ -210,7 +210,7 @@ Sales Agent > Social Content Agent > Video Studio. The top right button opens **
 2. **Language**: English or Bangla. **Shape**: Story or reel, 9:16 (720 x 1280); Tall feed post, 4:5 (720 x 900); Square feed post, 1:1 (720 x 720); Wide, website or YouTube, 16:9 (1280 x 720). Some video services make only 9:16 and 16:9, and tell you so. **Length**: 10, 15, 20 or 30 seconds. **Quality**: Lowest cost (animated slides), Balanced, Best quality.
 3. **Add a spoken voiceover** and **Add subtitles**: ticked by default. **Background music**: *None* (default), *Calm*, *Upbeat* or *Corporate*. The app makes the music itself (not an AI music service), at no extra cost, and it gets quieter while the voice speaks. The plan step shows the music you chose.
 4. **Where will it be shown?**: Instagram Reels, TikTok, YouTube Shorts, Square post, Instagram feed, Wide video. Choosing one sets the shape.
-5. **Voice**: *Standard voice* or voices offered for the chosen language. **Logo**: No logo, Top right (default), Top left, Bottom right, Bottom left.
+5. **Voice**: *Standard voice* or voices offered for the chosen language. **Logo**: starts at the place set on your Brand screen (bottom right unless you changed it); you can pick another corner, Centre or *No logo* for this video. *No logo* is not offered when the Brand screen says the logo must be on every picture and a logo is set.
 6. **Words to show on the video (optional)** with **Where should the words go?** (Bottom, Middle, Top).
 7. **How to say certain words (optional)**: one per line, like `Reckon = Reckon, as in reckoning`.
 8. **Campaign (optional)** and **Most you want to spend on this (optional)**.

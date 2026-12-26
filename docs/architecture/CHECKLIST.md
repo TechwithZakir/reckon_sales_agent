@@ -136,7 +136,8 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 ## Brand logo, 2026-12-23
 - [x] Your brand > Logo: use the logo on the Company record, or upload one (PNG/JPEG/WebP by content, 5 MB, redrawn as PNG, saved in the Company's Drive under Brand Assets, audited as `brand_logo_set`)
 - [x] "Logo must be on every picture": newly generated pictures and carousel slides now carry it automatically (before: manual step only)
-- [ ] Open: videos already add the logo (default top right) but ignore the brand position, width and margin and allow "none"; resized copies may crop a logo; not tried in a browser
+- [x] Videos follow the Brand screen's logo position, width and margin, and a required logo cannot be left off (2026-12-26, 5403adf)
+- [ ] Open: resized copies may crop a logo; video logo placement not tried in a browser or with a real FFmpeg render
 
 ## Video shapes and background music, 2026-12-23
 - [x] Video Studio shapes show ratio and pixel size; 4:5 (720 x 900) added
