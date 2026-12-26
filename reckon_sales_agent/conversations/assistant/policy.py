@@ -64,7 +64,7 @@ _PHRASES = {
                "টাকা ফেরত"],
     "legal": ["lawyer", "legal", "sue you", "court", "lawsuit", "attorney", "police", "আইনি", "আদালত", "মামলা", "উকিল",
               "আইনজীবী", "থানা"],
-    "pricing": ["price", "pricing", "cost", "discount", "quote", "how much", "fee", "offer", "contract", "quotation",
+    "pricing": ["price", "pricing", "cost", "discount", "quote", "how much", "fee", "any offer", "special offer", "offer price", "best offer", "eid offer", "contract", "quotation",
                 "দাম", "মূল্য", "ছাড়", "ডিসকাউন্ট", "চুক্তি", "কত টাকা", "খরচ", "ফি", "অফার"],
     "health": ["medical", "injury", "injured", "allergy", "medicine", "poison", "dangerous", "unsafe", "fire hazard", "chest pain", "bleeding", "symptom",
                "pregnant", "overdose", "emergency", "hospital", "চিকিৎসা", "হাসপাতাল", "জরুরি", "অ্যালার্জি", "বিপজ্জনক", "আহত", "বিষ"],

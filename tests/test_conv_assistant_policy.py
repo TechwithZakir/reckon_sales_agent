@@ -114,5 +114,15 @@ class Language(unittest.TestCase):
         self.assertEqual(L.parse_languages("xx"), ("en",))
 
 
+class OfferWordTests(unittest.TestCase):
+    def test_asking_what_is_offered_is_not_a_price_question(self):
+        for text in ("What products do you offer?", "What do you offer?", "Which services does Reckon offer?"):
+            self.assertNotIn("pricing", PO.classify_intents(text), text)
+
+    def test_asking_for_a_deal_still_is(self):
+        for text in ("Any offer?", "Do you have any offers now?", "Is there a special offer?", "What is the offer price?"):
+            self.assertIn("pricing", PO.classify_intents(text), text)
+
+
 if __name__ == "__main__":
     unittest.main()
