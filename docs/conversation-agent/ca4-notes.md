@@ -110,7 +110,7 @@ Tests: `tests/test_conv_plain404.py`. A new Help Center starts private (`publish
   (`data_guard.is_verified`); never for a public comment or an anonymous website visitor. The copilot reads the open
   conversation only, because the team member may not be allowed to see the others.
 - Sales journey (frozen `assistant/journey.py`): `context` goes to the answer prompts as quoted data (not for comments);
-  `after_reply(company, conversation, message_text, reply_text)` runs once an assistant reply is stored (sent or waiting for
+  `after_reply(company, conversation, message_name, reply_text)` runs once an assistant reply is stored (sent or waiting for
   approval), inside a savepoint. Fixed hand-over and away texts do not call it.
 - A short follow-up that finds nothing searches again with the last thing said to the customer; a price follow-up still
   counts as a price question. A bare greeting or thanks gets a natural fixed reply.

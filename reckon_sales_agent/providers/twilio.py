@@ -278,7 +278,7 @@ def voice_answer(company: str, caller: str, call_sid: str, speech: str) -> tuple
                     "conversation": conversation, "message_type": "Outgoing", "sender_type": "Assistant",
                     "delivery_status": "Sent", "private": 0}).insert(ignore_permissions=True)
     if conversation:
-        move_sale_on(company, conversation, speech[:1000], answer)
+        move_sale_on(company, conversation, name, answer)
     if data.get("caller_done"):
         return say(answer, language) + say("Thank you for calling. Goodbye.", language), "done"
     return gather(answer + " Anything else?", action, language), "answered"

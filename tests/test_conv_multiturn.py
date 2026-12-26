@@ -149,7 +149,7 @@ class Voice(unittest.TestCase):
             from reckon_sales_agent.providers import factory, twilio
 
             with mock.patch.object(usage, "get_settings", return_value={}), mock.patch.object(usage, "reserve"), \
-                    mock.patch.object(usage, "remaining", return_value=10), mock.patch.object(chat, "receive_chat"), \
+                    mock.patch.object(usage, "remaining", return_value=10), mock.patch.object(chat, "receive_chat", return_value="MSG1"), \
                     mock.patch.object(factory, "get_llm", return_value=llm), \
                     mock.patch.object(content, "knowledge_prompt", return_value="We open at nine."), \
                     mock.patch.object(content_agent, "approved_knowledge"), \
@@ -162,6 +162,7 @@ class Voice(unittest.TestCase):
         self.assertEqual([r["external_id"] for r in rows], ["voice:CA1:1:out", "voice:CA1:2:out"])
         self.assertEqual({r["conversation"] for r in rows}, {"CONV"})
         self.assertEqual(after.call_count, 2)
+        after.assert_called_with("Acme", "CONV", "MSG1", "We open at nine.")      # the message id, not its text
 
 
 if __name__ == "__main__":

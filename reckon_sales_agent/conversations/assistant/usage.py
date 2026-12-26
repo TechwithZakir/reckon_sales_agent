@@ -317,7 +317,8 @@ def audit_whatsapp_reply(company: str, conversation: str, answer: AssistantAnswe
 
 def move_sale_on(company: str, conversation: str, message: str, reply: str) -> None:
     """Tell the sales journey about an exchange once the reply is stored (frozen contract). Never breaks the reply: whatever
-    it wrote before failing is rolled back on its own."""
+    it wrote before failing is rolled back on its own.
+    ``message`` is the customer's Sales Chat Message name, ``reply`` the words we answered with."""
     from reckon_sales_agent.conversations.assistant import journey
 
     frappe = _frappe()
@@ -369,7 +370,7 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
         update_answer(company, answer.answer_id, decision=shown, message=outcome.message or message,
                       decision_reason=(outcome.reason or ", ".join(decision.reasons))[:140])
         if outcome.message:
-            move_sale_on(company, conversation, ctx.question, answer.text)
+            move_sale_on(company, conversation, message, answer.text)
         if "outside_business_hours" in decision.reasons:
             send_away_message(company, conversation, ports, answer.language)
         if ctx.whatsapp is not None:
