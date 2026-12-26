@@ -83,8 +83,10 @@ def send_finish_alert(run_doctype: str, run_name: str) -> str:
 
     if run_doctype not in RUN_TYPES:
         return "skipped"
-    job = frappe.db.get_value(run_doctype, run_name, ["name", "company", "status", "requested_by", "brief", "asset_type",
-                                                     "error_message", "error_code"], as_dict=True)
+    fields = ["name", "company", "status", "requested_by", "brief", "error_message", "error_code"]
+    if run_doctype != VIDEO_JOB:
+        fields.append("asset_type")                           # a video job has no such column
+    job = frappe.db.get_value(run_doctype, run_name, fields, as_dict=True)
     if not job or not job.company or job.status not in FINAL[run_doctype]:
         return "skipped"
     company = job.company                                    # always from the record, never from the caller

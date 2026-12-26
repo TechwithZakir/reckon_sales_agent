@@ -1,9 +1,11 @@
 """The finish alert delivery (Frappe side) with a stubbed Frappe: who is told, the Company switches, no double alert, and
 tenant isolation (the Company comes from the job record; another Company's users never receive it)."""
 import importlib
+import json
 import sys
 import unittest
 from contextlib import contextmanager
+from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 from reckon_sales_agent.media import runlog as rl
@@ -141,6 +143,21 @@ class DeliveryTests(unittest.TestCase):
         (args, kwargs), = self.w.enqueued
         self.assertNotIn("company", kwargs)
         self.assertTrue(kwargs["enqueue_after_commit"] and kwargs["deduplicate"])
+
+
+class AskedColumnsTests(unittest.TestCase):
+    def test_the_alert_asks_each_job_type_only_for_columns_it_has(self):
+        doctypes = Path(__file__).parents[1] / "reckon_sales_agent" / "reckon_sales_agent" / "doctype"
+        for doctype in ("Media Generation Job", "Video Generation Job"):
+            folder = doctype.lower().replace(" ", "_")
+            (path,) = doctypes.parent.parent.rglob(f"{folder}.json")
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            have = {f["fieldname"] for f in meta["fields"]} | {"name"}
+            asked = []
+            with stubbed(World()) as mod:
+                mod.frappe.db.get_value = lambda dt, name, fields=None, as_dict=False, got=asked: got.extend(fields)
+                self.assertEqual(mod.send_finish_alert(doctype, "J1"), "skipped")
+            self.assertEqual(sorted(set(asked) - have), [], doctype)
 
 
 if __name__ == "__main__":
