@@ -107,11 +107,11 @@ class SensitiveAndSilent(unittest.TestCase):
             self.assertEqual(a.decision.outcome, "block", kw)
             self.assertEqual(a.text, "")
 
-    def test_turn_cap_and_repeats_hand_over(self):
+    def test_turn_cap_hands_over_but_repeats_do_not(self):
         a, _ = run("How long does delivery take in Dhaka?", ai_turns_used=8, **AUTO)
         self.assertEqual(a.handoff_reason, "turn_cap")
         a, _ = run("How long does delivery take in Dhaka?", unanswered=3, **AUTO)
-        self.assertEqual(a.handoff_reason, "repeated")
+        self.assertIsNone(a.handoff_reason)  # several unanswered messages are answered, not handed over
 
     def test_outside_business_hours_never_sends_by_itself(self):
         a, _ = run("How long does delivery take in Dhaka?", inside_business_hours=False, **AUTO)

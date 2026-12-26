@@ -233,7 +233,7 @@ def sources_line(citations: tuple[CitationRef, ...] | list[CitationRef], base_ur
         else:
             continue
         seen.add(c.url)
-        items.append(f"• {c.title}: {link}")
+        items.append(f"• {link}" if (c.title or "").strip() in ("", c.url, link) else f"• {c.title}: {link}")
     if not items:
         return ""
     return f"{SOURCES_LABEL.get(language, 'Sources')}:\n" + "\n".join(items[:3])

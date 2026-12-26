@@ -217,6 +217,7 @@
 					{ fieldname: "col1", fieldtype: "Section Break", label: __("Safety") },
 					{ fieldname: "auto_reply_min_citations", fieldtype: "Int", label: __("Sources an answer must show"), default: s.auto_reply_min_citations },
 					{ fieldname: "max_ai_turns_per_conversation", fieldtype: "Int", label: __("Most answers in one conversation before a person joins (0 = no limit)"), default: s.max_ai_turns_per_conversation },
+					{ fieldname: "human_wait_minutes", fieldtype: "Int", label: __("Minutes to wait for a person before the assistant answers again (0 = no wait)"), default: s.human_wait_minutes },
 					{ fieldname: "daily_ai_cap", fieldtype: "Int", label: __("Daily limit of AI answers (0 = no extra limit)"), default: s.daily_ai_cap },
 					{ fieldname: "allowed_link_domains", fieldtype: "Small Text", label: __("Websites the assistant may link to"), default: s.allowed_link_domains, description: __("One per line. Links to any other website are removed from its answers.") },
 					{ fieldname: "web_allowed_domains", fieldtype: "Small Text", label: __("Websites it may read as a source"), default: s.web_allowed_domains },

@@ -195,6 +195,7 @@ scheduler_events = {
         "reckon_sales_agent.leadimport.service.purge_stale_payloads",  # Lead import: drop the saved file of imports stopped over 7 days ago
     ],
     "cron": {
+        "* * * * *": ["reckon_sales_agent.conversations.assistant.usage.take_back_unanswered"],  # no person answered in time
         "*/5 * * * *": ["reckon_sales_agent.agents.chat.remind_waiting"],  # chats waiting too long
         "0-59/5 * * * *": [
             # Conversations (same five-minute beat): every one is a stub that returns 0 until its sprint fills it.

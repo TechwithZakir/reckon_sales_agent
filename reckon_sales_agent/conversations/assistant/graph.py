@@ -262,8 +262,6 @@ def guard(state: State) -> State:
         return end(state, "handoff", reason)
     if c.ai_turns_used >= turn_cap(s):
         return end(state, "handoff", "turn_cap")
-    if c.unanswered >= 3:
-        return end(state, "handoff", "repeated")
     return state
 
 
