@@ -24,3 +24,4 @@ Trust new contacts,নতুন যোগাযোগকে বিশ্বা�
 "Without this, the first reply to someone you have never written to always waits for your approval.","এটি না থাকলে, যাকে আপনি কখনো লেখেননি তাকে প্রথম উত্তর সবসময় আপনার অনুমোদনের জন্য অপেক্ষা করে।"
 "Let the assistant answer customers on this WhatsApp number by itself? It starts in test mode, so nothing is sent until you turn test mode off.","সহকারী কি এই হোয়াটসঅ্যাপ নম্বরে গ্রাহকদের নিজে থেকে উত্তর দেবে? এটি পরীক্ষামূলক অবস্থায় শুরু হয়, তাই পরীক্ষামূলক অবস্থা বন্ধ না করা পর্যন্ত কিছুই পাঠানো হয় না।"
 Turn off test mode? The assistant will then send its replies on WhatsApp without a person reading them first.,পরীক্ষামূলক অবস্থা বন্ধ করবেন? তখন সহকারী কোনো মানুষ আগে না পড়েই হোয়াটসঅ্যাপে উত্তর পাঠাবে।
+Minutes to wait for a person before the assistant answers again (0 = no wait),সহকারী আবার উত্তর দেওয়ার আগে কত মিনিট একজন মানুষের জন্য অপেক্ষা করবে (০ = অপেক্ষা নেই)

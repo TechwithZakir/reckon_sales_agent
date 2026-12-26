@@ -197,7 +197,7 @@ def _conv(company: str, conversation: str):
     from reckon_sales_agent.conversations import service
 
     return service.own(company, "Sales Conversation", conversation,
-                       ["name", "inbox", "prospect", "status", "assigned_to", "first_reply_at", "ai_mode",
+                       ["name", "inbox", "prospect", "status", "assigned_to", "first_reply_at", "ai_mode", "handoff_reason",
                         "last_inbound_at"])
 
 
@@ -324,7 +324,8 @@ def _store_outgoing(company: str, conv, inbox, text: str, sender_type: str, send
                   ai_answer=ai_answer or None, contact_name=None)
     updates = {"last_activity_at": now, "last_message_preview": preview_text(text)}
     if status in ("Queued", "Sent"):
-        updates["waiting_since"] = None
+        if sender_type == "Agent" or not conv.get("handoff_reason"):
+            updates["waiting_since"] = None  # an assistant reply does not stop a hand-over from waiting for a person
         if not conv.first_reply_at and sender_type == "Agent":
             updates["first_reply_at"] = now
     if sender_type == "Agent" and conv.ai_mode != "Human only":

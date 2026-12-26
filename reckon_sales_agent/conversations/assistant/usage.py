@@ -264,16 +264,18 @@ def send_static(company: str, conversation: str, text: str, ports, language: str
 
 
 def hand_over(company: str, conversation: str, reason: str, ports, answer: AssistantAnswer, language: str) -> None:
-    """Tag, note, queue and tell the team; keep the assistant quiet from now on; send the fixed hand-over text if allowed."""
+    """Tag, note, queue and tell the team, then send the fixed hand-over text if allowed. The assistant stays quiet while a
+    person is waited for (``take_back_unanswered`` ends the wait); with a wait of 0 it keeps answering until a person writes."""
     from reckon_sales_agent.conversations import messages, service
     from reckon_sales_agent.conversations.assistant.policy import reason_text
 
     frappe = _frappe()
     ctx = ports.ctx
-    conv = service.own(company, "Sales Conversation", conversation, ["name", "inbox", "status"])
+    conv = service.own(company, "Sales Conversation", conversation, ["name", "inbox", "status", "handoff_reason"])
     inbox = frappe.db.get_value("Conv Inbox", conv["inbox"], ["default_team"], as_dict=True) if conv.get("inbox") else None
     why = reason_text(reason)
-    for step in (lambda: service.add_label(company, conversation, _label(company), ACTOR),
+    told = conv["status"] == "Open" and conv.get("handoff_reason") == why[:140]  # the team already knows
+    for step in () if told else (lambda: service.add_label(company, conversation, _label(company), ACTOR),
                  lambda: service.set_status(company, conversation, "Open", ACTOR) if conv["status"] != "Open" else None,
                  lambda: service.assign(company, conversation, ACTOR, None, (inbox or {}).get("default_team")) if
                  (inbox or {}).get("default_team") else None,
@@ -286,9 +288,51 @@ def hand_over(company: str, conversation: str, reason: str, ports, answer: Assis
             step()
         except Exception:  # noqa: BLE001 - one failed step must not hide the others
             frappe.log_error(title="Assistant hand-over step failed")
-    frappe.db.set_value("Sales Conversation", conversation, {"handoff_reason": why[:140], "ai_mode": "Human only"})
+    frappe.db.set_value("Sales Conversation", conversation, {"handoff_reason": why[:140]})
+    if _human_wait(ctx.settings):
+        frappe.db.set_value("Sales Conversation", conversation, "ai_mode", "Human only")
     send_static(company, conversation, handoff_message_for(ctx.settings, language), ports, language, "hand-over")
     service.audit(company, conversation, "assistant_handoff", ACTOR, "Assistant", {"reason": reason, "answer": answer.answer_id})
+
+
+def _human_wait(settings) -> int:
+    value = settings.get("human_wait_minutes")
+    return 5 if value is None else int(value)
+
+
+def take_back_unanswered(now: datetime | None = None) -> int:
+    """Scheduler entry, every minute: a customer has waited for a person longer than the Company allows, so the assistant
+    answers again. Returns how many. The hand-over stays flagged for the team (``handoff_reason``, ``waiting_since``)."""
+    frappe = _frappe()
+    from reckon_sales_agent import usage
+    from reckon_sales_agent.conversations import service
+
+    now = service.as_utc(now) if now else service.utcnow()
+    oldest = service.to_site(now - timedelta(hours=24))  # never wake up old chats
+    done = 0
+    for settings in frappe.get_all("Conv Assistant Settings", filters={"enabled": 1},
+                                  fields=["company", "human_wait_minutes"], limit=500):
+        company, wait = settings["company"], _human_wait(settings)
+        if not wait:
+            continue  # no waiting after a hand-over, and a chat a person holds stays theirs
+        try:
+            usage.assert_entitled(company)
+        except Exception:  # noqa: BLE001 - not subscribed: skip this Company
+            continue
+        cutoff = service.to_site(now - timedelta(minutes=wait))
+        for conv in frappe.get_all("Sales Conversation", filters={"company": company, "status": "Open", "ai_mode": "Human only",
+                                                                  "waiting_since": ["between", [oldest, cutoff]]},
+                                   fields=["name", "inbox"], order_by="waiting_since asc", limit=50):
+            last = frappe.get_all("Sales Chat Message", filters={"company": company, "conversation": conv["name"], "private": 0},
+                                  fields=["name", "message_type"], order_by="creation desc", limit=1)
+            if not last or last[0]["message_type"] != "Incoming":
+                continue
+            if frappe.db.get_value("Conv Inbox", conv["inbox"], "assistant_mode") in (None, "", "Off"):
+                continue
+            frappe.db.set_value("Sales Conversation", conv["name"], "ai_mode", "Company default")
+            service.request_assistant(company, conv["name"], last[0]["name"])
+            done += 1
+    return done
 
 
 def send_away_message(company: str, conversation: str, ports, language: str) -> None:

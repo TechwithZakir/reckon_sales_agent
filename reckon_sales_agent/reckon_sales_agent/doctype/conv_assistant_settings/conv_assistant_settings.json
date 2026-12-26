@@ -27,6 +27,7 @@
   "auto_reply_inside_business_hours_only",
   "auto_reply_min_citations",
   "max_ai_turns_per_conversation",
+  "human_wait_minutes",
   "auto_resolve_enabled",
   "auto_resolve_after_hours",
   "copilot_enabled",
@@ -107,6 +108,12 @@
    "fieldtype": "Int",
    "label": "Max ai turns per conversation",
    "default": "8"
+  },
+  {
+   "fieldname": "human_wait_minutes",
+   "fieldtype": "Int",
+   "label": "Human wait minutes",
+   "default": "5"
   },
   {
    "fieldname": "auto_resolve_enabled",

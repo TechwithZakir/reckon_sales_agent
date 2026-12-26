@@ -20,7 +20,7 @@ AUTO_CHANNELS = ("Website", "Messenger", "Instagram")
 TEXT_FIELDS = {"name_shown": 60, "tone": 120, "guidelines": 4000, "blocked_topics": 1000, "handoff_message": 600,
                "synonyms": 4000, "allowed_link_domains": 1000, "web_allowed_domains": 1000, "languages": 20}
 INT_FIELDS = {"auto_resolve_after_hours": (1, 720), "max_ai_turns_per_conversation": (0, 1000), "auto_reply_min_citations": (1, 5),
-              "daily_ai_cap": (0, 100000)}
+              "daily_ai_cap": (0, 100000), "human_wait_minutes": (0, 1440)}
 FLAG_FIELDS = ("enabled", "copilot_enabled", "auto_resolve_enabled")
 RETRIEVAL_MODES = ("Keyword and Claude", "All articles to Claude", "Vector search")
 REVIEW_RATINGS = ("Good", "Bad", "None")
