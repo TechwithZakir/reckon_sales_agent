@@ -150,9 +150,11 @@ def _whatsapp(message, settings) -> SendResult:
         "to": message.recipient.lstrip("+"),
         "message": html_to_text(message.body)[:4000],
         "content_type": "text",
-        "reference_doctype": "Sales Outreach Message",
-        "reference_name": message.name,
     }
+    # Only a real outreach message is referenced. A conversation reply has none, and a link to a record that does not
+    # exist makes Frappe refuse the whole message before WhatsApp is ever called.
+    if message.name and frappe.db.exists("Sales Outreach Message", message.name):
+        values.update({"reference_doctype": "Sales Outreach Message", "reference_name": message.name})
     if message.get("whatsapp_template"):
         # Outside the 24-hour window only an approved template may be sent.
         meta = frappe.get_meta("WhatsApp Message")

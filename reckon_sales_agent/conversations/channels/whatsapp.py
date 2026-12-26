@@ -151,7 +151,7 @@ def shared_send(company: str, recipient: str, text: str, template: str | None, p
     from reckon_sales_agent.usage import get_settings
 
     settings = get_settings(company)
-    shim = SimpleNamespace(name="conv", company=company, recipient=recipient, body=text, whatsapp_template=template,
+    shim = SimpleNamespace(name=None, company=company, recipient=recipient, body=text, whatsapp_template=template,
                            whatsapp_params=",".join(params) if params else None, get=lambda key, default=None: getattr(shim, key, default))
     try:
         result = provider._whatsapp(shim, settings)
