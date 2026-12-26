@@ -95,7 +95,7 @@ class MetaAdapter:
                 channel=self.channel_type, inbox=inbox.name, external_id=f"meta:{event['external_id']}",
                 thread_ref=event["contact_id"], sender_ref=event["contact_id"], sender_name=event.get("contact_name"),
                 sender_email=None, sender_phone=None, text=event["text"], html=None, at=at, verified_identity=True,
-                meta={"account_id": event["account_id"]}))
+                meta={"account_id": event["account_id"], **({"audio": event["audio"]} if event.get("audio") else {})}))
         return out
 
     def send(self, inbox: InboxRef, message: OutboundMessage) -> SendResult:
