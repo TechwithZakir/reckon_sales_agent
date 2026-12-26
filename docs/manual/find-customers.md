@@ -9,7 +9,7 @@ This chapter covers the four screens in the **Find customers** group of the Sale
 | Find customers | The guided page where you tell the agent who to look for and start a search |
 | Review new leads | Where you check what the agent found, and approve, reject or put aside |
 | All leads and contacts | The full list of everything found (the *Sales Prospect* record) |
-| Coverage map | A grid that shows where you have prospects and where you are thin |
+| Coverage map | A table and a map that show where you have prospects and where you are thin |
 
 Tested on the sandbox `erpdev.reckon.tech` on 20 December 2026, signed in as the System Admin. All records made during testing start with `MAN-find-customers`, including sample leads so the lists are not empty. Nothing was sent, published or approved.
 
@@ -340,7 +340,7 @@ Saved example (test record `MAN-find-customers Test Traders`):
 ## 4. Coverage map
 
 ### What this is for
-The map is a simple table of cities and business types. Each number says how many prospects you hold there, so you can see at a glance where you have plenty and where you have almost none.
+The page has a table of cities and business types, and a map of the cities. In the table, each number says how many prospects you hold there, so you can see at a glance where you have plenty and where you have almost none.
 
 ### When you would use it
 - A sales manager plans next month's searches and wants to target the cities with the fewest leads.
@@ -348,7 +348,7 @@ The map is a simple table of cities and business types. Each number says how man
 - A team lead clicks a number to open exactly those leads in Review new leads.
 
 ### Details
-A grid that shows how many prospects you hold in each city and business type, so you can see where you are thin. **Who uses it:** sales managers.
+A table and a map that show how many prospects you hold in each city and business type, so you can see where you are thin. **Who uses it:** sales managers.
 
 ### How to open it
 Menu **Find customers → Coverage map**.
@@ -358,8 +358,18 @@ Menu **Find customers → Coverage map**.
 
 1. **Show** drop-down: *All prospects*, *Waiting for review*, *Approved*, *Deferred*, *Rejected*. The total ("60 prospects") follows it.
 2. **Download as CSV** saves the grid as a file (not pressed: it downloads a file).
-3. **The grid**: one row per city (with the city's total in brackets), one column per business type. Each cell shows a number; darker means more. Rows named *No city* and columns named *No type* collect records without that detail.
-4. **Cities you search with few prospects** (a list of thin places), or, when you have not named cities, the note "You have not named the cities you want to cover yet" with **Choose cities**, which opens Find customers.
+3. **Two tabs**: **Table view** (opens first) and **Map view**. The screenshots show the table, and were taken before the tabs were added.
+4. **The grid** (Table view): one row per city (with the city's total in brackets), one column per business type. Each cell shows a number; darker means more. Rows named *No city* and columns named *No type* collect records without that detail.
+5. **Cities you search with few prospects** (a list of thin places), or, when you have not named cities, the note "You have not named the cities you want to cover yet" with **Choose cities**, which opens Find customers.
+
+### Map view
+Press **Map view**. Each circle is a city, and the number in it is how many prospects you have there; bigger circles mean more. Circles sit at the city centre, not at street addresses. The background map is OpenStreetMap, fetched by your browser; no prospect details are sent to it.
+
+- Click a circle for a small window with the city's business types and their numbers. Click one to open those leads in Review new leads, or **Open all in this city**.
+- Cities the app cannot place are listed under the map (*Not shown on the map, because we do not know where these places are*). Click a name to open its leads.
+- If you see *The map could not be opened. The table view still works.*, use Table view.
+
+The **Show** filter works for both tabs. Map view was not tried for this manual; it is described from the app's own labels.
 
 ### Tasks
 **See only approved leads.** Choose *Approved* in Show. The grid and the total update.
@@ -383,7 +393,7 @@ Menu **Find customers → Coverage map**.
 | "Only the first 20,000 prospects were counted." | Very large databases are counted partly. |
 
 ### Good to know
-- The grid is wide: scroll sideways to see all business types. It fits a 390 px phone screen with its own sideways scroll.
+- The table is wide: scroll sideways to see all business types. It fits a 390 px phone screen with its own sideways scroll.
 - Business-type columns come from the industry text saved on each lead, so odd industry text makes odd columns (see bug FC-06).
 
 ---

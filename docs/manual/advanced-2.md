@@ -1,15 +1,15 @@
 # Advanced (part 2): scores, tasks, facts, social, rules, sources, usage and logs
 
-A short overview of this chapter: the **Advanced** group holds the raw records behind the normal Sales Agent pages.
+A short overview of this chapter: these are the raw records behind the normal Sales Agent pages.
 You rarely need it day to day, but it is where you go to see why a lead was scored a certain way, whether a background
 search finished, which facts and posts exist, what the rules and sources are, and how much of your plan has been used.
 Managers can fix some of these by hand; the system-written ones (scores, tasks, usage, activity) are read only.
 
-These are the "record types" (DocTypes) in the **Advanced** group of the left menu. Most business users never need them,
+These are "record types" (DocTypes). Most business users never need them,
 because the normal pages (Find customers, Campaigns, Social Content Agent, Settings) show the same information in a friendlier
 way. Use these lists when you need to look at the raw records, check why something happened, or fix one record by hand.
 
-How to open any of them: in the left menu, scroll to **Advanced** at the bottom and click the name shown in the table below.
+How to open them: Facts the AI may use, Social accounts, Scoring rules, Lead source settings, Provider usage and Platform settings are in the left menu under **Advanced** (at the bottom). **Lead scores, Background tasks, Social posts, Usage and limits and Activity log are not in the menu any more**: type the record type name in the search box (for example "Sales Qualification" for Lead scores), or use the screen that shows the same information (a lead's own page, Content Calendar, Costs and Usage).
 All screenshots were taken on the test site (light theme, English).
 
 | Menu name | Record type | Who sees it | Created by |

@@ -6,7 +6,7 @@ This chapter covers the four pages where pictures and videos are made, checked a
 
 | Page | Menu path | What it is for |
 |---|---|---|
-| Media Studio | Sales Agent > Social Content Agent > Media Studio | Describe a picture or a set of slides, watch it being made, approve it, post it, keep your brand rules |
+| Media Studio | Sales Agent > Social Content Agent > Media Studio | Describe a picture or a set of slides, watch it being made, approve it, post it, keep your brand rules and logo, set up daily posts (Autopilot) |
 | Video Studio | Sales Agent > Social Content Agent > Video Studio | Describe a short video, check the plan scene by scene, watch it being made, approve it |
 | Approval Inbox | Sales Agent > Social Content Agent > Approval Inbox | Everything that waits for a person's decision, in one list |
 | Google Drive | Sales Agent > Social Content Agent > Google Drive | Connect the Google Drive where all pictures and videos are saved |
@@ -16,7 +16,7 @@ fake picture service, so the pictures in the screenshots are plain coloured squa
 
 Three rules hold on every page:
 
-- **Nothing is posted anywhere until a person approves it.** Every picture and video waits for approval first.
+- **Nothing is posted anywhere until a person approves it.** Every picture and video waits for approval first. The one exception is Autopilot with **Approve and post automatically** ticked, which is off until a manager switches it on (Task 9).
 - **Your Google Drive is the only place media is kept.** Pictures and videos are saved in your own Google Drive. The app keeps only the file's name and its Drive ID.
 - **Only an admin or a manager can approve or reject.** Other people can look and make requests, but they do not see the Approve buttons.
 
@@ -33,7 +33,7 @@ Three rules hold on every page:
 
 ### What it is for and who uses it
 Media Studio makes pictures and slide sets (carousels) from a short description, in your brand's style. Anyone on the sales team can ask for a
-picture; only admins and managers can approve one. It has six tabs; the sixth (Waiting for approval) is only shown to admins and managers.
+picture; only admins and managers can approve one. It has seven tabs; the last (Waiting for approval) is only shown to admins and managers.
 
 ### How to open it
 Sales Agent > Social Content Agent > Media Studio. The two buttons at the top right open **Google Drive** and **Approval Inbox**.
@@ -41,7 +41,7 @@ Sales Agent > Social Content Agent > Media Studio. The two buttons at the top ri
 ### Screen tour
 ![Media Studio, Make something tab](images/media-and-approval/10-media-studio-make.png)
 
-1. **Tabs**: Make something, In progress, Your pictures, Posts, Your brand, Waiting for approval.
+1. **Tabs**: Make something, In progress, Your pictures, Posts, Your brand, Autopilot, Waiting for approval. (The screenshots were taken before the Autopilot tab and the logo buttons were added.)
 2. **Google Drive notice** (not in this picture, because Drive is connected): a yellow note above the tabs appears when Drive is not connected or no folder is chosen. It links to the Google Drive page. Pictures cannot be saved until it is fixed.
 3. **Description**: what you want, as you would tell a designer (3 to 4,000 characters).
 4. **What kind**: *One picture* or *A set of slides (carousel)*. Choosing the set adds **How many slides?** (2 to 10, default 5) and a button **See the slides first**.
@@ -134,9 +134,40 @@ The **Posts** tab lists the posts made from pictures with their status. When the
 ![Posts tab](images/media-and-approval/13-media-posts.png)
 
 ### Task 8: Set your brand rules
-The **Your brand** tab holds the rules every picture and video follows: **Brand name**, **How should it sound?** (with quick choices Friendly, Professional, Bold, Playful, Calm), **Brand colours** (**Add a colour**, up to 8), **Always do**, **Never do**, **Never claim** (one per line), **Logo** (choose from approved pictures), **Logo position**, **Logo width**, **Space around the logo**, **The logo must be on every picture**, **Limits** (AI services you allow; **Most you want to spend each month (USD)**; **Allow a backup service that follows different data rules**) and **Save**. Other people see the fields locked with *Ask a Sales Agent admin or manager to change these.* **Save** was **not pressed**: it changes a setting shared by the whole company.
+The **Your brand** tab holds the rules every picture and video follows: **Brand name**, **How should it sound?** (with quick choices Friendly, Professional, Bold, Playful, Calm), **Brand colours** (**Add a colour**, up to 8), **Always do**, **Never do**, **Never claim** (one per line), **Logo** (see Task 8a), **Logo position**, **Logo width**, **Space around the logo**, **The logo must be on every picture**, **Limits** (AI services you allow; **Most you want to spend each month (USD)**; **Allow a backup service that follows different data rules**) and **Save**. Other people see the fields locked with *Ask a Sales Agent admin or manager to change these.* **Save** was **not pressed**: it changes a setting shared by the whole company.
 
 ![Your brand](images/media-and-approval/14-media-your-brand.png)
+
+### Task 8a: Add your logo
+Admins and managers only, under **Logo** on the **Your brand** tab. There are three ways:
+
+- **Use our business logo** takes the logo already on your business (company) record. The button shows only when one is there.
+- **Upload a logo** takes a PNG, JPEG or WebP picture from your computer, up to 5 MB and 16 to 4,096 pixels wide and tall. A PNG with a clear background looks best.
+- Choose one of your approved pictures and press **Save**.
+
+The first two save at once (*Logo saved.*) and show the logo. The logo is kept in your own Google Drive, so connect Google Drive first. To take it off, tick **Remove the current logo** and press **Save**.
+
+Set **Logo position**, **Logo width** and **Space around the logo**, then **Save**. When **The logo must be on every picture** is ticked and a logo is set, every new picture gets your real logo file in that place. The app does it itself; the picture maker is told not to draw a logo of its own. Look at it once before approving.
+
+### Task 9: Let Autopilot make and post a picture every day
+The **Autopilot** tab makes a picture from your own topics every day and prepares it as a post. It uses your monthly picture budget. Everyone can see the tab; only admins and managers can change it.
+
+**Before you start:** connect Google Drive, and connect a Facebook Page or LinkedIn account. Instagram and videos cannot be posted from here.
+
+1. Under **Topics, used in turn**, write for each topic the **Picture to make** and the **Text to post with it**. **Add a topic** adds another (up to 30). Topics are used one after another.
+2. Choose **Posts a day** (1, 2 or 3), **Post time**, **Time zone** (Asia/Dhaka for Bangladesh), **Language of the text** and **Shape**. The second and third posts follow 3 hours apart.
+3. Choose your **Facebook Page**, your **LinkedIn account**, or both.
+4. Tick **Switch autopilot on** and press **Save**.
+
+**Approve and post automatically** is a separate tick, off by default. With it on, posts go public without anyone reading them, in your name, and you are asked to confirm. A picture still waits for a person when the automatic checks did not pass, when it has words in it or a product photograph, when the text uses a claim your brand rules ban, or when the logo is required but none is set.
+
+Without that tick, each picture waits for approval, and then the post waits too (*A manager has to approve the post in the Approval Inbox.*).
+
+Pictures are made about 3 hours before the post time. Times that have already passed when you switch it on are not posted. Something not ready or approved within 48 hours of its post time is left out. **Recent posts by autopilot** lists what happened: Waiting to start, Creating, Waiting for approval, Saving to Google Drive, Post waiting for approval, Will be posted, Posted, Did not work, Not posted or Stopped.
+
+**Stop autopilot** switches it off and cancels the posts not sent yet. Pictures already waiting stay in the approval queue.
+
+**Autopilot pauses or stops** and says why at the top of the tab when: the subscription is not active, the person who switched it on can no longer approve, AI and sending or social posting are switched off, the social account is no longer connected, or Google Drive is not connected.
 
 ### What happens next
 A request becomes a job. The picture is made, checked automatically (size, text, brand rules), kept as a temporary draft, and shown under Your pictures as *Waiting for approval*. When someone approves it, it is saved to your Google Drive and can be posted. Rejecting it keeps your reason for the next try. A draft that is not decided for a while expires: it is removed from the Waiting for approval tab and the Approval Inbox, and you must make it again.
@@ -153,7 +184,7 @@ A request becomes a job. The picture is made, checked automatically (size, text,
 - **You cannot upload your own reference picture.** The only guide you can give is an approved picture that the studio already made. There is no upload screen yet (feature request FR-MA-01 in the bugs list).
 - Keyboard: Tab moves through the menu and then the page; the tabs are buttons and respond to Enter.
 - Costs are shown in US dollars on this page.
-- Not tested: Make it, See the slides first, Make variations (send), Approve and Reject (send), Post it (send), Edit in Canva, Save on Your brand, Stop.
+- Not tested: the Autopilot tab and the logo buttons (described from the app's own labels and messages, not tried on screen), Make it, See the slides first, Make variations (send), Approve and Reject (send), Post it (send), Edit in Canva, Save on Your brand, Stop.
 
 ---
 
@@ -176,9 +207,9 @@ Sales Agent > Social Content Agent > Video Studio. The top right button opens **
 ![Video Studio, Make a video](images/media-and-approval/20-video-studio-make.png)
 
 1. **What is the video about?**: description (3 to 4,000 characters).
-2. **Language**: English or Bangla. **Shape**: Story or reel (tall, full screen), Square (feed post), Wide (website, YouTube). **Length**: 10, 15, 20 or 30 seconds. **Quality**: Lowest cost (animated slides), Balanced, Best quality.
-3. **Add a spoken voiceover** and **Add subtitles**: ticked by default.
-4. **Where will it be shown?**: Instagram Reels, TikTok, YouTube Shorts, Square post, Wide video. Choosing one sets the shape.
+2. **Language**: English or Bangla. **Shape**: Story or reel, 9:16 (720 x 1280); Tall feed post, 4:5 (720 x 900); Square feed post, 1:1 (720 x 720); Wide, website or YouTube, 16:9 (1280 x 720). Some video services make only 9:16 and 16:9, and tell you so. **Length**: 10, 15, 20 or 30 seconds. **Quality**: Lowest cost (animated slides), Balanced, Best quality.
+3. **Add a spoken voiceover** and **Add subtitles**: ticked by default. **Background music**: *None* (default), *Calm*, *Upbeat* or *Corporate*. The app makes the music itself (not an AI music service), at no extra cost, and it gets quieter while the voice speaks. The plan step shows the music you chose.
+4. **Where will it be shown?**: Instagram Reels, TikTok, YouTube Shorts, Square post, Instagram feed, Wide video. Choosing one sets the shape.
 5. **Voice**: *Standard voice* or voices offered for the chosen language. **Logo**: No logo, Top right (default), Top left, Bottom right, Bottom left.
 6. **Words to show on the video (optional)** with **Where should the words go?** (Bottom, Middle, Top).
 7. **How to say certain words (optional)**: one per line, like `Reckon = Reckon, as in reckoning`.
@@ -212,7 +243,7 @@ Open **Your videos**. Each card has the player, the approval label and: **Downlo
 **Not pressed**: Approve, Reject, Make another size.
 
 ### What happens next
-The plan is approved, each scene is made, the voice and subtitles are added, the scenes are joined and checked, the video is kept as a draft and then saved to Google Drive once approved. Nothing is posted by the studio.
+The plan is approved, each scene is made, the voice, any background music and subtitles are added, the scenes are joined and checked, the video is kept as a draft and then saved to Google Drive once approved. Nothing is posted by the studio.
 
 ### Common problems
 - *Connect Google Drive first. Your videos are saved there, in your own account.* See the Google Drive page.
@@ -435,6 +466,9 @@ A post of a picture. Created from **Post it**. None existed on the test site (em
 ![Brand Profile form](images/media-and-approval/87-form-brand-profile.png)
 
 The company's brand rules (one per company), edited from the **Your brand** tab: Brand name, Brand colours (hex codes, one per line), Tone of voice, Always do, Never do, Claims we never make, Logo must appear, Logo (Drive file ID), Monthly picture budget (USD), Allowed image services, Allow a backup service with different data rules, Logo position, width and margin. Admins and managers can edit; users can read.
+
+### Media Autopilot Setting and Media Autopilot Item
+The **Setting** is one per company: what you chose on the Autopilot tab. An **Item** is one day's post and where it has got to. Both are written by the app; use the tab, not the records.
 
 ### Media Storage Connection
 

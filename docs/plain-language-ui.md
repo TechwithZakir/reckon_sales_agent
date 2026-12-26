@@ -18,7 +18,7 @@ for new screens.
 
 * **Sidebar:** Sales Analytics (the landing page), Get started, Home, Inbox, Meetings; then Find customers, Campaign (with Messages sent and the Do-not-contact list), Connect and settings. Everything else
   (all the technical lists, vendor items) is still there under **Advanced**, closed by default, with plain names ("Do-not-contact
-  list", "Lead scores", "Activity log", "Background tasks").
+  list"). Lists that only repeat a screen (Lead scores, Activity log, Background tasks, Campaigns, Segments and others) are left out of the menu; their screens or the search box still reach them.
 * **Home:** "Needs you today" comes first; the thirteen agents are one click away under "See what each AI agent is doing". A lead's
   numbers read **Fit 46 · Chance 66% · Match 70%** with a tooltip.
 * **Plain errors:** the AI's failures read "The AI service has no credit left. Ask your administrator to add credit." The

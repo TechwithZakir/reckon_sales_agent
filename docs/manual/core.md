@@ -12,6 +12,11 @@ data, as a System Admin. Bugs found while testing are in [core-bugs.md](core-bug
 > **Dry run.** On the sandbox the pill on Home says "Dry run: nothing is sent". Approved messages are recorded, not
 > delivered. On your live site the pill says "Sending live".
 
+## The side menu
+The main pages are grouped: Conversations, Find customers, Campaign, Social Content Agent, Connect and settings, and **Advanced** (closed until you click it). If the Commerce Agent add-on is installed, its pages appear in a **Commerce Agent** group of their own.
+
+Some plain lists are no longer in the menu, because a normal screen already shows the same records: Signup forms (list), Segments, Audiences, Campaigns (list), People in campaigns, Message activity, AI campaign advice, Research reports, Lead scores, Background tasks, Social posts, Usage and limits and Activity log. You reach them from their own screens (for example Signup forms and lists, Campaigns, Content Calendar, Costs and Usage) or by typing the name in the search box.
+
 ## The welcome tour (first visit)
 
 **What this is for.** A one-minute walk through the main parts of the product, shown once, so a new person knows where
