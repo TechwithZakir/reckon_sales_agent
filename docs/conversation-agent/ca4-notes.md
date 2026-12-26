@@ -103,3 +103,17 @@ Tests: `tests/test_conv_plain404.py`. A new Help Center starts private (`publish
   stored with the test question; only counts, model and cost.
 - Not a design choice: the 0 cost was a gap, not an ADR decision. Answer-row cost stays an estimate; the ledger holds the
   provider's real figures.
+
+## Multi-turn conversation on every channel (26 Dec 2026)
+- History (`assistant/history.py`): the newest 16 sent messages, 3,400 characters. Unsent drafts, private notes and deleted
+  conversations are left out. The person's other conversations are read only when the channel proves who they are
+  (`data_guard.is_verified`); never for a public comment or an anonymous website visitor. The copilot reads the open
+  conversation only, because the team member may not be allowed to see the others.
+- Sales journey (frozen `assistant/journey.py`): `context` goes to the answer prompts as quoted data (not for comments);
+  `after_reply(company, conversation, message_text, reply_text)` runs once an assistant reply is stored (sent or waiting for
+  approval), inside a savepoint. Fixed hand-over and away texts do not call it.
+- A short follow-up that finds nothing searches again with the last thing said to the customer; a price follow-up still
+  counts as a price question. A bare greeting or thanks gets a natural fixed reply.
+- Phone calls: turns are counted from our own replies (incoming ids are hashed), so a call goes past its first turn; replies
+  are filed in the conversation. The limit of 6 turns a call still applies.
+- No migration. Skills `support-answer` 1.4.0 and `support-data-answer` 1.1.0.

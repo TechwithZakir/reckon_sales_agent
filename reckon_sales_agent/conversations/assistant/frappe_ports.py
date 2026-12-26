@@ -10,7 +10,7 @@ import re
 import secrets
 
 from reckon_sales_agent.contracts.errors import PermissionDenied, ValidationFailed
-from reckon_sales_agent.conversations.assistant import retrieve
+from reckon_sales_agent.conversations.assistant import data_guard, history, journey, retrieve
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 from reckon_sales_agent.conversations.assistant.graph import Context
 from reckon_sales_agent.conversations.assistant.skill_runner import SupportSkillRunner
@@ -24,7 +24,6 @@ from reckon_sales_agent.media.skills import SkillRegistry
 from reckon_sales_agent.providers.ai_pricing import load_table
 
 AUTO_CHANNELS = ("Website", "Messenger", "Instagram")        # email never answers on its own (decision D5); WhatsApp only through its own switch (WA4)
-HISTORY_ROWS = 8
 _registry: SkillRegistry | None = None
 
 SETTINGS_FIELDS = ["whatsapp_json", "enabled", "name_shown", "tone", "guidelines", "blocked_topics", "handoff_message",
@@ -106,6 +105,7 @@ class FrappePorts:
         self.ctx: Context | None = None
         self._message: str | None = None
         self.last_passages: list = []
+        self._comment = False
         self.meter = SupportMeter(company, conversation)
 
     # -- Context
@@ -117,10 +117,10 @@ class FrappePorts:
         from reckon_sales_agent.conversations import hours, messages, service
 
         self._message = message
-        conv = service.own(self.company, "Sales Conversation", self.conversation, ["name", "inbox", "prospect", "ai_mode"])
+        conv = service.own(self.company, "Sales Conversation", self.conversation, ["name", "inbox", "prospect", "ai_mode", "visitor_session"])
         msg = frappe.db.get_value("Sales Chat Message", {"name": message, "company": self.company,
                                                          "conversation": self.conversation},
-                                  ["body_text", "text", "message_type"], as_dict=True)
+                                  ["body_text", "text", "message_type", "kind"], as_dict=True)
         if not msg:
             raise PermissionDenied("You do not have access to that message.")
         inbox = (frappe.db.get_value("Conv Inbox", conv["inbox"], ["assistant_mode", "channel_type", "business_hours"],
@@ -133,7 +133,10 @@ class FrappePorts:
         policy = messages.policy_context(self.company, conv.get("prospect"))
         do_not_contact = bool(conv.get("prospect") and frappe.db.get_value("Sales Prospect", conv["prospect"],
                                                                            "do_not_contact"))
-        history = self._history()
+        self._comment = msg.kind == "Comment"       # a public reply: nothing from private chats or our records
+        rows = history.current(self.company, self.conversation)
+        said = history.for_writer(self.company, self.conversation, conv.get("prospect"),
+                                  not self._comment and self._verified(conv, inbox), rows)
         whatsapp = self._whatsapp_facts(conv, inbox, settings) if inbox.get("channel_type") == "WhatsApp" else None
         turns = frappe.db.count("Conv AI Answer", {"company": self.company, "conversation": self.conversation,
                                                    "mode": ["!=", "Copilot"], "decision": ["in", ["Sent", "Drafted"]]})
@@ -145,8 +148,8 @@ class FrappePorts:
             require_business_hours=True, kill_switch=bool(policy.get("kill_switch")),
             contact_blocked=bool(profile and profile.get("blocked")), suppressed=bool(policy.get("suppressed")) or do_not_contact,
             consent_withdrawn=bool(profile and profile.get("consent_state") == "Withdrawn"),
-            question=(msg.body_text or msg.text or "")[:2000], history=history, ai_turns_used=turns,
-            unanswered=self._trailing_incoming(history), allowed_hosts=allowed_hosts(self.company, settings),
+            question=(msg.body_text or msg.text or "")[:2000], history=said, ai_turns_used=turns,
+            unanswered=self._trailing_incoming(history.turns(rows)), allowed_hosts=allowed_hosts(self.company, settings),
             base_url=https_url(get_url()), whatsapp=whatsapp)
         usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
         return self.ctx
@@ -176,18 +179,31 @@ class FrappePorts:
                              auto_last_hour_company=frappe.db.count("Conv AI Answer", sent))
 
     def _history(self) -> list[tuple[str, str]]:
+        """This conversation only (the copilot shows it to a team member who may not see the person's other chats)."""
+        return history.for_writer(self.company, self.conversation, None, False)
+
+    def _verified(self, conv: dict, inbox: dict) -> bool:
+        """Whether the channel proves who this is, so their other conversations may be read."""
         import frappe
 
-        rows = frappe.get_all("Sales Chat Message", filters={"company": self.company, "conversation": self.conversation,
-                                                             "private": 0, "message_type": ["in", ["Incoming", "Outgoing"]]},
-                              fields=["message_type", "sender_type", "body_text", "text"], order_by="creation desc",
-                              limit=HISTORY_ROWS)
-        out = []
-        for r in reversed(rows):
-            who = "Customer" if r["message_type"] == "Incoming" else ("Assistant" if r["sender_type"] == "Assistant"
-                                                                      else "Agent")
-            out.append((who, (r["body_text"] or r["text"] or "")[:600]))
-        return out
+        if not conv.get("prospect"):
+            return False
+        confirmed = frappe.db.get_value("Sales Prospect", {"name": conv["prospect"], "company": self.company},
+                                        "confirmed_at")
+        channel = inbox.get("channel_type") or "Website"
+        return data_guard.is_verified(channel, bool(confirmed), bool(conv.get("visitor_session")) and channel == "Website")
+
+    def journey(self) -> journey.Journey:
+        """Where this person stands (frozen contract). Never stops a reply."""
+        import frappe
+
+        if not self.conversation or self._comment:
+            return journey.Journey()
+        try:
+            return journey.context(self.company, self.conversation)
+        except Exception:  # noqa: BLE001 - the contract says it never raises; a reply must not depend on that
+            frappe.log_error(title="Assistant could not read where the customer stands")
+            return journey.Journey()
 
     @staticmethod
     def _trailing_incoming(history: list[tuple[str, str]]) -> int:

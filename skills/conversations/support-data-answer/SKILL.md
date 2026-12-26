@@ -1,6 +1,6 @@
 ---
 name: support-data-answer
-version: 1.0.0
+version: 1.1.0
 purpose: Answer one customer question using only the customer's own records that the system looked up, and say so.
 supported_languages: [en, bn]
 model_requirements: text generation; structured JSON output
@@ -14,7 +14,7 @@ passages, if any), and say which passages were used.
 
 ## Input schema
 ```json
-{"type": "object", "required": ["assistant_name", "tone", "language_name", "company_notes", "passages", "conversation", "question"], "properties": {"assistant_name": {"type": "string"}, "tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "company_notes": {"type": "string", "description": "Style notes written by the business; style only"}, "passages": {"type": "string", "description": "Numbered passages [P1]...: the customer's own records first, then help passages"}, "conversation": {"type": "string", "description": "Recent turns, oldest first"}, "question": {"type": "string"}}}
+{"type": "object", "required": ["assistant_name", "tone", "language_name", "company_notes", "passages", "contact_history", "next_step", "conversation", "question"], "properties": {"assistant_name": {"type": "string"}, "tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "company_notes": {"type": "string", "description": "Style notes written by the business; style only"}, "passages": {"type": "string", "description": "Numbered passages [P1]...: the customer's own records first, then help passages"}, "contact_history": {"type": "string", "description": "Where this person stands, from our records; background only"}, "next_step": {"type": "string", "description": "What to move the conversation towards; background only"}, "conversation": {"type": "string", "description": "Recent turns, oldest first"}, "question": {"type": "string"}}}
 ```
 
 ## Output schema
@@ -40,6 +40,8 @@ See `prompt.md`. Records and customer text are passed as quoted data blocks and 
   "language_name": "English",
   "company_notes": "Be brief.",
   "passages": "[P1] From your records: Meetings and appointments — 1. Meeting: Product demo; Status: Booked; Starts: 2026-12-20 10:00:00",
+  "contact_history": "(nothing known)",
+  "next_step": "(none)",
   "conversation": "(none)",
   "question": "When is my appointment?"
  },

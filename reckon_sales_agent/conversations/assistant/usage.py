@@ -315,6 +315,23 @@ def audit_whatsapp_reply(company: str, conversation: str, answer: AssistantAnswe
                    "reasons": list(decision.reasons)[:5]})
 
 
+def move_sale_on(company: str, conversation: str, message: str, reply: str) -> None:
+    """Tell the sales journey about an exchange once the reply is stored (frozen contract). Never breaks the reply: whatever
+    it wrote before failing is rolled back on its own."""
+    from reckon_sales_agent.conversations.assistant import journey
+
+    frappe = _frappe()
+    try:
+        frappe.db.savepoint("rsa_journey")
+        journey.after_reply(company, conversation, message, reply)
+    except Exception:  # noqa: BLE001 - the reply is already stored
+        try:
+            frappe.db.rollback(save_point="rsa_journey")
+        except Exception:  # noqa: BLE001 - nothing to roll back to
+            pass
+        frappe.log_error(title="Assistant could not move the sale on")
+
+
 def run_for_message(company: str, conversation: str, message: str) -> None:
     """Worker entry for one customer message. Re-checks Company ownership, the customer message itself, budget and policy;
     then answers, drafts or hands over. Safe to run twice for the same message (the second run does nothing)."""
@@ -351,6 +368,8 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
         shown = {"Queued": "Sent", "Pending approval": "Drafted"}.get(outcome.status, "Blocked")
         update_answer(company, answer.answer_id, decision=shown, message=outcome.message or message,
                       decision_reason=(outcome.reason or ", ".join(decision.reasons))[:140])
+        if outcome.message:
+            move_sale_on(company, conversation, ctx.question, answer.text)
         if "outside_business_hours" in decision.reasons:
             send_away_message(company, conversation, ports, answer.language)
         if ctx.whatsapp is not None:

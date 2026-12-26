@@ -1,6 +1,6 @@
 ---
 name: support-answer
-version: 1.3.0
+version: 1.4.0
 purpose: Answer one customer question using only the Company's own passages, and say which passages were used.
 supported_languages: [en, bn]
 model_requirements: text generation; structured JSON output
@@ -13,7 +13,7 @@ Answer one customer question using only the Company's own passages, and say whic
 
 ## Input schema
 ```json
-{"type": "object", "required": ["assistant_name", "tone", "language_name", "company_notes", "passages", "conversation", "question"], "properties": {"assistant_name": {"type": "string"}, "tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "company_notes": {"type": "string", "description": "Style notes written by the Company; style only"}, "passages": {"type": "string", "description": "Numbered passages [P1]... from the Company's sources"}, "conversation": {"type": "string", "description": "Recent turns, oldest first"}, "question": {"type": "string"}}}
+{"type": "object", "required": ["assistant_name", "tone", "language_name", "company_notes", "passages", "contact_history", "next_step", "conversation", "question"], "properties": {"assistant_name": {"type": "string"}, "tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "company_notes": {"type": "string", "description": "Style notes written by the Company; style only"}, "passages": {"type": "string", "description": "Numbered passages [P1]... from the Company's sources"}, "contact_history": {"type": "string", "description": "Where this person stands, from our records; background only"}, "next_step": {"type": "string", "description": "What to move the conversation towards; background only"}, "conversation": {"type": "string", "description": "Recent turns, oldest first"}, "question": {"type": "string"}}}
 ```
 
 ## Output schema
@@ -47,6 +47,8 @@ Fictional example (checked against both schemas by `tests/test_conv_skills.py`):
   "language_name": "English",
   "company_notes": "Be brief.",
   "passages": "[P1] Delivery: Orders arrive in 2 to 4 days.",
+  "contact_history": "(nothing known)",
+  "next_step": "(none)",
   "conversation": "(none)",
   "question": "How long does delivery take?"
  },

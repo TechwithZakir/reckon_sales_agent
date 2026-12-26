@@ -11,6 +11,7 @@ skill runner, behind the usage meter, and only ever sees quoted data.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -21,6 +22,7 @@ from reckon_sales_agent.conversations.assistant.answer import (
     filter_links,
     verify_answer,
 )
+from reckon_sales_agent.conversations.assistant.history import clip, journey_values
 from reckon_sales_agent.conversations.assistant.language import (
     detect_language,
     parse_languages,
@@ -47,8 +49,9 @@ from reckon_sales_agent.conversations.types import AssistantAnswer, Passage, Sen
 MAX_PASSAGES = 5
 PASSAGE_CHARS = 700
 PASSAGES_TOTAL_CHARS = 3600
-HISTORY_TURNS = 6
-HISTORY_CHARS = 300
+HISTORY_TURNS = 16
+HISTORY_CHARS = 500
+FOLLOW_UP_TERMS = 4      # a message with fewer search words than this may be a follow-up ("yes", "and the second one?")
 LANGUAGE_NAME = {"en": "English", "bn": "Bangla"}
 PROMISE_AND_FIGURE_NOTE = "The answer was checked against the cited text."
 
@@ -85,6 +88,7 @@ class Ports(Protocol):
 
     def record(self, **fields) -> str: ...
 
+    # Optional: ``journey()`` returns where the person stands (``journey.Journey``), given to the writer as data.
     # Optional: a port that offers ``data()`` (a ``data_skills.DataBackend``) enables the data skills; one without it does not.
 
 
@@ -139,7 +143,7 @@ def passage_block(passages: list[Passage]) -> tuple[str, dict[str, Passage]]:
 
 def history_block(history: list[tuple[str, str]]) -> str:
     rows = [f"{who}: {' '.join(text.split())[:HISTORY_CHARS]}" for who, text in history[-HISTORY_TURNS:]]
-    return "\n".join(rows) or "(no earlier messages)"
+    return "\n".join(clip(rows)) or "(no earlier messages)"
 
 
 def search_query(question: str, history: list[tuple[str, str]]) -> str:
@@ -148,6 +152,20 @@ def search_query(question: str, history: list[tuple[str, str]]) -> str:
         return question
     previous = next((t for who, t in reversed(history) if who == "Customer" and t.strip() != question.strip()), "")
     return f"{previous} {question}".strip()
+
+
+def follow_up_query(question: str, history: list[tuple[str, str]]) -> str:
+    """For a short follow-up: the last thing we said plus the question, or "" when there is nothing to borrow."""
+    if len(query_terms(question)) >= FOLLOW_UP_TERMS:
+        return ""
+    last = next((t for who, t in reversed(history) if who != "Customer" and t not in KEEP_TALKING.values()), "")
+    return f"{' '.join(last.split())[:300]} {question}" if last else ""
+
+
+def small_talk(question: str) -> str | None:
+    """"greeting" or "thanks" when the whole message is only that; anything more is a real question."""
+    words = " ".join(SMALL_TALK_STRIP.sub(" ", question.casefold()).split())
+    return next((kind for kind, phrases in SMALL_TALK_WORDS.items() if words in phrases), None)
 
 
 def data_sensitive(state: State) -> bool:
@@ -177,6 +195,20 @@ KEEP_TALKING = {
 }
 
 
+SMALL_TALK_STRIP = re.compile(r"[!.,?।🙂🙏👍😊]+")
+SMALL_TALK_WORDS = {
+    "greeting": {"hi", "hello", "hey", "hi there", "hello there", "good morning", "good afternoon", "good evening",
+                 "salam", "assalamu alaikum", "হাই", "হ্যালো", "সালাম", "আসসালামু আলাইকুম"},
+    "thanks": {"thanks", "thank you", "thank you so much", "many thanks", "thanks a lot", "ok thanks", "okay thank you",
+               "ধন্যবাদ", "অনেক ধন্যবাদ"},
+}
+SMALL_TALK = {
+    "greeting": {"en": "Hello! How can I help you today?", "bn": "হ্যালো! আজ আপনাকে কীভাবে সাহায্য করতে পারি?"},
+    "thanks": {"en": "You're welcome! Is there anything else I can help with?",
+               "bn": "আপনাকে স্বাগতম! আর কোনো বিষয়ে সাহায্য করতে পারি?"},
+}
+
+
 # --------------------------------------------------------------------------- nodes
 
 def end(state: State, outcome: str, reason: str | None) -> State:
@@ -193,7 +225,9 @@ def keep_talking(state: State, why: str) -> State:
     if "pricing" in state.intents or state.data_passages:
         return end(state, "handoff", why)
     state.fallback = why
-    state.draft = KEEP_TALKING.get(state.reply_language, KEEP_TALKING["en"])
+    kind = small_talk(state.ctx.question) if state.ctx else None
+    words = SMALL_TALK[kind] if kind else KEEP_TALKING
+    state.draft = words.get(state.reply_language, words["en"])
     state.self_check, state.citations, state.issues = "Supported", (), []
     return state
 
@@ -260,6 +294,12 @@ def retrieve(state: State, ports: Ports) -> State:
     state.passages = ports.search(search_query(c.question, c.history), wanted, MAX_PASSAGES)
     state.retrieval_score = state.passages[0].score if state.passages else 0.0
     floor = float(s.get("retrieval_floor") or DEFAULT_FLOOR)
+    follow = follow_up_query(c.question, c.history)
+    if follow and state.retrieval_score < floor and not state.data_passages and not small_talk(c.question):
+        found = ports.search(follow, wanted, MAX_PASSAGES)
+        if found and found[0].score >= floor:
+            state.passages, state.retrieval_score = found, found[0].score
+            state.intents |= classify_intents(follow, None) & {"pricing"}      # a "yes" to a price stays a price question
     if state.data_passages:       # the customer's own records come first; help passages are kept only when they match well
         state.passages = state.data_passages + [p for p in state.passages if p.score >= floor][:MAX_PASSAGES - 1]
         state.retrieval_score = 1.0
@@ -282,7 +322,9 @@ def generate(state: State, ports: Ports) -> State:
     values = {"assistant_name": s.get("name_shown") or "Assistant", "tone": s.get("tone") or "friendly and professional",
               "language_name": LANGUAGE_NAME[state.reply_language], "company_notes": s.get("guidelines") or "(none)",
               "passages": block, "conversation": history_block(c.history), "question": c.question}
-    run = runner.run(data_skills.ANSWER_SKILL if state.data_passages else "support-answer", values, frozenset({"company_notes", "passages", "conversation", "question"}),
+    where = getattr(ports, "journey", None)
+    values.update(journey_values(where() if callable(where) else None))
+    run = runner.run(data_skills.ANSWER_SKILL if state.data_passages else "support-answer", values, frozenset({"company_notes", "passages", "contact_history", "next_step", "conversation", "question"}),
                      AnswerOut, LANGUAGE_NAME[state.reply_language], 700)
     state.skill_pin, state.calls = run.skill_pin, state.calls + run.calls
     state.chars_in += sum(len(v) for v in values.values()) * max(run.calls, 1)
