@@ -24,3 +24,11 @@ class Links(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WordsThatLookLikeSchemes(unittest.TestCase):
+    def test_live_data_is_not_a_link(self):
+        from reckon_sales_agent.conversations.assistant.answer import filter_links
+
+        self.assertEqual(filter_links("Live data: order status.", frozenset()), "Live data: order status.")
+        self.assertNotIn("base64", filter_links("See data:text/html;base64,AAAA now", frozenset()))

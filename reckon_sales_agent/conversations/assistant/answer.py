@@ -146,7 +146,7 @@ def filter_links(text: str, allowed_hosts: set[str]) -> str:
 
     text = MD_LINK.sub(md, str(text or ""))
     text = URL.sub(lambda m: m.group(0) if ok(m.group(0)) else "[link removed]", text)
-    text = re.sub(r"\b(?:javascript|data|vbscript|file):[^\s]*", "[link removed]", text, flags=re.I)
+    text = re.sub(r"\b(?:javascript|data|vbscript|file):[^\s]+", "[link removed]", text, flags=re.I)
     return text
 
 
