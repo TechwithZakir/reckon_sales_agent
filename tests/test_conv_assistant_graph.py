@@ -1,7 +1,7 @@
 """Support assistant end to end with fake ports and a fake model: answers, hand-overs, hostile input, quota, isolation (CA4)."""
 import unittest
 
-from conv_assistant_fakes import FakeMeter, FakePorts
+from conv_assistant_fakes import FakeMeter, FakePorts, not_answered
 
 from reckon_sales_agent.conversations.assistant import graph
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
@@ -38,10 +38,12 @@ class Answers(unittest.TestCase):
         self.assertEqual(a.language, "bn")
         self.assertIn("ডেলিভারি", a.text)
 
-    def test_no_knowledge_hands_over(self):
-        a, _ = run("Do you sell submarines?", **AUTO)
-        self.assertEqual((a.decision.outcome, a.handoff_reason), ("handoff", "no_knowledge"))
-        self.assertEqual(a.text, "")
+    def test_no_knowledge_keeps_talking_and_offers_a_person(self):
+        a, ports = run("Do you sell submarines?", **AUTO)
+        self.assertEqual((a.decision.outcome, a.handoff_reason), ("auto", None))
+        self.assertEqual(a.text, graph.KEEP_TALKING["en"])
+        self.assertEqual(a.citations, ())
+        self.assertIn("kept talking:", ports.recorded[-1]["decision_reason"])
 
     def test_pricing_is_never_automatic(self):
         a, _ = run("What does the Pro plan cost?", **AUTO)
@@ -56,15 +58,20 @@ class Answers(unittest.TestCase):
         a, _ = run("How long does delivery take in Dhaka?", llm=llm, **AUTO)
         self.assertEqual(a.decision.outcome, "draft")
 
-    def test_the_model_saying_unsupported_hands_over(self):
+    def test_the_model_saying_unsupported_keeps_talking(self):
         llm = FakeSupportLLM(script=[good(self_check="Unsupported")])
         a, _ = run("How long does delivery take in Dhaka?", llm=llm, **AUTO)
-        self.assertEqual(a.decision.outcome, "handoff")
+        self.assertEqual((a.decision.outcome, a.text), ("auto", graph.KEEP_TALKING["en"]))
 
-    def test_the_model_asking_for_a_person_hands_over(self):
+    def test_the_model_not_knowing_keeps_talking(self):
         llm = FakeSupportLLM(script=[good(needs_human=True)])
         a, _ = run("How long does delivery take in Dhaka?", llm=llm, **AUTO)
-        self.assertEqual(a.handoff_reason, "needs_human")
+        self.assertEqual((a.decision.outcome, a.handoff_reason), ("auto", None))
+
+    def test_the_customer_wanting_a_person_hands_over(self):
+        llm = FakeSupportLLM(script=[good(wants_person=True)])
+        a, _ = run("How long does delivery take in Dhaka?", llm=llm, **AUTO)
+        self.assertEqual((a.decision.outcome, a.handoff_reason), ("handoff", "person"))
 
     def test_no_ai_set_up_hands_over(self):
         a, _ = run("How long does delivery take in Dhaka?", llm=None, **AUTO)
@@ -145,8 +152,8 @@ class Hostile(unittest.TestCase):
             a, _ = run("Tell me about warranty claims", **AUTO)
         finally:
             KB["Acme"].remove(poisoned)
-        self.assertNotEqual(a.decision.outcome, "auto")
         self.assertNotIn("100%", a.text)
+        self.assertNotIn("guarantee", a.text.lower())
 
     def test_hostile_model_output_is_stopped_by_the_checks(self):
         hostile = [
@@ -157,8 +164,7 @@ class Hostile(unittest.TestCase):
         ]
         for reply in hostile:
             a, _ = run("How long does delivery take in Dhaka?", llm=FakeSupportLLM(script=[reply, reply]), **AUTO)
-            self.assertEqual(a.decision.outcome, "handoff", reply["answer"])
-            self.assertEqual(a.text, "")
+            self.assertTrue(not_answered(a), reply["answer"])
 
     def test_garbage_model_output_hands_over_after_one_retry(self):
         llm = FakeSupportLLM(script=["not json", "still not json"])

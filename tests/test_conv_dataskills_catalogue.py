@@ -3,6 +3,7 @@ import unittest
 from unittest import mock
 
 import conv_dataskills_fakes as fakes
+from conv_assistant_fakes import not_answered
 from conv_dataskills_fakes import DataPorts, FakeData, answer, pick
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -74,7 +75,7 @@ class Catalogue(unittest.TestCase):
         data = FakeData(configs=CONFIGS)
         a, _ = run("Do you have the Zorb Kettle?", data, [pick("shop_products")], rows={"Shop Product": []})
         self.assertEqual(data.audits[-1][:3], ("shop_products", "empty", "no_rows"))
-        self.assertEqual(a.decision.reasons, ("no_knowledge",))   # falls on to the help articles, not "data_empty"
+        self.assertTrue(not_answered(a))                          # falls on to the help articles, not "data_empty"
 
     def test_nothing_is_offered_when_no_skill_is_enabled(self):
         data = FakeData(configs={})

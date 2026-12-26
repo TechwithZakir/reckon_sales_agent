@@ -113,6 +113,7 @@ class State:
     chars_in: int = 0
     chars_out: int = 0
     done: bool = False
+    fallback: str | None = None           # why the sources could not answer; the fixed "tell me more" text goes out instead
 
 
 # --------------------------------------------------------------------------- helpers (pure)
@@ -156,12 +157,33 @@ def has_price(passages: list[Passage]) -> bool:
     return any(any(ch.isdigit() for ch in p.text) for p in passages)
 
 
+# Said when the sources cannot answer. Fixed words, so it states no fact that could be wrong.
+KEEP_TALKING = {
+    "en": "I don't have that detail to hand. Could you tell me a bit more about what you would like to know? "
+          "If you would rather talk to a person, just say so.",
+    "bn": "এই বিষয়ে বিস্তারিত তথ্য আমার কাছে এখন নেই। আপনি ঠিক কী জানতে চান, একটু বিস্তারিত বলবেন? "
+          "কোনো মানুষের সাথে কথা বলতে চাইলে জানাবেন।",
+}
+
+
 # --------------------------------------------------------------------------- nodes
 
 def end(state: State, outcome: str, reason: str | None) -> State:
     state.decision = SendDecision(outcome, (reason,) if reason else ())  # type: ignore[arg-type]
     state.handoff_reason = reason if outcome == "handoff" else None
     state.done = True
+    return state
+
+
+def keep_talking(state: State, why: str) -> State:
+    """The assistant does not give up on a question it cannot answer: it asks for more and offers a person. It hands over
+    only when the customer asks (or for the sensitive topics in ``guard``). A price question, or one about the customer's
+    own records, still goes to a person."""
+    if "pricing" in state.intents or state.data_passages:
+        return end(state, "handoff", why)
+    state.fallback = why
+    state.draft = KEEP_TALKING.get(state.reply_language, KEEP_TALKING["en"])
+    state.self_check, state.citations, state.issues = "Supported", (), []
     return state
 
 
@@ -234,9 +256,9 @@ def retrieve(state: State, ports: Ports) -> State:
             return end(state, "handoff", "pricing_not_in_articles")
         return state
     if not state.passages:
-        return end(state, "handoff", "no_knowledge")
+        return keep_talking(state, "no_knowledge")
     if state.retrieval_score < floor:
-        return end(state, "handoff", "low_score")
+        return keep_talking(state, "low_score")
     if "pricing" in state.intents and not has_price(state.passages):
         return end(state, "handoff", "pricing_not_in_articles")
     return state
@@ -259,10 +281,12 @@ def generate(state: State, ports: Ports) -> State:
     state.chars_out += len(out.answer)
     state.draft, state.self_check = out.answer, out.self_check
     state.citations = tuple(citation_refs(out.used_passage_ids, labelled))
+    if out.wants_person:
+        return end(state, "handoff", "person")
     if out.needs_human:
-        return end(state, "handoff", "needs_human")
+        return keep_talking(state, "needs_human")
     if out.self_check == "Unsupported":
-        return end(state, "handoff", "model_unsure")
+        return keep_talking(state, "model_unsure")
     return state
 
 
@@ -276,7 +300,7 @@ def verify(state: State) -> State:
     if state.data_passages and state.data_passages[0].chunk not in {x.chunk for x in state.citations}:
         state.issues.append("data_not_cited")      # an answer built on the customer's records must cite them
     if state.issues:
-        return end(state, "handoff", "verification")
+        return keep_talking(state, "verification")
     if state.data_passages:
         spec = data_registry.get(state.data.skill) if state.data else None
         notes = data_skills.CATALOGUE_NOTE if spec and spec.owner == "company" else data_skills.SOURCE_NOTE
@@ -292,7 +316,8 @@ def decide(state: State) -> State:
         require_business_hours=c.require_business_hours, kill_switch=c.kill_switch, contact_blocked=c.contact_blocked,
         suppressed=c.suppressed, consent_withdrawn=c.consent_withdrawn, channel_allows_auto=c.channel_allows_auto,
         topic_blocked="blocked_topic" in state.intents, sensitive=bool(state.intents & {"pricing"}) or data_sensitive(state), verified=not state.issues,
-        citations=len(state.citations), min_citations=int(s.get("auto_reply_min_citations") or 1),
+        citations=len(state.citations) if not state.fallback else max(int(s.get("auto_reply_min_citations") or 1), 1),
+        min_citations=int(s.get("auto_reply_min_citations") or 1),
         ai_turns_used=c.ai_turns_used, ai_turns_max=int(s.get("max_ai_turns_per_conversation") or 8), quota_ok=True)
     decision = apply_data_policy(decide_send(facts), data_sensitive(state))
     if c.whatsapp is not None:
@@ -314,7 +339,7 @@ def record(state: State, ports: Ports) -> str:
         citations_json=json.dumps([{"chunk": c.chunk, "ref_doctype": c.ref_doctype, "ref_name": c.ref_name,
                                     "score": c.score} for c in state.citations]),
         retrieval_score=state.retrieval_score, model_self_check=state.self_check or None, decision=shown,
-        decision_reason=(", ".join(d.reasons) + ("; " + ",".join(state.issues) if state.issues else "")
+        decision_reason=(", ".join(d.reasons) + (f"; kept talking:{state.fallback}" if state.fallback else "") + ("; " + ",".join(state.issues) if state.issues else "")
                          + (f"; data:{state.data.skill}:{state.data.status}" if state.data and state.data.skill else ""))[:140],
         tokens_in=state.chars_in // 4, tokens_out=state.chars_out // 4, trace_id=state.trace_id,
         language=state.reply_language, handoff_reason=state.handoff_reason, skill_pin=state.skill_pin,
@@ -326,7 +351,7 @@ def run_answer(company: str, conversation: str, message: str, trace_id: str, por
     state = State(company, conversation, message, trace_id)
     load_context(state, ports)
     for step in (guard, lambda s: data_step(s, ports), lambda s: retrieve(s, ports), lambda s: generate(s, ports), verify):
-        if state.done:
+        if state.done or state.fallback:
             break
         step(state)
     if not state.done:

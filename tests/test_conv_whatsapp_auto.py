@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from conv_assistant_fakes import FakePorts
+from conv_assistant_fakes import FakePorts, not_answered
 
 from reckon_sales_agent.conversations.assistant import graph
 from reckon_sales_agent.conversations.assistant import usage as U
@@ -101,10 +101,9 @@ class Answering(unittest.TestCase):
             self.assertEqual(a.decision.outcome, "handoff", question)
             self.assertEqual(a.text, "")
 
-    def test_an_unanswerable_question_is_handed_over_not_guessed(self):
+    def test_an_unanswerable_question_is_not_guessed(self):
         a, _ = run("Do you sell submarines made of cheese?")
-        self.assertEqual(a.decision.outcome, "handoff")
-        self.assertEqual(a.text, "")
+        self.assertTrue(not_answered(a))
 
     def test_price_questions_never_go_out_unseen(self):
         a, _ = run("How much does delivery cost?")

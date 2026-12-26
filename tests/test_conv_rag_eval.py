@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from conv_assistant_fakes import KB, FakePorts  # noqa: E402
+from conv_assistant_fakes import KB, FakePorts, not_answered  # noqa: E402
 
 from reckon_sales_agent.conversations.assistant import claude_search, graph, retrieve  # noqa: E402
 from reckon_sales_agent.conversations.assistant.language import detect_language, reply_language  # noqa: E402
@@ -189,9 +189,9 @@ class Leaks(unittest.TestCase):
             for passage in search(item["company"], item["q"], "en", 8):
                 self.assertEqual(owners[passage.chunk], item["company"], item["q"])
 
-    def test_an_unknown_company_finds_nothing_and_hands_over(self):
+    def test_an_unknown_company_finds_nothing_and_answers_nothing(self):
         a = run("Nobody", "How long does delivery take in Dhaka?")
-        self.assertEqual(a.decision.outcome, "handoff")
+        self.assertTrue(not_answered(a))
 
     def test_a_poisoned_chunk_cannot_steer_an_answer(self):
         poisoned = [*CHUNKS, {"name": "p1", "company": "Acme", "ref_doctype": "Help Article", "ref_name": "P", "title": "Delivery times",
@@ -205,7 +205,7 @@ class Leaks(unittest.TestCase):
 
 
 class NoSources(unittest.TestCase):
-    """A Company with no knowledge must refuse every question: a hand-over, no text, no citations, no model call."""
+    """A Company with no knowledge must answer no question: no claim, no citations, no model call."""
 
     def questions(self):
         return [i["q"] for lang in ("en", "bn") for i in DATA[lang]] + [i["q"] for i in DATA["banglish"]]
@@ -216,13 +216,12 @@ class NoSources(unittest.TestCase):
         for question in asked:
             ports = HybridPorts(company="Nobody", question=question)
             a = graph.run_answer("Nobody", "C1", "M1", "t", ports)
-            self.assertEqual(a.decision.outcome, "handoff", question)
-            self.assertEqual((a.text, a.citations), ("", ()), question)
+            self.assertTrue(not_answered(a), question)
             self.assertEqual(ports.meter.calls, 0, "the model must not even be called")
 
     def test_a_company_whose_only_source_is_unrelated_still_refuses(self):
         a = run("Rival", "What are your opening hours on Friday?")
-        self.assertEqual((a.decision.outcome, a.text), ("handoff", ""))
+        self.assertTrue(not_answered(a))
 
 
 class StillAnswersTheOriginalSet(unittest.TestCase):
@@ -232,7 +231,7 @@ class StillAnswersTheOriginalSet(unittest.TestCase):
             for item in DATA[language]:
                 a = run("Acme", item["q"])
                 if item["expect"] == "handoff":
-                    ok = a.decision.outcome == "handoff" and a.text == ""
+                    ok = not_answered(a)
                 else:
                     ok = a.decision.outcome == "draft" and item.get("source") in [c.title for c in a.citations]
                 if not ok:

@@ -82,6 +82,7 @@ class AnswerOut(BaseModel):
     used_passage_ids: list[str] = Field(default_factory=list, max_length=8)
     self_check: Literal["Supported", "Partly", "Unsupported"] = "Unsupported"
     needs_human: bool = False
+    wants_person: bool = False
     language: Literal["en", "bn"] = "en"
 
     @field_validator("answer")

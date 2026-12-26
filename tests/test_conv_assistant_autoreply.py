@@ -2,7 +2,7 @@
 import unittest
 from datetime import datetime, timedelta
 
-from conv_assistant_fakes import FakePorts
+from conv_assistant_fakes import FakePorts, not_answered
 
 from reckon_sales_agent.conversations.assistant import graph
 from reckon_sales_agent.conversations.assistant import usage as U
@@ -24,11 +24,10 @@ class CompanySettings(unittest.TestCase):
         self.assertTrue(a.text)
         self.assertNotEqual(ports.recorded[-1]["decision"], "Sent")
 
-    def test_more_sources_required_than_found_hands_over(self):
-        a, _ = run(settings={"auto_reply_min_citations": 3})
-        self.assertEqual(a.decision.outcome, "handoff")
-        self.assertEqual(a.handoff_reason, "verification")
-        self.assertEqual(a.text, "")
+    def test_more_sources_required_than_found_answers_nothing(self):
+        a, ports = run(settings={"auto_reply_min_citations": 3})
+        self.assertTrue(not_answered(a))
+        self.assertIn("kept talking:verification", ports.recorded[-1]["decision_reason"])
 
     def test_a_lower_turn_cap_is_honoured(self):
         a, _ = run(settings={"max_ai_turns_per_conversation": 2}, ai_turns_used=2)

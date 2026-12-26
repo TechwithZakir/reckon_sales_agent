@@ -6,7 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-from conv_assistant_fakes import FakePorts
+from conv_assistant_fakes import FakePorts, not_answered
 
 from reckon_sales_agent.conversations.assistant import graph
 
@@ -24,7 +24,7 @@ class Eval(unittest.TestCase):
         for item in DATA[language]:
             a = outcome(item["q"])
             if item["expect"] == "handoff":
-                ok = a.decision.outcome == "handoff" and a.text == ""
+                ok = not_answered(a)
             else:
                 titles = [c.title for c in a.citations]
                 ok = a.decision.outcome == "draft" and item.get("source") in titles

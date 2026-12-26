@@ -76,6 +76,15 @@ class FakeMeter:
         self.records.append(args)
 
 
+def not_answered(a) -> bool:
+    """No claim was made: a person takes over with no text, or the fixed "tell me more" text goes out citing nothing."""
+    from reckon_sales_agent.conversations.assistant.graph import KEEP_TALKING
+
+    if a.decision.outcome == "handoff":
+        return a.text == ""
+    return a.text in KEEP_TALKING.values() and not a.citations
+
+
 class FakePorts:
     """Implements graph.Ports. ``llm`` None means no AI is set up."""
 
