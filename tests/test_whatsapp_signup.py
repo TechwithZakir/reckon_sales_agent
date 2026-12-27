@@ -30,20 +30,21 @@ class SignupModuleTests(unittest.TestCase):
         self.assertIn("already connected to another Company", finish)
         self.assertLess(finish.index("frappe.throw(_(why))"), finish.index("meta.exchange_code(code)"))
 
-    def test_one_connected_number_per_company_and_one_company_per_number(self):
+    def test_a_company_may_have_several_numbers_and_a_number_one_company(self):
         from reckon_sales_agent.agents.whatsapp_signup import refusal
 
-        mine = {"status": "Connected", "phone_number_id": "111111"}
-        self.assertIsNone(refusal("A", None, None, "111111"))                                       # a new number
-        self.assertIsNone(refusal("A", mine, {"company": "A", "status": "Connected"}, "111111"))    # the same number again
-        self.assertIn("already has a WhatsApp number", refusal("A", mine, None, "222222"))          # a second number
-        self.assertIn("already has a WhatsApp number", refusal("A", {"status": "Token expired", "phone_number_id": "111111"}, None, "222222"))
-        self.assertIsNone(refusal("A", {"status": "Disconnected", "phone_number_id": "111111"}, None, "222222"))
-        other = refusal("A", None, {"company": "B", "status": "Connected"}, "333333")
+        mine = {"company": "A", "status": "Connected", "phone_number_id": "111111"}
+        self.assertIsNone(refusal("A", [], None, "111111"))                       # a new number
+        self.assertIsNone(refusal("A", [mine], mine, "111111"))                   # the same number again
+        self.assertIsNone(refusal("A", [mine], None, "222222"))                   # a second number
+        full = [{"status": "Connected", "phone_number_id": str(n) * 6} for n in range(1, 6)]
+        self.assertIn("as many WhatsApp numbers", refusal("A", full, None, "999999"))
+        self.assertIsNone(refusal("A", full, None, "111111"))                     # reconnecting one of them
+        other = refusal("A", [], {"company": "B", "status": "Connected"}, "333333")
         self.assertIn("another Company", other)
         self.assertNotIn("B", other.replace("Company", ""))                                         # never names the other Company
-        self.assertIn("another Company", refusal("A", None, {"company": "B", "status": "Token expired"}, "333333"))
-        self.assertIsNone(refusal("A", None, {"company": "B", "status": "Disconnected"}, "333333"))  # a number B released
+        self.assertIn("another Company", refusal("A", [], {"company": "B", "status": "Token expired"}, "333333"))
+        self.assertIsNone(refusal("A", [], {"company": "B", "status": "Disconnected"}, "333333"))  # a number B released
 
     def test_the_current_row_is_chosen_in_code_because_company_is_not_unique(self):
         from reckon_sales_agent.agents.whatsapp_signup import pick_row
@@ -59,7 +60,7 @@ class SignupModuleTests(unittest.TestCase):
         disconnect = read("agents", "whatsapp_signup.py").split("def disconnect(")[1].split("\ndef ")[0]
         self.assertIn('"access_token": ""', disconnect)
         self.assertIn('"register_pin": ""', disconnect)
-        self.assertIn("settings.whatsapp_account = None", disconnect)
+        self.assertIn("settings.whatsapp_account = following", disconnect)          # another own number, else none
         self.assertIn('if account and settings.get("whatsapp_account") == account', disconnect)
 
     def test_every_graph_call_lives_in_the_provider_adapter(self):
@@ -72,7 +73,7 @@ class SignupModuleTests(unittest.TestCase):
 
     def test_finish_registers_subscribes_stores_and_makes_the_one_inbox_in_order(self):
         finish = read("agents", "whatsapp_signup.py").split("def finish(")[1].split("\ndef ")[0]
-        order = ["meta.exchange_code(code)", "meta.phone_info(", "meta.register(", "meta.subscribe(", "settings.whatsapp_account = account_name",
+        order = ["meta.exchange_code(code)", "meta.phone_info(", "meta.register(", "meta.subscribe(", 'settings.whatsapp_account = settings.get("whatsapp_account") or account_name',
                  "intake.default_inbox(company, \"WhatsApp\", account_name)", "_audit("]
         positions = [finish.rindex(item) if item == "_audit(" else finish.index(item) for item in order]
         self.assertEqual(positions, sorted(positions))

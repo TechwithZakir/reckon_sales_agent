@@ -142,7 +142,8 @@ def _whatsapp(message, settings) -> SendResult:
     if not account:  # no account on the record would send from the provider app's default number: never another Company's
         raise ChannelUnavailable("Connect your WhatsApp number first.")
     if frappe.db.table_exists("Sales WhatsApp Connection") and frappe.db.get_value(
-            "Sales WhatsApp Connection", {"company": message.company, "status": ["!=", "Connected"]}, "name"):
+            "Sales WhatsApp Connection", {"company": message.company, "whatsapp_account": account,
+                                          "status": ["!=", "Connected"]}, "name"):
         raise ChannelUnavailable("Your WhatsApp is not connected. Connect it again first.")  # expired or disconnected
     values = {
         "doctype": "WhatsApp Message",

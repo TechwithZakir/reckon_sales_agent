@@ -40,20 +40,30 @@ class Route:
     token: str = field(default="", repr=False)  # never shown
 
 
-def _row(company: str) -> dict | None:
+def _row(company: str, account: str | None = None) -> dict | None:
+    """The connection behind ``account`` (the main number when None). None means the account was given by the system
+    provider and uses the shared path."""
     import frappe
 
     if not frappe.db.table_exists(DOCTYPE):  # before the migrate that adds it, every Company is on the shared path
         return None
-    rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=1,
+    rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=20, order_by="modified desc",
                           fields=["name", "status", "phone_number_id", "waba_id", "whatsapp_account"])
-    return rows[0] if rows else None
+    wanted = account or frappe.db.get_value("Sales Agent Settings", company, "whatsapp_account")
+    if not wanted:  # nothing chosen: a disconnected or expired connection still decides
+        live = [r for r in rows if r.status == "Connected"]
+        return (live or rows or [None])[0]
+    match = next((r for r in rows if r.whatsapp_account == wanted), None)
+    if not match and rows:  # the same number under another name is still this Company's connection
+        phone = frappe.db.get_value("WhatsApp Account", wanted, "phone_id")
+        match = next((r for r in rows if phone and r.phone_number_id == phone), None)
+    return match
 
 
-def route_for(company: str) -> Route:
+def route_for(company: str, account: str | None = None) -> Route:
     from reckon_sales_agent.agents import whatsapp_signup
 
-    row = _row(company)
+    row = _row(company, account)
     if not row:
         return Route(SHARED, company)
     if row.status != "Connected":
@@ -64,17 +74,19 @@ def route_for(company: str) -> Route:
     return Route(OWN, company, conn.phone_number_id, conn.waba_id, conn.token)
 
 
-def mark_expired(company: str) -> None:
+def mark_expired(company: str, account: str | None = None) -> None:
     """Token expired: through CA3's state function when it has one, else the row's own fields. Idempotent."""
     import frappe
 
     from reckon_sales_agent.agents import whatsapp_signup
 
+    # Name the number: with several, "the current one" could be a different number that still works.
+    account = account or frappe.db.get_value("Sales Agent Settings", company, "whatsapp_account")
     function = getattr(whatsapp_signup, "mark_token_expired", None)
     if function:
-        function(company)
+        function(company, account=account) if account else function(company)
         return
-    row = _row(company)
+    row = _row(company, account)
     if row and row.status == "Connected":
         frappe.db.set_value(DOCTYPE, row.name, {"status": EXPIRED, "last_error": "token"})
         from reckon_sales_agent.conversations import service
@@ -98,10 +110,10 @@ def _reason(exc: SignupError) -> str:
 
 
 def send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = (),
-         language: str = "en", client=None) -> str | None:
+         language: str = "en", client=None, account: str | None = None) -> str | None:
     """Send with the Company's own connection. Returns Meta's message id. Raises ``ChannelError`` with a plain reason.
     Only call this when ``route_for(company).kind`` is Connected."""
-    route = route_for(company)
+    route = route_for(company, account)
     if route.kind != OWN:
         raise ChannelError(RECONNECT)
     cloud = _client(client)
@@ -112,7 +124,7 @@ def send(company: str, recipient: str, text: str, template: str | None, params: 
             result = cloud.send_text(route.token, route.phone_number_id, recipient, text)
     except SignupError as exc:
         if exc.kind == "token":
-            mark_expired(company)
+            mark_expired(company, account)
             raise ChannelError(RECONNECT) from None  # never retried: the person reconnects first
         raise ChannelError(_reason(exc)) from None
     return result.message_id
@@ -121,10 +133,14 @@ def send(company: str, recipient: str, text: str, template: str | None, params: 
 # --------------------------------------------------------------------------- templates, per Company
 
 
-def _cache_get(company: str) -> list[WhatsAppTemplate] | None:
+def _key(company: str, account: str | None) -> str:
+    return TEMPLATE_CACHE + company + (f"|{account}" if account else "")
+
+
+def _cache_get(company: str, account: str | None = None) -> list[WhatsAppTemplate] | None:
     import frappe
 
-    raw = frappe.cache.get_value(TEMPLATE_CACHE + company)
+    raw = frappe.cache.get_value(_key(company, account))
     if not raw:
         return None
     try:
@@ -134,10 +150,10 @@ def _cache_get(company: str) -> list[WhatsAppTemplate] | None:
         return None
 
 
-def _cache_put(company: str, items: list[WhatsAppTemplate]) -> None:
+def _cache_put(company: str, items: list[WhatsAppTemplate], account: str | None = None) -> None:
     import frappe
 
-    frappe.cache.set_value(TEMPLATE_CACHE + company, json.dumps([
+    frappe.cache.set_value(_key(company, account), json.dumps([
         {"name": t.name, "language": t.language, "category": t.category, "body": t.body, "params": t.params}
         for t in items]), expires_in_sec=TEMPLATE_SECONDS)
 
@@ -146,22 +162,25 @@ def forget_templates(company: str) -> None:
     """Drop the Company's cached templates: the next look reads them again from Meta."""
     import frappe
 
-    frappe.cache.set_value(TEMPLATE_CACHE + company, "", expires_in_sec=1)
+    from reckon_sales_agent.conversations.wa_numbers import own_accounts
+
+    for account in (None, *own_accounts(company)):
+        frappe.cache.set_value(_key(company, account), "", expires_in_sec=1)
 
 
-def refresh_templates(company: str, client=None) -> list[WhatsAppTemplate]:
+def refresh_templates(company: str, client=None, account: str | None = None) -> list[WhatsAppTemplate]:
     """Read this Company's approved templates from ITS OWN WABA and keep them for an hour."""
-    route = route_for(company)
+    route = route_for(company, account)
     if route.kind != OWN:
         raise ChannelError(RECONNECT)
     try:
         items = _client(client).approved_templates(route.token, route.waba_id)
     except SignupError as exc:
         if exc.kind == "token":
-            mark_expired(company)
+            mark_expired(company, account)
             raise ChannelError(RECONNECT) from None
         raise ChannelError(_reason(exc)) from None
-    _cache_put(company, items)
+    _cache_put(company, items, account)
     return items
 
 
@@ -172,20 +191,23 @@ class CompanyTemplates:
         self.company, self._client = company, client
 
     def approved(self, whatsapp_account: str) -> list[WhatsAppTemplate]:
-        route = route_for(self.company)
+        from reckon_sales_agent.conversations.wa_numbers import extra_account
+
+        extra = extra_account(self.company, whatsapp_account)
+        route = route_for(self.company, extra)
         if route.kind == SHARED:
             return FrappeWhatsAppTemplates().approved(whatsapp_account)
         if route.kind != OWN:
             raise ChannelError(RECONNECT)
-        return _cache_get(self.company) or refresh_templates(self.company, self._client)
+        return _cache_get(self.company, extra) or refresh_templates(self.company, self._client, extra)
 
 
 # --------------------------------------------------------------------------- what the thread shows
 
 
-def connection_info(company: str) -> dict:
+def connection_info(company: str, account: str | None = None) -> dict:
     """For the thread: the state of this Company's WhatsApp connection and whether to show "Reconnect WhatsApp"."""
-    kind = route_for(company).kind
+    kind = route_for(company, account).kind
     return {"state": kind, "reconnect": kind in (EXPIRED, DISCONNECTED), "own": kind != SHARED}
 
 

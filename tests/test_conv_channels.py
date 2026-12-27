@@ -552,8 +552,10 @@ class WhatsAppSharedAccountAndInboxTests(unittest.TestCase):
         self.assertIn('"health": _health(doc)', self.read("api_v1_conversations_inboxes.py"))
 
     def test_one_whatsapp_inbox_per_company(self):
-        intake = self.read("conversations/intake.py").split("def default_inbox(", 1)[1].split("\ndef ", 1)[0]
-        self.assertIn("service._company_lock(company)", intake)                # two messages at once make one inbox
+        source = self.read("conversations/intake.py")
+        intake = source.split("def default_inbox(", 1)[1].split("\ndef ", 1)[0]
+        made = source.split("def _new_inbox(", 1)[1].split("\ndef ", 1)[0]
+        self.assertLess(made.index("service._company_lock(company)"), made.index(".insert("))  # two messages at once make one inbox
         self.assertIn("if rows:\n        return rows[0].name", intake)         # an existing inbox is always reused
         ensure = self.read("api_v1_conversations_inboxes.py").split("def ensure_whatsapp_inbox()", 1)[1].split("@frappe.whitelist", 1)[0]
         self.assertIn("inbox_needed(account, existing)", ensure)

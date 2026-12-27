@@ -239,27 +239,50 @@ def default_inbox(company: str, channel_type: str, external_ref: str | None = No
     from an already-connected channel is never dropped. Created under the Company lock: two messages make one inbox."""
     import frappe
 
-    from reckon_sales_agent.conversations import service
 
     rows = frappe.get_all("Conv Inbox", filters={"company": company, "channel_type": channel_type, "enabled": 1},
-                          fields=["name", "external_ref"], order_by="creation asc", limit=50)
+                          fields=["name", "external_ref", "whatsapp_account"], order_by="creation asc", limit=50)
     for row in rows:
-        if external_ref and row.external_ref == external_ref:
+        if external_ref and external_ref in (row.external_ref, row.get("whatsapp_account")):
             return row.name
+    if channel_type == "WhatsApp":
+        from reckon_sales_agent.conversations.wa_numbers import extra_account
+
+        if extra_account(company, external_ref):
+            return _new_inbox(company, channel_type, external_ref, number=True)
+        # the main number never lands in another number's inbox
+        rows = [r for r in rows if not extra_account(company, r.get("whatsapp_account") or r.external_ref)]
     if rows:
         return rows[0].name
+    return _new_inbox(company, channel_type, external_ref)
+
+
+def _new_inbox(company: str, channel_type: str, external_ref: str | None, number: bool = False) -> str:
+    """Make the inbox under the Company lock. ``number``: one for an extra WhatsApp number, named after it."""
+    import frappe
+
+    from reckon_sales_agent.conversations import service
+
     service._company_lock(company)
-    again = frappe.get_all("Conv Inbox", filters={"company": company, "channel_type": channel_type, "enabled": 1},
-                           pluck="name", order_by="creation asc", limit=1)
+    filters = {"company": company, "channel_type": channel_type, "enabled": 1}
+    if number:
+        filters["external_ref"] = external_ref
+    again = frappe.get_all("Conv Inbox", filters=filters, pluck="name", order_by="creation asc", limit=1)
     if again:
         return again[0]
+    title = INBOX_TITLES.get(channel_type, channel_type)
+    if number:
+        phone = frappe.db.get_value("Sales WhatsApp Connection", {"company": company, "whatsapp_account": external_ref},
+                                    "display_phone")
+        title = f"{title} {phone or external_ref}"[:140]
     members = frappe.get_all("Tenant User Assignment", filters={"company": company, "active": 1}, pluck="user", limit=500)
     strategy, agents = legacy_assignment(company)
     ensure_agent_status(company, agents)
-    return frappe.get_doc({"doctype": "Conv Inbox", "company": company, "title": INBOX_TITLES.get(channel_type, channel_type),
+    return frappe.get_doc({"doctype": "Conv Inbox", "company": company, "title": title,
                            "channel_type": channel_type, "enabled": 1, "auto_assignment": strategy,
                            "visibility_mode": "All members", "reopen_window_hours": 72, "assistant_mode": "Off",
-                           "external_ref": external_ref, "members": [{"user": u} for u in sorted(set(members))]}).insert(
+                           "external_ref": external_ref, "whatsapp_account": external_ref if number else None,
+                           "members": [{"user": u} for u in sorted(set(members))]}).insert(
         ignore_permissions=True).name
 
 

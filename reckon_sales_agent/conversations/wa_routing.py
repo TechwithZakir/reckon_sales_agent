@@ -94,8 +94,11 @@ def company_for_account(account: str | None) -> str | None:
 
     if not account:
         return None
-    return resolve_company(account, frappe.get_all("Sales Agent Settings", filters={"whatsapp_account": account},
-                                                   pluck="name", limit=5))
+    companies = frappe.get_all("Sales Agent Settings", filters={"whatsapp_account": account}, pluck="name", limit=5)
+    if frappe.db.table_exists("Sales WhatsApp Connection"):  # a Company's other numbers
+        companies += frappe.get_all("Sales WhatsApp Connection", pluck="company", limit=5,
+                                    filters={"whatsapp_account": account, "status": ["!=", "Disconnected"]})
+    return resolve_company(account, companies)
 
 
 def company_for_target(target: Target) -> str | None:

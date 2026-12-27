@@ -137,10 +137,15 @@ class TemplateOutbound(OutboundMessage):
 
 
 def default_send(company: str, recipient: str, text: str, template: str | None, params: tuple[str, ...] = (),
-                 language: str = "en") -> str | None:
+                 language: str = "en",
+                 account: str | None = None) -> str | None:
     """Send with the Company's own connection when it has one (ES3), else through the shared provider account."""
     from reckon_sales_agent.conversations import wa_connection
+    from reckon_sales_agent.conversations.wa_numbers import extra_account
 
+    extra = extra_account(company, account)
+    if extra:  # one of the Company's other numbers: only ever its own connection, never the main number
+        return wa_connection.send(company, recipient, text, template, params, language, account=extra)
     if wa_connection.route_for(company).kind != wa_connection.SHARED:
         return wa_connection.send(company, recipient, text, template, params, language)
     return shared_send(company, recipient, text, template, params)
@@ -204,7 +209,9 @@ class WhatsAppAdapter:
             args = (inbox.company, recipient, message.text[:4000], message.template)
             language = getattr(message, "template_language", "en")
             extra = ((params,) if params or language != "en" else ()) + ((language,) if language != "en" else ())
-            external = self._sender(*args, *extra)
+            number = inbox.settings.get("whatsapp_account") or inbox.settings.get("external_ref")
+            named = {"account": number} if number and self._sender is default_send else {}
+            external = self._sender(*args, *extra, **named)
         except ChannelError as exc:
             return SendResult(ok=False, external_id=None, error=exc.message_for_user, retryable=False)
         return SendResult(ok=True, external_id=external, error=None)

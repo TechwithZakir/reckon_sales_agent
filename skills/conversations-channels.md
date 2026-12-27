@@ -34,3 +34,4 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
   rows, logs or replies; routing asks `connection_for_account(account)`; the shared account is never written.
 
 - Account choice: a Company only keeps its current WhatsApp account or one it connected itself (`agents/whatsapp_signup.may_use_account`, enforced in the Sales Agent Settings controller); manual setup on the Integrations panel is for the system provider.
+- Several WhatsApp numbers per Company: one main number in settings, the others are connection rows with their own inbox (`conversations/wa_numbers.py`). Anything that sends, reads templates or marks a token expired must name the number, never "the Company's connection".

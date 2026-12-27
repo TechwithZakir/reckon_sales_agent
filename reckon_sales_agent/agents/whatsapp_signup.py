@@ -16,6 +16,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from reckon_sales_agent.conversations.wa_numbers import MAX_NUMBERS
+
 ID = re.compile(r"^\d{5,25}$")
 DOCTYPE = "Sales WhatsApp Connection"
 
@@ -126,11 +128,17 @@ def pick_row(rows_newest_first: list[dict]) -> dict | None:
     return ranked[0][1] if ranked else None
 
 
-def _row(company: str) -> dict | None:
+def _rows(company: str) -> list[dict]:
     import frappe
 
     rows = frappe.get_all(DOCTYPE, filters={"company": company}, limit=20, order_by="modified desc", fields=_FIELDS)
-    return pick_row([dict(r) for r in rows])
+    return [dict(r) for r in rows]
+
+
+def _row(company: str, account: str | None = None) -> dict | None:
+    """The connection for one of the Company's numbers, or its current one when no number is named."""
+    rows = _rows(company)
+    return pick_row([r for r in rows if r.get("whatsapp_account") == account] if account else rows)
 
 
 def _by_phone(phone_number_id: str) -> dict | None:
@@ -141,13 +149,14 @@ def _by_phone(phone_number_id: str) -> dict | None:
     return rows[0] if rows else None
 
 
-def refusal(company: str, mine: dict | None, held: dict | None, phone_number_id: str) -> str | None:
-    """Why a signup must be refused (pure): another Company holds the number, or this Company already has a different
-    connected number. The other Company is never named."""
+def refusal(company: str, mine: list[dict], held: dict | None, phone_number_id: str) -> str | None:
+    """Why a signup must be refused (pure): another Company holds the number, or this Company has no room for one more.
+    ``mine`` are this Company's connections. The other Company is never named."""
     if held and held.get("company") != company and held.get("status") != "Disconnected":
         return "This WhatsApp number is already connected to another Company."
-    if mine and mine.get("status") in ("Connected", "Token expired") and mine.get("phone_number_id") != phone_number_id:
-        return "Your Company already has a WhatsApp number connected. Disconnect it first, then connect the new one."
+    live = [r for r in mine if r.get("status") in ("Connected", "Token expired")]
+    if len(live) >= MAX_NUMBERS and phone_number_id not in [r.get("phone_number_id") for r in live]:
+        return "Your Company has as many WhatsApp numbers as it can have. Disconnect one first."
     return None
 
 
@@ -181,11 +190,32 @@ def status(company: str) -> dict:
     row = _row(company)
     app_status = platform_settings().get("whatsapp_app_status") or "Unknown"
     state = connection_state(row, app_status, now_datetime())
-    return {"state": state.code, "tone": state.tone, "text": state_text(state.code), "can_connect": state.can_connect,
+    numbers = _numbers(company, app_status)
+    can_add = app_status != "Not live" and len([n for n in numbers if n["state"] != DISCONNECTED]) < MAX_NUMBERS
+    return {"numbers": numbers, "can_add": can_add, "state": state.code, "tone": state.tone, "text": state_text(state.code), "can_connect": state.can_connect,
             "can_disconnect": state.can_disconnect, "number": (row or {}).get("display_phone") or "",
             "name": (row or {}).get("verified_name") or "",
             "connected_on": str((row or {}).get("connected_on") or ""),
             "problem": _("The last check did not pass. Connect again.") if row and row.get("last_error") else ""}
+
+
+def _numbers(company: str, app_status: str) -> list[dict]:
+    """Every number of the Company in plain words, the main one first. Never a token."""
+    from frappe.utils import now_datetime
+
+    from reckon_sales_agent.conversations.wa_numbers import main_account
+
+    main, now, out = main_account(company), now_datetime(), []
+    for row in _rows(company):
+        state = connection_state(row, app_status, now)
+        out.append({"account": row.get("whatsapp_account") or "", "number": row.get("display_phone") or "",
+                    "name": row.get("verified_name") or "", "state": state.code, "tone": state.tone,
+                    "main": bool(main and row.get("whatsapp_account") == main), "own": True,
+                    "can_disconnect": state.can_disconnect})
+    if main and not any(n["account"] == main for n in out):  # an account given by the system provider
+        out.append({"account": main, "number": "", "name": main, "state": CONNECTED, "tone": "on", "main": True,
+                    "own": False, "can_disconnect": False})
+    return sorted(out, key=lambda n: not n["main"])
 
 
 def connection_for_account(account: str) -> Connection | None:
@@ -222,8 +252,10 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
     held = _by_phone(phone_number_id)
     taken = frappe.db.get_value("WhatsApp Account", {"phone_id": phone_number_id}, "name")
     owner = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": taken}, "name") if taken else None
-    why = refusal(company, _row(company), held, phone_number_id) or (
+    why = refusal(company, _rows(company), held, phone_number_id) or (
         "This WhatsApp number is already connected to another Company." if owner and owner != company else None)
+    if not why and owner == company and not (held and held.get("company") == company):
+        why = "This number is already set up for your Company."  # a working account set up by hand is left alone
     if why:
         frappe.throw(_(why))
 
@@ -247,8 +279,11 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
               "register_pin": pin, "connected_on": now, "disconnected_on": None, "last_error": None, "last_checked": now,
               "token_expires_on": now + timedelta(seconds=grant.expires_in) if grant.expires_in else None}
     verify = _verify_token()
+    title = f"{company} WhatsApp"
+    if not taken and frappe.db.exists("WhatsApp Account", title[:140]):  # the Company's next number
+        title = f"{company[:100]} WhatsApp {info.display_phone or phone_number_id[-4:]}"
     account_name = taken or frappe.get_doc({
-        "doctype": "WhatsApp Account", "account_name": f"{company} WhatsApp"[:140], "phone_id": phone_number_id,
+        "doctype": "WhatsApp Account", "account_name": title[:140], "phone_id": phone_number_id,
         "business_id": waba_id, "app_id": _app_id(), "token": grant.token, "webhook_verify_token": verify,
         "status": "Active"}).insert(ignore_permissions=True).name
     if taken:  # this Company's own account (checked above): refresh its token and ids
@@ -264,7 +299,7 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
         frappe.get_doc({"doctype": DOCTYPE, **values}).insert(ignore_permissions=True)
 
     settings = frappe.get_doc("Sales Agent Settings", company)
-    settings.whatsapp_account = account_name
+    settings.whatsapp_account = settings.get("whatsapp_account") or account_name  # the main number stays the main one
     settings.whatsapp_enabled = 1
     settings.save(ignore_permissions=True)
     intake.default_inbox(company, "WhatsApp", account_name)
@@ -274,20 +309,22 @@ def finish(company: str, code: str, waba_id: str, phone_number_id: str, client=N
     return account_name
 
 
-def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
+def disconnect(company: str, client=None, now: datetime | None = None, account: str | None = None) -> bool:
     """Stop receiving this Company's WhatsApp messages: unsubscribe (best effort), delete our copy of the token and PIN, keep every conversation. Returns False when there was nothing to disconnect."""
     import frappe
     from frappe.utils import now_datetime
 
     from reckon_sales_agent.providers.whatsapp_signup import SignupError
 
-    row = _row(company)
+    row = _row(company, account)
     if not row or row.get("status") == "Disconnected":
         return False
     now = now or now_datetime()
     token = _token(row["name"])
     try:
-        if token:
+        shared = any(r.get("waba_id") == row["waba_id"] and r.get("status") == "Connected" for r in _rows(company)
+                     if r["name"] != row["name"])
+        if token and not shared:
             _client(client).unsubscribe(token, row["waba_id"])
     except SignupError:
         pass  # an expired token cannot unsubscribe; we still stop using it and delete it
@@ -295,26 +332,28 @@ def disconnect(company: str, client=None, now: datetime | None = None) -> bool:
     doc.update({"status": "Disconnected", "access_token": "", "register_pin": "", "disconnected_on": now,
                 "token_expires_on": None})
     doc.save(ignore_permissions=True)
+    others = [r for r in _rows(company) if r["name"] != row["name"]]
     account = row.get("whatsapp_account")
     if account and frappe.db.exists("WhatsApp Account", account) and _account_token_is_encrypted():
         frappe.db.set_value("WhatsApp Account", account, "token", "")  # its status field is left as the provider app has it
     settings = frappe.get_doc("Sales Agent Settings", company)
     if account and settings.get("whatsapp_account") == account:  # only this connection's own account, never the shared one
-        settings.whatsapp_enabled = 0
-        settings.whatsapp_account = None  # so a number this Company released can move to the Company that owns it
+        following = next((r.get("whatsapp_account") for r in others if r.get("status") == "Connected"), None)
+        settings.whatsapp_enabled = 1 if following else 0
+        settings.whatsapp_account = following  # None lets a released number move to the Company that owns it
         settings.save(ignore_permissions=True)
     _audit(company, "whatsapp_disconnected", {"phone_number_id": row["phone_number_id"]})
     return True
 
 
-def check(company: str, client=None, now: datetime | None = None) -> dict:
+def check(company: str, client=None, now: datetime | None = None, account: str | None = None) -> dict:
     """Ask Meta whether the saved token still works; mark the connection expired when it does not."""
     import frappe
     from frappe.utils import now_datetime
 
     from reckon_sales_agent.providers.whatsapp_signup import SignupError
 
-    row = _row(company)
+    row = _row(company, account)
     if not row or row.get("status") != "Connected":
         return status(company)
     now = now or now_datetime()
@@ -331,13 +370,13 @@ def check(company: str, client=None, now: datetime | None = None) -> dict:
     return status(company)
 
 
-def mark_token_expired(company: str, now: datetime | None = None) -> bool:
+def mark_token_expired(company: str, now: datetime | None = None, account: str | None = None) -> bool:
     """Meta answered 190 or 0 for this Company's token (for example while sending): mark the connection "Token expired" so the page
     offers Reconnect. Idempotent: True only the first time (when the status changed); nothing but ids is logged."""
     import frappe
     from frappe.utils import now_datetime
 
-    row = _row(company)
+    row = _row(company, account)
     if not row or row.get("status") != "Connected":
         return False
     frappe.db.set_value(DOCTYPE, row["name"], {"status": "Token expired", "last_error": "token",

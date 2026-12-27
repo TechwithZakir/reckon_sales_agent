@@ -3,6 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from reckon_sales_agent.agents.whatsapp_signup import may_use_account
+from reckon_sales_agent.conversations.wa_numbers import own_accounts as own_whatsapp_accounts
 from reckon_sales_agent.tenant import is_system_actor
 
 PLAN_FIELDS = ("monthly_discovery_limit", "monthly_research_limit", "monthly_ai_limit", "monthly_message_limit",
@@ -11,13 +12,6 @@ PLAN_FIELDS = ("monthly_discovery_limit", "monthly_research_limit", "monthly_ai_
 AI_FIELDS = ("ai_provider_override", "ai_model_override", "ai_api_key_override", "ai_base_url_override")
 BOUNDS = {"daily_message_limit": (0, 1000), "max_results_per_job": (1, 1000), "max_concurrent_jobs": (1, 5),
           "retention_days": (30, 3650)}
-
-
-def own_whatsapp_accounts(company: str) -> list[str]:
-    """The WhatsApp accounts this Company connected itself (Embedded Signup)."""
-    if not frappe.db.table_exists("Sales WhatsApp Connection"):
-        return []
-    return [a for a in frappe.get_all("Sales WhatsApp Connection", filters={"company": company}, pluck="whatsapp_account") if a]
 
 
 class SalesAgentSettings(Document):

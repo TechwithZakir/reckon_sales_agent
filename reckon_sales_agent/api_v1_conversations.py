@@ -150,8 +150,9 @@ def get_conversation(id: str):
         whatsapp = None
         if doc.inbox and frappe.db.get_value("Conv Inbox", doc.inbox, "channel_type") == "WhatsApp":
             from reckon_sales_agent.conversations import wa_connection
+            from reckon_sales_agent.conversations.wa_numbers import account_of_inbox
 
-            whatsapp = wa_connection.connection_info(c.company)  # {state, reconnect, own}: "Reconnect WhatsApp" when reconnect
+            whatsapp = wa_connection.connection_info(c.company, account_of_inbox(c.company, doc.inbox))  # {state, reconnect, own}: "Reconnect WhatsApp" when reconnect
         return {"whatsapp": whatsapp, "id": doc.name, "number": doc.display_id, "title": doc.title, "inbox": doc.inbox, "status": doc.status,
                 "priority": doc.priority or "None", "assigned_to": doc.assigned_to, "team": doc.team,
                 "snoozed_until": service.iso(doc.snoozed_until), "ai_mode": doc.ai_mode, "handoff_reason": doc.handoff_reason,

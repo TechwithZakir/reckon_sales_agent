@@ -365,7 +365,8 @@ class NoSecretsLeak(Base):
         self.assertEqual(conn.token, TOKEN_A)
         self.assert_no_secret(repr(conn) + repr(TokenGrant(TOKEN_A, 100)) + str(conn), TOKEN_A)
         self.assertEqual(set(self.SU.status(CO_A)), {"state", "tone", "text", "can_connect", "can_disconnect", "number", "name",
-                                                     "connected_on", "problem"})
+                                                     "connected_on", "problem", "numbers", "can_add"})
+        self.assert_no_secret(json.dumps(self.SU.status(CO_A), default=str), TOKEN_A)
 
     def test_the_provider_adapter_has_no_logging_and_the_agent_never_formats_a_token_into_text(self):
         provider = read("providers", "whatsapp_signup.py")

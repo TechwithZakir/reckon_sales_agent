@@ -164,3 +164,14 @@ A Company connects its own number with **Connect WhatsApp with Facebook**. Picki
 and the manual token steps are shown to the system provider only, and the server refuses a Company that tries to set an
 account it did not connect itself (`may_use_account`). An account nobody holds yet may be the platform's own or one another
 Company released.
+
+## Several numbers in one Company
+
+- A Company may have up to 5 numbers. **Connect** adds a number; it never replaces the one already there.
+- The **main number** (`Sales Agent Settings.whatsapp_account`) is used by campaigns and new outgoing chats. Disconnecting it
+  promotes another connected number of the Company.
+- Each added number gets its own inbox (`WhatsApp +…`), created with the assistant **off**. A reply, and its templates, always
+  use the number the customer wrote to; a disconnected extra number is refused, never answered from the main one.
+- Code: `conversations/wa_numbers.py`. No schema change and no migration: the extra numbers are the existing
+  `Sales WhatsApp Connection` rows.
+- Not built: choosing which number a campaign sends from.

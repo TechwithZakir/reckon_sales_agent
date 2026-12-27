@@ -6182,3 +6182,11 @@ Read it,পড়ুন
 Connect your own WhatsApp number with the Connect button. Only your system provider can choose an account for you.,কানেক্ট বোতাম দিয়ে আপনার নিজের WhatsApp নম্বর যুক্ত করুন। শুধু আপনার সিস্টেম প্রদানকারী আপনার জন্য অ্যাকাউন্ট বেছে দিতে পারেন।
 Connect your number,আপনার নম্বর যুক্ত করুন
 "This Company now uses the WhatsApp account {0}. Connecting a number switches to the new one, and messages sent to the old number stop arriving here. Continue?","এই কোম্পানি এখন {0} WhatsApp অ্যাকাউন্ট ব্যবহার করছে। নতুন নম্বর যুক্ত করলে সেটিতে বদলে যাবে, আর পুরোনো নম্বরে পাঠানো বার্তা এখানে আসা বন্ধ হবে। চালিয়ে যাবেন?"
+Main number,প্রধান নম্বর
+Your WhatsApp numbers,আপনার WhatsApp নম্বরগুলো
+Add another number,আরেকটি নম্বর যুক্ত করুন
+Replies go out from the number the customer wrote to. Campaigns and new chats use the main number. Turn the assistant on for each number's inbox.,"গ্রাহক যে নম্বরে লিখেছেন, উত্তর সেই নম্বর থেকেই যায়। ক্যাম্পেইন ও নতুন চ্যাট প্রধান নম্বর ব্যবহার করে। প্রতিটি নম্বরের ইনবক্সে সহকারী আলাদাভাবে চালু করুন।"
+Disconnect {0}? Your conversations are kept.,{0} সংযোগ বিচ্ছিন্ন করবেন? আপনার কথোপকথন রাখা হবে।
+This number is already set up for your Company.,এই নম্বরটি আপনার কোম্পানিতে আগে থেকেই যুক্ত আছে।
+Your Company has as many WhatsApp numbers as it can have. Disconnect one first.,আপনার কোম্পানিতে সর্বোচ্চ সংখ্যক WhatsApp নম্বর আছে। আগে একটি বিচ্ছিন্ন করুন।
+Disconnected,বিচ্ছিন্ন

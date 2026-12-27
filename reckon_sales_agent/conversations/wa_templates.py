@@ -13,6 +13,7 @@ from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.conversations import i18n, wa_connection
 from reckon_sales_agent.conversations.errors import ChannelError
 from reckon_sales_agent.conversations.i18n import Msg
+from reckon_sales_agent.conversations.wa_numbers import extra_account
 from reckon_sales_agent.providers.whatsapp_templates import (
     TemplateSource,
     WhatsAppTemplate,
@@ -36,7 +37,7 @@ def _context(company: str, conversation: str):
     account = frappe.db.get_value("Conv Inbox", inbox.name, "whatsapp_account")
     # One Company per WhatsApp account: an account that belongs to another Company is never used.
     owner = frappe.db.get_value("Sales Agent Settings", {"whatsapp_account": account}, "name") if account else None
-    if not account or owner != company:
+    if not account or (owner != company and not (owner is None and extra_account(company, account))):
         raise ValidationFailed(NO_ACCOUNT)
     return conv, inbox, account, service
 
@@ -47,14 +48,15 @@ def list_templates(company: str, conversation: str, actor: str, source: Template
     service.authorize(company, actor, "view", conversation)
     conv, inbox, account, _service = _context(company, conversation)
     window = messages._window(company, conv, inbox, service.utcnow())
-    info = wa_connection.connection_info(company)
+    extra = extra_account(company, account)
+    info = wa_connection.connection_info(company, extra)
     try:
         approved = (source or wa_connection.CompanyTemplates(company)).approved(account)
     except ChannelError as exc:  # the connection needs to be made again, or Meta said no: the thread explains it
         if not info["reconnect"]:
             raise ValidationFailed(exc.message_for_user) from None
         approved = []
-        info = wa_connection.connection_info(company)
+        info = wa_connection.connection_info(company, extra)
     items = [{"name": t.name, "language": t.language, "category": t.category, "body": t.body, "params": t.params,
               "preview": t.preview()} for t in approved]
     return {"items": items, "window_open": bool(window.open), "reason": i18n.shown(window.reason), "connection": info}
@@ -65,14 +67,15 @@ def refresh_templates(company: str, conversation: str, actor: str, source: Templ
     from reckon_sales_agent.conversations import service
 
     service.authorize(company, actor, "reply", conversation)
-    _context(company, conversation)
+    _conv, _inbox, account, _service = _context(company, conversation)
     if source is None:
+        extra = extra_account(company, account)
         try:
             wa_connection.forget_templates(company)
-            if wa_connection.route_for(company).kind == wa_connection.OWN:
-                wa_connection.refresh_templates(company)
+            if wa_connection.route_for(company, extra).kind == wa_connection.OWN:
+                wa_connection.refresh_templates(company, account=extra)
         except ChannelError as exc:
-            if not wa_connection.connection_info(company)["reconnect"]:
+            if not wa_connection.connection_info(company, extra)["reconnect"]:
                 raise ValidationFailed(exc.message_for_user) from None
     return list_templates(company, conversation, actor, source)
 

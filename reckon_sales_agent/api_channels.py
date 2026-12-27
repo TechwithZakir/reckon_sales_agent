@@ -609,12 +609,10 @@ def _wa_accounts(company: str) -> list[dict]:
                            pluck="whatsapp_account")
     filters = [["name", "not in", taken or [""]]]
     if not _is_vendor():
-        from reckon_sales_agent.reckon_sales_agent.doctype.sales_agent_settings.sales_agent_settings import (
-            own_whatsapp_accounts,
-        )
+        from reckon_sales_agent.conversations.wa_numbers import own_accounts
 
         current = frappe.db.get_value("Sales Agent Settings", company, "whatsapp_account")
-        mine = [a for a in [current, *own_whatsapp_accounts(company)] if a]
+        mine = [a for a in [current, *own_accounts(company)] if a]
         filters.append(["name", "in", mine or [""]])
     return frappe.get_all("WhatsApp Account", filters=filters, fields=["name", "account_name", "status"],
                           order_by="name asc", limit=50)
@@ -686,24 +684,24 @@ def whatsapp_connection() -> dict:
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=300)
-def whatsapp_disconnect() -> dict:
+def whatsapp_disconnect(account: str | None = None) -> dict:
     """Stop WhatsApp for this Company: unsubscribe, delete the token, keep every conversation."""
     from reckon_sales_agent.agents.whatsapp_signup import disconnect, status
 
     _require_manager()
-    disconnect(current_company())
+    disconnect(current_company(), account=str(account or "") or None)  # only ever one of this Company's own
     frappe.db.commit()
     return status(current_company())
 
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=300)
-def whatsapp_check() -> dict:
+def whatsapp_check(account: str | None = None) -> dict:
     """Ask Meta whether this Company's connection still works."""
     from reckon_sales_agent.agents.whatsapp_signup import check
 
     _require_manager()
-    out = check(current_company())
+    out = check(current_company(), account=str(account or "") or None)
     frappe.db.commit()
     return out
 
