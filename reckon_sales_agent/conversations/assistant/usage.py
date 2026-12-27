@@ -417,8 +417,10 @@ def run_for_message(company: str, conversation: str, message: str) -> None:
         full = replace(answer, text=customer_text(answer, ctx.base_url, ctx.allowed_hosts))
         outcome = messages.queue_assistant_reply(company, conversation, full, decision)
         shown = {"Queued": "Sent", "Pending approval": "Drafted"}.get(outcome.status, "Blocked")
-        update_answer(company, answer.answer_id, decision=shown, message=outcome.message or message,
-                      decision_reason=(outcome.reason or ", ".join(decision.reasons))[:140])
+        changed = {"decision": shown, "message": outcome.message or message}
+        if outcome.status != "Queued":       # sent as decided: keep the reason already recorded (it says why it fell back)
+            changed["decision_reason"] = (outcome.reason or ", ".join(decision.reasons))[:140]
+        update_answer(company, answer.answer_id, **changed)
         if outcome.message:
             move_sale_on(company, conversation, message, answer.text)
         if "outside_business_hours" in decision.reasons:

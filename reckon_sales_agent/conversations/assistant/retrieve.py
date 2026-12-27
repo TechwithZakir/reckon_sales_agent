@@ -46,9 +46,21 @@ def chunk_tokens(chunk: dict) -> list[str]:
     return tokens
 
 
+def _singular(token: str) -> str:
+    """"salaries" -> "salary", "records" -> "record" (English plurals only; anything else is returned unchanged)."""
+    if len(token) > 4 and token.isascii() and token.endswith("ies"):
+        return token[:-3] + "y"
+    if len(token) > 3 and token.isascii() and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
 def _matches(token: str, doc_tokens: list[str]) -> float:
     """Exact count; a word of three letters or more also matches by its start (a suffix after it) at half weight."""
     exact = doc_tokens.count(token)
+    single = _singular(token)
+    if not exact and single != token:
+        token, exact = single, doc_tokens.count(single)
     if exact or len(token) < 3:
         return float(exact)
     return 0.5 * sum(1 for t in doc_tokens if t.startswith(token) and len(t) <= len(token) + 5)

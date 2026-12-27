@@ -36,3 +36,5 @@ Lessons
 - The scripted model is extractive: Banglish is scored at retrieval level in the eval set.
 - No sources, no answer: `tests/test_conv_rag_eval.py` `NoSources` fails if any question is answered or calls the model with nothing to cite.
 - Website crawl: `knowledge.discover_pages` (start page links + sitemap, same host) then one `Web page` source per page; per-page reading keeps the robots and SSRF checks of `fetch_web`. `max_ai_turns_per_conversation` 0 = no limit (`graph.turn_cap`); plan quota and `daily_ai_cap` still apply.
+
+- Search folds English plurals (salaries finds salary). A price question whose best passages state no amount searches again for passages that do (graph.with_prices).

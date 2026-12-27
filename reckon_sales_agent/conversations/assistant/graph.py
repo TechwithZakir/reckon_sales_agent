@@ -182,6 +182,22 @@ def turn_cap(settings: dict) -> int:
     return int(value) or NO_TURN_LIMIT
 
 
+MONEY = re.compile(r"(?:৳|\$|€|£|\b(?:BDT|USD|Tk)\b\.?)\s?\d")
+PRICE_SEARCH = "plan price per month per year"      # words that price tables use, whatever the customer called it
+PRICE_CANDIDATES = 40
+
+
+def with_prices(passages: list[Passage], ports: Ports, question: str, language: str) -> list[Passage]:
+    """For a price question whose best passages state no amount: put the passages that do in front. A page often calls it
+    "Pricing" and writes the figures far from the word "price". Passages whose amount comes early (a plan's headline) first."""
+    if any(MONEY.search(p.text) for p in passages):
+        return passages
+    found = ports.search(f"{question} {PRICE_SEARCH}", language, PRICE_CANDIDATES)
+    priced = sorted(((MONEY.search(p.text), p) for p in found), key=lambda x: x[0].start() if x[0] else len(x[1].text))
+    priced = [p for m, p in priced if m][:MAX_PASSAGES]
+    return (priced + [p for p in passages if p.chunk not in {x.chunk for x in priced}])[:MAX_PASSAGES]
+
+
 def has_price(passages: list[Passage]) -> bool:
     return any(any(ch.isdigit() for ch in p.text) for p in passages)
 
@@ -298,6 +314,9 @@ def retrieve(state: State, ports: Ports) -> State:
         if found and found[0].score >= floor:
             state.passages, state.retrieval_score = found, found[0].score
             state.intents |= classify_intents(follow, None) & {"pricing"}      # a "yes" to a price stays a price question
+    if "pricing" in state.intents and not state.data_passages and state.passages:
+        state.passages = with_prices(state.passages, ports, c.question, wanted)
+        state.retrieval_score = max(p.score for p in state.passages)
     if state.data_passages:       # the customer's own records come first; help passages are kept only when they match well
         state.passages = state.data_passages + [p for p in state.passages if p.score >= floor][:MAX_PASSAGES - 1]
         state.retrieval_score = 1.0
