@@ -33,8 +33,10 @@ mkdir -p "$STATE_DIR"
 
 # 1. preflight
 [ -z "$(git -C "apps/$APP" status --porcelain)" ] || fail "apps/$APP has local changes. Commit or discard them first."
-git -C "apps/$APP" fetch origin main
-TARGET="$(git -C "apps/$APP" rev-parse origin/main)"
+# bench get-app names the remote "upstream"; a hand-made clone names it "origin". GIT_REMOTE overrides.
+REMOTE="${GIT_REMOTE:-$(git -C "apps/$APP" remote | grep -qx origin && echo origin || echo upstream)}"
+git -C "apps/$APP" fetch "$REMOTE" main
+TARGET="$(git -C "apps/$APP" rev-parse FETCH_HEAD)"
 CURRENT="$(git -C "apps/$APP" rev-parse HEAD)"
 echo "Current $CURRENT -> target $TARGET"
 if [ "${CI_CONFIRMED:-no}" != "yes" ]; then
@@ -54,7 +56,7 @@ echo "$CURRENT" > "$STATE_DIR/previous_commit"
 date -u +%FT%TZ > "$STATE_DIR/previous_commit_recorded_at"
 
 # 4. update and migrate
-run git -C "apps/$APP" pull --ff-only origin main
+run git -C "apps/$APP" pull --ff-only "$REMOTE" main
 for site in $SITES; do
   run bench --site "$site" migrate
 done

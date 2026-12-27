@@ -145,6 +145,18 @@ class ScriptTests(unittest.TestCase):
         self.assertTrue(any("secret" in n for n in failed))
         self.assertEqual(st.main(["--base-url", "http://insecure.example"]), 2)
 
+    def test_smoke_test_accepts_a_503_only_from_a_webhook_that_is_switched_off(self):
+        st = load("smoke_test")
+
+        def webhook(reply):
+            def fetcher(url, method="GET", data=None, headers=None, timeout=20):
+                return (503, reply) if "media_event" in url else (403, "{}")
+
+            return dict((n, ok) for n, ok, _d in st.run_checks("https://s.test", fetcher=fetcher))["unsigned webhook is refused"]
+
+        self.assertTrue(webhook('{"message":{"reason":"This address is not switched on."}}'))
+        self.assertFalse(webhook("<html>Service Unavailable</html>"))
+
 
 class ScannerTests(unittest.TestCase):
     def test_secret_scan_finds_real_shapes_and_ignores_placeholders(self):

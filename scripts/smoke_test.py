@@ -64,7 +64,8 @@ def run_checks(base: str, token: str = "", fetcher=fetch) -> list[tuple[str, boo
     status, body = fetcher(f"{base}/api/method/reckon_sales_agent.api_v1_webhooks.media_event", "POST", b"{}",
                            {"Content-Type": "application/json"})
     bodies.append(body)
-    check("unsigned webhook is refused", status in (400, 401, 403, 429), f"status {status}")
+    off = status == 503 and "This address is not switched on." in body    # no signing secret set: refused all the same
+    check("unsigned webhook is refused", off or status in (400, 401, 403, 429), f"status {status}")
 
     if token:
         status, body = fetcher(f"{base}/api/method/reckon_sales_agent.api_v1_ops.get_dashboard",
