@@ -134,7 +134,7 @@
 					: p.state === "warn" ? ["warn", __("Needs attention: no website is allowed yet")] : ["off", __("Not connected")]; } },
 		{ key: "whatsapp", cat: "messaging", name: "WhatsApp", glyph: "whatsapp", color: "#16a34a",
 			desc: __("WhatsApp Business Cloud API: replies, templates, opt-ins"),
-			state: (d) => !d.whatsapp.installed ? ["na", __("App not installed")] : d.whatsapp.enabled && d.whatsapp.account ? ["on", d.whatsapp.account] : d.whatsapp.enabled ? ["warn", __("Choose an account")] : ["off", __("Off")] },
+			state: (d) => !d.whatsapp.installed ? ["na", __("App not installed")] : d.whatsapp.enabled && d.whatsapp.account ? ["on", d.whatsapp.account] : d.whatsapp.enabled ? ["warn", d.is_vendor ? __("Choose an account") : __("Connect your number")] : ["off", __("Off")] },
 		{ key: "whatchimp", cat: "messaging", name: "WhatChimp", glyph: "whatsapp", color: "#25d366",
 			desc: __("WhatsApp text messages through WhatChimp, inside the 24-hour window"),
 			state: (d) => d.whatsapp.provider === "WhatChimp" ? (d.values.whatchimp_api_token ? ["on", __("Sending")] : ["warn", __("Needs a token")]) : ["off", __("Not used")] },
@@ -445,6 +445,13 @@ function social(d, platforms, onText) {
 
 		// Embedded Signup v4. Meta sends the one-time code (it lives 5 minutes) and the window message with the ids separately and in
 		// either order: finish only when both are here, and say so plainly when the time runs out or the person cancels.
+		// A Company already using an account it did not connect here would move to the new number: say so first.
+		wa_start() {
+			const wa = this.data.whatsapp;
+			if (!wa.account || !wa.connection || wa.connection.state !== "not_connected") return this.wa_signup();
+			return frappe.confirm(__("This Company now uses the WhatsApp account {0}. Connecting a number switches to the new one, and messages sent to the old number stop arriving here. Continue?", [e(wa.account)]), () => this.wa_signup());
+		}
+
 		wa_signup() {
 			const WINDOW_MS = 5 * 60 * 1000;
 			const pending = { code: null, waba: null, phone: null, busy: false, timer: null };
@@ -870,9 +877,9 @@ function social(d, platforms, onText) {
 					+ `<div class="sch-note small">${__("Sign in, pick or create your number in Meta, then return here. You keep your own WhatsApp account. Meta charges you directly: add your own payment method in WhatsApp Manager (we cannot pay for it).")}</div>`))
 					+ this.section(__("Account"), this.fields([
 					{ f: "whatsapp_enabled", type: "check", label: __("Send and receive WhatsApp messages") },
-					{ f: "whatsapp_account", type: "link", label: __("WhatsApp account"), options: d.whatsapp.accounts.map((a) => a.name), create: "/desk/whatsapp-account/new", create_label: __("New WhatsApp Account") },
+					...(d.is_vendor ? [{ f: "whatsapp_account", type: "link", label: __("WhatsApp account"), options: d.whatsapp.accounts.map((a) => a.name), create: "/desk/whatsapp-account/new", create_label: __("New WhatsApp Account") }] : []),
 				]))
-					+ this.section(__("Accounts available to you"), d.whatsapp.accounts.length
+					+ (!d.is_vendor ? "" : this.section(__("Accounts available to you"), d.whatsapp.accounts.length
 						? d.whatsapp.accounts.map((a) => `<div class="sch-kv"><span>${e(a.account_name || a.name)}</span><b>${e(a.status || "")}</b></div>`).join("")
 						: `<div class="sch-muted">${__("No WhatsApp account is free for this Company yet. Use the field above, or Connect with Facebook.")}</div>`)
 					+ this.section(__("Paste into Meta: WhatsApp, Configuration"), this.copy_row(__("Webhook callback URL"), d.whatsapp.webhook)
@@ -883,7 +890,7 @@ function social(d, platforms, onText) {
 						[false, __("Choose it above and save. Tick Is Default Outgoing only if it is your only account; this setting takes priority over the default.")],
 						[false, __("Paste the callback address above into Meta, with the verify token, and subscribe to messages and message_template_status_update.")],
 						[false, __("Serve the site over HTTPS, in production mode: Meta refuses webhooks otherwise.")],
-					]))
+					])))
 					+ `<div class="sch-note small">${__("After a customer writes, you can reply freely for 24 hours; after that only an approved template can be sent.")}</div>`;
 			case "facebook":
 			case "instagram":
@@ -1006,7 +1013,7 @@ function social(d, platforms, onText) {
 		}
 
 		bind(p, key, d) {
-			p.find(".sch-wa-signup").on("click", () => this.wa_signup());
+			p.find(".sch-wa-signup").on("click", () => this.wa_start());
 			p.find(".sch-wa-check").on("click", () => this.call("whatsapp_check").then(() => this.load()));
 			p.find(".sch-wa-disconnect").on("click", () => frappe.confirm(
 				__("Disconnect this WhatsApp number? Your conversations are kept."),

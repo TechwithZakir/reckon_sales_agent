@@ -6179,3 +6179,6 @@ Website address,ওয়েবসাইটের ঠিকানা
 Most pages to read (up to 50),সর্বোচ্চ যত পেজ পড়া হবে (৫০ পর্যন্ত)
 Read it,পড়ুন
 "{0} pages added, {1} already there","{0}টি পেজ যোগ হয়েছে, {1}টি আগে থেকেই ছিল"
+Connect your own WhatsApp number with the Connect button. Only your system provider can choose an account for you.,কানেক্ট বোতাম দিয়ে আপনার নিজের WhatsApp নম্বর যুক্ত করুন। শুধু আপনার সিস্টেম প্রদানকারী আপনার জন্য অ্যাকাউন্ট বেছে দিতে পারেন।
+Connect your number,আপনার নম্বর যুক্ত করুন
+"This Company now uses the WhatsApp account {0}. Connecting a number switches to the new one, and messages sent to the old number stop arriving here. Continue?","এই কোম্পানি এখন {0} WhatsApp অ্যাকাউন্ট ব্যবহার করছে। নতুন নম্বর যুক্ত করলে সেটিতে বদলে যাবে, আর পুরোনো নম্বরে পাঠানো বার্তা এখানে আসা বন্ধ হবে। চালিয়ে যাবেন?"

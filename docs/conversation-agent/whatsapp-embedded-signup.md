@@ -157,3 +157,10 @@ an audit row or an error; that a number held by another Company is refused witho
 reconnect are for managers only and that the Company never comes from the request; and that the shared Default WhatsApp - RTL
 account is unchanged. It does **not** prove Meta's behaviour, real encryption at rest, database unique indexes, or the real
 webhook path: those need the sandbox acceptance run (`docs/conversation-agent/acceptance-checklist.md`).
+
+## Who may choose the WhatsApp account
+
+A Company connects its own number with **Connect WhatsApp with Facebook**. Picking an account by hand, the webhook address
+and the manual token steps are shown to the system provider only, and the server refuses a Company that tries to set an
+account it did not connect itself (`may_use_account`). An account nobody holds yet may be the platform's own or one another
+Company released.

@@ -32,3 +32,5 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
 - **Per-Company WhatsApp (ES1)**: Graph calls only in `providers/whatsapp_signup.py` (fake transport); `agents/whatsapp_signup.py`
   orchestrates and keeps the pure `connection_state`; token and PIN live in `Sales WhatsApp Connection` Password fields and never in audit
   rows, logs or replies; routing asks `connection_for_account(account)`; the shared account is never written.
+
+- Account choice: a Company only keeps its current WhatsApp account or one it connected itself (`agents/whatsapp_signup.may_use_account`, enforced in the Sales Agent Settings controller); manual setup on the Integrations panel is for the system provider.

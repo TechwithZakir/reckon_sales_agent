@@ -73,6 +73,13 @@ class Connection:
     token: str = field(default="", repr=False)   # never shown in a log or a repr
 
 
+def may_use_account(account: str | None, current: str | None, own: list[str], system: bool) -> bool:
+    """May this person set the Company's WhatsApp account to ``account``? (pure)
+
+    The system provider may pick any. A Company may only keep the one it uses, switch it off, or use one it connected itself."""
+    return not account or system or account == current or account in own
+
+
 def check_ids(code: str, waba_id: str, phone_number_id: str) -> None:
     """Raise a ValidationError when the values Meta sent us are not what a signup returns."""
     import frappe

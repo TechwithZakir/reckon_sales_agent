@@ -601,13 +601,23 @@ def save_platform_settings(data: str | dict) -> dict:
 
 
 def _wa_accounts(company: str) -> list[dict]:
-    """The WhatsApp accounts on this site that no other Company has taken."""
+    """The WhatsApp accounts this person may choose for the Company. The system provider sees every account no other
+    Company has taken; a Company sees only the one it uses now and those it connected itself."""
     if "frappe_whatsapp" not in frappe.get_installed_apps() or not frappe.db.exists("DocType", "WhatsApp Account"):
         return []
     taken = frappe.get_all("Sales Agent Settings", filters={"whatsapp_account": ["is", "set"], "name": ["!=", company]},
                            pluck="whatsapp_account")
-    return frappe.get_all("WhatsApp Account", filters={"name": ["not in", taken or [""]]},
-                          fields=["name", "account_name", "status"], order_by="name asc", limit=50)
+    filters = [["name", "not in", taken or [""]]]
+    if not _is_vendor():
+        from reckon_sales_agent.reckon_sales_agent.doctype.sales_agent_settings.sales_agent_settings import (
+            own_whatsapp_accounts,
+        )
+
+        current = frappe.db.get_value("Sales Agent Settings", company, "whatsapp_account")
+        mine = [a for a in [current, *own_whatsapp_accounts(company)] if a]
+        filters.append(["name", "in", mine or [""]])
+    return frappe.get_all("WhatsApp Account", filters=filters, fields=["name", "account_name", "status"],
+                          order_by="name asc", limit=50)
 
 
 def _outgoing_address(settings) -> str:
