@@ -168,3 +168,8 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - 2026-12-26: the assistant no longer hands over just because it cannot answer. It sends a fixed "tell me more, or ask for a person" text; hand-over stays for a request for a person, sensitive topics, price and own-records questions, caps and AI failures. A sent reply also no longer sticks on "Sending".
 - 2026-12-26: a handed-over conversation has a "Let the assistant answer again" button (`service.hand_back`, needs `set_status`, audited).
 - 2026-12-26: Support assistant can read a whole website (`admin.crawl_website`, one Web page source per page, max 50, allowed hosts and robots.txt only) and has a "Write it yourself" button; answers per conversation accept 0 = no limit.
+
+- 2026-12-27 (deployed to erpdev and production, with backups): price questions find plural words and the passages that state prices (`ac744f8`); a client connects only their own WhatsApp number and cannot pick an account that is not theirs (`87ba9eb`); a Company can have up to 5 WhatsApp numbers, each with its own inbox (`b971cfd`). Not tried with a real second number.
+- 2026-12-28 (pushed, **not deployed**): a customer who writes again more than a day after a hand-over is answered again, and a weak search match (not about price) goes to the model, which must still cite a passage (`a7b5d96`).
+- [ ] WhatsApp delivery: on 2026-12-27 Meta sent no webhook calls after about 16:10 Dhaka (checked up to 19:36); cause unknown.
+- [ ] Security: `enforce_webhook_signature` is not wired into a request hook, so WhatsApp webhook signatures are not checked. Check whether `wa_routing.note_webhook_targets` (receipts, template events) is wired too.
