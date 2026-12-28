@@ -23,7 +23,7 @@ from reckon_sales_agent.conversations.assistant.policy import topic_blocked
 from reckon_sales_agent.conversations.helpcenter.render import url_host
 from reckon_sales_agent.conversations.types import AssistantAnswer, CitationRef, Passage
 
-MAX_ANSWER_CHARS = 1200
+MAX_ANSWER_CHARS = 1500
 BENGALI_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 URL = re.compile(r"(?:https?://|www\.)[^\s<>()\[\]\"']+", re.I)
 MD_LINK = re.compile(r"\[([^\]\n]{1,200})\]\(\s*([^)\s]{1,2000})[^)]*\)")

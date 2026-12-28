@@ -46,9 +46,10 @@ from reckon_sales_agent.conversations.assistant.whatsapp import WhatsAppFacts, a
 from reckon_sales_agent.conversations.helpcenter.search import query_terms
 from reckon_sales_agent.conversations.types import AssistantAnswer, Passage, SendDecision, SendFacts
 
-MAX_PASSAGES = 5
-PASSAGE_CHARS = 700
-PASSAGES_TOTAL_CHARS = 3600
+MAX_PASSAGES = 8
+PASSAGE_CHARS = 1200
+PASSAGES_TOTAL_CHARS = 8000
+PROFILE_PASSAGES = 2      # who the business is, sent with every ordinary question
 HISTORY_TURNS = 16
 HISTORY_CHARS = 500
 FOLLOW_UP_TERMS = 4      # a message with fewer search words than this may be a follow-up ("yes", "and the second one?")
@@ -224,6 +225,13 @@ def with_prices(passages: list[Passage], ports: Ports, question: str, language: 
     return (priced + [p for p in passages if p.chunk not in {x.chunk for x in priced}])[:MAX_PASSAGES]
 
 
+def with_profile(found: list[Passage], profile: list[Passage]) -> list[Passage]:
+    """The search results with the business's own description after them, so a general question ("how would AI help us?")
+    can be answered and tied to what the business offers. Never more than ``MAX_PASSAGES``."""
+    extra = [p for p in profile if p.chunk not in {x.chunk for x in found}]
+    return found[:MAX_PASSAGES - len(extra)] + extra
+
+
 def has_price(passages: list[Passage]) -> bool:
     return any(any(ch.isdigit() for ch in p.text) for p in passages)
 
@@ -357,6 +365,8 @@ def retrieve(state: State, ports: Ports) -> State:
     if "pricing" in state.intents and not state.data_passages and state.passages:
         state.passages = with_prices(state.passages, ports, c.question, wanted)
         state.retrieval_score = max(p.score for p in state.passages)
+    if callable(overview) and not state.data_passages and "pricing" not in state.intents:
+        state.passages = with_profile(state.passages, overview(wanted, PROFILE_PASSAGES))
     if state.data_passages:       # the customer's own records come first; help passages are kept only when they match well
         state.passages = state.data_passages + [p for p in state.passages if p.score >= floor][:MAX_PASSAGES - 1]
         state.retrieval_score = 1.0
@@ -384,7 +394,7 @@ def generate(state: State, ports: Ports) -> State:
     where = getattr(ports, "journey", None)
     values.update(journey_values(where() if callable(where) else None))
     run = runner.run(data_skills.ANSWER_SKILL if state.data_passages else "support-answer", values, frozenset({"company_notes", "passages", "contact_history", "next_step", "conversation", "question"}),
-                     AnswerOut, LANGUAGE_NAME[state.reply_language], 700)
+                     AnswerOut, LANGUAGE_NAME[state.reply_language], 1000)
     state.skill_pin, state.calls = run.skill_pin, state.calls + run.calls
     state.chars_in += sum(len(v) for v in values.values()) * max(run.calls, 1)
     if run.data is None:

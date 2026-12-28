@@ -5,6 +5,7 @@ from conv_assistant_fakes import FakeMeter, FakePorts, not_answered
 
 from reckon_sales_agent.conversations.assistant import graph, retrieve
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
+from reckon_sales_agent.conversations.types import Passage
 
 AUTO = {"inbox_mode": "Auto reply", "settings": {"auto_reply_enabled": 1}}
 
@@ -70,6 +71,22 @@ class Answers(unittest.TestCase):
         ports.search = lambda *a: self.fail("an overview question must not be word-searched")
         a = graph.run_answer("Acme", "C1", "M1", "trace", ports)
         self.assertEqual((asked, a.decision.outcome, a.text), (["en"], "auto", "We deliver goods in Dhaka."))
+
+    def test_an_ordinary_question_also_carries_who_the_business_is_but_a_price_question_does_not(self):
+        for words, expected in (("How long does delivery take in Dhaka?", [graph.PROFILE_PASSAGES]), ("What is the delivery price?", [])):
+            ports = FakePorts(question=words, llm=FakeSupportLLM(script=[good()]), **AUTO)
+            asked = []
+            ports.overview = lambda language, k, asked=asked: asked.append(k) or []
+            graph.run_answer("Acme", "C1", "M1", "trace", ports)
+            self.assertEqual(asked, expected, words)
+
+    def test_the_profile_is_added_once_and_never_pushes_past_the_limit(self):
+        def p(chunk):
+            return Passage(chunk=chunk, ref_doctype="", ref_name="", title=chunk, heading=None, text="x", url=None, score=1.0, language="en")
+
+        found = [p(str(i)) for i in range(graph.MAX_PASSAGES)]
+        merged = graph.with_profile(found, [p("0"), p("about")])
+        self.assertEqual([x.chunk for x in merged], [str(i) for i in range(graph.MAX_PASSAGES - 1)] + ["about"])
 
     def test_overview_pages_are_home_and_about_in_the_customers_language(self):
         def chunk(url, position=0, text="x" * 200, language="en"):

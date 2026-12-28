@@ -176,3 +176,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - 2026-12-28 (deployed to erpdev and app.reckon.tech): "Hello, anyone there?" gets a plain greeting instead of a search, so it no longer describes unrelated pages (support-answer 1.4.2).
 - 2026-12-28 (deployed to erpdev and app.reckon.tech): a Company with several Facebook Pages gets one Messenger inbox per Page, so a reply leaves from the Page written to (it used to use the first Page). A new inbox starts with the assistant off.
 - 2026-12-28 (pushed, **not deployed**): "tell me about your business" is answered from the home, About, services and modules pages instead of a word search, speaking as "we" (support-answer 1.5.0).
+- 2026-12-28 (pushed, **not deployed**): replies read like a chat assistant (support-answer 1.6.0): direct, conversational, general advice allowed, business facts still only from passages; up to 8 passages plus the company profile.
