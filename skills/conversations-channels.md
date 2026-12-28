@@ -35,3 +35,4 @@ Recipes for working on `conversations/channels/*` and `conversations/widget/*`.
 
 - Account choice: a Company only keeps its current WhatsApp account or one it connected itself (`agents/whatsapp_signup.may_use_account`, enforced in the Sales Agent Settings controller); manual setup on the Integrations panel is for the system provider.
 - Several WhatsApp numbers per Company: one main number in settings, the others are connection rows with their own inbox (`conversations/wa_numbers.py`). Anything that sends, reads templates or marks a token expired must name the number, never "the Company's connection".
+- Several Facebook Pages: each Page has its own Messenger inbox (made on its first message, assistant off). Replies need the inbox to be bound to the Page written to.

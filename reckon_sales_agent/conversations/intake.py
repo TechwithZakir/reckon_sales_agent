@@ -234,6 +234,9 @@ INBOX_TITLES = {"Website": "Website chat", "Messenger": "Facebook Messenger", "I
                 "WhatsApp": "WhatsApp", "Email": "Email", "Telegram": "Telegram", "API": "API"}
 
 
+PAGE_PLATFORMS = {"Messenger": "Facebook Page", "Instagram": "Instagram"}
+
+
 def default_inbox(company: str, channel_type: str, external_ref: str | None = None) -> str:
     """The Company's inbox for a channel (matching ``external_ref`` when it has one), created on first use so a message
     from an already-connected channel is never dropped. Created under the Company lock: two messages make one inbox."""
@@ -245,6 +248,14 @@ def default_inbox(company: str, channel_type: str, external_ref: str | None = No
     for row in rows:
         if external_ref and external_ref in (row.external_ref, row.get("whatsapp_account")):
             return row.name
+    if external_ref and channel_type in PAGE_PLATFORMS:
+        # A reply leaves with the inbox's Page, and Meta only accepts it from the Page that was written to.
+        account = frappe.db.get_value("Sales Social Account", {"company": company, "account_id": external_ref,
+                                                               "platform": PAGE_PLATFORMS[channel_type]}, "name")
+        if account:
+            own = frappe.get_all("Conv Inbox", pluck="name", order_by="creation asc", limit=1, filters={
+                "company": company, "channel_type": channel_type, "enabled": 1, "social_account": account})
+            return own[0] if own else _new_inbox(company, channel_type, external_ref, social=account)
     if channel_type == "WhatsApp":
         from reckon_sales_agent.conversations.wa_numbers import extra_account
 
@@ -257,8 +268,10 @@ def default_inbox(company: str, channel_type: str, external_ref: str | None = No
     return _new_inbox(company, channel_type, external_ref)
 
 
-def _new_inbox(company: str, channel_type: str, external_ref: str | None, number: bool = False) -> str:
-    """Make the inbox under the Company lock. ``number``: one for an extra WhatsApp number, named after it."""
+def _new_inbox(company: str, channel_type: str, external_ref: str | None, number: bool = False,
+               social: str | None = None) -> str:
+    """Make the inbox under the Company lock. ``number``: one for an extra WhatsApp number, named after it.
+    ``social``: one for a Page or Instagram account, bound to it and named after it."""
     import frappe
 
     from reckon_sales_agent.conversations import service
@@ -267,6 +280,8 @@ def _new_inbox(company: str, channel_type: str, external_ref: str | None, number
     filters = {"company": company, "channel_type": channel_type, "enabled": 1}
     if number:
         filters["external_ref"] = external_ref
+    if social:
+        filters["social_account"] = social
     again = frappe.get_all("Conv Inbox", filters=filters, pluck="name", order_by="creation asc", limit=1)
     if again:
         return again[0]
@@ -275,13 +290,16 @@ def _new_inbox(company: str, channel_type: str, external_ref: str | None, number
         phone = frappe.db.get_value("Sales WhatsApp Connection", {"company": company, "whatsapp_account": external_ref},
                                     "display_phone")
         title = f"{title} {phone or external_ref}"[:140]
+    if social:
+        name = frappe.db.get_value("Sales Social Account", social, "account_name")
+        title = f"{title} {name or external_ref}"[:140]
     members = frappe.get_all("Tenant User Assignment", filters={"company": company, "active": 1}, pluck="user", limit=500)
     strategy, agents = legacy_assignment(company)
     ensure_agent_status(company, agents)
     return frappe.get_doc({"doctype": "Conv Inbox", "company": company, "title": title,
                            "channel_type": channel_type, "enabled": 1, "auto_assignment": strategy,
                            "visibility_mode": "All members", "reopen_window_hours": 72, "assistant_mode": "Off",
-                           "external_ref": external_ref, "whatsapp_account": external_ref if number else None,
+                           "social_account": social, "external_ref": external_ref, "whatsapp_account": external_ref if number else None,
                            "members": [{"user": u} for u in sorted(set(members))]}).insert(
         ignore_permissions=True).name
 

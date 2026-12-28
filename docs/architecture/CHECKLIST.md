@@ -174,3 +174,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] WhatsApp delivery: no webhook calls after about 16:10 Dhaka on 2026-12-27; receiving again on 2026-12-28 (cause never found; the app's webhook still answers some calls with 403).
 - [ ] Security: `enforce_webhook_signature` is not wired into a request hook, so WhatsApp webhook signatures are not checked. Check whether `wa_routing.note_webhook_targets` (receipts, template events) is wired too.
 - 2026-12-28 (pushed, **not deployed**): "Hello, anyone there?" gets a plain greeting instead of a search, so it no longer describes unrelated pages (support-answer 1.4.2).
+- 2026-12-28 (pushed, **not deployed**): a Company with several Facebook Pages gets one Messenger inbox per Page, so a reply leaves from the Page written to (it used to use the first Page). A new inbox starts with the assistant off.
