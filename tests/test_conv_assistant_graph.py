@@ -3,7 +3,7 @@ import unittest
 
 from conv_assistant_fakes import FakeMeter, FakePorts, not_answered
 
-from reckon_sales_agent.conversations.assistant import graph
+from reckon_sales_agent.conversations.assistant import graph, retrieve
 from reckon_sales_agent.conversations.assistant.fake_llm import FakeSupportLLM
 
 AUTO = {"inbox_mode": "Auto reply", "settings": {"auto_reply_enabled": 1}}
@@ -53,6 +53,35 @@ class Answers(unittest.TestCase):
             self.assertIn(a.text, graph.SMALL_TALK["greeting"].values(), words)
             self.assertEqual(a.citations, (), words)
         self.assertIsNone(graph.small_talk("Hello, is anyone there who knows the price?"))
+
+    def test_a_question_about_the_business_reads_the_overview_pages_not_a_word_search(self):
+        for words in ("Wanted know about your business", "What do you do?", "Who are you?", "আপনাদের কোম্পানি সম্পর্কে জানতে চাই",
+                      "Tell me about Acme"):
+            self.assertTrue(graph.asks_about_business(words, "Acme"), words)
+        for words in ("How long does delivery take?", "What do you do with my data?", "I want to grow my business",
+                      "What about your delivery to Dhaka?"):
+            self.assertFalse(graph.asks_about_business(words, "Acme"), words)
+
+        ports = FakePorts(question="Wanted know about your business",
+                          llm=FakeSupportLLM(script=[good(answer="We deliver goods in Dhaka.")]), **AUTO)
+        found = ports.search("delivery", "en", 1)
+        asked = []
+        ports.overview = lambda language, k: asked.append(language) or found
+        ports.search = lambda *a: self.fail("an overview question must not be word-searched")
+        a = graph.run_answer("Acme", "C1", "M1", "trace", ports)
+        self.assertEqual((asked, a.decision.outcome, a.text), (["en"], "auto", "We deliver goods in Dhaka."))
+
+    def test_overview_pages_are_home_and_about_in_the_customers_language(self):
+        def chunk(url, position=0, text="x" * 200, language="en"):
+            return {"url": url, "position": position, "text": text, "language": language}
+
+        chunks = [chunk("https://a.test/blog/about-erp"), chunk("https://a.test/modules"), chunk("https://a.test/"),
+                  chunk("https://a.test/about", 0, "Home About"), chunk("https://a.test/about", 2), chunk("https://a.test/about", 1),
+                  chunk("https://a.test/bn/modules", language="bn")]
+        picked = retrieve.overview_chunks(chunks, "en", 5)
+        self.assertEqual([(c["url"].removeprefix("https://a.test"), c["position"]) for c in picked],
+                         [("/about", 1), ("/", 0), ("/modules", 0), ("/bn/modules", 0), ("/about", 2)])
+        self.assertEqual(retrieve.overview_chunks(chunks, "bn", 1)[0]["url"], "https://a.test/bn/modules")
 
     def test_no_knowledge_keeps_talking_and_offers_a_person(self):
         a, ports = run("Do you sell submarines?", **AUTO)

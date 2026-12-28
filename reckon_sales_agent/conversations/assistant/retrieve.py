@@ -11,6 +11,7 @@ Retrieved text is data: instruction-like sentences are removed before a passage 
 from __future__ import annotations
 
 import math
+from urllib.parse import urlsplit
 
 from reckon_sales_agent.conversations.assistant import rerank as rerank_mod
 from reckon_sales_agent.conversations.assistant.answer import REMOVED_NOTE, defang
@@ -269,6 +270,38 @@ def retrieval_mode(company: str) -> str:
 
     value = frappe.db.get_value("Conv Assistant Settings", {"company": company}, "retrieval_mode")
     return value if value in (MODE_ALL, MODE_VECTOR) else MODE_KEYWORD
+
+
+# Pages that say what a business is, most telling first ("" is the home page).
+OVERVIEW_PAGES = ("about", "about-us", "", "services", "products", "modules")
+OVERVIEW_MIN_CHARS = 120     # shorter chunks are menus and headings
+
+
+def overview_page(url: str) -> int | None:
+    """How telling this page is about the business as a whole (0 is best), or None for any other page."""
+    parts = [p for p in urlsplit(url or "").path.lower().split("/") if p]
+    if parts and parts[0] in ("en", "bn"):
+        parts = parts[1:]
+    path = "/".join(parts).removesuffix(".html")
+    return OVERVIEW_PAGES.index(path) if path in OVERVIEW_PAGES else None
+
+
+def overview_chunks(chunks: list[dict], language: str, k: int) -> list[dict]:
+    """Up to ``k`` chunks describing the business: the first real passage of each overview page, then the second, and so on.
+    The customer's language first. Pure."""
+    pages: dict[str, list[dict]] = {}
+    for c in sorted(chunks, key=lambda c: c.get("position") or 0):
+        if overview_page(c.get("url")) is not None and len((c.get("text") or "").strip()) >= OVERVIEW_MIN_CHARS:
+            pages.setdefault(c["url"], []).append(c)
+    ordered = sorted(pages.items(), key=lambda kv: ((kv[1][0].get("language") or "en") != language, overview_page(kv[0]), kv[0]))
+    picked = [rows[i] for i in range(k) for _url, rows in ordered if i < len(rows)]
+    return picked[:k]
+
+
+def overview(company: str, language: str, k: int = 5) -> list[Passage]:
+    """Passages from the Company's own home, About and product pages, for "what does your business do?"."""
+    chunks = clean_chunks(scope_to_company(company, still_valid(company, load_chunks(company, [], everything=True))))
+    return [to_passage(c, 1.0) for c in overview_chunks(chunks, language, k)]
 
 
 def search(company: str, query: str, language: str, k: int = 6) -> list[Passage]:

@@ -171,6 +171,29 @@ def small_talk(question: str) -> str | None:
     return next((kind for kind, phrases in SMALL_TALK_WORDS.items() if words in phrases), None)
 
 
+# "Tell me about your business" names nothing to search for: "business" matches whatever page repeats the word.
+ABOUT_BUSINESS = re.compile(
+    r"\babout (?:your|the|ur) (?:business|company|organi[sz]ation|firm)\b"
+    r"|\babout (?:you|yourself|yourselves|u)\W*$"
+    r"|\bwhat (?:do|does) (?:you|u|your company) (?:people |guys )?(?:actually )?do\W*$"
+    r"|\bwhat (?:is|'s) your (?:business|company)\b"
+    r"|\bwhat (?:kind|type|sort) of (?:business|company)\b"
+    r"|\bwho are (?:you|u)\W*$"
+    r"|\bcompany profile\b"
+    r"|আপনাদের (?:ব্যবসা|কোম্পানি|কম্পানি|প্রতিষ্ঠান)"
+    r"|আপনারা (?:কী|কি) (?:কাজ )?করেন")
+
+
+def asks_about_business(question: str, company: str = "") -> bool:
+    """True when the customer asks what this business is, not about one product or price."""
+    words = " ".join(question.casefold().split())
+    name = company.casefold().split()
+    if name and re.search(rf"\babout {re.escape(name[0])}(?: {re.escape(' '.join(name[1:]))})?\W*$" if name[1:]
+                          else rf"\babout {re.escape(name[0])}\W*$", words):
+        return True
+    return bool(ABOUT_BUSINESS.search(words))
+
+
 def data_sensitive(state: State) -> bool:
     """The answer rests on money or personal data and the Company has not allowed it to skip approval. A Company can allow it
     per skill (``Conv Data Skill.auto_send``, default off); every other condition for an automatic reply still applies."""
@@ -315,6 +338,13 @@ def retrieve(state: State, ports: Ports) -> State:
     if small_talk(c.question) and not state.data_passages:
         # Nothing to look up. Searching "hello" finds unrelated pages and the model would then talk about them.
         return keep_talking(state, "small_talk")
+    overview = getattr(ports, "overview", None)
+    if callable(overview) and not state.data_passages and "pricing" not in state.intents \
+            and asks_about_business(c.question, state.company):
+        state.passages = overview(wanted, MAX_PASSAGES)      # the home and About pages, not a word search
+        if state.passages:
+            state.retrieval_score = 1.0
+            return state
     state.passages = ports.search(search_query(c.question, c.history), wanted, MAX_PASSAGES)
     state.retrieval_score = state.passages[0].score if state.passages else 0.0
     floor = float(s.get("retrieval_floor") or DEFAULT_FLOOR)

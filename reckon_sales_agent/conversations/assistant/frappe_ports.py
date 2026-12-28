@@ -219,6 +219,10 @@ class FrappePorts:
         self.last_passages = retrieve.search(self.company, query, language, k)
         return self.last_passages
 
+    def overview(self, language: str, k: int):
+        self.last_passages = retrieve.overview(self.company, language, k)
+        return self.last_passages
+
     def runner(self) -> SupportSkillRunner:
         return SupportSkillRunner(skills(), get_support_llm(self.company), self.meter)
 
