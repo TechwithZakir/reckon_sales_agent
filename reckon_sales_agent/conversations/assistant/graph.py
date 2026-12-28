@@ -325,8 +325,10 @@ def retrieve(state: State, ports: Ports) -> State:
         return state
     if not state.passages:
         return keep_talking(state, "no_knowledge")
-    if state.retrieval_score < floor:
+    if state.retrieval_score < floor and "pricing" in state.intents:
         return keep_talking(state, "low_score")
+    # A weak match ("I'm interested in your product") still goes to the model: its answer must cite a passage and pass
+    # the same checks, so the fixed words are only used when that fails.
     if "pricing" in state.intents and not has_price(state.passages):
         return end(state, "handoff", "pricing_not_in_articles")
     return state

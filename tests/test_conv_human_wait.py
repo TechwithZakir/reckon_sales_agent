@@ -34,6 +34,13 @@ class TakeBack(unittest.TestCase):
         frappe.db.set_value.assert_called_once_with("Sales Conversation", "CONV", "ai_mode", "Company default")
         service.request_assistant.assert_called_once_with("C", "CONV", "MSG")
 
+    def test_a_customer_who_writes_again_days_later_is_still_answered(self):
+        # waiting_since keeps the first unanswered message; only the latest customer message has to be recent
+        _, frappe, _ = self.run_job()
+        filters = next(c for c in frappe.get_all.call_args_list if c.args[0] == "Sales Conversation").kwargs["filters"]
+        self.assertEqual(filters["waiting_since"][0], "<=")
+        self.assertEqual(filters["last_inbound_at"], [">=", datetime(2026, 1, 1, tzinfo=timezone.utc)])
+
     def test_left_alone_when_answered_off_or_waiting_is_switched_off(self):
         for kwargs in ({"last": "Outgoing"}, {"inbox_mode": "Off"}, {"wait": 0}):
             done, _, service = self.run_job(**kwargs)

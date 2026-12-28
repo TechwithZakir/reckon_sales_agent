@@ -321,7 +321,8 @@ def take_back_unanswered(now: datetime | None = None) -> int:
             continue
         cutoff = service.to_site(now - timedelta(minutes=wait))
         for conv in frappe.get_all("Sales Conversation", filters={"company": company, "status": "Open", "ai_mode": "Human only",
-                                                                  "waiting_since": ["between", [oldest, cutoff]]},
+                                                                  "waiting_since": ["<=", cutoff],
+                                                                  "last_inbound_at": [">=", oldest]},
                                    fields=["name", "inbox"], order_by="waiting_since asc", limit=50):
             last = frappe.get_all("Sales Chat Message", filters={"company": company, "conversation": conv["name"], "private": 0},
                                   fields=["name", "message_type"], order_by="creation desc", limit=1)

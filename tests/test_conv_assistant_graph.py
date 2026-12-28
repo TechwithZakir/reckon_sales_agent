@@ -38,6 +38,13 @@ class Answers(unittest.TestCase):
         self.assertEqual(a.language, "bn")
         self.assertIn("ডেলিভারি", a.text)
 
+    def test_a_weak_match_is_still_answered_by_the_model_from_the_passages(self):
+        a, ports = run("How long does delivery take in Dhaka?", llm=FakeSupportLLM(script=[good()]), inbox_mode="Auto reply",
+                       settings={"auto_reply_enabled": 1, "retrieval_floor": 0.99})
+        self.assertEqual(a.decision.outcome, "auto")
+        self.assertIn("2 days", a.text)
+        self.assertTrue(a.citations)
+
     def test_no_knowledge_keeps_talking_and_offers_a_person(self):
         a, ports = run("Do you sell submarines?", **AUTO)
         self.assertEqual((a.decision.outcome, a.handoff_reason), ("auto", None))
