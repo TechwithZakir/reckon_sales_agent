@@ -173,3 +173,4 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - 2026-12-28 (deployed to erpdev and production, with backups; the waiting WhatsApp chat was answered and read): a customer who writes again more than a day after a hand-over is answered again, and a weak search match (not about price) goes to the model, which must still cite a passage (`a7b5d96`).
 - [x] WhatsApp delivery: no webhook calls after about 16:10 Dhaka on 2026-12-27; receiving again on 2026-12-28 (cause never found; the app's webhook still answers some calls with 403).
 - [ ] Security: `enforce_webhook_signature` is not wired into a request hook, so WhatsApp webhook signatures are not checked. Check whether `wa_routing.note_webhook_targets` (receipts, template events) is wired too.
+- 2026-12-28 (pushed, **not deployed**): "Hello, anyone there?" gets a plain greeting instead of a search, so it no longer describes unrelated pages (support-answer 1.4.2).

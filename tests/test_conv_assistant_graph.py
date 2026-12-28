@@ -45,6 +45,15 @@ class Answers(unittest.TestCase):
         self.assertIn("2 days", a.text)
         self.assertTrue(a.citations)
 
+    def test_a_greeting_gets_a_greeting_and_no_unrelated_pages(self):
+        for words in ("Hello anyone there ?", "Is anyone there?", "Hi sir, are you there", "hello", "কেউ আছেন?"):
+            llm = FakeSupportLLM(script=[])
+            a, ports = run(words, llm=llm, **AUTO)
+            self.assertEqual(a.decision.outcome, "auto", words)
+            self.assertIn(a.text, graph.SMALL_TALK["greeting"].values(), words)
+            self.assertEqual(a.citations, (), words)
+        self.assertIsNone(graph.small_talk("Hello, is anyone there who knows the price?"))
+
     def test_no_knowledge_keeps_talking_and_offers_a_person(self):
         a, ports = run("Do you sell submarines?", **AUTO)
         self.assertEqual((a.decision.outcome, a.handoff_reason), ("auto", None))

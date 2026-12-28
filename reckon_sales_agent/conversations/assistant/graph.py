@@ -164,7 +164,10 @@ def follow_up_query(question: str, history: list[tuple[str, str]]) -> str:
 
 def small_talk(question: str) -> str | None:
     """"greeting" or "thanks" when the whole message is only that; anything more is a real question."""
-    words = " ".join(SMALL_TALK_STRIP.sub(" ", question.casefold()).split())
+    words = " ".join(w for w in SMALL_TALK_STRIP.sub(" ", question.casefold()).split() if w not in ADDRESS)
+    greetings = SMALL_TALK_WORDS["greeting"]
+    if words in PRESENCE or any(words.startswith(g + " ") and words[len(g) + 1:] in PRESENCE for g in greetings):
+        return "greeting"
     return next((kind for kind, phrases in SMALL_TALK_WORDS.items() if words in phrases), None)
 
 
@@ -218,6 +221,10 @@ SMALL_TALK_WORDS = {
     "thanks": {"thanks", "thank you", "thank you so much", "many thanks", "thanks a lot", "ok thanks", "okay thank you",
                "ধন্যবাদ", "অনেক ধন্যবাদ"},
 }
+# "Is anyone there?" is a greeting too. So is either one followed by a polite form of address.
+PRESENCE = {"anyone there", "is anyone there", "anybody there", "is anybody there", "any one there", "are you there",
+            "you there", "are you available", "কেউ আছেন", "কেউ আছেন কি", "আছেন"}
+ADDRESS = {"sir", "madam", "maam", "team", "bhai", "vai", "ভাই", "স্যার"}
 SMALL_TALK = {
     "greeting": {"en": "Hello! How can I help you today?", "bn": "হ্যালো! আজ আপনাকে কীভাবে সাহায্য করতে পারি?"},
     "thanks": {"en": "You're welcome! Is there anything else I can help with?",
@@ -305,11 +312,14 @@ def data_step(state: State, ports: Ports) -> State:
 def retrieve(state: State, ports: Ports) -> State:
     c, s = state.ctx, state.ctx.settings
     wanted = state.reply_language
+    if small_talk(c.question) and not state.data_passages:
+        # Nothing to look up. Searching "hello" finds unrelated pages and the model would then talk about them.
+        return keep_talking(state, "small_talk")
     state.passages = ports.search(search_query(c.question, c.history), wanted, MAX_PASSAGES)
     state.retrieval_score = state.passages[0].score if state.passages else 0.0
     floor = float(s.get("retrieval_floor") or DEFAULT_FLOOR)
     follow = follow_up_query(c.question, c.history)
-    if follow and state.retrieval_score < floor and not state.data_passages and not small_talk(c.question):
+    if follow and state.retrieval_score < floor and not state.data_passages:
         found = ports.search(follow, wanted, MAX_PASSAGES)
         if found and found[0].score >= floor:
             state.passages, state.retrieval_score = found, found[0].score
