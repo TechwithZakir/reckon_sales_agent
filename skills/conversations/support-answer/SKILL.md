@@ -1,6 +1,6 @@
 ---
 name: support-answer
-version: 1.6.0
+version: 1.7.0
 purpose: Answer one customer question using only the Company's own passages, and say which passages were used.
 supported_languages: [en, bn]
 model_requirements: text generation; structured JSON output

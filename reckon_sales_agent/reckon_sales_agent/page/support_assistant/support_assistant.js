@@ -209,7 +209,7 @@
 					{ fieldname: "enabled", fieldtype: "Check", label: __("Turn the assistant on"), default: s.enabled },
 					{ fieldname: "name_shown", fieldtype: "Data", label: __("Name your customers see"), default: s.name_shown },
 					{ fieldname: "tone", fieldtype: "Data", label: __("How it should sound"), default: s.tone, description: __("For example: friendly and professional") },
-					{ fieldname: "guidelines", fieldtype: "Small Text", label: __("Guidelines"), default: s.guidelines, description: __("Anything it should always keep in mind about your business.") },
+					{ fieldname: "guidelines", fieldtype: "Small Text", label: __("Teach your sales agent"), default: s.guidelines, description: __("In your own words: what it should ask, how to answer common doubts and when to offer a demo. Prices and features still come only from your knowledge pages.") },
 					{ fieldname: "blocked_topics", fieldtype: "Small Text", label: __("Topics it must never answer"), default: s.blocked_topics, description: __("One per line. Questions about these always go to a person.") },
 					{ fieldname: "handoff_message", fieldtype: "Small Text", label: __("What customers read when a person takes over"), default: s.handoff_message },
 					{ fieldname: "languages", fieldtype: "Data", label: __("Languages it may use"), default: s.languages, description: __("en, bn") },

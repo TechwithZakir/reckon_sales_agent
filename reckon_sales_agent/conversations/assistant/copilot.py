@@ -14,10 +14,13 @@ from pydantic import BaseModel, Field
 from reckon_sales_agent.contracts.errors import ValidationFailed
 from reckon_sales_agent.conversations.assistant import answer as answer_mod
 from reckon_sales_agent.conversations.assistant.graph import (
+    PROFILE_PASSAGES,
     history_block,
     passage_block,
     search_query,
+    with_profile,
 )
+from reckon_sales_agent.conversations.assistant.history import journey_values
 from reckon_sales_agent.conversations.assistant.language import detect_language
 from reckon_sales_agent.conversations.assistant.skill_runner import OFF_NOTE, QUOTA_NOTE
 from reckon_sales_agent.conversations.types import UserCtx
@@ -82,12 +85,16 @@ def suggest_reply(company: str, ctx: UserCtx, conversation: str, instruction: st
     reply_language = "bn" if language in ("bn",) or (language == "banglish" and settings.get("banglish_reply") != "English") \
         else "en"
     passages = ports.search(search_query(question, history), reply_language, 6)
-    block, labelled = passage_block(passages)
-    values = {"tone": _tone(settings), "language_name": LANGUAGE_NAME[reply_language],
+    overview, where = getattr(ports, "overview", None), getattr(ports, "journey", None)
+    block, labelled = passage_block(with_profile(passages, overview(reply_language, PROFILE_PASSAGES) if callable(overview) else []))
+    # Only the next step, not the history: a team member may not be allowed to see this person's other chats.
+    next_step = journey_values(where() if callable(where) else None)["next_step"]
+    values = {"contact_history": "(nothing known)", "next_step": next_step,
+              "company_notes": settings.get("guidelines") or "(none)", "tone": _tone(settings), "language_name": LANGUAGE_NAME[reply_language],
               "instruction": (instruction or "")[:400], "passages": block or "(no passages found)",
               "conversation": history_block(history), "question": question}
     run = ports.runner().run("support-copilot-reply", values,
-                             frozenset({"instruction", "passages", "conversation", "question"}),
+                             frozenset({"instruction", "company_notes", "contact_history", "next_step", "passages", "conversation", "question"}),
                              answer_mod.AnswerOut, LANGUAGE_NAME[reply_language], 700)
     if run.data is None:
         raise _fail(run.note)

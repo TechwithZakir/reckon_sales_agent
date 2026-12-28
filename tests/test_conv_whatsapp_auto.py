@@ -164,11 +164,11 @@ class NewContacts(unittest.TestCase):
 
 class Limits(unittest.TestCase):
     def test_the_hourly_limits_hand_over(self):
-        for kw in ({"auto_last_hour_conversation": 3}, {"auto_last_hour_company": 100}):
+        for kw in ({"auto_last_hour_conversation": 30}, {"auto_last_hour_company": 100}):
             a, _ = run(facts=wa(**kw))
             self.assertEqual(a.decision.outcome, "handoff", kw)
             self.assertEqual(a.handoff_reason, "rate_limited")
-        a, _ = run(facts=wa(auto_last_hour_conversation=2, auto_last_hour_company=99))
+        a, _ = run(facts=wa(auto_last_hour_conversation=29, auto_last_hour_company=99))
         self.assertEqual(a.decision.outcome, "auto")
 
     def test_the_company_budget_and_turn_cap_still_apply(self):

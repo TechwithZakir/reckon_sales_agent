@@ -13,7 +13,7 @@ from reckon_sales_agent.media.skills import (
 
 SKILLS = ("support-answer", "support-copilot-reply", "support-summary", "support-rewrite", "support-translate", "support-labels")
 UNTRUSTED = {"support-answer": {"company_notes", "passages", "conversation", "question"},
-             "support-copilot-reply": {"instruction", "passages", "conversation", "question"},
+             "support-copilot-reply": {"instruction", "company_notes", "contact_history", "next_step", "passages", "conversation", "question"},
              "support-summary": {"conversation"}, "support-rewrite": {"text"}, "support-translate": {"text"},
              "support-labels": {"conversation"}}
 

@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from reckon_sales_agent.conversations.types import SendDecision
 
-MAX_AUTO_PER_CONVERSATION_PER_HOUR = 3
+MAX_AUTO_PER_CONVERSATION_PER_HOUR = 30      # a sales chat is many short turns; each answers a customer message
 MAX_AUTO_PER_COMPANY_PER_HOUR = 100
 
 # Plain-language reasons for the team (merged into policy.REASONS).

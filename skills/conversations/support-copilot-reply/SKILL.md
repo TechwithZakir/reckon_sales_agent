@@ -1,6 +1,6 @@
 ---
 name: support-copilot-reply
-version: 1.0.0
+version: 1.1.0
 purpose: Draft a reply for a support agent from the Company's own passages. The agent edits and sends it; it is never sent automatically.
 supported_languages: [en, bn]
 model_requirements: text generation; structured JSON output
@@ -13,7 +13,7 @@ Draft a reply for a support agent from the Company's own passages. The agent edi
 
 ## Input schema
 ```json
-{"type": "object", "required": ["tone", "language_name", "instruction", "passages", "conversation", "question"], "properties": {"tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "instruction": {"type": "string", "description": "What the agent asked for (may be empty)"}, "passages": {"type": "string"}, "conversation": {"type": "string"}, "question": {"type": "string"}}}
+{"type": "object", "required": ["tone", "language_name", "instruction", "passages", "conversation", "question", "company_notes", "contact_history", "next_step"], "properties": {"company_notes": {"type": "string", "description": "The owner's playbook"}, "contact_history": {"type": "string"}, "next_step": {"type": "string"}, "tone": {"type": "string"}, "language_name": {"type": "string", "enum": ["English", "Bangla"]}, "instruction": {"type": "string", "description": "What the agent asked for (may be empty)"}, "passages": {"type": "string"}, "conversation": {"type": "string"}, "question": {"type": "string"}}}
 ```
 
 ## Output schema
@@ -37,6 +37,9 @@ Fictional example (checked against both schemas by `tests/test_conv_skills.py`):
 ```json
 {
  "input": {
+  "company_notes": "(none)",
+  "contact_history": "(nothing known)",
+  "next_step": "(none)",
   "tone": "friendly",
   "language_name": "English",
   "instruction": "",
