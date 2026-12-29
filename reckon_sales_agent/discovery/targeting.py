@@ -47,13 +47,17 @@ def location_labels(rows) -> list[str]:
 
 
 def search_terms(profile: dict) -> list[str]:
-    """Keywords first, then B2B segments qualified by industry, de-duplicated."""
+    """Keywords first, then B2B segments, de-duplicated.
+
+    A one-word segment ("distributors") is searched with each industry in front of it. A longer one ("hospitals and
+    clinics") already says what it is: crossing it with industries searched for things like "Textile hospitals".
+    """
     terms = split_lines(profile.get("keywords"))
     picked = profile.get("categories") or ""
     terms.extend(category_terms(list(picked) if isinstance(picked, (list, tuple)) else split_lines(picked)))
     industries = split_lines(profile.get("industries"))
     for segment in split_lines(profile.get("b2b_segments")):
-        if industries:
+        if industries and len(segment.split()) == 1:
             terms.extend(f"{industry} {segment}" for industry in industries)
         else:
             terms.append(segment)

@@ -99,6 +99,11 @@ class ProfilePlan(unittest.TestCase):
         self.assertEqual(search_terms({"categories": "grocery"})[0], "supershop")
         self.assertEqual(search_terms({"keywords": "x"}), ["x"])
 
+    def test_a_business_type_of_several_words_is_not_mixed_with_industries(self):
+        profile = {"industries": "Textile\nGarments", "b2b_segments": "hospitals and clinics\ndistributors"}
+        self.assertEqual(search_terms(profile),
+                         ["hospitals and clinics", "Textile distributors", "Garments distributors"])
+
 
 class MarketCountry(unittest.TestCase):
     def test_from_stated_country(self):
