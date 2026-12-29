@@ -43,12 +43,12 @@ TRIAGE_SYSTEM = (
 
 
 def triage_outcome(verdict: str, confidence: float, *, min_confidence: float = DEFAULT_MIN_CONFIDENCE,
-                   duplicate: bool = False, do_not_contact: bool = False) -> str:
+                   duplicate: bool = False, do_not_contact: bool = False, ask_first: bool = False) -> str:
     """What the autopilot does with a verdict: "approve", "reject" or "person"."""
     sure = float(confidence or 0) >= float(min_confidence)
     if verdict == "reject" and sure:
         return "reject"  # a misfit is safe to set aside: it is reversible and reaches nobody
-    if verdict == "approve" and sure and not duplicate and not do_not_contact:
+    if verdict == "approve" and sure and not duplicate and not do_not_contact and not ask_first:
         return "approve"
     return "person"
 
@@ -156,7 +156,8 @@ def triage_prospect(name: str, apply: bool = False) -> str | None:
     min_confidence = float(settings.get("ai_triage_min_confidence") or DEFAULT_MIN_CONFIDENCE * 100) / 100
     outcome = triage_outcome(data["verdict"], data["confidence"], min_confidence=min_confidence,
                              duplicate=bool(prospect.possible_duplicate_of),
-                             do_not_contact=bool(prospect.do_not_contact))
+                             do_not_contact=bool(prospect.do_not_contact),
+                             ask_first=bool(settings.get("crm_ask_first")))
     summary_line = f"{data['business_type'] or 'Business'}: {data['verdict']} ({data['confidence']:.0%}). {data['reason']}"
     log_activity(prospect.company, "prospect_triaged", prospect, summary_line, actor_type="agent", agent="Research",
                  policy_outcome="automatic (score_lead)")

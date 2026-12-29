@@ -237,6 +237,11 @@ def _sync_approved(prospect_name: str) -> str | None:
     prospect = frappe.get_doc("Sales Prospect", prospect_name)
     if prospect.review_status != "Approved":
         return None
+    from reckon_sales_agent.autopilot import waits_for_person
+    from reckon_sales_agent.usage import get_settings
+
+    if waits_for_person(prospect.as_dict(), get_settings(prospect.company).as_dict()):
+        return None
     try:
         return sync_to_crm(prospect)
     except frappe.ValidationError:

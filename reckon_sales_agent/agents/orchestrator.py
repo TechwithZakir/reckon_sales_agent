@@ -740,6 +740,10 @@ def _auto_review(company: str, step: Step) -> str:
                                                       "qualification_status": "Qualified"},
                            pluck="name", order_by="deal_probability desc", limit=50)
     approved = sum(1 for name in names if maybe_auto_approve(name))
+    from reckon_sales_agent.usage import get_settings
+
+    if get_settings(company).get("crm_ask_first"):
+        return f"{len(names)} waiting for your approval"
     return f"{approved} of {len(names)} approved"
 
 

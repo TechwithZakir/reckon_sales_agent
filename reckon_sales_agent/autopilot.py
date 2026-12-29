@@ -1,11 +1,17 @@
 """Autopilot: approve strong prospects without waiting for a human.
 
-Off by default. A prospect is auto-approved only when every rule in the
+Off by default, and "Ask me before adding leads to the CRM" (on by default) holds every automatic
+approval: a person approves in the lead list, and only then does the lead reach the CRM. A prospect is auto-approved only when every rule in the
 Company's settings holds; anything borderline, possibly duplicated or
 suppressed stays in the review queue for a person. Each decision is audited.
 """
 
 from __future__ import annotations
+
+
+def waits_for_person(prospect: dict, settings: dict) -> bool:
+    """True when the machine approved this prospect but the Company wants a person to say yes before the CRM. Pure."""
+    return bool(settings.get("crm_ask_first") and prospect.get("auto_approved"))
 
 
 def auto_approval_decision(prospect: dict, settings: dict, approved_today: int) -> tuple[bool, str]:
@@ -14,6 +20,8 @@ def auto_approval_decision(prospect: dict, settings: dict, approved_today: int) 
         return False, "Autopilot is off."
     if prospect.get("review_status") != "Pending":
         return False, "Already reviewed."
+    if settings.get("crm_ask_first"):
+        return False, "Waiting for your approval."
     if prospect.get("qualification_status") != "Qualified":
         return False, "Not qualified."
     if prospect.get("do_not_contact") or prospect.get("contactability") == "Suppressed":
