@@ -184,12 +184,15 @@ def _notify_owner(company: str, conversation: str, created: bool) -> None:
     row = frappe.db.get_value("Sales Conversation", conversation, ["assigned_to", "inbox"], as_dict=True) or {}
     owner = row.get("assigned_to")
     if owner:
-        users = [] if created else [owner]  # a new conversation already told its new owner "assigned to you"
+        users = [owner]
     else:
         team = frappe.db.get_value("Conv Inbox", row.get("inbox"), "default_team")
         users = assignment._members(company, row.get("inbox"), team) or managers(company, get_settings(company))
     for user in users[:50]:
-        notify.notify(company, user, "new_message", conversation, "New message in a customer chat")
+        if created:
+            notify.notify(company, user, "new_message", conversation, "A new customer started a chat", email="new_chat")
+        else:
+            notify.notify(company, user, "new_message", conversation, "New message in a customer chat")
 
 
 def _assistant(company: str, conversation: str, message: str, inbox_mode: str | None, audio: dict | None = None) -> None:

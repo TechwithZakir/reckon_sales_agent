@@ -263,6 +263,25 @@ def send_static(company: str, conversation: str, text: str, ports, language: str
     return outcome.message or None
 
 
+def _tell_people(company: str, conversation: str, team: str | None) -> None:
+    """Bell, phone and email for the inbox's team; with no team, whoever has the chat, else the managers."""
+    from reckon_sales_agent.conversations import service
+
+    message = "The assistant needs a person on a conversation."
+    if team:
+        service.notify_team(company, conversation, team, message, email="handoff")
+        return
+    from reckon_sales_agent.agents.digest import managers
+    from reckon_sales_agent.conversations import assignment, notify
+    from reckon_sales_agent.usage import get_settings
+
+    row = _frappe().db.get_value("Sales Conversation", conversation, ["assigned_to", "inbox"], as_dict=True) or {}
+    users = [row.get("assigned_to")] if row.get("assigned_to") else (
+        assignment._members(company, row.get("inbox"), None) or managers(company, get_settings(company)))
+    for user in users[:50]:
+        notify.notify(company, user, "handoff", conversation, message, email="handoff")
+
+
 def hand_over(company: str, conversation: str, reason: str, ports, answer: AssistantAnswer, language: str) -> None:
     """Tag, note, queue and tell the team, then send the fixed hand-over text if allowed. The assistant stays quiet while a
     person is waited for (``take_back_unanswered`` ends the wait); with a wait of 0 it keeps answering until a person writes."""
@@ -281,9 +300,7 @@ def hand_over(company: str, conversation: str, reason: str, ports, answer: Assis
                  (inbox or {}).get("default_team") else None,
                  lambda: messages.add_note(company, conversation, ACTOR, handoff_note(
                      why, ctx.question, [p.title for p in getattr(ports, "last_passages", [])])),
-                 lambda: service.notify_team(company, conversation, inbox["default_team"],
-                                             "The assistant needs a person on a conversation.") if
-                 (inbox or {}).get("default_team") else None):
+                 lambda: _tell_people(company, conversation, (inbox or {}).get("default_team"))):
         try:
             step()
         except Exception:  # noqa: BLE001 - one failed step must not hide the others

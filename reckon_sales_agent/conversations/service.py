@@ -827,7 +827,7 @@ def wake_snoozed(now: datetime | None = None) -> int:
 # --------------------------------------------------------------------------- helpers rules and intake use
 
 
-def notify_team(company: str, conversation: str, team: str, message: str) -> None:
+def notify_team(company: str, conversation: str, team: str, message: str, email: str | None = None) -> None:
     import frappe
 
     from reckon_sales_agent.conversations import notify
@@ -835,7 +835,7 @@ def notify_team(company: str, conversation: str, team: str, message: str) -> Non
     own(company, "Conv Team", team)
     for user in frappe.get_all("Conv Team Member", filters={"parent": team, "parenttype": "Conv Team"}, pluck="user",
                                limit=200):
-        notify.notify(company, user, "team", conversation, message)
+        notify.notify(company, user, "team", conversation, message, email=email)
 
 
 def send_webhook(company: str, conversation: str, subscription: str) -> None:

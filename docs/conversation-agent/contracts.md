@@ -299,7 +299,7 @@ def request(company: str, conversation: str) -> str | None                      
 def submit(token: str, rating: int, comment: str | None) -> bool                   # guest-callable via API; one use; hash compare
 
 # notify.py / realtime.py
-def notify(company: str, user: str, kind: str, conversation: str, subject: str) -> None
+def notify(company: str, user: str, kind: str, conversation: str, subject: str, email: str | None = None) -> None
 def publish(company: str, event: ConvEvent) -> None                                # per permitted user; never raises
 def changes_since(company: str, ctx: UserCtx, since: str, limit: int = 200) -> tuple[list[ConvEvent], str]
 

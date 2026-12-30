@@ -6195,3 +6195,8 @@ Teach your sales agent,আপনার সেলস এজেন্টকে শ
 Ask me before adding leads to the CRM,সিআরএম-এ লিড যোগ করার আগে আমাকে জিজ্ঞেস করুন
 "Autopilot finds and scores leads, but adds none to the CRM until you approve it in the lead list.","অটোপাইলট লিড খুঁজে স্কোর করে, কিন্তু লিড তালিকায় আপনি অনুমোদন না দেওয়া পর্যন্ত সিআরএম-এ কিছু যোগ করে না।"
 Waiting for your approval.,আপনার অনুমোদনের অপেক্ষায়।
+"Email the team when a new customer starts a chat","নতুন গ্রাহক চ্যাট শুরু করলে টিমকে ইমেইল করুন"
+"Sent to the person who has the chat, or the inbox team. The bell and phone alert always work.","যার কাছে চ্যাট আছে বা ইনবক্স টিমকে পাঠানো হয়। বেল ও ফোনের অ্যালার্ট সবসময় কাজ করে।"
+"Email the team when the assistant asks for a person","অ্যাসিস্ট্যান্ট কোনো মানুষ চাইলে টিমকে ইমেইল করুন"
+"Sent to the inbox team when a chat is handed over to a person.","চ্যাট কোনো মানুষের হাতে দেওয়া হলে ইনবক্স টিমকে পাঠানো হয়।"
+"Open the chat","চ্যাটটি খুলুন"

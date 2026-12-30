@@ -180,3 +180,5 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - 2026-12-28 (deployed to erpdev and app.reckon.tech): the conversation agent works as a sales agent from first hello to close, in automatic and suggested replies; the owner teaches it in Support assistant settings ("Teach your sales agent"). WhatsApp automatic replies per chat per hour raised from 3 to 30.
 
 - [x] 2026-12-29: **Ask before the CRM** (`crm_ask_first`, on by default): autopilot and AI triage no longer approve a lead or add it to the CRM; a person approves in the lead list. Setting aside misfits stays automatic. Deployed 2026-12-29.
+
+- [x] 2026-12-30: **Chat alerts**: bell/phone alerts for chats were never saved (a comment swallowed the insert) - fixed. Email on a new customer chat and on hand-over to a person, each a Company setting (`alert_email_new_chat`, `alert_email_handoff`, on by default). Who gets chats stays configurable: inbox members, default team, automation rules. Not yet deployed.
