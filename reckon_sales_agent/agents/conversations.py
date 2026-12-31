@@ -135,7 +135,7 @@ def notify(doc, user: str, subject: str) -> None:
 
     frappe.get_doc({"doctype": "Notification Log", "for_user": user, "type": "Assignment", "from_user": "Administrator",
                     "document_type": "Sales Conversation", "document_name": doc.name,
-                    "subject": subject[:140]}).insert(ignore_permissions=True)
+                    "subject": subject[:140], "link": f"/desk/sales-inbox/{doc.name}"}).insert(ignore_permissions=True)
 
 
 def handoff(company: str, prospect: str, reason: str) -> None:

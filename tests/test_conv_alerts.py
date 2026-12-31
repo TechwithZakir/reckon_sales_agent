@@ -42,5 +42,58 @@ class AlertTest(unittest.TestCase):
             self.assertIn(name, meta["field_order"])
 
 
+class AssignmentAlertTest(unittest.TestCase):
+    """Every way of giving a chat to someone tells them once, and never tells the person who did it."""
+
+    def _assign(self, assigned_to=None, **kwargs):
+        from reckon_sales_agent.conversations import permissions, service
+
+        frappe = types.ModuleType("frappe")
+        frappe.db = mock.Mock()
+        frappe.get_all = mock.Mock(return_value=["a@example.com", "b@example.com", "boss@example.com"])
+        conv = types.SimpleNamespace(assigned_to=assigned_to, team=None, inbox="INBOX")
+        ctx = types.SimpleNamespace(role="agent", inboxes=["INBOX"])
+        args = {"user": None, "team": None, **kwargs}
+        with mock.patch.dict(sys.modules, {"frappe": frappe}), \
+                mock.patch.object(service, "_conv", return_value=conv), \
+                mock.patch.object(permissions, "user_ctx", return_value=ctx), \
+                mock.patch.multiple(service, own=mock.DEFAULT, audit=mock.DEFAULT, _activity=mock.DEFAULT,
+                                    _publish=mock.DEFAULT, _after_change=mock.DEFAULT, _full_name=mock.DEFAULT), \
+                mock.patch.object(notify, "notify") as told:
+            service.assign_internal("Co", "CONV-1", "boss@example.com", **args)
+        return [(c.args[1], c.args[2]) for c in told.call_args_list]
+
+    def test_a_person_is_told(self):
+        self.assertEqual(self._assign(user="a@example.com"), [("a@example.com", "assigned")])
+        self.assertEqual(self._assign(user="a@example.com", team="T"), [("a@example.com", "assigned")])
+        self.assertEqual(self._assign(user="boss@example.com"), [])
+
+    def test_a_team_is_told_when_nobody_has_the_chat(self):
+        both = [("a@example.com", "assigned"), ("b@example.com", "assigned")]
+        self.assertEqual(self._assign(team="T"), both)
+        self.assertEqual(self._assign(team="T", assigned_to="a@example.com"), both)  # taken from a person, now the team's
+        self.assertEqual(self._assign(team="T", assigned_to="a@example.com", keep_user=True), [])
+        self.assertEqual(self._assign(team="T", tell_team=False), [])
+
+    def _reassign(self, before, user="a@example.com", status="Open"):
+        from reckon_sales_agent.agents import ownership
+
+        frappe = types.ModuleType("frappe")
+        frappe.db = mock.Mock()
+        frappe.session = types.SimpleNamespace(user="boss@example.com")
+        frappe.get_all = mock.Mock(return_value=[])
+        convo = types.SimpleNamespace(name="CONV-1", assigned_to=before, status=status)
+        frappe.db.get_value.side_effect = lambda doctype, *a, **k: convo if doctype == "Sales Conversation" else None
+        with mock.patch.dict(sys.modules, {"frappe": frappe}), mock.patch.object(notify, "notify") as told:
+            ownership.reassign("Co", "P-1", user)
+        return [c.args[1] for c in told.call_args_list]
+
+    def test_a_reassigned_lead_brings_its_open_chat(self):
+        self.assertEqual(self._reassign(None), ["a@example.com"])
+        self.assertEqual(self._reassign("a@example.com"), [])  # had it already
+        self.assertEqual(self._reassign(None, user="boss@example.com"), [])
+        self.assertEqual(self._reassign(None, status="Resolved"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

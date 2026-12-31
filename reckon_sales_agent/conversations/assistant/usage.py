@@ -282,6 +282,15 @@ def _tell_people(company: str, conversation: str, team: str | None) -> None:
         notify.notify(company, user, "handoff", conversation, message, email="handoff")
 
 
+def _give_to_team(company: str, conversation: str, team: str | None) -> None:
+    """Put the conversation in the team's queue without the usual assignment alert: ``_tell_people`` tells them why instead."""
+    from reckon_sales_agent.conversations import service
+
+    if team:
+        service.authorize(company, ACTOR, "assign", conversation)
+        service.assign_internal(company, conversation, ACTOR, None, team, tell_team=False)
+
+
 def hand_over(company: str, conversation: str, reason: str, ports, answer: AssistantAnswer, language: str) -> None:
     """Tag, note, queue and tell the team, then send the fixed hand-over text if allowed. The assistant stays quiet while a
     person is waited for (``take_back_unanswered`` ends the wait); with a wait of 0 it keeps answering until a person writes."""
@@ -296,8 +305,7 @@ def hand_over(company: str, conversation: str, reason: str, ports, answer: Assis
     told = conv["status"] == "Open" and conv.get("handoff_reason") == why[:140]  # the team already knows
     for step in () if told else (lambda: service.add_label(company, conversation, _label(company), ACTOR),
                  lambda: service.set_status(company, conversation, "Open", ACTOR) if conv["status"] != "Open" else None,
-                 lambda: service.assign(company, conversation, ACTOR, None, (inbox or {}).get("default_team")) if
-                 (inbox or {}).get("default_team") else None,
+                 lambda: _give_to_team(company, conversation, (inbox or {}).get("default_team")),
                  lambda: messages.add_note(company, conversation, ACTOR, handoff_note(
                      why, ctx.question, [p.title for p in getattr(ports, "last_passages", [])])),
                  lambda: _tell_people(company, conversation, (inbox or {}).get("default_team"))):

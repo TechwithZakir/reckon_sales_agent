@@ -134,7 +134,12 @@ def reassign(company: str, prospect_name: str, user: str | None) -> int:
                                    pluck="name"):
             frappe.db.set_value("CRM Task", task, "assigned_to", user)
             moved += 1
-    convo = frappe.db.get_value("Sales Conversation", {"company": company, "prospect": prospect_name})
+    convo = frappe.db.get_value("Sales Conversation", {"company": company, "prospect": prospect_name},
+                                ["name", "assigned_to", "status"], as_dict=True)
     if convo:
-        frappe.db.set_value("Sales Conversation", convo, "assigned_to", user, update_modified=False)
+        frappe.db.set_value("Sales Conversation", convo.name, "assigned_to", user, update_modified=False)
+        if user not in (convo.assigned_to, frappe.session.user) and convo.status != "Resolved":
+            from reckon_sales_agent.conversations.notify import notify
+
+            notify(company, user, "assigned", convo.name, "A conversation was assigned to you")
     return moved

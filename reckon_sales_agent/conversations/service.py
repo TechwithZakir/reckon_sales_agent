@@ -684,8 +684,10 @@ def assign(company: str, conversation: str, actor: str, user: str | None, team: 
 
 
 def assign_internal(company: str, conversation: str, actor: str, user: str | None, team: str | None,
-                    auto: bool = False, keep_user: bool = False) -> None:
-    """Assign without the permission check (callers did it); still checks Company, membership and inbox access."""
+                    auto: bool = False, keep_user: bool = False, tell_team: bool = True) -> None:
+    """Assign without the permission check (callers did it); still checks Company, membership and inbox access.
+
+    The person is told, or the team's people when nobody in it has the chat yet (``tell_team=False``: the caller tells them)."""
     import frappe
 
     from reckon_sales_agent.conversations import notify, permissions
@@ -719,6 +721,10 @@ def assign_internal(company: str, conversation: str, actor: str, user: str | Non
             notify.notify(company, user, "assigned", conversation, "A conversation was assigned to you")
     elif team:
         _activity(company, conversation, "Assigned to a team", actor)
+        if tell_team and not updates.get("assigned_to", conv.assigned_to):
+            for member in _team_users(team):
+                if member != actor:
+                    notify.notify(company, member, "assigned", conversation, "A conversation was assigned to your team")
     else:
         _activity(company, conversation, "Unassigned", actor)
     _publish(company, conversation, conv.inbox, "assignment_changed")
@@ -827,14 +833,17 @@ def wake_snoozed(now: datetime | None = None) -> int:
 # --------------------------------------------------------------------------- helpers rules and intake use
 
 
-def notify_team(company: str, conversation: str, team: str, message: str, email: str | None = None) -> None:
+def _team_users(team: str) -> list[str]:
     import frappe
 
+    return frappe.get_all("Conv Team Member", filters={"parent": team, "parenttype": "Conv Team"}, pluck="user", limit=200)
+
+
+def notify_team(company: str, conversation: str, team: str, message: str, email: str | None = None) -> None:
     from reckon_sales_agent.conversations import notify
 
     own(company, "Conv Team", team)
-    for user in frappe.get_all("Conv Team Member", filters={"parent": team, "parenttype": "Conv Team"}, pluck="user",
-                               limit=200):
+    for user in _team_users(team):
         notify.notify(company, user, "team", conversation, message, email=email)
 
 
