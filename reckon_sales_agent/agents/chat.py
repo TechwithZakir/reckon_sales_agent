@@ -306,7 +306,9 @@ def last_chat(prospect_name: str) -> dict | None:
     """The lead's latest inbound chat: {channel, at, kind, contact_id, account_id, recipient}."""
     import frappe
 
-    row = frappe.db.get_value("Sales Chat Message", {"prospect": prospect_name, "direction": "In"},
+    # Our own notes in the thread ("Assigned to ...") are saved as inbound too, but carry no contact to answer.
+    row = frappe.db.get_value("Sales Chat Message", {"prospect": prospect_name, "direction": "In",
+                                                     "contact_id": ["is", "set"]},
                               ["channel", "sent_at", "contact_id", "account_id", "kind", "external_id"], as_dict=True,
                               order_by="sent_at desc")
     if not row:
@@ -382,6 +384,21 @@ def deliver(message) -> str:
     return external_id
 
 
+def inbox_assistant_answers(company: str, prospect: str) -> bool:
+    """Does the Inbox assistant look after the conversation this lead just wrote in? Then no second AI answers it.
+
+    Messages outside the Inbox (email threads) have no conversation, so this is False for them."""
+    import frappe
+
+    if not frappe.db.exists("Conv Assistant Settings", {"company": company, "enabled": 1}):
+        return False
+    conversation = frappe.db.get_value("Sales Chat Message", {"prospect": prospect, "direction": "In",
+                                                              "contact_id": ["is", "set"]},
+                                       "conversation", order_by="sent_at desc")
+    inbox = conversation and frappe.db.get_value("Sales Conversation", {"name": conversation, "company": company}, "inbox")
+    return bool(inbox) and frappe.db.get_value("Conv Inbox", inbox, "assistant_mode") not in (None, "", "Off")
+
+
 def auto_draft(prospect: str) -> str | None:
     """The AI drafts the answer as soon as a lead writes (autopilot, fast answers or comment-to-chat on); it goes
     out at once only when the fast-answer policy allows, else a person approves it."""
@@ -398,6 +415,8 @@ def auto_draft(prospect: str) -> str | None:
     if not (settings.get("autopilot_enabled") or settings.get("chat_auto_answer") or settings.get("comment_to_chat")
             or settings.get("conversations_autopilot")):
         return None
+    if inbox_assistant_answers(doc.company, prospect):
+        return None  # it answers (or drafts) this message itself: the customer must not get two replies
     if frappe.db.exists("Sales Outreach Message", {"prospect": prospect, "status": "Draft", "is_reply": 1}):
         return None
     from reckon_sales_agent.agents.omni import draft_reply

@@ -430,6 +430,12 @@ def send_message(message) -> bool:
     if not reachable or (recipient and message.recipient and recipient != message.recipient
                          and channel not in TASK_CHANNELS):
         return _cancel(message, f"No longer reachable: {reason}")
+    if channel not in TASK_CHANNELS and not message.recipient:
+        # Never filled in here: what was approved had no recipient, and by now it may answer an old message.
+        reason = "This message has no recipient, so it was not sent. Write a new reply."
+        message.db_set({"status": "Failed", "error": reason})
+        record_event(message, "failed", f"failed:{message.name}", detail=reason)
+        return False
     if channel in TASK_CHANNELS:
         # Internal work item for a person; no outreach, so no approval, limits or dry run.
         result = send(channel, message, settings)
