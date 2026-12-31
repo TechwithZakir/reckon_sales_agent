@@ -583,7 +583,7 @@ Roles map onto the existing role set (`constants.py`, lead-owned):
 |---|---|---|
 | Company admin | Reckon Sales Agent Admin | Everything in the Company: inboxes, widget, rules, assistant settings including auto reply, retention, delete |
 | Manager | Reckon Sales Agent Manager | See all conversations of the Company, assign anyone, edit labels/teams/canned/macros/rules/SLA/hours/views, help center, reports, approve drafts; cannot turn on Auto reply or change retention |
-| Agent | Reckon Sales Agent User | Work conversations they can see (below), reply, note, personal canned/macros, labels on conversations, edit articles they authored (D2) |
+| Agent | Reckon Sales Agent User | Work conversations they can see (below), reply, note, personal canned/macros, labels on conversations, edit articles they authored (D2); reports on the conversations they can see (no export) |
 | Viewer | **new role** `Reckon Sales Agent Viewer` (D2) | Read-only: conversations they can see, reports; no reply, no notes, no export |
 | Platform staff | System Manager, Reckon Vendor Superuser | As today, cross-Company, audited |
 

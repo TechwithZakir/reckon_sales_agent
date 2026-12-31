@@ -27,7 +27,7 @@ from reckon_sales_agent.conversations.types import (
 ACTIONS = ACTION_NAMES
 CONVERSATION_ACTIONS = frozenset({"view", "reply", "note", "assign", "set_status", "set_priority", "label", "delete",
                                   "erase_contact"})
-_AGENT_ACTIONS = frozenset({"view", "reply", "note", "assign", "set_status", "set_priority", "label"})
+_AGENT_ACTIONS = frozenset({"view", "reply", "note", "assign", "set_status", "set_priority", "label", "view_reports"})
 _VIEWER_ACTIONS = frozenset({"view", "view_reports"})
 _ROLE_ACTIONS: dict[str, frozenset[str]] = {
     "admin": frozenset(ACTIONS),

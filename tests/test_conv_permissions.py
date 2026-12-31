@@ -139,7 +139,7 @@ class ActionsByRole(unittest.TestCase):
         allowed = {
             "admin": set(ACTION_NAMES),
             "manager": set(ACTION_NAMES) - {"enable_auto_reply"},
-            "agent": {"view", "reply", "note", "assign", "set_status", "set_priority", "label"},
+            "agent": {"view", "reply", "note", "assign", "set_status", "set_priority", "label", "view_reports"},
             "viewer": {"view", "view_reports"},
         }
         for role, want in allowed.items():

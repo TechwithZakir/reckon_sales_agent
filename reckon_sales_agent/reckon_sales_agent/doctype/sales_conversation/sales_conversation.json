@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-28 18:00:00.000000",
- "modified": "2026-12-22 12:00:00.000000",
+ "modified": "2026-12-31 12:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -104,6 +104,7 @@
   },
   {
    "fieldname": "assigned_to",
+   "ignore_user_permissions": 1,
    "fieldtype": "Link",
    "options": "User",
    "label": "Assigned to",
