@@ -182,3 +182,5 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] 2026-12-29: **Ask before the CRM** (`crm_ask_first`, on by default): autopilot and AI triage no longer approve a lead or add it to the CRM; a person approves in the lead list. Setting aside misfits stays automatic. Deployed 2026-12-29.
 
 - [x] 2026-12-30: **Chat alerts**: bell/phone alerts for chats were never saved (a comment swallowed the insert) - fixed. Email on a new customer chat and on hand-over to a person, each a Company setting (`alert_email_new_chat`, `alert_email_handoff`, on by default). Who gets chats stays configurable: inbox members, default team, automation rules. Deployed 2026-12-30.
+
+- [x] **Inbox fixes and reply style (2026-12-31, deployed).** Agents open shared inboxes and reports; Summary and AI help send the conversation; per-company greeting and Bangla for +880 numbers (`Conv Assistant Settings`). Open: suggested replies for the team do not follow the +880 rule.
