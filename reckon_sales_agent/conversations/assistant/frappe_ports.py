@@ -30,13 +30,14 @@ SETTINGS_FIELDS = ["whatsapp_json", "enabled", "name_shown", "tone", "guidelines
                    "auto_reply_enabled", "auto_reply_inside_business_hours_only", "auto_reply_min_citations",
                    "max_ai_turns_per_conversation", "auto_resolve_enabled", "auto_resolve_after_hours", "copilot_enabled",
                    "languages", "banglish_reply", "retrieval_floor", "retrieval_mode", "synonyms", "allowed_link_domains",
-                   "web_allowed_domains", "daily_ai_cap", "human_wait_minutes"]
+                   "web_allowed_domains", "daily_ai_cap", "human_wait_minutes", "greeting_en", "greeting_bn", "bangla_for_bd_numbers"]
 DEFAULTS = {"enabled": 0, "name_shown": "Assistant", "tone": "", "guidelines": "", "blocked_topics": "",
             "handoff_message": "", "auto_reply_enabled": 0, "auto_reply_inside_business_hours_only": 1,
             "auto_reply_min_citations": 1, "max_ai_turns_per_conversation": 8, "auto_resolve_enabled": 0,
             "auto_resolve_after_hours": 24, "copilot_enabled": 0, "languages": "en,bn", "banglish_reply": "Bangla",
             "retrieval_floor": 0, "retrieval_mode": "Keyword and Claude", "synonyms": "", "allowed_link_domains": "", "web_allowed_domains": "",
-            "daily_ai_cap": 0, "human_wait_minutes": 5}
+            "daily_ai_cap": 0, "human_wait_minutes": 5,
+            "greeting_en": "", "greeting_bn": "", "bangla_for_bd_numbers": 0}
 
 
 def skills() -> SkillRegistry:
@@ -150,9 +151,22 @@ class FrappePorts:
             consent_withdrawn=bool(profile and profile.get("consent_state") == "Withdrawn"),
             question=(msg.body_text or msg.text or "")[:2000], history=said, ai_turns_used=turns,
             unanswered=self._trailing_incoming(history.turns(rows)), allowed_hosts=allowed_hosts(self.company, settings),
-            base_url=https_url(get_url()), whatsapp=whatsapp)
+            base_url=https_url(get_url()), whatsapp=whatsapp,
+            phone=(frappe.db.get_value("Sales Prospect", {"name": conv["prospect"], "company": self.company}, "phone") or ""
+                   ) if conv.get("prospect") else "",
+            new_chat=self._new_chat())
         usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
         return self.ctx
+
+    def _new_chat(self) -> bool:
+        """Nothing has been sent to them in this conversation for a day, so a greeting is due."""
+        import frappe
+        from frappe.utils import add_to_date, now_datetime
+
+        return not frappe.db.count("Sales Chat Message", {
+            "company": self.company, "conversation": self.conversation, "message_type": "Outgoing",
+            "delivery_status": ["in", ["Queued", "Sent", "Delivered", "Read"]],
+            "creation": [">=", add_to_date(now_datetime(), hours=-24)]})
 
     def _whatsapp_facts(self, conv: dict, inbox: dict, settings: dict) -> WhatsAppFacts:
         """The WhatsApp gates read fresh from the database in the worker: the owner's switches, the reply window, whether this

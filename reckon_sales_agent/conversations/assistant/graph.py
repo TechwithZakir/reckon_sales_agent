@@ -25,8 +25,10 @@ from reckon_sales_agent.conversations.assistant.answer import (
 from reckon_sales_agent.conversations.assistant.history import clip, journey_values
 from reckon_sales_agent.conversations.assistant.language import (
     detect_language,
+    is_bangladeshi_number,
     parse_languages,
     reply_language,
+    with_greeting,
 )
 from reckon_sales_agent.conversations.assistant.policy import (
     apply_data_policy,
@@ -78,6 +80,8 @@ class Context:
     allowed_hosts: frozenset[str] = frozenset()
     base_url: str = ""
     whatsapp: WhatsAppFacts | None = None      # only on a WhatsApp inbox: the extra gates of conversations/assistant/whatsapp.py
+    phone: str = ""                  # the contact's number, when the channel has one
+    new_chat: bool = False           # nothing has been sent to them in this conversation for a day
 
 
 class Ports(Protocol):
@@ -159,7 +163,7 @@ def follow_up_query(question: str, history: list[tuple[str, str]]) -> str:
     """For a short follow-up: the last thing we said plus the question, or "" when there is nothing to borrow."""
     if len(query_terms(question)) >= FOLLOW_UP_TERMS:
         return ""
-    last = next((t for who, t in reversed(history) if who != "Customer" and t not in KEEP_TALKING.values()), "")
+    last = next((t for who, t in reversed(history) if who != "Customer" and not t.endswith(tuple(KEEP_TALKING.values()))), "")
     return f"{' '.join(last.split())[:300]} {question}" if last else ""
 
 
@@ -292,6 +296,9 @@ def load_context(state: State, ports: Ports) -> State:
     s = state.ctx.settings
     state.reply_language = reply_language(state.language, parse_languages(s.get("languages")),
                                           s.get("banglish_reply") or "Bangla")
+    if (s.get("bangla_for_bd_numbers") and is_bangladeshi_number(state.ctx.phone)
+            and "bn" in parse_languages(s.get("languages"))):
+        state.reply_language = "bn"
     return state
 
 
@@ -446,6 +453,7 @@ def decide(state: State) -> State:
         decision = apply_whatsapp_policy(decision, c.whatsapp)
     if decision.outcome == "auto" and state.self_check != "Supported":
         decision = SendDecision("draft", ("model_partly_sure",))      # the model's doubt can only make this stricter
+    state.draft = with_greeting(state.draft, s, state.reply_language, c.new_chat, c.question)
     state.decision = decision
     state.handoff_reason = decision.reasons[0] if decision.outcome == "handoff" else None
     return state

@@ -467,8 +467,8 @@
 			if (needText && !text.trim()) return this.error(__("Write something first, then use the AI help on it."));
 			this.app.toast(__("Thinking..."), "ok");
 			let p;
-			if (kind === "suggest") p = rc.api.call("aiSuggest", { id, instruction: null });
-			else if (kind === "summarize") p = rc.api.call("aiSummarize", { id });
+			if (kind === "suggest") p = rc.api.call("aiSuggest", { conversation: id, instruction: null });
+			else if (kind === "summarize") p = rc.api.call("aiSummarize", { conversation: id });
 			else if (kind === "rewrite") p = rc.api.call("aiRewrite", { id, text, tone });
 			else p = rc.api.call("aiTranslate", { id, text, to: kind === "translate-bn" ? "bn" : "en" });
 			p.then((d) => {

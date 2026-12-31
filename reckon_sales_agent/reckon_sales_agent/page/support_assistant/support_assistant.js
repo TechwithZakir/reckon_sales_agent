@@ -4,7 +4,7 @@
 	const API = "reckon_sales_agent.api_v1_conversations_ai.";
 	const DATA_API = "reckon_sales_agent.api_v1_conversations_data.";
 	const e = frappe.utils.escape_html;
-	const V = "?v=20261226b";
+	const V = "?v=20261231a";
 	const RSA_UI = "/assets/reckon_sales_agent/js/rsa_ui.js" + V + ".js";
 	const PAGES_CSS = "/assets/reckon_sales_agent/css/conv_pages.css" + V + ".css";
 	// A confirmation: a title that names the thing, a button that names the action, and a Cancel.
@@ -214,6 +214,9 @@
 					{ fieldname: "handoff_message", fieldtype: "Small Text", label: __("What customers read when a person takes over"), default: s.handoff_message },
 					{ fieldname: "languages", fieldtype: "Data", label: __("Languages it may use"), default: s.languages, description: __("en, bn") },
 					{ fieldname: "banglish_reply", fieldtype: "Select", label: __("When a customer writes Bangla in English letters, reply in"), options: "Bangla\nEnglish", default: s.banglish_reply },
+					{ fieldname: "bangla_for_bd_numbers", fieldtype: "Check", label: __("Always reply in Bangla to Bangladesh numbers (+880)"), default: s.bangla_for_bd_numbers },
+					{ fieldname: "greeting_bn", fieldtype: "Data", label: __("Greeting for a new chat, in Bangla"), default: s.greeting_bn, description: __("Added to the first reply of the day. Leave empty for none.") },
+					{ fieldname: "greeting_en", fieldtype: "Data", label: __("Greeting for a new chat, in English"), default: s.greeting_en },
 					{ fieldname: "col1", fieldtype: "Section Break", label: __("Safety") },
 					{ fieldname: "auto_reply_min_citations", fieldtype: "Int", label: __("Sources an answer must show"), default: s.auto_reply_min_citations },
 					{ fieldname: "max_ai_turns_per_conversation", fieldtype: "Int", label: __("Most answers in one conversation before a person joins (0 = no limit)"), default: s.max_ai_turns_per_conversation },

@@ -6200,3 +6200,7 @@ Waiting for your approval.,আপনার অনুমোদনের অপে
 "Email the team when the assistant asks for a person","অ্যাসিস্ট্যান্ট কোনো মানুষ চাইলে টিমকে ইমেইল করুন"
 "Sent to the inbox team when a chat is handed over to a person.","চ্যাট কোনো মানুষের হাতে দেওয়া হলে ইনবক্স টিমকে পাঠানো হয়।"
 "Open the chat","চ্যাটটি খুলুন"
+Always reply in Bangla to Bangladesh numbers (+880),বাংলাদেশের নম্বরে (+880) সবসময় বাংলায় উত্তর দিন
+"Greeting for a new chat, in Bangla","নতুন চ্যাটের শুভেচ্ছা, বাংলায়"
+"Greeting for a new chat, in English","নতুন চ্যাটের শুভেচ্ছা, ইংরেজিতে"
+Added to the first reply of the day. Leave empty for none.,দিনের প্রথম উত্তরে যোগ হয়। না চাইলে খালি রাখুন।

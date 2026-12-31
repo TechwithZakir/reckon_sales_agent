@@ -672,9 +672,9 @@
 			this.renderDetails();
 			const done = (patch) => { this.ui.copilot = patch; this.renderDetails(); };
 			const soft = (err) => done({ error: err && !err.network && !err.soon && err.message ? err.message : __("AI help is not available right now.") });
-			if (act === "ai-suggest") rc.api.call("aiSuggest", { id, instruction: null }).then((d) => { done({}); document.dispatchEvent(new CustomEvent("conv:copilot:suggest", { detail: { conversation: id, text: (d && d.text) || String(d || ""), citations: (d && d.citations) || [] } })); this.ui.dtab = "details"; this.renderDetails(); }, soft);
-			else if (act === "ai-summary") rc.api.call("aiSummarize", { id }).then((d) => done({ summary: typeof d === "string" ? d : (d && (d.text || d.summary)) || "" }), soft);
-			else rc.api.call("aiLabels", { id }).then((d) => { const names = rc.arr(d, "labels", "rows"); const map = rc.list.labelMap(this.model); done({ labels: names.map((n) => { const k = typeof n === "string" ? n : n.name || n.title; const l = map[k] || this.model.labels.find((x) => x.title === k); return l ? { name: l.name, title: l.title || l.name } : null; }).filter(Boolean) }); }, soft);
+			if (act === "ai-suggest") rc.api.call("aiSuggest", { conversation: id, instruction: null }).then((d) => { done({}); document.dispatchEvent(new CustomEvent("conv:copilot:suggest", { detail: { conversation: id, text: (d && d.text) || String(d || ""), citations: (d && d.citations) || [] } })); this.ui.dtab = "details"; this.renderDetails(); }, soft);
+			else if (act === "ai-summary") rc.api.call("aiSummarize", { conversation: id }).then((d) => done({ summary: typeof d === "string" ? d : (d && (d.text || d.summary)) || "" }), soft);
+			else rc.api.call("aiLabels", { conversation: id }).then((d) => { const names = rc.arr(d, "labels", "rows"); const map = rc.list.labelMap(this.model); done({ labels: names.map((n) => { const k = typeof n === "string" ? n : n.name || n.title; const l = map[k] || this.model.labels.find((x) => x.title === k); return l ? { name: l.name, title: l.title || l.name } : null; }).filter(Boolean) }); }, soft);
 			void st;
 		}
 

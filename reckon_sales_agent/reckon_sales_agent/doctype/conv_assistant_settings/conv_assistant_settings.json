@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-12-14 12:00:00.000000",
- "modified": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-31 13:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -34,6 +34,9 @@
   "languages",
   "kill_switch_respects_company",
   "banglish_reply",
+  "bangla_for_bd_numbers",
+  "greeting_bn",
+  "greeting_en",
   "retrieval_floor",
   "retrieval_mode",
   "synonyms",
@@ -150,6 +153,22 @@
    "label": "Reply to Banglish in",
    "options": "Bangla\nEnglish",
    "default": "Bangla"
+  },
+  {
+   "fieldname": "bangla_for_bd_numbers",
+   "fieldtype": "Check",
+   "label": "Always reply in Bangla to +880 numbers",
+   "default": "0"
+  },
+  {
+   "fieldname": "greeting_bn",
+   "fieldtype": "Data",
+   "label": "Greeting for a new chat (Bangla)"
+  },
+  {
+   "fieldname": "greeting_en",
+   "fieldtype": "Data",
+   "label": "Greeting for a new chat (English)"
   },
   {
    "fieldname": "retrieval_floor",

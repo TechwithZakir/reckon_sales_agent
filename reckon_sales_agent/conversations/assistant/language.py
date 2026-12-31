@@ -56,6 +56,34 @@ def parse_languages(value: str | None) -> tuple[str, ...]:
     return codes or ("en",)
 
 
+def is_bangladeshi_number(phone: str | None) -> bool:
+    """A Bangladesh mobile or landline number written with its country code (+880 or 00880)."""
+    digits = re.sub(r"\D", "", str(phone or ""))
+    return digits.removeprefix("00").startswith("880")
+
+
+# A greeting the writer put at the start of a reply: one short opening sentence.
+_OPENING = re.compile(
+    r"^\s*(?:(?:hello|hi|hey|dear|good (?:morning|afternoon|evening)|assalamu ?alaikum|wa ?alaikum)\b[^.!?\n]{0,40}[.!,]"
+    r"|(?:হ্যালো|হাই|নমস্কার|আসসালামু আলাইকুম|ওয়ালাইকুম আসসালাম|ওয়া ?আলাইকুম)[^।.!?\n]{0,40}[।.!,])\s*", re.I)
+_SALAM = re.compile(r"\b(?:a?ssalam|salam)|সালাম", re.I)
+_REPLY_SALAM = {"en": "Wa alaikum assalam!", "bn": "ওয়ালাইকুম আসসালাম।"}
+
+
+def with_greeting(reply: str, settings: dict, language: str, new_chat: bool, question: str = "") -> str:
+    """The Company's own greeting at the start of a new chat, and none in the replies after it. A customer who greets
+    with salam is answered in kind. Without a greeting set for the language the reply is left as it is."""
+    greeting = str(settings.get("greeting_bn" if language == "bn" else "greeting_en") or "").strip()
+    if not greeting or not reply:
+        return reply
+    body = _OPENING.sub("", reply, count=1).strip() or reply.strip()
+    if not new_chat:
+        return body
+    if _SALAM.search(question or "") and _SALAM.search(greeting):
+        greeting = _REPLY_SALAM.get(language, _REPLY_SALAM["en"])
+    return f"{greeting}\n\n{body}"
+
+
 def matches_language(text: str, language: str) -> bool:
     """Whether an answer is written in ``language`` (Bangla needs Bengali script; English needs mostly Latin letters)."""
     share = script_share(text)
