@@ -24,8 +24,8 @@ from reckon_sales_agent.conversations.assistant.answer import (
 )
 from reckon_sales_agent.conversations.assistant.history import clip, journey_values
 from reckon_sales_agent.conversations.assistant.language import (
+    bangla_for_number,
     detect_language,
-    is_bangladeshi_number,
     parse_languages,
     reply_language,
     with_greeting,
@@ -296,8 +296,7 @@ def load_context(state: State, ports: Ports) -> State:
     s = state.ctx.settings
     state.reply_language = reply_language(state.language, parse_languages(s.get("languages")),
                                           s.get("banglish_reply") or "Bangla")
-    if (s.get("bangla_for_bd_numbers") and is_bangladeshi_number(state.ctx.phone)
-            and "bn" in parse_languages(s.get("languages"))):
+    if bangla_for_number(s, state.ctx.phone):
         state.reply_language = "bn"
     return state
 

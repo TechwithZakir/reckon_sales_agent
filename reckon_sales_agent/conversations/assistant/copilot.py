@@ -21,7 +21,7 @@ from reckon_sales_agent.conversations.assistant.graph import (
     with_profile,
 )
 from reckon_sales_agent.conversations.assistant.history import journey_values
-from reckon_sales_agent.conversations.assistant.language import detect_language
+from reckon_sales_agent.conversations.assistant.language import bangla_for_number, detect_language
 from reckon_sales_agent.conversations.assistant.skill_runner import OFF_NOTE, QUOTA_NOTE
 from reckon_sales_agent.conversations.types import UserCtx
 
@@ -84,6 +84,9 @@ def suggest_reply(company: str, ctx: UserCtx, conversation: str, instruction: st
     language = detect_language(question)
     reply_language = "bn" if language in ("bn",) or (language == "banglish" and settings.get("banglish_reply") != "English") \
         else "en"
+    phone = getattr(ports, "contact_phone", None)
+    if callable(phone) and bangla_for_number(settings, phone()):
+        reply_language = "bn"
     passages = ports.search(search_query(question, history), reply_language, 6)
     overview, where = getattr(ports, "overview", None), getattr(ports, "journey", None)
     block, labelled = passage_block(with_profile(passages, overview(reply_language, PROFILE_PASSAGES) if callable(overview) else []))

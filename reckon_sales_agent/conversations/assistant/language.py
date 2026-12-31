@@ -56,6 +56,12 @@ def parse_languages(value: str | None) -> tuple[str, ...]:
     return codes or ("en",)
 
 
+def bangla_for_number(settings: dict, phone: str | None) -> bool:
+    """The Company asked for Bangla to Bangladesh numbers, this is one, and Bangla is one of its languages."""
+    return bool(settings.get("bangla_for_bd_numbers")) and is_bangladeshi_number(phone) \
+        and "bn" in parse_languages(settings.get("languages"))
+
+
 def is_bangladeshi_number(phone: str | None) -> bool:
     """A Bangladesh mobile or landline number written with its country code (+880 or 00880)."""
     digits = re.sub(r"\D", "", str(phone or ""))

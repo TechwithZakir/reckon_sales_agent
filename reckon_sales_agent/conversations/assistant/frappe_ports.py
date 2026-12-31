@@ -152,11 +152,20 @@ class FrappePorts:
             question=(msg.body_text or msg.text or "")[:2000], history=said, ai_turns_used=turns,
             unanswered=self._trailing_incoming(history.turns(rows)), allowed_hosts=allowed_hosts(self.company, settings),
             base_url=https_url(get_url()), whatsapp=whatsapp,
-            phone=(frappe.db.get_value("Sales Prospect", {"name": conv["prospect"], "company": self.company}, "phone") or ""
-                   ) if conv.get("prospect") else "",
+            phone=self.contact_phone(conv.get("prospect")),
             new_chat=self._new_chat())
         usage.get_settings(self.company)       # creates the Company's settings row if missing (same as other modules)
         return self.ctx
+
+    def contact_phone(self, prospect: str | None = None) -> str:
+        """The number of the person in this conversation ("" when the channel has none)."""
+        import frappe
+
+        prospect = prospect or frappe.db.get_value(
+            "Sales Conversation", {"name": self.conversation, "company": self.company}, "prospect")
+        if not prospect:
+            return ""
+        return frappe.db.get_value("Sales Prospect", {"name": prospect, "company": self.company}, "phone") or ""
 
     def _new_chat(self) -> bool:
         """Nothing has been sent to them in this conversation for a day, so a greeting is due."""
