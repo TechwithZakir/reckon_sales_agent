@@ -8,6 +8,7 @@
 	settings.onload = function (listview) {
 		if (previousOnload) previousOnload.call(this, listview);
 		listview.page.set_title(__("All leads and contacts"));
+		fitColumns(listview);
 		addReadinessActions(listview);
 		refreshNumbers(listview);
 	};
@@ -28,6 +29,16 @@
 		},
 	});
 	settings.add_fields = [...new Set([...(settings.add_fields || []), "readiness_reason"])];
+
+	// With this many columns the stock equal widths cut names and pills off: give text more room than numbers.
+	function fitColumns(listview) {
+		listview.page.wrapper.addClass("rsa-prospect-list");
+		if (document.getElementById("rsa-prospect-list-style")) return;
+		const row = ".rsa-prospect-list :is(.list-row-head, .list-row) .level-left > .list-row-col";
+		$("<style id='rsa-prospect-list-style'>")
+			.text(`${row} { flex: 1.3 1 0%; } ${row}.text-right { flex: 0.75 1 0%; } ${row}.list-subject { flex: 2.4 1 0%; }`)
+			.appendTo(document.head);
+	}
 
 	// Recalculate the campaign numbers when the page opens; reload the rows only if something changed.
 	function refreshNumbers(listview) {
