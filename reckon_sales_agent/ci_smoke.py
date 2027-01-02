@@ -92,6 +92,20 @@ def run() -> None:
     check("Channels overview", api_channels.overview)
     check("Limits panel", lambda: __import__("reckon_sales_agent.api_limits", fromlist=["overview"]).overview())
     check("Conversations list", api_conversations.threads)
+
+    def readiness():
+        from reckon_sales_agent import api_v1_readiness
+        from reckon_sales_agent.campaigns import readiness_service
+
+        doc = frappe.get_doc({"doctype": "Sales Prospect", "company": company, "business_name": "CI Readiness",
+                              "email": "ci-readiness@example.com"}).insert()
+        readiness_service.refresh_prospects(company, [doc.name])
+        assert frappe.db.get_value("Sales Prospect", doc.name, "crm_readiness") == "Not yet"
+        readiness_service.refresh_all()
+        api_v1_readiness.refresh()
+        api_v1_readiness.list_duplicates()
+
+    check("CRM readiness numbers", readiness)
     def leadcapture():
         try:
             _leadcapture_check(company)

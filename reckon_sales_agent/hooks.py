@@ -182,6 +182,7 @@ scheduler_events = {
         "reckon_sales_agent.leads_bridge.sync_linkedin_leads",  # LinkedIn Lead Gen form responses
         "reckon_sales_agent.storage.cleanup.run_cleanup",  # temporary media files and orphans
         "reckon_sales_agent.conversations.helpcenter.search.warm_cache",  # Conversations (stub until CA4)
+        "reckon_sales_agent.campaigns.readiness_service.refresh_all",  # campaign counts and CRM suggestion per lead
     ],
     "daily": [
         "reckon_sales_agent.jobs.purge_expired_source_data",

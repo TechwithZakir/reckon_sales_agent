@@ -4,7 +4,7 @@
  "module": "Reckon Sales Agent",
  "owner": "Administrator",
  "creation": "2026-10-19 12:00:00.000000",
- "modified": "2026-11-01 10:00:00.000000",
+ "modified": "2027-01-02 18:00:00.000000",
  "modified_by": "Administrator",
  "custom": 0,
  "engine": "InnoDB",
@@ -18,6 +18,9 @@
  "field_order": [
   "company",
   "business_name",
+  "crm_readiness",
+  "crm_score",
+  "readiness_reason",
   "contact_name",
   "review_status",
   "qualification_status",
@@ -83,6 +86,14 @@
   "deal_probability",
   "auto_approved",
   "contactability",
+  "engagement_section",
+  "campaigns_count",
+  "messages_sent",
+  "messages_opened",
+  "engagement_col",
+  "messages_clicked",
+  "replies_count",
+  "engagement_checked_on",
   "crm_section",
   "crm_organization",
   "crm_lead",
@@ -128,6 +139,33 @@
    "in_global_search": 1
   },
   {
+   "fieldname": "crm_readiness",
+   "label": "CRM suggestion",
+   "fieldtype": "Select",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "options": "\nReady for CRM\nFollow up\nNot yet\nAlready in CRM\nDo not contact\nSet aside"
+  },
+  {
+   "fieldname": "crm_score",
+   "label": "CRM score",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "description": "0 to 100. Clicks and replies count most, opens very little, plus part of the fit score."
+  },
+  {
+   "fieldname": "readiness_reason",
+   "label": "Why",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "contact_name",
    "fieldtype": "Data",
    "label": "Contact person",
@@ -139,7 +177,6 @@
    "label": "Review Status",
    "options": "Pending\nApproved\nRejected\nDeferred\nMerged",
    "default": "Pending",
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "read_only": 1
   },
@@ -357,7 +394,6 @@
    "fieldtype": "Percent",
    "label": "Identity Confidence",
    "read_only": 1,
-   "in_list_view": 1,
    "description": "How sure the agent is that this is one real business."
   },
   {
@@ -512,8 +548,7 @@
    "fieldname": "deal_probability",
    "fieldtype": "Percent",
    "label": "Deal Probability",
-   "read_only": 1,
-   "in_list_view": 1
+   "read_only": 1
   },
   {
    "fieldname": "auto_approved",
@@ -527,6 +562,62 @@
    "label": "Contactability",
    "options": "\nContactable\nNo Contact Channel\nSuppressed",
    "read_only": 1
+  },
+  {
+   "fieldname": "engagement_section",
+   "fieldtype": "Section Break",
+   "label": "Campaign activity"
+  },
+  {
+   "fieldname": "campaigns_count",
+   "label": "Campaigns",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "messages_sent",
+   "label": "Sent",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "messages_opened",
+   "label": "Opened",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engagement_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "messages_clicked",
+   "label": "Clicked",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "replies_count",
+   "label": "Replied",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engagement_checked_on",
+   "label": "Numbers last changed",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "crm_section",

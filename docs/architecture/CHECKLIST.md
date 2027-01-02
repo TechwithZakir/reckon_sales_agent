@@ -184,3 +184,5 @@ Source: `docs/content-agent/` (plan, contracts, ai, channels). Built 2026-12-14 
 - [x] 2026-12-30: **Chat alerts**: bell/phone alerts for chats were never saved (a comment swallowed the insert) - fixed. Email on a new customer chat and on hand-over to a person, each a Company setting (`alert_email_new_chat`, `alert_email_handoff`, on by default). Who gets chats stays configurable: inbox members, default team, automation rules. Deployed 2026-12-30.
 
 - [x] **Inbox fixes and reply style (2026-12-31, deployed).** Agents open shared inboxes and reports; Summary and AI help send the conversation; per-company greeting and Bangla for +880 numbers (`Conv Assistant Settings`). Suggested replies for the team follow the +880 rule too.
+
+- [x] 2027-01-02: **CRM readiness on All leads and contacts**: campaign counts, CRM score and suggestion, Move to CRM for chosen people, possible-duplicate list (`docs/lead-agent/crm-readiness.md`). Not deployed yet.

@@ -18,6 +18,8 @@ PROTECTED = (
     "source_url", "provenance_json", "retention_until", "first_seen", "last_seen",
     "ai_fit_score", "deal_probability", "identity_confidence", "search_confirmed", "sources_seen", "identity_notes", "auto_approved", "rating", "review_count", "social_profiles",
     "previous_buying_score", "signal_checked_on", "signal_seen",
+    "crm_readiness", "crm_score", "readiness_reason", "campaigns_count", "messages_sent", "messages_opened",
+    "messages_clicked", "replies_count", "engagement_checked_on",
 )
 
 

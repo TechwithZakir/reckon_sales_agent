@@ -6204,3 +6204,43 @@ Always reply in Bangla to Bangladesh numbers (+880),বাংলাদেশে�
 "Greeting for a new chat, in Bangla","নতুন চ্যাটের শুভেচ্ছা, বাংলায়"
 "Greeting for a new chat, in English","নতুন চ্যাটের শুভেচ্ছা, ইংরেজিতে"
 Added to the first reply of the day. Leave empty for none.,দিনের প্রথম উত্তরে যোগ হয়। না চাইলে খালি রাখুন।
+CRM suggestion,সিআরএম পরামর্শ
+CRM score,সিআরএম স্কোর
+Why,কেন
+Campaign activity,ক্যাম্পেইনের কার্যক্রম
+Numbers last changed,সংখ্যা শেষ বদলেছে
+"0 to 100. Clicks and replies count most, opens very little, plus part of the fit score.","০ থেকে ১০০। ক্লিক ও উত্তরের গুরুত্ব সবচেয়ে বেশি, খোলার খুব কম, সাথে ফিট স্কোরের কিছু অংশ।"
+Ready for CRM,সিআরএম-এর জন্য প্রস্তুত
+Follow up,আবার যোগাযোগ করুন
+Already in CRM,আগেই সিআরএম-এ আছে
+Set aside,সরিয়ে রাখা হয়েছে
+"Asked not to be contacted, or is on the do-not-contact list.","যোগাযোগ না করতে বলেছেন, অথবা যোগাযোগ-নিষেধ তালিকায় আছেন।"
+Already a CRM lead.,আগে থেকেই সিআরএম লিড।
+Rejected or merged into another record.,বাতিল করা হয়েছে বা অন্য রেকর্ডের সাথে একত্র করা হয়েছে।
+"Answered that they are not interested, or we reached the wrong person.","আগ্রহী নন বলে জানিয়েছেন, অথবা ভুল ব্যক্তির কাছে পৌঁছেছে।"
+Answered and showed interest.,উত্তর দিয়ে আগ্রহ দেখিয়েছেন।
+Answered or wrote to us.,উত্তর দিয়েছেন বা আমাদের লিখেছেন।
+Clicked a link and fits well.,লিংকে ক্লিক করেছেন এবং ভালোভাবে মানানসই।
+Clicked a link.,লিংকে ক্লিক করেছেন।
+Opened a message and fits well. An open alone is a weak sign.,বার্তা খুলেছেন এবং ভালোভাবে মানানসই। শুধু খোলা দুর্বল লক্ষণ।
+No click or reply yet.,এখনও কোনো ক্লিক বা উত্তর নেই।
+Move to CRM,সিআরএম-এ নিন
+Add {0} selected to the CRM?,বাছাই করা {0} জনকে সিআরএম-এ যোগ করবেন?
+{0} of them are not marked Ready for CRM.,এদের {0} জন সিআরএম-এর জন্য প্রস্তুত বলে চিহ্নিত নন।
+{0} added to the CRM.,{0} জন সিআরএম-এ যোগ হয়েছেন।
+Not added:,যোগ হয়নি:
+Already in the CRM.,আগেই সিআরএম-এ আছে।
+Must not be contacted.,যোগাযোগ করা যাবে না।
+Rejected or merged.,বাতিল বা একত্র করা হয়েছে।
+Approve it first.,আগে অনুমোদন করুন।
+It belongs to another Company.,এটি অন্য কোম্পানির।
+The business name is not confirmed yet. Research the website first.,ব্যবসার নাম এখনও নিশ্চিত নয়। আগে ওয়েবসাইট গবেষণা করুন।
+It could not be added.,যোগ করা যায়নি।
+It could not be added. Your administrator can see why in the error log.,যোগ করা যায়নি। কারণ আপনার অ্যাডমিনিস্ট্রেটর এরর লগে দেখতে পাবেন।
+Show possible duplicates,সম্ভাব্য ডুপ্লিকেট দেখুন
+Possible duplicates,সম্ভাব্য ডুপ্লিকেট
+Same email,একই ইমেইল
+Same phone number,একই ফোন নম্বর
+Same name,একই নাম
+Nothing has been changed. Open a record to merge or reject it.,কিছুই বদলানো হয়নি। একত্র বা বাতিল করতে রেকর্ডটি খুলুন।
+No possible duplicates found.,কোনো সম্ভাব্য ডুপ্লিকেট পাওয়া যায়নি।
